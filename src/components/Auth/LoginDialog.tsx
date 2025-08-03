@@ -58,14 +58,24 @@ const LoginDialog = () => {
     setIsLoading(true);
     
     try {
-      const success = await register(registerData.name, registerData.email, registerData.password);
-      if (success) {
+      const nameParts = registerData.name.split(' ');
+      const firstName = nameParts[0] || registerData.name;
+      const lastName = nameParts.slice(1).join(' ') || '';
+      
+      const { error } = await register(firstName, lastName, registerData.email, registerData.password);
+      if (!error) {
         toast({
           title: "Account created!",
-          description: "Welcome to Digital Den! You are now logged in.",
+          description: "Please check your email to confirm your account.",
         });
         setIsOpen(false);
         setRegisterData({ name: '', email: '', password: '', confirmPassword: '' });
+      } else {
+        toast({
+          title: "Registration failed",
+          description: error,
+          variant: "destructive",
+        });
       }
     } catch (error) {
       toast({
