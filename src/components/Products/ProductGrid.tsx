@@ -1,0 +1,193 @@
+import React from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Star, ShoppingCart, Heart, Eye, Package, CheckCircle } from 'lucide-react';
+import { useCart } from '@/context/CartContext';
+import { toast } from '@/hooks/use-toast';
+import { allProducts } from '@/data/products';
+import ProductFilters from './ProductFilters';
+
+const ProductGrid = () => {
+  const { addItem } = useCart();
+  const [sortBy, setSortBy] = React.useState('featured');
+  const [viewMode, setViewMode] = React.useState('grid');
+
+  const handleAddToCart = (product: typeof allProducts[0]) => {
+    addItem(product);
+    toast({
+      title: "Added to cart",
+      description: `${product.name} has been added to your cart.`,
+    });
+  };
+
+  const sortedProducts = React.useMemo(() => {
+    const products = [...allProducts];
+    switch (sortBy) {
+      case 'price-low':
+        return products.sort((a, b) => a.price - b.price);
+      case 'price-high':
+        return products.sort((a, b) => b.price - a.price);
+      case 'rating':
+        return products.sort((a, b) => b.rating - a.rating);
+      case 'newest':
+        return products.filter(p => p.isNew).concat(products.filter(p => !p.isNew));
+      default:
+        return products;
+    }
+  }, [sortBy]);
+
+  return (
+    <div className="py-16">
+      <div className="container mx-auto px-4">
+        <div className="flex flex-col lg:flex-row gap-8">
+          {/* Filters Sidebar */}
+          <div className="lg:w-1/4">
+            <ProductFilters onFiltersChange={() => {}} />
+          </div>
+
+          {/* Products Section */}
+          <div className="lg:w-3/4">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
+              <div>
+                <h2 className="text-3xl font-bold mb-2">All Products</h2>
+                <p className="text-muted-foreground">
+                  Showing {sortedProducts.length} products
+                </p>
+              </div>
+              
+              <div className="flex items-center gap-4 mt-4 sm:mt-0">
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="px-3 py-2 border rounded-md"
+                >
+                  <option value="featured">Featured</option>
+                  <option value="price-low">Price: Low to High</option>
+                  <option value="price-high">Price: High to Low</option>
+                  <option value="rating">Highest Rated</option>
+                  <option value="newest">Newest First</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Products Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              {sortedProducts.map((product) => (
+                <Card key={product.id} className="group hover:shadow-lg transition-all duration-300 card-hover">
+                  <CardContent className="p-0">
+                    <div className="relative">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="w-full h-48 object-cover rounded-t-lg"
+                      />
+                      
+                      {/* Badges */}
+                      <div className="absolute top-3 left-3 flex flex-col gap-2">
+                        {product.isNew && (
+                          <Badge className="bg-green-600">New</Badge>
+                        )}
+                        {product.originalPrice && (
+                          <Badge variant="destructive">
+                            {Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}% OFF
+                          </Badge>
+                        )}
+                      </div>
+
+                      {/* Quick Actions */}
+                      <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Button size="icon" variant="secondary" className="h-8 w-8">
+                          <Heart className="h-4 w-4" />
+                        </Button>
+                        <Button size="icon" variant="secondary" className="h-8 w-8">
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                      </div>
+
+                      {/* Stock Status */}
+                      <div className="absolute bottom-3 left-3">
+                        {product.inStock ? (
+                          <Badge variant="secondary" className="bg-green-100 text-green-800">
+                            <CheckCircle className="h-3 w-3 mr-1" />
+                            In Stock
+                          </Badge>
+                        ) : (
+                          <Badge variant="secondary" className="bg-red-100 text-red-800">
+                            <Package className="h-3 w-3 mr-1" />
+                            Out of Stock
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="p-4 space-y-3">
+                      {/* Product Info */}
+                      <div>
+                        <p className="text-sm text-muted-foreground">{product.brand}</p>
+                        <h3 className="font-semibold line-clamp-2 hover:text-primary cursor-pointer">
+                          {product.name}
+                        </h3>
+                      </div>
+
+                      {/* Rating */}
+                      <div className="flex items-center gap-2">
+                        <div className="flex items-center">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <Star
+                              key={i}
+                              className={`h-4 w-4 ${
+                                i < Math.floor(product.rating)
+                                  ? 'fill-yellow-400 text-yellow-400'
+                                  : 'text-gray-300'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <span className="text-sm text-muted-foreground">
+                          {product.rating} ({product.reviews})
+                        </span>
+                      </div>
+
+                      {/* Price */}
+                      <div className="flex items-center gap-2">
+                        <p className="text-xl font-bold text-primary">
+                          KSh {product.price.toLocaleString()}
+                        </p>
+                        {product.originalPrice && (
+                          <p className="text-sm text-muted-foreground line-through">
+                            KSh {product.originalPrice.toLocaleString()}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Add to Cart */}
+                      <Button
+                        className="w-full"
+                        onClick={() => handleAddToCart(product)}
+                        disabled={!product.inStock}
+                      >
+                        <ShoppingCart className="h-4 w-4 mr-2" />
+                        {product.inStock ? 'Add to Cart' : 'Out of Stock'}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            {/* Load More */}
+            <div className="text-center mt-12">
+              <Button variant="outline" size="lg">
+                Load More Products
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ProductGrid;

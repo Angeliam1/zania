@@ -1,0 +1,155 @@
+import React, { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Slider } from '@/components/ui/slider';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Filter, X, Star } from 'lucide-react';
+
+interface FilterProps {
+  onFiltersChange: (filters: any) => void;
+}
+
+const ProductFilters: React.FC<FilterProps> = ({ onFiltersChange }) => {
+  const [priceRange, setPriceRange] = useState([0, 200000]);
+  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [rating, setRating] = useState(0);
+
+  const brands = ['Apple', 'Samsung', 'LG', 'Sony', 'Dell', 'HP', 'Dyson', 'Ninja'];
+  const categories = ['Smartphones', 'Laptops', 'Electronics', 'Appliances', 'Groceries', 'Fashion', 'Home & Garden'];
+
+  const handleBrandChange = (brand: string, checked: boolean) => {
+    setSelectedBrands(prev => 
+      checked ? [...prev, brand] : prev.filter(b => b !== brand)
+    );
+  };
+
+  const handleCategoryChange = (category: string, checked: boolean) => {
+    setSelectedCategories(prev => 
+      checked ? [...prev, category] : prev.filter(c => c !== category)
+    );
+  };
+
+  const clearFilters = () => {
+    setPriceRange([0, 200000]);
+    setSelectedBrands([]);
+    setSelectedCategories([]);
+    setRating(0);
+  };
+
+  return (
+    <Card className="w-full">
+      <CardHeader className="flex flex-row items-center justify-between">
+        <CardTitle className="flex items-center gap-2">
+          <Filter className="h-5 w-5" />
+          Filters
+        </CardTitle>
+        <Button variant="ghost" size="sm" onClick={clearFilters}>
+          <X className="h-4 w-4 mr-1" />
+          Clear
+        </Button>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {/* Price Range */}
+        <div>
+          <h4 className="font-medium mb-3">Price Range (KSh)</h4>
+          <Slider
+            value={priceRange}
+            onValueChange={setPriceRange}
+            max={200000}
+            step={1000}
+            className="mb-2"
+          />
+          <div className="flex justify-between text-sm text-muted-foreground">
+            <span>KSh {priceRange[0].toLocaleString()}</span>
+            <span>KSh {priceRange[1].toLocaleString()}</span>
+          </div>
+        </div>
+
+        {/* Categories */}
+        <div>
+          <h4 className="font-medium mb-3">Categories</h4>
+          <div className="space-y-2">
+            {categories.map((category) => (
+              <div key={category} className="flex items-center space-x-2">
+                <Checkbox
+                  id={category}
+                  checked={selectedCategories.includes(category)}
+                  onCheckedChange={(checked) => handleCategoryChange(category, checked as boolean)}
+                />
+                <label htmlFor={category} className="text-sm cursor-pointer">
+                  {category}
+                </label>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Brands */}
+        <div>
+          <h4 className="font-medium mb-3">Brands</h4>
+          <div className="space-y-2">
+            {brands.map((brand) => (
+              <div key={brand} className="flex items-center space-x-2">
+                <Checkbox
+                  id={brand}
+                  checked={selectedBrands.includes(brand)}
+                  onCheckedChange={(checked) => handleBrandChange(brand, checked as boolean)}
+                />
+                <label htmlFor={brand} className="text-sm cursor-pointer">
+                  {brand}
+                </label>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Rating */}
+        <div>
+          <h4 className="font-medium mb-3">Minimum Rating</h4>
+          <div className="space-y-2">
+            {[4, 3, 2, 1].map((stars) => (
+              <div key={stars} className="flex items-center space-x-2">
+                <Checkbox
+                  id={`rating-${stars}`}
+                  checked={rating === stars}
+                  onCheckedChange={() => setRating(rating === stars ? 0 : stars)}
+                />
+                <label htmlFor={`rating-${stars}`} className="flex items-center text-sm cursor-pointer">
+                  {Array.from({ length: stars }).map((_, i) => (
+                    <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                  ))}
+                  <span className="ml-1">& up</span>
+                </label>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Availability */}
+        <div>
+          <h4 className="font-medium mb-3">Availability</h4>
+          <div className="space-y-2">
+            <div className="flex items-center space-x-2">
+              <Checkbox id="in-stock" />
+              <label htmlFor="in-stock" className="text-sm cursor-pointer">
+                In Stock
+              </label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Checkbox id="on-sale" />
+              <label htmlFor="on-sale" className="text-sm cursor-pointer">
+                On Sale
+              </label>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default ProductFilters;
