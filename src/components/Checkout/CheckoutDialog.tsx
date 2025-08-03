@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
@@ -10,28 +9,28 @@ import { Badge } from '@/components/ui/badge';
 import { CreditCard, Smartphone, Building, Truck, Loader2, CheckCircle } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { useOrders } from '@/hooks/useOrders';
 import { kenyaCounties } from '@/data/counties';
 import { toast } from '@/hooks/use-toast';
-import { Order } from '@/types';
 
 const CheckoutDialog = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const { state: cartState, clearCart } = useCart();
-  const { user, addOrder } = useAuth();
+  const { user, profile } = useAuth();
+  const { createOrder } = useOrders();
   
   const [shippingInfo, setShippingInfo] = useState({
-    name: user?.name || '',
+    name: profile?.first_name || '',
     email: user?.email || '',
-    phone: user?.phone || '',
+    phone: profile?.phone || '',
     county: '',
     city: '',
     address: '',
   });
   
   const [paymentMethod, setPaymentMethod] = useState('mpesa');
-  const [mpesaPhone, setMpesaPhone] = useState('');
 
   const selectedCounty = kenyaCounties.find(c => c.name === shippingInfo.county);
   const deliveryFee = selectedCounty?.deliveryCost || 0;
@@ -49,42 +48,27 @@ const CheckoutDialog = () => {
       return;
     }
 
-    if (!shippingInfo.county || !shippingInfo.city || !shippingInfo.address) {
-      toast({
-        title: "Missing information",
-        description: "Please fill in all shipping details.",
-        variant: "destructive",
-      });
-      return;
-    }
-
     setIsProcessing(true);
 
     try {
-      // Simulate payment processing
-      await new Promise(resolve => setTimeout(resolve, 2000));
-
-      const newOrder: Order = {
-        id: `ORD-${Date.now()}`,
-        userId: user.id,
+      const orderData = {
+        subtotal: cartState.total,
+        delivery_fee: finalDeliveryFee,
+        total_amount: totalAmount,
+        payment_method: paymentMethod,
+        shipping_info: shippingInfo,
         items: cartState.items,
-        total: totalAmount,
-        status: 'pending',
-        createdAt: new Date(),
-        deliveryDate: new Date(Date.now() + (selectedCounty?.deliveryDays || 2) * 24 * 60 * 60 * 1000),
       };
 
-      addOrder(newOrder);
+      const newOrder = await createOrder(orderData);
       clearCart();
       
       toast({
         title: "Order placed successfully! 🎉",
-        description: `Your order #${newOrder.id} has been confirmed. You'll receive updates via SMS.`,
+        description: `Your order #${newOrder.order_number} has been confirmed.`,
       });
       
       setCurrentStep(3);
-      
-      // Auto close after success
       setTimeout(() => {
         setIsOpen(false);
         setCurrentStep(1);
@@ -172,25 +156,12 @@ const CheckoutDialog = () => {
           placeholder="123 Main Street, Apt 4B"
         />
       </div>
-      
-      {selectedCounty && (
-        <div className="p-4 bg-muted rounded-lg">
-          <div className="flex justify-between items-center">
-            <span>Delivery to {selectedCounty.name}</span>
-            <Badge>{selectedCounty.deliveryDays} days</Badge>
-          </div>
-          <p className="text-sm text-muted-foreground mt-1">
-            Delivery fee: {finalDeliveryFee === 0 ? 'FREE' : `KSh ${finalDeliveryFee}`}
-          </p>
-        </div>
-      )}
     </div>
   );
 
   const renderStep2 = () => (
     <div className="space-y-4">
-      <h3 className="font-semibold">Payment Method</h3>
-      
+      <h3 className="font-semibold">Payment Method & Order Summary</h3>
       <div className="space-y-3">
         <div className={`p-4 border rounded-lg cursor-pointer ${paymentMethod === 'mpesa' ? 'border-primary bg-primary/5' : ''}`}
              onClick={() => setPaymentMethod('mpesa')}>
@@ -202,45 +173,8 @@ const CheckoutDialog = () => {
             </div>
           </div>
         </div>
-        
-        <div className={`p-4 border rounded-lg cursor-pointer ${paymentMethod === 'airtel' ? 'border-primary bg-primary/5' : ''}`}
-             onClick={() => setPaymentMethod('airtel')}>
-          <div className="flex items-center gap-3">
-            <Smartphone className="h-5 w-5 text-red-600" />
-            <div>
-              <h4 className="font-medium">Airtel Money</h4>
-              <p className="text-sm text-muted-foreground">Pay with Airtel Money</p>
-            </div>
-          </div>
-        </div>
-        
-        {selectedCounty?.cashOnDelivery && (
-          <div className={`p-4 border rounded-lg cursor-pointer ${paymentMethod === 'cod' ? 'border-primary bg-primary/5' : ''}`}
-               onClick={() => setPaymentMethod('cod')}>
-            <div className="flex items-center gap-3">
-              <Truck className="h-5 w-5 text-orange-600" />
-              <div>
-                <h4 className="font-medium">Cash on Delivery</h4>
-                <p className="text-sm text-muted-foreground">Pay when your order arrives</p>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
       
-      {(paymentMethod === 'mpesa' || paymentMethod === 'airtel') && (
-        <div>
-          <Label htmlFor="mpesa-phone">Phone Number</Label>
-          <Input
-            id="mpesa-phone"
-            value={mpesaPhone}
-            onChange={(e) => setMpesaPhone(e.target.value)}
-            placeholder="+254712345678"
-          />
-        </div>
-      )}
-      
-      {/* Order Summary */}
       <div className="border-t pt-4">
         <h4 className="font-medium mb-3">Order Summary</h4>
         <div className="space-y-2">
@@ -283,23 +217,6 @@ const CheckoutDialog = () => {
         <DialogHeader>
           <DialogTitle>Checkout</DialogTitle>
         </DialogHeader>
-        
-        {/* Progress Steps */}
-        <div className="flex justify-center mb-6">
-          <div className="flex items-center space-x-4">
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep >= 1 ? 'bg-primary text-white' : 'bg-muted'}`}>
-              1
-            </div>
-            <div className={`w-12 h-px ${currentStep >= 2 ? 'bg-primary' : 'bg-muted'}`}></div>
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep >= 2 ? 'bg-primary text-white' : 'bg-muted'}`}>
-              2
-            </div>
-            <div className={`w-12 h-px ${currentStep >= 3 ? 'bg-primary' : 'bg-muted'}`}></div>
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep >= 3 ? 'bg-primary text-white' : 'bg-muted'}`}>
-              3
-            </div>
-          </div>
-        </div>
         
         {currentStep === 1 && renderStep1()}
         {currentStep === 2 && renderStep2()}

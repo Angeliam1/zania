@@ -7,12 +7,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { User, Loader2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { Link } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 
 const LoginDialog = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const { user, login, register, logout } = useAuth();
+  const { user, profile, login, register, logout } = useAuth();
   
   const [loginData, setLoginData] = useState({ email: '', password: '' });
   const [registerData, setRegisterData] = useState({ name: '', email: '', password: '', confirmPassword: '' });
@@ -80,13 +81,21 @@ const LoginDialog = () => {
   if (user) {
     return (
       <div className="flex items-center gap-2">
-        <span className="text-sm">Hello, {user.name}</span>
+        <span className="text-sm">Hello, {profile?.first_name || user.email}</span>
         <Button variant="ghost" size="sm" onClick={logout}>
           Logout
         </Button>
       </div>
     );
   }
+
+  return (
+    <Link to="/auth">
+      <Button variant="ghost" size="icon">
+        <User className="h-5 w-5" />
+      </Button>
+    </Link>
+  );
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>

@@ -5,10 +5,12 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Package, Truck, MapPin, Clock, Phone, MessageCircle } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useOrders } from '@/hooks/useOrders';
 import { toast } from '@/hooks/use-toast';
 
 const OrderTracking = () => {
-  const { orders } = useAuth();
+  const { user } = useAuth();
+  const { orders, loading } = useOrders();
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -89,13 +91,13 @@ const OrderTracking = () => {
                         </Badge>
                       </CardTitle>
                       <p className="text-sm text-muted-foreground mt-1">
-                        Placed on {order.createdAt.toLocaleDateString('en-GB')}
+                        Placed on {new Date(order.created_at).toLocaleDateString('en-GB')}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-semibold">KSh {order.total.toLocaleString()}</p>
+                      <p className="font-semibold">KSh {order.total_amount.toLocaleString()}</p>
                       <p className="text-sm text-muted-foreground">
-                        {order.items.length} item{order.items.length > 1 ? 's' : ''}
+                        {Array.isArray(order.items) ? order.items.length : 0} items
                       </p>
                     </div>
                   </div>
@@ -106,7 +108,7 @@ const OrderTracking = () => {
                   <div>
                     <h4 className="font-medium mb-3">Items Ordered</h4>
                     <div className="space-y-3">
-                      {order.items.map((item) => (
+                      {Array.isArray(order.items) ? order.items.map((item: any) => (
                         <div key={item.product.id} className="flex items-center gap-4">
                           <img
                             src={item.product.image}
@@ -120,7 +122,7 @@ const OrderTracking = () => {
                             </p>
                           </div>
                         </div>
-                      ))}
+                      )) : <p>No items</p>}
                     </div>
                   </div>
 
@@ -164,7 +166,7 @@ const OrderTracking = () => {
                   </div>
 
                   {/* Expected Delivery */}
-                  {order.deliveryDate && order.status !== 'delivered' && (
+                  {order.status !== 'delivered' && (
                     <div className="bg-blue-50 dark:bg-blue-950 p-4 rounded-lg">
                       <div className="flex items-center gap-2">
                         <Clock className="h-5 w-5 text-blue-600" />
@@ -173,12 +175,7 @@ const OrderTracking = () => {
                             Expected Delivery
                           </p>
                           <p className="text-sm text-blue-600 dark:text-blue-300">
-                            {order.deliveryDate.toLocaleDateString('en-GB', {
-                              weekday: 'long',
-                              year: 'numeric',
-                              month: 'long',
-                              day: 'numeric'
-                            })}
+                            2-3 business days
                           </p>
                         </div>
                       </div>

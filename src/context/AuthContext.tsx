@@ -1,69 +1,137 @@
-import React, { createContext, useContext, useState } from 'react';
-import { User, Order } from '@/types';
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import { User as SupabaseUser, Session } from '@supabase/supabase-js';
+import { supabase } from '@/integrations/supabase/client';
+import { Order } from '@/types';
+
+interface Profile {
+  id: string;
+  first_name: string | null;
+  last_name: string | null;
+  phone?: string | null;
+}
 
 interface AuthContextType {
-  user: User | null;
-  login: (email: string, password: string) => Promise<boolean>;
-  register: (name: string, email: string, password: string) => Promise<boolean>;
-  logout: () => void;
+  user: SupabaseUser | null;
+  profile: Profile | null;
+  session: Session | null;
+  login: (email: string, password: string) => Promise<{ error?: string }>;
+  register: (firstName: string, lastName: string, email: string, password: string) => Promise<{ error?: string }>;
+  logout: () => Promise<void>;
   orders: Order[];
-  addOrder: (order: Order) => void;
+  fetchOrders: () => Promise<void>;
+  loading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<SupabaseUser | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const login = async (email: string, password: string): Promise<boolean> => {
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    // Mock successful login
-    const mockUser: User = {
-      id: '1',
-      name: 'John Doe',
-      email: email,
-      phone: '+254712345678',
-      address: {
-        street: '123 Main Street',
-        city: 'Nairobi',
-        county: 'Nairobi',
-        postalCode: '00100'
+  useEffect(() => {
+    // Set up auth state listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        setSession(session);
+        setUser(session?.user ?? null);
+        
+        if (session?.user) {
+          // Fetch user profile
+          setTimeout(async () => {
+            const { data: profileData } = await supabase
+              .from('profiles')
+              .select('*')
+              .eq('id', session.user.id)
+              .single();
+            
+            setProfile(profileData);
+          }, 0);
+        } else {
+          setProfile(null);
+          setOrders([]);
+        }
+        setLoading(false);
       }
-    };
-    
-    setUser(mockUser);
-    return true;
-  };
+    );
 
-  const register = async (name: string, email: string, password: string): Promise<boolean> => {
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    const newUser: User = {
-      id: Date.now().toString(),
-      name,
+    // Get initial session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setUser(session?.user ?? null);
+      setLoading(false);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const login = async (email: string, password: string): Promise<{ error?: string }> => {
+    const { error } = await supabase.auth.signInWithPassword({
       email,
-      phone: '',
-    };
+      password,
+    });
     
-    setUser(newUser);
-    return true;
+    if (error) {
+      return { error: error.message };
+    }
+    
+    return {};
   };
 
-  const logout = () => {
-    setUser(null);
-    setOrders([]);
+  const register = async (firstName: string, lastName: string, email: string, password: string): Promise<{ error?: string }> => {
+    const redirectUrl = `${window.location.origin}/`;
+    
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: redirectUrl,
+        data: {
+          first_name: firstName,
+          last_name: lastName,
+        }
+      }
+    });
+    
+    if (error) {
+      return { error: error.message };
+    }
+    
+    return {};
   };
 
-  const addOrder = (order: Order) => {
-    setOrders(prev => [order, ...prev]);
+  const logout = async (): Promise<void> => {
+    await supabase.auth.signOut();
+  };
+
+  const fetchOrders = async (): Promise<void> => {
+    if (!user) return;
+    
+    const { data, error } = await supabase
+      .from('orders')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false });
+    
+    if (!error && data) {
+      setOrders(data as any); // Use database orders directly
+    }
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, orders, addOrder }}>
+    <AuthContext.Provider value={{ 
+      user, 
+      profile, 
+      session, 
+      login, 
+      register, 
+      logout, 
+      orders, 
+      fetchOrders,
+      loading 
+    }}>
       {children}
     </AuthContext.Provider>
   );
