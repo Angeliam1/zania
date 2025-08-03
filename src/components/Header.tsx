@@ -3,9 +3,11 @@ import React from 'react';
 import { Search, ShoppingCart, User, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Link } from 'react-router-dom';
 import MobileMenu from './MobileMenu';
 import SearchWithSuggestions from './SearchWithSuggestions';
 import CartDrawer from './ShoppingCart/CartDrawer';
+import LoginDialog from './Auth/LoginDialog';
 
 const Header = () => {
   return (
@@ -24,7 +26,7 @@ const Header = () => {
         {/* Main header */}
         <div className="flex items-center justify-between py-4">
           {/* Logo */}
-          <div className="flex items-center space-x-2">
+          <Link to="/" className="flex items-center space-x-2">
             <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
               <span className="text-white font-bold text-xl">DD</span>
             </div>
@@ -32,7 +34,7 @@ const Header = () => {
               <h1 className="text-2xl font-bold text-blue-600">Digital Den</h1>
               <p className="text-xs text-muted-foreground">Your Tech & Home Store</p>
             </div>
-          </div>
+          </Link>
 
           {/* Search bar */}
           <div className="hidden md:flex flex-1 max-w-2xl mx-8">
@@ -67,6 +69,11 @@ const Header = () => {
 
         {/* Navigation */}
         <nav className="hidden md:flex py-3 space-x-8 border-t">
+          <Link to="/products">
+            <Button variant="ghost" className="text-blue-600 hover:text-blue-700">
+              All Products
+            </Button>
+          </Link>
           <Button variant="ghost" className="text-blue-600 hover:text-blue-700">
             Electronics
           </Button>
@@ -74,14 +81,13 @@ const Header = () => {
             Appliances
           </Button>
           <Button variant="ghost" className="text-blue-600 hover:text-blue-700">
-            Beddings
+            Groceries
           </Button>
-          <Button variant="ghost" className="text-blue-600 hover:text-blue-700">
-            Deals
-          </Button>
-          <Button variant="ghost" className="text-blue-600 hover:text-blue-700">
-            Contact
-          </Button>
+          <Link to="/orders">
+            <Button variant="ghost" className="text-blue-600 hover:text-blue-700">
+              Track Orders
+            </Button>
+          </Link>
         </nav>
       </div>
     </header>

@@ -6,6 +6,7 @@ import { Separator } from '@/components/ui/separator';
 import { ShoppingCart, Plus, Minus, Trash2 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import CheckoutDialog from '@/components/Checkout/CheckoutDialog';
 
 const CartDrawer = () => {
   const { state, updateQuantity, removeItem } = useCart();
@@ -143,9 +144,7 @@ const CartDrawer = () => {
               </div>
 
               <div className="space-y-2">
-                <Button className="w-full" size="lg">
-                  Checkout
-                </Button>
+                <CheckoutDialog />
                 <Button variant="outline" className="w-full">
                   Continue Shopping
                 </Button>
