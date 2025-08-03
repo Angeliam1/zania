@@ -87,13 +87,19 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     itemCount: 0,
   });
 
+  // Load cart from localStorage on mount
   useEffect(() => {
-    dispatch({ type: 'LOAD_CART', payload: savedCart });
-  }, [savedCart]);
+    if (savedCart.length > 0) {
+      dispatch({ type: 'LOAD_CART', payload: savedCart });
+    }
+  }, []); // Only run on mount
 
+  // Save cart to localStorage when items change
   useEffect(() => {
-    setSavedCart(state.items);
-  }, [state.items, setSavedCart]);
+    if (state.items.length > 0 || savedCart.length > 0) {
+      setSavedCart(state.items);
+    }
+  }, [state.items]); // Only depend on state.items
 
   const addItem = (product: Product) => {
     dispatch({ type: 'ADD_ITEM', payload: product });
