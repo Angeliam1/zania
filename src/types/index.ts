@@ -17,6 +17,22 @@ export interface Product {
   isFeatured?: boolean;
 }
 
+export interface DatabaseProduct {
+  id: string;
+  name: string;
+  description?: string;
+  price: number;
+  cost: number;
+  stock_quantity: number;
+  min_stock_level: number;
+  category_id?: string;
+  barcode?: string;
+  sku: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface CartItem {
   product: Product;
   quantity: number;

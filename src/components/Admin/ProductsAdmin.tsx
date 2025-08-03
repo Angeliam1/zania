@@ -1,0 +1,391 @@
+import React, { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Badge } from '@/components/ui/badge';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Plus, Edit, Trash2, Upload, Eye } from 'lucide-react';
+import { useProducts } from '@/hooks/useProducts';
+import { useCategories } from '@/hooks/useCategories';
+import { toast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { DatabaseProduct } from '@/types';
+
+const ProductsAdmin = () => {
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<DatabaseProduct | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  
+  const { products, loading: productsLoading, refetch } = useProducts();
+  const { categories } = useCategories();
+
+  const [formData, setFormData] = useState({
+    name: '',
+    description: '',
+    price: '',
+    cost: '',
+    stock_quantity: '',
+    min_stock_level: '',
+    barcode: '',
+    category_id: '',
+  });
+
+  const resetForm = () => {
+    setFormData({
+      name: '',
+      description: '',
+      price: '',
+      cost: '',
+      stock_quantity: '',
+      min_stock_level: '',
+      barcode: '',
+      category_id: '',
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    try {
+      const productData = {
+        ...formData,
+        price: parseFloat(formData.price),
+        cost: parseFloat(formData.cost),
+        stock_quantity: parseInt(formData.stock_quantity),
+        min_stock_level: parseInt(formData.min_stock_level),
+      };
+
+      if (editingProduct) {
+        const { error } = await supabase
+          .from('products')
+          .update(productData)
+          .eq('id', editingProduct.id);
+
+        if (error) throw error;
+
+        toast({
+          title: "Success!",
+          description: "Product updated successfully",
+        });
+        setIsEditDialogOpen(false);
+      } else {
+        const { error } = await supabase
+          .from('products')
+          .insert([{
+            ...productData,
+            sku: `SKU-${Date.now()}`, // Generate SKU
+          }]);
+
+        if (error) throw error;
+
+        toast({
+          title: "Success!",
+          description: "Product added successfully",
+        });
+        setIsAddDialogOpen(false);
+      }
+
+      resetForm();
+      setEditingProduct(null);
+      refetch();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error.message || "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleEdit = (product) => {
+    setEditingProduct(product);
+    setFormData({
+      name: product.name,
+      description: product.description || '',
+      price: product.price.toString(),
+      cost: product.cost.toString(),
+      stock_quantity: product.stock_quantity.toString(),
+      min_stock_level: product.min_stock_level.toString(),
+      barcode: product.barcode || '',
+      category_id: product.category_id || '',
+    });
+    setIsEditDialogOpen(true);
+  };
+
+  const handleDelete = async (productId) => {
+    if (!confirm('Are you sure you want to delete this product?')) return;
+
+    try {
+      const { error } = await supabase
+        .from('products')
+        .delete()
+        .eq('id', productId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Success!",
+        description: "Product deleted successfully",
+      });
+      refetch();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete product",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const ProductForm = () => (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="name">Product Name</Label>
+          <Input
+            id="name"
+            value={formData.name}
+            onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+            placeholder="iPhone 15 Pro"
+            required
+          />
+        </div>
+        <div>
+          <Label>Category</Label>
+          <Select 
+            value={formData.category_id} 
+            onValueChange={(value) => setFormData(prev => ({ ...prev, category_id: value }))}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Select category" />
+            </SelectTrigger>
+            <SelectContent>
+              {categories?.map((category) => (
+                <SelectItem key={category.id} value={category.id}>
+                  {category.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div>
+        <Label htmlFor="description">Description</Label>
+        <Textarea
+          id="description"
+          value={formData.description}
+          onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+          placeholder="Product description..."
+          rows={3}
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="price">Price (KSh)</Label>
+          <Input
+            id="price"
+            type="number"
+            value={formData.price}
+            onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))}
+            placeholder="29999"
+            required
+          />
+        </div>
+        <div>
+          <Label htmlFor="cost">Cost (KSh)</Label>
+          <Input
+            id="cost"
+            type="number"
+            value={formData.cost}
+            onChange={(e) => setFormData(prev => ({ ...prev, cost: e.target.value }))}
+            placeholder="25000"
+            required
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="stock_quantity">Stock Quantity</Label>
+          <Input
+            id="stock_quantity"
+            type="number"
+            value={formData.stock_quantity}
+            onChange={(e) => setFormData(prev => ({ ...prev, stock_quantity: e.target.value }))}
+            placeholder="100"
+            required
+          />
+        </div>
+        <div>
+          <Label htmlFor="min_stock_level">Min Stock Level</Label>
+          <Input
+            id="min_stock_level"
+            type="number"
+            value={formData.min_stock_level}
+            onChange={(e) => setFormData(prev => ({ ...prev, min_stock_level: e.target.value }))}
+            placeholder="10"
+            required
+          />
+        </div>
+      </div>
+
+      <div>
+        <Label htmlFor="barcode">Barcode (Optional)</Label>
+        <Input
+          id="barcode"
+          value={formData.barcode}
+          onChange={(e) => setFormData(prev => ({ ...prev, barcode: e.target.value }))}
+          placeholder="123456789012"
+        />
+      </div>
+
+      <div className="flex justify-end gap-2">
+        <Button 
+          type="button" 
+          variant="outline" 
+          onClick={() => {
+            setIsAddDialogOpen(false);
+            setIsEditDialogOpen(false);
+            resetForm();
+            setEditingProduct(null);
+          }}
+        >
+          Cancel
+        </Button>
+        <Button type="submit" disabled={isLoading}>
+          {isLoading ? 'Saving...' : editingProduct ? 'Update Product' : 'Add Product'}
+        </Button>
+      </div>
+    </form>
+  );
+
+  if (productsLoading) {
+    return <div>Loading products...</div>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-2xl font-bold">Products</h2>
+          <p className="text-muted-foreground">Manage your store inventory</p>
+        </div>
+        
+        <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="flex items-center gap-2">
+              <Plus className="h-4 w-4" />
+              Add Product
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Add New Product</DialogTitle>
+            </DialogHeader>
+            <ProductForm />
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Edit Product</DialogTitle>
+            </DialogHeader>
+            <ProductForm />
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Product List ({products?.length || 0})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead>Price</TableHead>
+                  <TableHead>Stock</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {products?.map((product) => (
+                  <TableRow key={product.id}>
+                    <TableCell>
+                      <div>
+                        <p className="font-medium">{product.name}</p>
+                        <p className="text-sm text-muted-foreground truncate max-w-xs">
+                          {product.description}
+                        </p>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {categories?.find(c => c.id === product.category_id)?.name || 'Uncategorized'}
+                    </TableCell>
+                    <TableCell>KSh {product.price.toLocaleString()}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <span>{product.stock_quantity}</span>
+                        {product.stock_quantity <= product.min_stock_level && (
+                          <Badge variant="destructive">Low Stock</Badge>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={product.is_active ? "default" : "secondary"}>
+                        {product.is_active ? 'Active' : 'Inactive'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleEdit(product)}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDelete(product.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          
+          {!products?.length && (
+            <div className="text-center py-8">
+              <Package className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+              <h3 className="text-lg font-medium">No products yet</h3>
+              <p className="text-muted-foreground">Add your first product to get started</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default ProductsAdmin;
