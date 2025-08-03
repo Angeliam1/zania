@@ -3,6 +3,9 @@ import React from 'react';
 import { Search, ShoppingCart, User, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import MobileMenu from './MobileMenu';
+import SearchWithSuggestions from './SearchWithSuggestions';
+import CartDrawer from './ShoppingCart/CartDrawer';
 
 const Header = () => {
   return (

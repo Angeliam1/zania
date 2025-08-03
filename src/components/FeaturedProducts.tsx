@@ -3,7 +3,10 @@ import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Star, Heart, Eye } from 'lucide-react';
+import { Star, Heart, Eye, ShoppingCart } from 'lucide-react';
+import { useCart } from '@/context/CartContext';
+import { featuredProducts } from '@/data/products';
+import { toast } from '@/hooks/use-toast';
 
 const FeaturedProducts = () => {
   const products = [
