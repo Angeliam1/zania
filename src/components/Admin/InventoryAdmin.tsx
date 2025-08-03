@@ -4,12 +4,12 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Progress } from '@/components/ui/progress';
 import { AlertTriangle, TrendingDown, Package } from 'lucide-react';
-import { useProducts } from '@/hooks/useProducts';
+import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
 
 const InventoryAdmin = () => {
-  const { products, loading } = useProducts();
+  const { products, loading } = useDatabaseProducts();
 
-  if (isLoading) {
+  if (loading) {
     return <div>Loading inventory...</div>;
   }
 
@@ -18,14 +18,14 @@ const InventoryAdmin = () => {
   const totalValue = products?.reduce((sum, p) => sum + (p.price * p.stock_quantity), 0) || 0;
   const averageStock = products?.reduce((sum, p) => sum + p.stock_quantity, 0) / totalProducts || 0;
 
-  const getStockStatus = (current, minimum) => {
-    if (current === 0) return { label: 'Out of Stock', variant: 'destructive', color: 'red' };
-    if (current <= minimum) return { label: 'Low Stock', variant: 'destructive' as const, color: 'orange' };
-    if (current <= minimum * 2) return { label: 'Medium Stock', variant: 'secondary', color: 'yellow' };
-    return { label: 'Good Stock', variant: 'default', color: 'green' };
+  const getStockStatus = (current: number, minimum: number) => {
+    if (current === 0) return { label: 'Out of Stock', variant: 'destructive' as const };
+    if (current <= minimum) return { label: 'Low Stock', variant: 'destructive' as const };
+    if (current <= minimum * 2) return { label: 'Medium Stock', variant: 'secondary' as const };
+    return { label: 'Good Stock', variant: 'default' as const };
   };
 
-  const getStockPercentage = (current, minimum) => {
+  const getStockPercentage = (current: number, minimum: number) => {
     const target = minimum * 3; // Consider 3x minimum as "full stock"
     return Math.min((current / target) * 100, 100);
   };

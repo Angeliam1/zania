@@ -8,8 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Edit, Trash2, Upload, Eye } from 'lucide-react';
-import { useProducts } from '@/hooks/useProducts';
+import { Plus, Edit, Trash2, Upload, Eye, Package } from 'lucide-react';
+import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
 import { useCategories } from '@/hooks/useCategories';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
@@ -21,7 +21,7 @@ const ProductsAdmin = () => {
   const [editingProduct, setEditingProduct] = useState<DatabaseProduct | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   
-  const { products, loading: productsLoading, refetch } = useProducts();
+  const { products, loading: productsLoading, refetch } = useDatabaseProducts();
   const { categories } = useCategories();
 
   const [formData, setFormData] = useState({
