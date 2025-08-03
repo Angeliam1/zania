@@ -5,15 +5,16 @@ import { Badge } from '@/components/ui/badge';
 import { Star, ShoppingCart, Heart, Eye, Package, CheckCircle } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { toast } from '@/hooks/use-toast';
-import { allProducts } from '@/data/products';
+import { useProducts } from '@/hooks/useProducts';
 import ProductFilters from './ProductFilters';
 
 const ProductGrid = () => {
   const { addItem } = useCart();
+  const { products: allProducts, loading, error } = useProducts();
   const [sortBy, setSortBy] = React.useState('featured');
   const [viewMode, setViewMode] = React.useState('grid');
 
-  const handleAddToCart = (product: typeof allProducts[0]) => {
+  const handleAddToCart = (product: any) => {
     addItem(product);
     toast({
       title: "Added to cart",
@@ -35,7 +36,32 @@ const ProductGrid = () => {
       default:
         return products;
     }
-  }, [sortBy]);
+  }, [sortBy, allProducts]);
+
+  if (loading) {
+    return (
+      <div className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+            <p className="mt-4">Loading products...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="text-center">
+            <p className="text-red-600">Error loading products: {error}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="py-16">
