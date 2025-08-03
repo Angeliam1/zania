@@ -7,19 +7,20 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Filter, X, Star } from 'lucide-react';
+import { useCategories } from '@/hooks/useCategories';
 
 interface FilterProps {
   onFiltersChange: (filters: any) => void;
 }
 
 const ProductFilters: React.FC<FilterProps> = ({ onFiltersChange }) => {
+  const { categories: dbCategories } = useCategories();
   const [priceRange, setPriceRange] = useState([0, 200000]);
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [rating, setRating] = useState(0);
 
   const brands = ['Apple', 'Samsung', 'LG', 'Sony', 'Dell', 'HP', 'Dyson', 'Ninja'];
-  const categories = ['Smartphones', 'Laptops', 'Electronics', 'Appliances', 'Groceries', 'Fashion', 'Home & Garden'];
 
   const handleBrandChange = (brand: string, checked: boolean) => {
     setSelectedBrands(prev => 
@@ -73,15 +74,15 @@ const ProductFilters: React.FC<FilterProps> = ({ onFiltersChange }) => {
         <div>
           <h4 className="font-medium mb-3">Categories</h4>
           <div className="space-y-2">
-            {categories.map((category) => (
-              <div key={category} className="flex items-center space-x-2">
+            {dbCategories.map((category) => (
+              <div key={category.id} className="flex items-center space-x-2">
                 <Checkbox
-                  id={category}
-                  checked={selectedCategories.includes(category)}
-                  onCheckedChange={(checked) => handleCategoryChange(category, checked as boolean)}
+                  id={category.id}
+                  checked={selectedCategories.includes(category.name)}
+                  onCheckedChange={(checked) => handleCategoryChange(category.name, checked as boolean)}
                 />
-                <label htmlFor={category} className="text-sm cursor-pointer">
-                  {category}
+                <label htmlFor={category.id} className="text-sm cursor-pointer">
+                  {category.name}
                 </label>
               </div>
             ))}
