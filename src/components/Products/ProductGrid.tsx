@@ -6,7 +6,7 @@ import { Star, ShoppingCart, Heart, Eye, Package, CheckCircle } from 'lucide-rea
 import { useCart } from '@/context/CartContext';
 import { toast } from '@/hooks/use-toast';
 import { useProducts } from '@/hooks/useProducts';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import ProductFilters from './ProductFilters';
 import ProductFiltersDrawer from './ProductFiltersDrawer';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -219,9 +219,11 @@ const ProductGrid = () => {
                         <Button size="icon" variant="secondary" className="h-8 w-8">
                           <Heart className="h-4 w-4" />
                         </Button>
-                        <Button size="icon" variant="secondary" className="h-8 w-8">
-                          <Eye className="h-4 w-4" />
-                        </Button>
+                        <Link to={`/product/${product.id}`}>
+                          <Button size="icon" variant="secondary" className="h-8 w-8">
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                        </Link>
                       </div>
 
                       {/* Stock Status */}
@@ -244,9 +246,11 @@ const ProductGrid = () => {
                       {/* Product Info */}
                       <div>
                         <p className="text-sm text-muted-foreground">{product.brand}</p>
-                        <h3 className="font-semibold line-clamp-2 hover:text-primary cursor-pointer">
-                          {product.name}
-                        </h3>
+                        <Link to={`/product/${product.id}`}>
+                          <h3 className="font-semibold line-clamp-2 hover:text-primary cursor-pointer">
+                            {product.name}
+                          </h3>
+                        </Link>
                       </div>
 
                       {/* Rating */}

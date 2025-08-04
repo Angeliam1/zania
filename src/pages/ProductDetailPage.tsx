@@ -1,0 +1,323 @@
+import React, { useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ArrowLeft } from 'lucide-react';
+import { useCart } from '@/context/CartContext';
+import { useProducts } from '@/hooks/useProducts';
+import { toast } from '@/hooks/use-toast';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+
+const ProductDetailPage = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { addItem } = useCart();
+  const { products } = useProducts();
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [quantity, setQuantity] = useState(1);
+
+  const product = products.find(p => p.id === id);
+
+  if (!product) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Header />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold mb-4">Product Not Found</h1>
+            <Button onClick={() => navigate('/products')}>
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Products
+            </Button>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  const handleAddToCart = () => {
+    for (let i = 0; i < quantity; i++) {
+      addItem(product);
+    }
+    toast({
+      title: "Added to cart",
+      description: `${quantity}x ${product.name} added to your cart.`,
+    });
+  };
+
+  const handleAddToWishlist = () => {
+    // Implementation for wishlist (we'll add this later)
+    toast({
+      title: "Added to wishlist",
+      description: `${product.name} added to your wishlist.`,
+    });
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Header />
+      
+      <div className="flex-1 py-8">
+        <div className="container mx-auto px-4">
+          {/* Breadcrumb */}
+          <div className="flex items-center space-x-2 text-sm text-muted-foreground mb-6">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={() => navigate('/products')}
+              className="p-0 h-auto"
+            >
+              <ArrowLeft className="w-4 h-4 mr-1" />
+              Back to Products
+            </Button>
+            <span>/</span>
+            <span>{product.category}</span>
+            <span>/</span>
+            <span className="text-foreground">{product.name}</span>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-12">
+            {/* Product Images */}
+            <div className="space-y-4">
+              <div className="aspect-square rounded-lg overflow-hidden bg-gray-100">
+                <img
+                  src={product.images?.[selectedImageIndex] || product.image}
+                  alt={product.name}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              
+              {product.images && product.images.length > 1 && (
+                <div className="grid grid-cols-5 gap-2">
+                  {product.images.slice(0, 5).map((image, index) => (
+                    <button
+                      key={index}
+                      onClick={() => setSelectedImageIndex(index)}
+                      className={`aspect-square rounded-md overflow-hidden border-2 ${
+                        selectedImageIndex === index ? 'border-primary' : 'border-transparent'
+                      }`}
+                    >
+                      <img
+                        src={image}
+                        alt={`${product.name} ${index + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Product Details */}
+            <div className="space-y-6">
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <Badge variant="secondary">{product.brand}</Badge>
+                  {product.isNew && <Badge variant="default">New</Badge>}
+                  {product.originalPrice && (
+                    <Badge variant="destructive">Sale</Badge>
+                  )}
+                </div>
+                
+                <h1 className="text-3xl font-bold mb-4">{product.name}</h1>
+                
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="flex items-center">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`w-5 h-5 ${
+                          i < Math.floor(product.rating)
+                            ? 'fill-yellow-400 text-yellow-400'
+                            : 'text-gray-300'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-sm text-muted-foreground">
+                    {product.rating} ({product.reviews} reviews)
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-3 mb-6">
+                  <span className="text-3xl font-bold">
+                    KSh {product.price.toLocaleString()}
+                  </span>
+                  {product.originalPrice && (
+                    <span className="text-xl text-muted-foreground line-through">
+                      KSh {product.originalPrice.toLocaleString()}
+                    </span>
+                  )}
+                </div>
+
+                <p className="text-muted-foreground mb-6">
+                  {product.description}
+                </p>
+              </div>
+
+              {/* Stock Status */}
+              <div className="flex items-center gap-2">
+                {product.inStock ? (
+                  <>
+                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                    <span className="text-green-600 font-medium">In Stock</span>
+                    {product.stockLevel && product.stockLevel < 10 && (
+                      <span className="text-orange-600 text-sm">
+                        Only {product.stockLevel} left!
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+                    <span className="text-red-600 font-medium">Out of Stock</span>
+                  </>
+                )}
+              </div>
+
+              {/* Quantity and Add to Cart */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-4">
+                  <span className="font-medium">Quantity:</span>
+                  <div className="flex items-center border rounded-md">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                      disabled={quantity <= 1}
+                    >
+                      -
+                    </Button>
+                    <span className="px-4 py-2 font-medium">{quantity}</span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setQuantity(quantity + 1)}
+                      disabled={!product.inStock}
+                    >
+                      +
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="flex gap-3">
+                  <Button
+                    onClick={handleAddToCart}
+                    disabled={!product.inStock}
+                    className="flex-1"
+                  >
+                    <ShoppingCart className="w-4 h-4 mr-2" />
+                    Add to Cart
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={handleAddToWishlist}
+                  >
+                    <Heart className="w-4 h-4" />
+                  </Button>
+                  <Button variant="outline">
+                    <Share2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* Features */}
+              <Card>
+                <CardContent className="p-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <div className="flex items-center gap-2">
+                      <Truck className="w-4 h-4 text-primary" />
+                      <span>Free delivery in Nairobi</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Shield className="w-4 h-4 text-primary" />
+                      <span>1 year warranty</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <RotateCcw className="w-4 h-4 text-primary" />
+                      <span>30-day returns</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+
+          {/* Product Details Tabs */}
+          <div className="mt-12">
+            <Tabs defaultValue="features" className="w-full">
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="features">Features</TabsTrigger>
+                <TabsTrigger value="specs">Specifications</TabsTrigger>
+                <TabsTrigger value="reviews">Reviews</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="features" className="mt-6">
+                <Card>
+                  <CardContent className="p-6">
+                    <h3 className="text-lg font-semibold mb-4">Key Features</h3>
+                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {product.features.map((feature, index) => (
+                        <li key={index} className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-primary rounded-full"></div>
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              
+              <TabsContent value="specs" className="mt-6">
+                <Card>
+                  <CardContent className="p-6">
+                    <h3 className="text-lg font-semibold mb-4">Specifications</h3>
+                    <div className="space-y-2">
+                      <div className="flex justify-between py-2 border-b">
+                        <span className="font-medium">Brand</span>
+                        <span>{product.brand}</span>
+                      </div>
+                      <div className="flex justify-between py-2 border-b">
+                        <span className="font-medium">Category</span>
+                        <span>{product.category}</span>
+                      </div>
+                      <div className="flex justify-between py-2 border-b">
+                        <span className="font-medium">Warranty</span>
+                        <span>1 Year Manufacturer Warranty</span>
+                      </div>
+                      <div className="flex justify-between py-2">
+                        <span className="font-medium">Origin</span>
+                        <span>Imported</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              
+              <TabsContent value="reviews" className="mt-6">
+                <Card>
+                  <CardContent className="p-6">
+                    <h3 className="text-lg font-semibold mb-4">Customer Reviews</h3>
+                    <div className="text-center py-8 text-muted-foreground">
+                      <p>Reviews feature coming soon!</p>
+                      <p className="text-sm mt-2">Be the first to review this product.</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
+          </div>
+        </div>
+      </div>
+      
+      <Footer />
+    </div>
+  );
+};
+
+export default ProductDetailPage;
