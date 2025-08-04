@@ -1,5 +1,5 @@
-import React from 'react';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import React, { useState } from 'react';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -45,7 +45,9 @@ const CartDrawer = () => {
             <ShoppingCart className="h-16 w-16 text-muted-foreground mb-4" />
             <h3 className="text-lg font-semibold mb-2">Your cart is empty</h3>
             <p className="text-muted-foreground mb-6">Add some products to get started</p>
-            <Button>Continue Shopping</Button>
+            <SheetClose asChild>
+              <Button>Continue Shopping</Button>
+            </SheetClose>
           </div>
         ) : (
           <div className="flex flex-col h-full">
@@ -145,9 +147,11 @@ const CartDrawer = () => {
 
               <div className="space-y-2">
                 <CheckoutDialog />
-                <Button variant="outline" className="w-full">
-                  Continue Shopping
-                </Button>
+                <SheetClose asChild>
+                  <Button variant="outline" className="w-full">
+                    Continue Shopping
+                  </Button>
+                </SheetClose>
               </div>
 
               {/* Payment Methods */}

@@ -3,20 +3,21 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/co
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Menu, Home, Smartphone, Laptop, Tv, ShoppingCart, User, Phone, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const MobileMenu = () => {
   const menuItems = [
-    { icon: Home, label: 'Home', href: '#' },
-    { icon: Smartphone, label: 'Smartphones', href: '#smartphones' },
-    { icon: Laptop, label: 'Laptops', href: '#laptops' },
-    { icon: Tv, label: 'Electronics', href: '#electronics' },
-    { icon: ShoppingCart, label: 'Appliances', href: '#appliances' },
+    { icon: Home, label: 'Home', href: '/' },
+    { icon: Smartphone, label: 'Smartphones', href: '/products?category=Electronics&subcategory=Smartphones' },
+    { icon: Laptop, label: 'Laptops', href: '/products?category=Electronics&subcategory=Laptops' },
+    { icon: Tv, label: 'Electronics', href: '/products?category=Electronics' },
+    { icon: ShoppingCart, label: 'Appliances', href: '/products?category=Appliances' },
   ];
 
   const accountItems = [
-    { icon: User, label: 'My Account', href: '#account' },
-    { icon: ShoppingCart, label: 'My Orders', href: '#orders' },
-    { icon: Phone, label: 'Support', href: '#support' },
+    { icon: User, label: 'My Account', href: '/auth' },
+    { icon: ShoppingCart, label: 'My Orders', href: '/orders' },
+    { icon: Phone, label: 'Support', href: '/contact' },
   ];
 
   return (
@@ -44,14 +45,14 @@ const MobileMenu = () => {
               {menuItems.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <a
+                  <Link
                     key={item.label}
-                    href={item.href}
+                    to={item.href}
                     className="flex items-center gap-3 px-3 py-2 text-sm rounded-md hover:bg-accent hover:text-accent-foreground transition-colors"
                   >
                     <Icon className="h-4 w-4" />
                     {item.label}
-                  </a>
+                  </Link>
                 );
               })}
             </nav>
@@ -68,14 +69,14 @@ const MobileMenu = () => {
               {accountItems.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <a
+                  <Link
                     key={item.label}
-                    href={item.href}
+                    to={item.href}
                     className="flex items-center gap-3 px-3 py-2 text-sm rounded-md hover:bg-accent hover:text-accent-foreground transition-colors"
                   >
                     <Icon className="h-4 w-4" />
                     {item.label}
-                  </a>
+                  </Link>
                 );
               })}
             </nav>
@@ -91,23 +92,27 @@ const MobileMenu = () => {
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Phone className="h-4 w-4" />
-                <span>+254 712 345 678</span>
+                <span>+254725333337</span>
               </div>
               <div className="flex items-center gap-2 text-muted-foreground">
                 <MapPin className="h-4 w-4" />
-                <span>Nairobi, Kenya</span>
+                <span>Githunguri town, Kiambu County</span>
               </div>
             </div>
           </div>
 
           {/* Action Buttons */}
           <div className="pt-6 space-y-3">
-            <Button className="w-full" size="lg">
-              Sign In
-            </Button>
-            <Button variant="outline" className="w-full" size="lg">
-              Create Account
-            </Button>
+            <Link to="/auth">
+              <Button className="w-full" size="lg">
+                Sign In
+              </Button>
+            </Link>
+            <Link to="/auth">
+              <Button variant="outline" className="w-full" size="lg">
+                Create Account
+              </Button>
+            </Link>
           </div>
         </div>
       </SheetContent>

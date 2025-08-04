@@ -15,6 +15,7 @@ const ProductGrid = () => {
   const [searchParams] = useSearchParams();
   const [sortBy, setSortBy] = React.useState('featured');
   const [viewMode, setViewMode] = React.useState('grid');
+  const [displayLimit, setDisplayLimit] = React.useState(12);
   const [filters, setFilters] = React.useState({
     priceRange: [0, 200000],
     selectedBrands: [],
@@ -24,8 +25,20 @@ const ProductGrid = () => {
     onSale: false
   });
   
-  // Get search query from URL parameters
+  // Get search query and category from URL parameters
   const searchQuery = searchParams.get('search') || '';
+  const categoryParam = searchParams.get('category') || '';
+  const subcategoryParam = searchParams.get('subcategory') || '';
+
+  // Update filters when URL parameters change
+  React.useEffect(() => {
+    if (categoryParam) {
+      setFilters(prev => ({
+        ...prev,
+        selectedCategories: [categoryParam]
+      }));
+    }
+  }, [categoryParam]);
 
   const handleAddToCart = (product: any) => {
     addItem(product);
@@ -48,7 +61,23 @@ const ProductGrid = () => {
       );
     }
     
-    // Apply filters
+    // Apply category filter from URL or filters
+    const activeCategories = categoryParam ? [categoryParam] : filters.selectedCategories;
+    if (activeCategories.length > 0) {
+      products = products.filter(product => 
+        activeCategories.includes(product.category)
+      );
+    }
+    
+    // Apply subcategory filter from URL
+    if (subcategoryParam) {
+      products = products.filter(product => 
+        product.name.toLowerCase().includes(subcategoryParam.toLowerCase()) ||
+        product.brand.toLowerCase().includes(subcategoryParam.toLowerCase())
+      );
+    }
+    
+    // Apply other filters
     if (filters.priceRange) {
       products = products.filter(product => 
         product.price >= filters.priceRange[0] && product.price <= filters.priceRange[1]
@@ -58,12 +87,6 @@ const ProductGrid = () => {
     if (filters.selectedBrands.length > 0) {
       products = products.filter(product => 
         filters.selectedBrands.includes(product.brand)
-      );
-    }
-    
-    if (filters.selectedCategories.length > 0) {
-      products = products.filter(product => 
-        filters.selectedCategories.includes(product.category)
       );
     }
     
@@ -92,7 +115,7 @@ const ProductGrid = () => {
       default:
         return products;
     }
-  }, [sortBy, allProducts, filters, searchQuery]);
+  }, [sortBy, allProducts, filters, searchQuery, categoryParam, subcategoryParam]);
 
   if (loading) {
     return (
@@ -133,9 +156,13 @@ const ProductGrid = () => {
             {/* Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
               <div>
-                <h2 className="text-3xl font-bold mb-2">All Products</h2>
+                <h2 className="text-3xl font-bold mb-2">
+                  {categoryParam ? `${categoryParam} Products` : 'All Products'}
+                </h2>
                 <p className="text-muted-foreground">
                   Showing {filteredAndSortedProducts.length} products
+                  {searchQuery && ` for "${searchQuery}"`}
+                  {categoryParam && ` in ${categoryParam}`}
                 </p>
               </div>
               
@@ -156,7 +183,7 @@ const ProductGrid = () => {
 
             {/* Products Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {filteredAndSortedProducts.map((product) => (
+              {filteredAndSortedProducts.slice(0, displayLimit).map((product) => (
                 <Card key={product.id} className="group hover:shadow-lg transition-all duration-300 card-hover">
                   <CardContent className="p-0">
                     <div className="relative">
@@ -260,11 +287,17 @@ const ProductGrid = () => {
             </div>
 
             {/* Load More */}
-            <div className="text-center mt-12">
-              <Button variant="outline" size="lg">
-                Load More Products
-              </Button>
-            </div>
+            {displayLimit < filteredAndSortedProducts.length && (
+              <div className="text-center mt-12">
+                <Button 
+                  variant="outline" 
+                  size="lg"
+                  onClick={() => setDisplayLimit(prev => prev + 12)}
+                >
+                  Load More Products ({filteredAndSortedProducts.length - displayLimit} remaining)
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -56,15 +56,21 @@ const Header = () => {
               All Products
             </Button>
           </Link>
-          <Button variant="ghost" className="text-blue-600 hover:text-blue-700">
-            Electronics
-          </Button>
-          <Button variant="ghost" className="text-blue-600 hover:text-blue-700">
-            Appliances
-          </Button>
-          <Button variant="ghost" className="text-blue-600 hover:text-blue-700">
-            Groceries
-          </Button>
+          <Link to="/products?category=Electronics">
+            <Button variant="ghost" className="text-blue-600 hover:text-blue-700">
+              Electronics
+            </Button>
+          </Link>
+          <Link to="/products?category=Appliances">
+            <Button variant="ghost" className="text-blue-600 hover:text-blue-700">
+              Appliances
+            </Button>
+          </Link>
+          <Link to="/products?category=Beddings">
+            <Button variant="ghost" className="text-blue-600 hover:text-blue-700">
+              Beddings
+            </Button>
+          </Link>
           <Link to="/orders">
             <Button variant="ghost" className="text-blue-600 hover:text-blue-700">
               Track Orders

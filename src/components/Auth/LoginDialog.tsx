@@ -100,14 +100,6 @@ const LoginDialog = () => {
   }
 
   return (
-    <Link to="/auth">
-      <Button variant="ghost" size="icon">
-        <User className="h-5 w-5" />
-      </Button>
-    </Link>
-  );
-
-  return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon">
