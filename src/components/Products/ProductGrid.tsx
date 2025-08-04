@@ -8,6 +8,8 @@ import { toast } from '@/hooks/use-toast';
 import { useProducts } from '@/hooks/useProducts';
 import { useSearchParams } from 'react-router-dom';
 import ProductFilters from './ProductFilters';
+import ProductFiltersDrawer from './ProductFiltersDrawer';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const ProductGrid = () => {
   const { addItem } = useCart();
@@ -146,16 +148,16 @@ const ProductGrid = () => {
     <div className="py-16">
       <div className="container mx-auto px-4">
         <div className="flex flex-col lg:flex-row gap-8">
-          {/* Filters Sidebar */}
-          <div className="lg:w-1/4">
+          {/* Desktop Filters Sidebar */}
+          <div className="hidden lg:block lg:w-1/4">
             <ProductFilters onFiltersChange={setFilters} />
           </div>
 
           {/* Products Section */}
-          <div className="lg:w-3/4">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
-              <div>
+          <div className="lg:w-3/4 w-full">
+            {/* Header with Mobile Filters */}
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+              <div className="flex-1">
                 <h2 className="text-3xl font-bold mb-2">
                   {categoryParam ? `${categoryParam} Products` : 'All Products'}
                 </h2>
@@ -166,18 +168,25 @@ const ProductGrid = () => {
                 </p>
               </div>
               
-              <div className="flex items-center gap-4 mt-4 sm:mt-0">
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="px-3 py-2 border rounded-md"
-                >
-                  <option value="featured">Featured</option>
-                  <option value="price-low">Price: Low to High</option>
-                  <option value="price-high">Price: High to Low</option>
-                  <option value="rating">Highest Rated</option>
-                  <option value="newest">Newest First</option>
-                </select>
+              <div className="flex items-center gap-3 w-full sm:w-auto">
+                {/* Mobile Filter Button */}
+                <div className="lg:hidden">
+                  <ProductFiltersDrawer onFiltersChange={setFilters} filters={filters} />
+                </div>
+                
+                {/* Sort Dropdown */}
+                <Select value={sortBy} onValueChange={setSortBy}>
+                  <SelectTrigger className="w-full sm:w-[200px]">
+                    <SelectValue placeholder="Sort by..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="featured">Featured</SelectItem>
+                    <SelectItem value="price-low">Price: Low to High</SelectItem>
+                    <SelectItem value="price-high">Price: High to Low</SelectItem>
+                    <SelectItem value="rating">Highest Rated</SelectItem>
+                    <SelectItem value="newest">Newest First</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 

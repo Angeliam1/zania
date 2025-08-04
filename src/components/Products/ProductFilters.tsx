@@ -22,7 +22,7 @@ const ProductFilters: React.FC<FilterProps> = ({ onFiltersChange }) => {
   const [inStock, setInStock] = useState(false);
   const [onSale, setOnSale] = useState(false);
 
-  const brands = ['Apple', 'Samsung', 'LG', 'Sony', 'Dell', 'HP', 'Dyson', 'Ninja'];
+  const brands = ['Apple', 'Samsung', 'LG', 'Sony', 'Dell', 'HP', 'Dyson', 'Ninja', 'Infinix', 'Tecno', 'Redmi', 'Oppo', 'Vivo', 'OnePlus'];
 
   const notifyFiltersChange = React.useCallback(() => {
     onFiltersChange({
@@ -77,7 +77,12 @@ const ProductFilters: React.FC<FilterProps> = ({ onFiltersChange }) => {
           <Filter className="h-5 w-5" />
           Filters
         </CardTitle>
-        <Button variant="ghost" size="sm" onClick={clearFilters}>
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          onClick={clearFilters}
+          className="hover:bg-destructive/10 hover:text-destructive transition-colors"
+        >
           <X className="h-4 w-4 mr-1" />
           Clear
         </Button>
