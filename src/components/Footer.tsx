@@ -2,6 +2,7 @@
 import React from 'react';
 import { Phone, MapPin, Mail, Facebook, Instagram, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 
 const Footer = () => {
   return (
@@ -30,11 +31,11 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold text-lg mb-4">Quick Links</h4>
             <ul className="space-y-2">
-              <li><a href="#" className="text-gray-300 hover:text-blue-400 transition-colors">Electronics</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-blue-400 transition-colors">Appliances</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-blue-400 transition-colors">Beddings</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-blue-400 transition-colors">Deals & Offers</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-blue-400 transition-colors">Track Order</a></li>
+              <li><Link to="/products?category=Electronics" className="text-gray-300 hover:text-blue-400 transition-colors">Electronics</Link></li>
+              <li><Link to="/products?category=Appliances" className="text-gray-300 hover:text-blue-400 transition-colors">Appliances</Link></li>
+              <li><Link to="/products?category=Beddings" className="text-gray-300 hover:text-blue-400 transition-colors">Beddings</Link></li>
+              <li><Link to="/products" className="text-gray-300 hover:text-blue-400 transition-colors">Deals & Offers</Link></li>
+              <li><Link to="/orders" className="text-gray-300 hover:text-blue-400 transition-colors">Track Order</Link></li>
             </ul>
           </div>
 
@@ -42,11 +43,11 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold text-lg mb-4">Customer Service</h4>
             <ul className="space-y-2">
-              <li><a href="#" className="text-gray-300 hover:text-blue-400 transition-colors">Contact Us</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-blue-400 transition-colors">Shipping Info</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-blue-400 transition-colors">Returns & Refunds</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-blue-400 transition-colors">Warranty</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-blue-400 transition-colors">FAQs</a></li>
+              <li><Link to="/contact" className="text-gray-300 hover:text-blue-400 transition-colors">Contact Us</Link></li>
+              <li><Link to="/shipping" className="text-gray-300 hover:text-blue-400 transition-colors">Shipping Info</Link></li>
+              <li><Link to="/returns" className="text-gray-300 hover:text-blue-400 transition-colors">Returns & Refunds</Link></li>
+              <li><Link to="/warranty" className="text-gray-300 hover:text-blue-400 transition-colors">Warranty</Link></li>
+              <li><Link to="/faq" className="text-gray-300 hover:text-blue-400 transition-colors">FAQs</Link></li>
             </ul>
           </div>
 
