@@ -10,6 +10,7 @@ import { CreditCard, Smartphone, Building, Truck, Loader2, CheckCircle } from 'l
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useOrders } from '@/hooks/useOrders';
+import { useAuditLog } from '@/hooks/useAuditLog';
 import { kenyaCounties } from '@/data/counties';
 import { toast } from '@/hooks/use-toast';
 
@@ -20,6 +21,7 @@ const CheckoutDialog = () => {
   const { state: cartState, clearCart } = useCart();
   const { user, profile } = useAuth();
   const { createOrder } = useOrders();
+  const { logSecurityEvent } = useAuditLog();
   
   const [shippingInfo, setShippingInfo] = useState({
     name: profile?.first_name || '',
@@ -48,6 +50,39 @@ const CheckoutDialog = () => {
       return;
     }
 
+    // Validate shipping information
+    if (!shippingInfo.name || !shippingInfo.phone || !shippingInfo.email || 
+        !shippingInfo.county || !shippingInfo.city || !shippingInfo.address) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all shipping information.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate phone number format (basic Kenya format)
+    const phoneRegex = /^(\+254|0)[17]\d{8}$/;
+    if (!phoneRegex.test(shippingInfo.phone)) {
+      toast({
+        title: "Invalid Phone Number",
+        description: "Please enter a valid Kenyan phone number.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(shippingInfo.email)) {
+      toast({
+        title: "Invalid Email",
+        description: "Please enter a valid email address.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsProcessing(true);
 
     try {
@@ -56,11 +91,23 @@ const CheckoutDialog = () => {
         delivery_fee: finalDeliveryFee,
         total_amount: totalAmount,
         payment_method: paymentMethod,
-        shipping_info: shippingInfo,
+        shipping_info: {
+          ...shippingInfo,
+          // Store original phone for functionality, masking is for display
+          phone: shippingInfo.phone
+        },
         items: cartState.items,
       };
 
       const newOrder = await createOrder(orderData);
+      
+      // Log security event
+      await logSecurityEvent('order_created', 'order', newOrder.id, {
+        order_number: newOrder.order_number,
+        total_amount: totalAmount,
+        item_count: cartState.items.length
+      });
+
       clearCart();
       
       toast({
@@ -79,6 +126,12 @@ const CheckoutDialog = () => {
         title: "Order failed",
         description: "Something went wrong. Please try again.",
         variant: "destructive",
+      });
+
+      // Log failed order attempt
+      await logSecurityEvent('order_creation_failed', 'order', undefined, {
+        error: error instanceof Error ? error.message : 'Unknown error',
+        total_amount: totalAmount
       });
     } finally {
       setIsProcessing(false);
