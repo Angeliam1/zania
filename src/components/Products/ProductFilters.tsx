@@ -58,6 +58,16 @@ const ProductFilters: React.FC<FilterProps> = ({ onFiltersChange }) => {
     setRating(0);
     setInStock(false);
     setOnSale(false);
+    
+    // Immediately notify parent component of filter reset
+    onFiltersChange({
+      priceRange: [0, 200000],
+      selectedBrands: [],
+      selectedCategories: [],
+      rating: 0,
+      inStock: false,
+      onSale: false
+    });
   };
 
   return (
