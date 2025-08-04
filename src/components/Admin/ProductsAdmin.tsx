@@ -14,6 +14,7 @@ import { useCategories } from '@/hooks/useCategories';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { DatabaseProduct } from '@/types';
+import ImageUpload from './ImageUpload';
 
 const ProductsAdmin = () => {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -33,6 +34,7 @@ const ProductsAdmin = () => {
     min_stock_level: '',
     barcode: '',
     category_id: '',
+    image_url: '',
   });
 
   const resetForm = () => {
@@ -45,6 +47,7 @@ const ProductsAdmin = () => {
       min_stock_level: '',
       barcode: '',
       category_id: '',
+      image_url: '',
     });
   };
 
@@ -116,6 +119,7 @@ const ProductsAdmin = () => {
       min_stock_level: product.min_stock_level.toString(),
       barcode: product.barcode || '',
       category_id: product.category_id || '',
+      image_url: product.image_url || '',
     });
     setIsEditDialogOpen(true);
   };
@@ -248,6 +252,12 @@ const ProductsAdmin = () => {
           placeholder="123456789012"
         />
       </div>
+
+      <ImageUpload
+        currentImage={formData.image_url}
+        onImageUploaded={(url) => setFormData(prev => ({ ...prev, image_url: url }))}
+        onImageRemoved={() => setFormData(prev => ({ ...prev, image_url: '' }))}
+      />
 
       <div className="flex justify-end gap-2">
         <Button 
