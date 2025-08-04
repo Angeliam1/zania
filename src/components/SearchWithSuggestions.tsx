@@ -3,10 +3,12 @@ import { Search, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { useNavigate } from 'react-router-dom';
 import { useDebounce } from '@/hooks/useDebounce';
 import { allProducts } from '@/data/products';
 
 const SearchWithSuggestions = () => {
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const debouncedQuery = useDebounce(searchQuery, 300);
@@ -30,8 +32,8 @@ const SearchWithSuggestions = () => {
   const handleSearch = (query: string) => {
     setSearchQuery(query);
     setIsOpen(false);
-    // Implement search logic here
-    console.log('Searching for:', query);
+    // Navigate to products page with search query
+    navigate(`/products?search=${encodeURIComponent(query)}`);
   };
 
   const clearSearch = () => {

@@ -38,15 +38,7 @@ const Header = () => {
 
           {/* Search bar */}
           <div className="hidden md:flex flex-1 max-w-2xl mx-8">
-            <div className="relative w-full">
-              <Input
-                placeholder="Search for electronics, appliances, beddings..."
-                className="pr-12 h-12"
-              />
-              <Button size="sm" className="absolute right-1 top-1 h-10">
-                <Search className="w-4 h-4" />
-              </Button>
-            </div>
+            <SearchWithSuggestions />
           </div>
 
           {/* Actions */}

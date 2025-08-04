@@ -6,13 +6,26 @@ import { Star, ShoppingCart, Heart, Eye, Package, CheckCircle } from 'lucide-rea
 import { useCart } from '@/context/CartContext';
 import { toast } from '@/hooks/use-toast';
 import { useProducts } from '@/hooks/useProducts';
+import { useSearchParams } from 'react-router-dom';
 import ProductFilters from './ProductFilters';
 
 const ProductGrid = () => {
   const { addItem } = useCart();
   const { products: allProducts, loading, error } = useProducts();
+  const [searchParams] = useSearchParams();
   const [sortBy, setSortBy] = React.useState('featured');
   const [viewMode, setViewMode] = React.useState('grid');
+  const [filters, setFilters] = React.useState({
+    priceRange: [0, 200000],
+    selectedBrands: [],
+    selectedCategories: [],
+    rating: 0,
+    inStock: false,
+    onSale: false
+  });
+  
+  // Get search query from URL parameters
+  const searchQuery = searchParams.get('search') || '';
 
   const handleAddToCart = (product: any) => {
     addItem(product);
@@ -22,8 +35,51 @@ const ProductGrid = () => {
     });
   };
 
-  const sortedProducts = React.useMemo(() => {
-    const products = [...allProducts];
+  const filteredAndSortedProducts = React.useMemo(() => {
+    let products = [...allProducts];
+    
+    // Apply search filter
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      products = products.filter(product => 
+        product.name.toLowerCase().includes(query) ||
+        product.brand.toLowerCase().includes(query) ||
+        product.category.toLowerCase().includes(query)
+      );
+    }
+    
+    // Apply filters
+    if (filters.priceRange) {
+      products = products.filter(product => 
+        product.price >= filters.priceRange[0] && product.price <= filters.priceRange[1]
+      );
+    }
+    
+    if (filters.selectedBrands.length > 0) {
+      products = products.filter(product => 
+        filters.selectedBrands.includes(product.brand)
+      );
+    }
+    
+    if (filters.selectedCategories.length > 0) {
+      products = products.filter(product => 
+        filters.selectedCategories.includes(product.category)
+      );
+    }
+    
+    if (filters.rating > 0) {
+      products = products.filter(product => product.rating >= filters.rating);
+    }
+    
+    if (filters.inStock) {
+      products = products.filter(product => product.inStock);
+    }
+    
+    if (filters.onSale) {
+      products = products.filter(product => product.originalPrice && product.originalPrice > product.price);
+    }
+    
+    // Apply sorting
     switch (sortBy) {
       case 'price-low':
         return products.sort((a, b) => a.price - b.price);
@@ -36,7 +92,7 @@ const ProductGrid = () => {
       default:
         return products;
     }
-  }, [sortBy, allProducts]);
+  }, [sortBy, allProducts, filters, searchQuery]);
 
   if (loading) {
     return (
@@ -69,7 +125,7 @@ const ProductGrid = () => {
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Filters Sidebar */}
           <div className="lg:w-1/4">
-            <ProductFilters onFiltersChange={() => {}} />
+            <ProductFilters onFiltersChange={setFilters} />
           </div>
 
           {/* Products Section */}
@@ -79,7 +135,7 @@ const ProductGrid = () => {
               <div>
                 <h2 className="text-3xl font-bold mb-2">All Products</h2>
                 <p className="text-muted-foreground">
-                  Showing {sortedProducts.length} products
+                  Showing {filteredAndSortedProducts.length} products
                 </p>
               </div>
               
@@ -100,7 +156,7 @@ const ProductGrid = () => {
 
             {/* Products Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {sortedProducts.map((product) => (
+              {filteredAndSortedProducts.map((product) => (
                 <Card key={product.id} className="group hover:shadow-lg transition-all duration-300 card-hover">
                   <CardContent className="p-0">
                     <div className="relative">

@@ -19,8 +19,25 @@ const ProductFilters: React.FC<FilterProps> = ({ onFiltersChange }) => {
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [rating, setRating] = useState(0);
+  const [inStock, setInStock] = useState(false);
+  const [onSale, setOnSale] = useState(false);
 
   const brands = ['Apple', 'Samsung', 'LG', 'Sony', 'Dell', 'HP', 'Dyson', 'Ninja'];
+
+  const notifyFiltersChange = React.useCallback(() => {
+    onFiltersChange({
+      priceRange,
+      selectedBrands,
+      selectedCategories,
+      rating,
+      inStock,
+      onSale
+    });
+  }, [priceRange, selectedBrands, selectedCategories, rating, inStock, onSale, onFiltersChange]);
+
+  React.useEffect(() => {
+    notifyFiltersChange();
+  }, [notifyFiltersChange]);
 
   const handleBrandChange = (brand: string, checked: boolean) => {
     setSelectedBrands(prev => 
@@ -39,6 +56,8 @@ const ProductFilters: React.FC<FilterProps> = ({ onFiltersChange }) => {
     setSelectedBrands([]);
     setSelectedCategories([]);
     setRating(0);
+    setInStock(false);
+    setOnSale(false);
   };
 
   return (
@@ -135,13 +154,21 @@ const ProductFilters: React.FC<FilterProps> = ({ onFiltersChange }) => {
           <h4 className="font-medium mb-3">Availability</h4>
           <div className="space-y-2">
             <div className="flex items-center space-x-2">
-              <Checkbox id="in-stock" />
+              <Checkbox 
+                id="in-stock" 
+                checked={inStock}
+                onCheckedChange={(checked) => setInStock(checked as boolean)}
+              />
               <label htmlFor="in-stock" className="text-sm cursor-pointer">
                 In Stock
               </label>
             </div>
             <div className="flex items-center space-x-2">
-              <Checkbox id="on-sale" />
+              <Checkbox 
+                id="on-sale" 
+                checked={onSale}
+                onCheckedChange={(checked) => setOnSale(checked as boolean)}
+              />
               <label htmlFor="on-sale" className="text-sm cursor-pointer">
                 On Sale
               </label>
