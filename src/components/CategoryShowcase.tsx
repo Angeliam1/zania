@@ -3,6 +3,7 @@ import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const CategoryShowcase = () => {
   const categories = [
@@ -50,9 +51,11 @@ const CategoryShowcase = () => {
                   <div className="text-6xl mb-4">{category.image}</div>
                   <h3 className="text-2xl font-bold text-gray-900 mb-2">{category.title}</h3>
                   <p className="text-gray-600 mb-6">{category.description}</p>
-                  <Button className="bg-blue-600 hover:bg-blue-700">
-                    Shop {category.title} <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
+                  <Link to="/products">
+                    <Button className="bg-blue-600 hover:bg-blue-700">
+                      Shop {category.title} <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </Link>
                 </div>
                 
                 <div className="p-6 bg-white">

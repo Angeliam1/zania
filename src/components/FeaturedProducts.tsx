@@ -7,6 +7,7 @@ import { Star, Heart, Eye, ShoppingCart } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useProducts } from '@/hooks/useProducts';
 import { toast } from '@/hooks/use-toast';
+import { Link } from 'react-router-dom';
 
 const FeaturedProducts = () => {
   const { addItem } = useCart();
@@ -141,9 +142,11 @@ const FeaturedProducts = () => {
         </div>
         
         <div className="text-center mt-12">
-          <Button size="lg" variant="outline" className="border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white">
-            View All Products
-          </Button>
+          <Link to="/products">
+            <Button size="lg" variant="outline" className="border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white">
+              View All Products
+            </Button>
+          </Link>
         </div>
       </div>
     </section>

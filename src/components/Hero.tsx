@@ -2,6 +2,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Zap, Shield, Truck } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const Hero = () => {
   return (
@@ -20,12 +21,16 @@ const Hero = () => {
               Quality products delivered right to your doorstep in Kenya.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 mb-12">
-              <Button size="lg" className="bg-white text-blue-600 hover:bg-gray-100">
-                Shop Electronics <ArrowRight className="w-5 h-5 ml-2" />
-              </Button>
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-blue-600">
-                View All Categories
-              </Button>
+              <Link to="/products">
+                <Button size="lg" className="bg-white text-blue-600 hover:bg-gray-100">
+                  Shop Electronics <ArrowRight className="w-5 h-5 ml-2" />
+                </Button>
+              </Link>
+              <Link to="/products">
+                <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-blue-600">
+                  View All Categories
+                </Button>
+              </Link>
             </div>
             
             {/* Features */}
