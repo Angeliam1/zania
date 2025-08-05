@@ -31,8 +31,8 @@ const Header = () => {
               <span className="text-white font-bold text-xl">DD</span>
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-blue-600">Digital Den</h1>
-              <p className="text-xs text-muted-foreground">Your Tech & Home Store</p>
+              <h1 className="text-2xl font-black text-blue-600">Digital Den</h1>
+              <p className="text-xs text-muted-foreground font-medium">Your Tech & Home Store</p>
             </div>
           </Link>
 
