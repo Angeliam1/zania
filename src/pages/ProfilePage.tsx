@@ -7,13 +7,23 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { User, MapPin, Phone, Mail, Package, Heart, Settings, Shield } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
+import { useWishlist } from '@/hooks/useWishlist';
+import { useUserPreferences } from '@/hooks/useUserPreferences';
+import { useOrders } from '@/hooks/useOrders';
+import { useCart } from '@/context/CartContext';
 import { toast } from '@/hooks/use-toast';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
 const ProfilePage = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const { wishlistItems, removeFromWishlist } = useWishlist();
+  const { preferences, updatePreferences } = useUserPreferences();
+  const { orders } = useOrders();
+  const { addItem } = useCart();
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
     firstName: 'Liam',
@@ -34,44 +44,44 @@ const ProfilePage = () => {
     setIsEditing(false);
   };
 
-  const recentOrders = [
-    {
-      id: 'ORD-001',
-      date: '2024-01-15',
-      status: 'Delivered',
-      total: 85000,
-      items: 2
-    },
-    {
-      id: 'ORD-002',
-      date: '2024-01-20',
-      status: 'Processing',
-      total: 32000,
-      items: 1
-    },
-    {
-      id: 'ORD-003',
-      date: '2024-01-25',
-      status: 'Shipped',
-      total: 156000,
-      items: 3
+  const handleAddToCart = (item: any) => {
+    if (item.product) {
+      const product = {
+        id: item.product.id,
+        name: item.product.name,
+        price: item.product.price,
+        image: item.product.image || '/placeholder.svg',
+        rating: 4.5,
+        reviews: 0,
+        category: 'Electronics',
+        brand: 'Generic',
+        description: item.product.description || '',
+        features: [],
+        inStock: item.product.is_active,
+      };
+      addItem(product);
+      toast({
+        title: "Added to cart",
+        description: `${product.name} added to your cart.`,
+      });
     }
-  ];
+  };
 
-  const wishlistItems = [
-    {
-      id: '1',
-      name: 'MacBook Air M3',
-      price: 180000,
-      image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400'
-    },
-    {
-      id: '2',
-      name: 'Sony WH-1000XM5',
-      price: 35000,
-      image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400'
+  const handleRemoveFromWishlist = async (productId: string) => {
+    try {
+      await removeFromWishlist(productId);
+      toast({
+        title: "Removed from wishlist",
+        description: "Item removed from your wishlist.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to remove from wishlist.",
+        variant: "destructive",
+      });
     }
-  ];
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -197,11 +207,11 @@ const ProfilePage = () => {
                   <CardContent className="space-y-4">
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">Total Orders</span>
-                      <Badge variant="secondary">12</Badge>
+                      <Badge variant="secondary">{orders.length}</Badge>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">Wishlist Items</span>
-                      <Badge variant="secondary">5</Badge>
+                      <Badge variant="secondary">{wishlistItems.length}</Badge>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">Member Since</span>
@@ -230,22 +240,26 @@ const ProfilePage = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {recentOrders.map((order) => (
+                    {orders.slice(0, 3).map((order) => (
                       <div key={order.id} className="flex items-center justify-between p-4 border rounded-lg">
                         <div>
-                          <p className="font-medium">{order.id}</p>
-                          <p className="text-sm text-muted-foreground">{order.date}</p>
-                          <p className="text-sm">{order.items} items</p>
+                          <p className="font-medium">{order.order_number}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {new Date(order.created_at).toLocaleDateString()}
+                          </p>
+                          <p className="text-sm">
+                            {Array.isArray(order.items) ? order.items.length : 0} items
+                          </p>
                         </div>
                         <div className="text-right">
-                          <p className="font-medium">KSh {order.total.toLocaleString()}</p>
+                          <p className="font-medium">KSh {order.total_amount.toLocaleString()}</p>
                           <Badge 
                             variant={
-                              order.status === 'Delivered' ? 'default' :
-                              order.status === 'Processing' ? 'secondary' : 'outline'
+                              order.status === 'delivered' ? 'default' :
+                              order.status === 'processing' ? 'secondary' : 'outline'
                             }
                           >
-                            {order.status}
+                            {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
                           </Badge>
                         </div>
                       </div>
@@ -268,27 +282,49 @@ const ProfilePage = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {wishlistItems.map((item) => (
-                      <div key={item.id} className="border rounded-lg p-4">
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="w-full h-32 object-cover rounded-md mb-3"
-                        />
-                        <h4 className="font-medium mb-2">{item.name}</h4>
-                        <p className="text-lg font-bold text-primary mb-3">
-                          KSh {item.price.toLocaleString()}
-                        </p>
-                        <div className="flex gap-2">
-                          <Button size="sm" className="flex-1">Add to Cart</Button>
-                          <Button size="sm" variant="outline">Remove</Button>
+                  {wishlistItems.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <Heart className="h-16 w-16 mx-auto mb-4 opacity-50" />
+                      <p>Your wishlist is empty</p>
+                      <Button className="mt-4" onClick={() => navigate('/products')}>
+                        Browse Products
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {wishlistItems.map((item) => (
+                        <div key={item.id} className="border rounded-lg p-4">
+                           <img
+                             src={item.product?.image || '/placeholder.svg'}
+                             alt={item.product?.name || 'Product'}
+                             className="w-full h-32 object-cover rounded-md mb-3"
+                           />
+                           <h4 className="font-medium mb-2">{item.product?.name}</h4>
+                           <p className="text-lg font-bold text-primary mb-3">
+                             KSh {item.product?.price.toLocaleString()}
+                           </p>
+                          <div className="flex gap-2">
+                            <Button 
+                              size="sm" 
+                              className="flex-1"
+                              onClick={() => handleAddToCart(item)}
+                            >
+                              Add to Cart
+                            </Button>
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              onClick={() => handleRemoveFromWishlist(item.product_id)}
+                            >
+                              Remove
+                            </Button>
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </CardContent>
-              </Card>
+               </Card>
             </TabsContent>
 
             {/* Settings Tab */}

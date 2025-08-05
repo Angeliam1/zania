@@ -7,16 +7,21 @@ import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ArrowLeft } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthContext';
 import { useProducts } from '@/hooks/useProducts';
+import { useWishlist } from '@/hooks/useWishlist';
 import { toast } from '@/hooks/use-toast';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { ReviewsList } from '@/components/Reviews/ReviewsList';
 
 const ProductDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { addItem } = useCart();
+  const { user } = useAuth();
   const { products } = useProducts();
+  const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
 
@@ -50,12 +55,37 @@ const ProductDetailPage = () => {
     });
   };
 
-  const handleAddToWishlist = () => {
-    // Implementation for wishlist (we'll add this later)
-    toast({
-      title: "Added to wishlist",
-      description: `${product.name} added to your wishlist.`,
-    });
+  const handleAddToWishlist = async () => {
+    if (!user) {
+      toast({
+        title: "Login required",
+        description: "Please login to add items to your wishlist.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      if (isInWishlist(product.id)) {
+        await removeFromWishlist(product.id);
+        toast({
+          title: "Removed from wishlist",
+          description: `${product.name} removed from your wishlist.`,
+        });
+      } else {
+        await addToWishlist(product.id);
+        toast({
+          title: "Added to wishlist",
+          description: `${product.name} added to your wishlist.`,
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to update wishlist",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -218,7 +248,7 @@ const ProductDetailPage = () => {
                     variant="outline"
                     onClick={handleAddToWishlist}
                   >
-                    <Heart className="w-4 h-4" />
+                    <Heart className={`w-4 h-4 ${isInWishlist(product.id) ? 'fill-red-500 text-red-500' : ''}`} />
                   </Button>
                   <Button variant="outline">
                     <Share2 className="w-4 h-4" />
@@ -300,15 +330,7 @@ const ProductDetailPage = () => {
               </TabsContent>
               
               <TabsContent value="reviews" className="mt-6">
-                <Card>
-                  <CardContent className="p-6">
-                    <h3 className="text-lg font-semibold mb-4">Customer Reviews</h3>
-                    <div className="text-center py-8 text-muted-foreground">
-                      <p>Reviews feature coming soon!</p>
-                      <p className="text-sm mt-2">Be the first to review this product.</p>
-                    </div>
-                  </CardContent>
-                </Card>
+                <ReviewsList productId={product.id} />
               </TabsContent>
             </Tabs>
           </div>
