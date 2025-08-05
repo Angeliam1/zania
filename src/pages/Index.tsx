@@ -7,6 +7,7 @@ import FeaturedProducts from '@/components/FeaturedProducts';
 import PaymentMethods from '@/components/PaymentMethods';
 import DeliveryCalculator from '@/components/DeliveryCalculator';
 import WhyChooseUs from '@/components/WhyChooseUs';
+import LiveChat from '@/components/LiveChat';
 import Footer from '@/components/Footer';
 
 const Index = () => {
@@ -20,6 +21,7 @@ const Index = () => {
       <DeliveryCalculator />
       <WhyChooseUs />
       <Footer />
+      <LiveChat />
     </div>
   );
 };

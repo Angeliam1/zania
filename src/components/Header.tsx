@@ -71,6 +71,16 @@ const Header = () => {
               Beddings
             </Button>
           </Link>
+          <Link to="/deals">
+            <Button variant="ghost" className="text-blue-600 hover:text-blue-700">
+              Deals
+            </Button>
+          </Link>
+          <Link to="/compare">
+            <Button variant="ghost" className="text-blue-600 hover:text-blue-700">
+              Compare
+            </Button>
+          </Link>
           <Link to="/orders">
             <Button variant="ghost" className="text-blue-600 hover:text-blue-700">
               Track Orders

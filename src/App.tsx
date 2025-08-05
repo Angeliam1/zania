@@ -17,6 +17,9 @@ import ShippingPage from "./pages/ShippingPage";
 import ReturnsPage from "./pages/ReturnsPage";
 import WarrantyPage from "./pages/WarrantyPage";
 import FAQPage from "./pages/FAQPage";
+import ComparePage from "./pages/ComparePage";
+import DealsPage from "./pages/DealsPage";
+import CareersPage from "./pages/CareersPage";
 import NotFound from "./pages/NotFound";
 
 const App = () => (
@@ -40,6 +43,9 @@ const App = () => (
             <Route path="/returns" element={<ReturnsPage />} />
             <Route path="/warranty" element={<WarrantyPage />} />
             <Route path="/faq" element={<FAQPage />} />
+            <Route path="/compare" element={<ComparePage />} />
+            <Route path="/deals" element={<DealsPage />} />
+            <Route path="/careers" element={<CareersPage />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
