@@ -11,7 +11,7 @@ import ProfilePage from "./pages/ProfilePage";
 import AboutPage from "./pages/AboutPage";
 import OrdersPage from "./pages/OrdersPage";
 import AdminPage from "./pages/AdminPage";
-import AdminDashboard from "./pages/AdminDashboard";
+import AdminBackend from "./pages/AdminBackend";
 import AuthPage from "./components/Auth/AuthPage";
 import ContactPage from "./pages/ContactPage";
 import ShippingPage from "./pages/ShippingPage";
@@ -38,7 +38,7 @@ const App = () => (
             <Route path="/about" element={<AboutPage />} />
             <Route path="/orders" element={<OrdersPage />} />
             <Route path="/admin-old" element={<AdminPage />} />
-            <Route path="/admin/*" element={<AdminDashboard />} />
+            <Route path="/admin/*" element={<AdminBackend />} />
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/shipping" element={<ShippingPage />} />
