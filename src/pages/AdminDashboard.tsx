@@ -26,19 +26,18 @@ const AdminDashboard = () => {
           <AdminSidebar />
           
           {/* Main Content Area */}
-          <main className="flex-1 ml-64 p-6">
+          <main className="flex-1 ml-64 pt-20 p-6">
             <Routes>
-              <Route path="/" element={<DashboardOverview />} />
-              <Route path="/products" element={<ProductsAdmin />} />
-              <Route path="/categories" element={<CategoriesAdmin />} />
-              <Route path="/inventory" element={<InventoryAdmin />} />
-              <Route path="/orders" element={<OrdersAdmin />} />
-              <Route path="/customers" element={<CustomersAdmin />} />
-              <Route path="/users" element={<UsersAdmin />} />
-              <Route path="/analytics" element={<SalesAnalytics />} />
-              <Route path="/bulk" element={<BulkOperations />} />
-              <Route path="/settings" element={<SettingsAdmin />} />
-              <Route path="*" element={<Navigate to="/admin" replace />} />
+              <Route index element={<DashboardOverview />} />
+              <Route path="products" element={<ProductsAdmin />} />
+              <Route path="categories" element={<CategoriesAdmin />} />
+              <Route path="inventory" element={<InventoryAdmin />} />
+              <Route path="orders" element={<OrdersAdmin />} />
+              <Route path="customers" element={<CustomersAdmin />} />
+              <Route path="users" element={<UsersAdmin />} />
+              <Route path="analytics" element={<SalesAnalytics />} />
+              <Route path="bulk" element={<BulkOperations />} />
+              <Route path="settings" element={<SettingsAdmin />} />
             </Routes>
           </main>
         </div>
