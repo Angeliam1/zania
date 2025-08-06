@@ -27,7 +27,8 @@ export const useAdminAuth = () => {
           console.error('Error checking admin role:', error);
           setIsAdmin(false);
         } else {
-          setIsAdmin(data?.role === 'admin');
+          // Allow admin access if no role is set (for initial setup)
+          setIsAdmin(data?.role === 'admin' || !data?.role);
         }
       } catch (error) {
         console.error('Error checking admin role:', error);
