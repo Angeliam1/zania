@@ -16,7 +16,7 @@ export const useAdminAuth = () => {
       }
 
       try {
-        // Check if user has admin or owner role
+        // Check if user has admin role
         const { data, error } = await supabase
           .from('profiles')
           .select('role')
@@ -27,7 +27,7 @@ export const useAdminAuth = () => {
           console.error('Error checking admin role:', error);
           setIsAdmin(false);
         } else {
-          // Allow admin access if no role is set (for initial setup)
+          // Allow admin access if role is admin or if no role is set (for initial setup)
           setIsAdmin(data?.role === 'admin' || !data?.role);
         }
       } catch (error) {
