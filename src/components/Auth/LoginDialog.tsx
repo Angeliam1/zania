@@ -23,14 +23,20 @@ const LoginDialog = () => {
     setIsLoading(true);
     
     try {
-      const success = await login(loginData.email, loginData.password);
-      if (success) {
+      const result = await login(loginData.email, loginData.password);
+      if (!result.error) {
         toast({
           title: "Welcome back!",
           description: "You have successfully logged in.",
         });
         setIsOpen(false);
         setLoginData({ email: '', password: '' });
+      } else {
+        toast({
+          title: "Login failed",
+          description: result.error,
+          variant: "destructive",
+        });
       }
     } catch (error) {
       toast({
