@@ -5,6 +5,9 @@ import Hero from '@/components/Hero';
 import PromotionalBanners from '@/components/PromotionalBanners';
 import FlashDeals from '@/components/FlashDeals';
 import HorizontalScrollingProducts from '@/components/HorizontalScrollingProducts';
+import SponsoredProducts from '@/components/SponsoredProducts';
+import BrandDay from '@/components/BrandDay';
+import PriceDrop from '@/components/PriceDrop';
 import DigitalDenCategoryShowcase from '@/components/DigitalDenCategoryShowcase';
 import FeaturedProducts from '@/components/FeaturedProducts';
 import BrandShowcase from '@/components/BrandShowcase';
@@ -22,6 +25,9 @@ const Index = () => {
       <PromotionalBanners />
       <FlashDeals />
       <HorizontalScrollingProducts />
+      <SponsoredProducts />
+      <BrandDay />
+      <PriceDrop />
       <DigitalDenCategoryShowcase />
       <FeaturedProducts />
       <BrandShowcase />

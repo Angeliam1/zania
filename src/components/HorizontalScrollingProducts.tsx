@@ -7,6 +7,7 @@ import { useCart } from '@/context/CartContext';
 import { toast } from '@/hooks/use-toast';
 import { allNaivasProducts } from '@/data/naivasProducts';
 import PricingDisplay from './Products/PricingDisplay';
+import StockIndicator from './StockIndicator';
 
 const HorizontalScrollingProducts = () => {
   const { addItem } = useCart();
@@ -155,6 +156,12 @@ const HorizontalScrollingProducts = () => {
                       size="sm"
                     />
 
+                    <StockIndicator
+                      stock={Math.floor(Math.random() * 30) + 5}
+                      sold={Math.floor(Math.random() * 50) + 10}
+                      showProgressBar={false}
+                    />
+
                     <div className="flex gap-2">
                       <Button
                         size="sm"
@@ -165,13 +172,6 @@ const HorizontalScrollingProducts = () => {
                         Add
                       </Button>
                     </div>
-
-                    {product.inStock && (
-                      <div className="flex items-center space-x-1">
-                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                        <span className="text-xs text-muted-foreground">In Stock</span>
-                      </div>
-                    )}
                   </div>
                 </CardContent>
               </Card>

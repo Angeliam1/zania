@@ -37,6 +37,16 @@
 
     --radius: 0.5rem;
 
+    /* Jumia-inspired colors */
+    --flash-sale: 0 84% 50%;
+    --flash-sale-foreground: 0 0% 100%;
+    --brand-day: 142 76% 36%;
+    --brand-day-foreground: 0 0% 100%;
+    --price-drop: 271 81% 56%;
+    --price-drop-foreground: 0 0% 100%;
+    --stock-low: 25 95% 53%;
+    --sponsored: 47 100% 50%;
+
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
