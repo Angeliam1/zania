@@ -314,7 +314,7 @@ export const allNaivasProducts: Product[] = [
 ];
 
 // Categories for navigation
-export const naivasCategories = [
+export const digitalDenCategories = [
   {
     id: 'groceries',
     name: 'Groceries',
@@ -389,5 +389,5 @@ export const naivasCategories = [
   }
 ];
 
+export const naivasCategories = digitalDenCategories;
 export const featuredProducts = allNaivasProducts.filter(product => product.isFeatured).slice(0, 8);
-export const allProducts = allNaivasProducts;

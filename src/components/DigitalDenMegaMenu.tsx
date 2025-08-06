@@ -7,7 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { naivasCategories } from '@/data/naivasProducts';
 
-const NaivasMegaMenu = () => {
+const DigitalDenMegaMenu = () => {
   const { user } = useAuth();
   const { items } = useCart();
   const [isOpen, setIsOpen] = useState(false);
@@ -18,7 +18,7 @@ const NaivasMegaMenu = () => {
   return (
     <>
       {/* Top Bar */}
-      <div className="bg-green-600 text-white py-2 text-sm">
+      <div className="bg-blue-600 text-white py-2 text-sm">
         <div className="container mx-auto px-4 flex justify-between items-center">
           <div className="flex items-center space-x-4">
             <span className="flex items-center">
@@ -40,12 +40,12 @@ const NaivasMegaMenu = () => {
           <div className="flex items-center justify-between py-4">
             {/* Logo */}
             <Link to="/" className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-green-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-xl">N</span>
+              <div className="w-12 h-12 bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
+                <span className="text-white font-bold text-xl">DD</span>
               </div>
               <div>
-                <h1 className="text-2xl font-black text-green-600">Naivas</h1>
-                <p className="text-xs text-gray-600 font-medium">Your Everyday Store</p>
+                <h1 className="text-2xl font-black text-blue-600">Digital Den</h1>
+                <p className="text-xs text-gray-600 font-medium">Your Tech & Home Store</p>
               </div>
             </Link>
 
@@ -55,9 +55,9 @@ const NaivasMegaMenu = () => {
                 <input
                   type="text"
                   placeholder="Search for products, brands, categories..."
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
-                <Button className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-green-600 hover:bg-green-700">
+                <Button className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-blue-600 hover:bg-blue-700">
                   Search
                 </Button>
               </div>
@@ -67,12 +67,12 @@ const NaivasMegaMenu = () => {
             <div className="flex items-center space-x-4">
               {/* Location */}
               <div className="hidden lg:flex items-center text-sm">
-                <MapPin className="w-4 h-4 text-green-600 mr-1" />
+                <MapPin className="w-4 h-4 text-blue-600 mr-1" />
                 <span>Kiambu</span>
               </div>
 
               {/* Account */}
-              <Link to="/auth" className="flex items-center text-sm hover:text-green-600">
+              <Link to="/auth" className="flex items-center text-sm hover:text-blue-600">
                 <User className="w-5 h-5 mr-1" />
                 <span className="hidden md:block">{user ? 'Account' : 'Sign In'}</span>
               </Link>
@@ -89,7 +89,7 @@ const NaivasMegaMenu = () => {
               <Button variant="ghost" size="sm" className="relative">
                 <ShoppingCart className="w-5 h-5" />
                 {itemCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-green-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
                     {itemCount}
                   </span>
                 )}
@@ -103,7 +103,7 @@ const NaivasMegaMenu = () => {
                   </Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="w-80 p-0">
-                  <NaivasMobileMenu onClose={() => setIsOpen(false)} />
+                  <DigitalDenMobileMenu onClose={() => setIsOpen(false)} />
                 </SheetContent>
               </Sheet>
             </div>
@@ -120,7 +120,7 @@ const NaivasMegaMenu = () => {
               >
                 <Link
                   to={`/products?category=${category.name}`}
-                  className="flex items-center space-x-2 text-gray-700 hover:text-green-600 whitespace-nowrap py-2"
+                  className="flex items-center space-x-2 text-gray-700 hover:text-blue-600 whitespace-nowrap py-2"
                 >
                   <span className="text-lg">{category.icon}</span>
                   <span className="font-medium">{category.name}</span>
@@ -130,13 +130,13 @@ const NaivasMegaMenu = () => {
                 {/* Mega Menu Dropdown */}
                 {activeCategory === category.id && (
                   <div className="absolute top-full left-0 w-80 bg-white shadow-xl border rounded-lg mt-2 p-6 z-50">
-                    <h3 className="font-bold text-lg text-green-600 mb-4">{category.name}</h3>
+                    <h3 className="font-bold text-lg text-blue-600 mb-4">{category.name}</h3>
                     <div className="grid grid-cols-1 gap-2">
                       {category.subcategories.map((subcategory) => (
                         <Link
                           key={subcategory}
                           to={`/products?category=${category.name}&subcategory=${subcategory}`}
-                          className="text-gray-600 hover:text-green-600 hover:bg-green-50 p-2 rounded transition-colors"
+                          className="text-gray-600 hover:text-blue-600 hover:bg-blue-50 p-2 rounded transition-colors"
                         >
                           {subcategory}
                         </Link>
@@ -145,7 +145,7 @@ const NaivasMegaMenu = () => {
                     <div className="mt-4 pt-4 border-t">
                       <Link
                         to={`/products?category=${category.name}`}
-                        className="text-green-600 font-medium hover:underline"
+                        className="text-blue-600 font-medium hover:underline"
                       >
                         View All {category.name} →
                       </Link>
@@ -161,13 +161,13 @@ const NaivasMegaMenu = () => {
   );
 };
 
-const NaivasMobileMenu = ({ onClose }: { onClose: () => void }) => {
+const DigitalDenMobileMenu = ({ onClose }: { onClose: () => void }) => {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
   return (
     <div className="h-full bg-white">
       <div className="p-4 border-b flex justify-between items-center">
-        <h2 className="text-xl font-bold text-green-600">Categories</h2>
+        <h2 className="text-xl font-bold text-blue-600">Categories</h2>
         <Button variant="ghost" size="sm" onClick={onClose}>
           <X className="w-5 h-5" />
         </Button>
@@ -193,7 +193,7 @@ const NaivasMobileMenu = ({ onClose }: { onClose: () => void }) => {
                   <Link
                     key={subcategory}
                     to={`/products?category=${category.name}&subcategory=${subcategory}`}
-                    className="block py-2 text-gray-600 hover:text-green-600"
+                    className="block py-2 text-gray-600 hover:text-blue-600"
                     onClick={onClose}
                   >
                     {subcategory}
@@ -208,4 +208,4 @@ const NaivasMobileMenu = ({ onClose }: { onClose: () => void }) => {
   );
 };
 
-export default NaivasMegaMenu;
+export default DigitalDenMegaMenu;

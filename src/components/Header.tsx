@@ -1,9 +1,9 @@
 
 import React from 'react';
-import NaivasMegaMenu from './NaivasMegaMenu';
+import DigitalDenMegaMenu from './DigitalDenMegaMenu';
 
 const Header = () => {
-  return <NaivasMegaMenu />;
+  return <DigitalDenMegaMenu />;
 };
 
 export default Header;

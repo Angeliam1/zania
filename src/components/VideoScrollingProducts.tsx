@@ -297,13 +297,13 @@ const VideoScrollingProducts = () => {
               {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button
-                  className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3"
+                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3"
                   onClick={() => handleAddToCart(currentProduct)}
                 >
                   <ShoppingCart className="w-5 h-5 mr-2" />
                   Add to Cart
                 </Button>
-                <Button variant="outline" className="border-green-600 text-green-600 hover:bg-green-50">
+                <Button variant="outline" className="border-blue-600 text-blue-600 hover:bg-blue-50">
                   <Heart className="w-5 h-5 mr-2" />
                   Add to Wishlist
                 </Button>
@@ -311,8 +311,8 @@ const VideoScrollingProducts = () => {
 
               {/* Stock Status */}
               <div className="flex items-center space-x-2">
-                <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                <span className="text-green-600 font-medium">In Stock - Ready to Ship</span>
+                <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                <span className="text-blue-600 font-medium">In Stock - Ready to Ship</span>
               </div>
             </div>
           </div>
