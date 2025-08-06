@@ -15,12 +15,14 @@ import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { DatabaseProduct } from '@/types';
 import ImageUpload from './ImageUpload';
+import ProductImageUpload from './ProductImageUpload';
 
 const ProductsAdmin = () => {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<DatabaseProduct | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [productImages, setProductImages] = useState<any[]>([]);
   
   const { products, loading: productsLoading, refetch } = useDatabaseProducts();
   const { categories } = useCategories();
@@ -49,6 +51,7 @@ const ProductsAdmin = () => {
       category_id: '',
       image_url: '',
     });
+    setProductImages([]);
   };
 
   const handleSubmit = async (e) => {
@@ -64,6 +67,8 @@ const ProductsAdmin = () => {
         min_stock_level: parseInt(formData.min_stock_level),
       };
 
+      let productId;
+
       if (editingProduct) {
         const { error } = await supabase
           .from('products')
@@ -71,6 +76,7 @@ const ProductsAdmin = () => {
           .eq('id', editingProduct.id);
 
         if (error) throw error;
+        productId = editingProduct.id;
 
         toast({
           title: "Success!",
@@ -78,18 +84,21 @@ const ProductsAdmin = () => {
         });
         setIsEditDialogOpen(false);
       } else {
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from('products')
           .insert([{
             ...productData,
             sku: `SKU-${Date.now()}`, // Generate SKU
-          }]);
+          }])
+          .select()
+          .single();
 
         if (error) throw error;
+        productId = data.id;
 
         toast({
           title: "Success!",
-          description: "Product added successfully",
+          description: "Product added successfully. You can now upload images.",
         });
         setIsAddDialogOpen(false);
       }
@@ -108,7 +117,7 @@ const ProductsAdmin = () => {
     }
   };
 
-  const handleEdit = (product) => {
+  const handleEdit = async (product) => {
     setEditingProduct(product);
     setFormData({
       name: product.name,
@@ -121,6 +130,21 @@ const ProductsAdmin = () => {
       category_id: product.category_id || '',
       image_url: product.image_url || '',
     });
+
+    // Load existing images for this product
+    try {
+      const { data: existingImages } = await supabase
+        .from('product_images')
+        .select('*')
+        .eq('product_id', product.id)
+        .order('display_order');
+
+      setProductImages(existingImages || []);
+    } catch (error) {
+      console.error('Error loading product images:', error);
+      setProductImages([]);
+    }
+
     setIsEditDialogOpen(true);
   };
 
@@ -253,10 +277,23 @@ const ProductsAdmin = () => {
         />
       </div>
 
-      <ImageUpload
-        currentImage={formData.image_url}
-        onImageUploaded={(url) => setFormData(prev => ({ ...prev, image_url: url }))}
-        onImageRemoved={() => setFormData(prev => ({ ...prev, image_url: '' }))}
+      <ProductImageUpload
+        productId={editingProduct?.id}
+        existingImages={productImages.map(img => ({
+          id: img.id,
+          url: img.image_url,
+          path: img.image_path,
+          displayOrder: img.display_order,
+          isPrimary: img.is_primary,
+          altText: img.alt_text,
+          fileSize: img.file_size,
+          mimeType: img.mime_type,
+          width: img.width,
+          height: img.height
+        }))}
+        onImagesChange={(images) => setProductImages(images)}
+        maxImages={10}
+        maxFileSizeMB={200}
       />
 
       <div className="flex justify-end gap-2">
@@ -298,7 +335,7 @@ const ProductsAdmin = () => {
               Add Product
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Add New Product</DialogTitle>
             </DialogHeader>
@@ -307,7 +344,7 @@ const ProductsAdmin = () => {
         </Dialog>
 
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Edit Product</DialogTitle>
             </DialogHeader>

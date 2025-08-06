@@ -1,0 +1,479 @@
+import React, { useState, useRef, useCallback } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { toast } from '@/hooks/use-toast';
+import { 
+  Upload, 
+  X, 
+  Image as ImageIcon, 
+  Loader2, 
+  CheckCircle, 
+  AlertCircle,
+  RotateCcw,
+  Move
+} from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { ImageCompressor } from '@/utils/imageCompressor';
+
+interface ProductImage {
+  id?: string;
+  file?: File;
+  url: string;
+  path?: string;
+  displayOrder: number;
+  isPrimary: boolean;
+  altText?: string;
+  fileSize?: number;
+  mimeType?: string;
+  width?: number;
+  height?: number;
+}
+
+interface ProductImageUploadProps {
+  productId?: string;
+  existingImages?: ProductImage[];
+  onImagesChange: (images: ProductImage[]) => void;
+  maxImages?: number;
+  maxFileSizeMB?: number;
+}
+
+const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
+  productId,
+  existingImages = [],
+  onImagesChange,
+  maxImages = 10,
+  maxFileSizeMB = 200
+}) => {
+  const [images, setImages] = useState<ProductImage[]>(existingImages);
+  const [uploading, setUploading] = useState(false);
+  const [compressing, setCompressing] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ [key: string]: number }>({});
+  const [dragActive, setDragActive] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const updateImages = useCallback((newImages: ProductImage[]) => {
+    setImages(newImages);
+    onImagesChange(newImages);
+  }, [onImagesChange]);
+
+  const handleFiles = async (files: FileList | File[]) => {
+    const fileArray = Array.from(files);
+    
+    // Validate file count
+    if (images.length + fileArray.length > maxImages) {
+      toast({
+        title: "Too many images",
+        description: `Maximum ${maxImages} images allowed. You can upload ${maxImages - images.length} more.`,
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Filter and validate files
+    const validFiles = fileArray.filter(file => {
+      if (!ImageCompressor.isImageFile(file)) {
+        toast({
+          title: "Invalid file type",
+          description: `${file.name} is not a valid image file.`,
+          variant: "destructive"
+        });
+        return false;
+      }
+
+      if (!ImageCompressor.validateFileSize(file, maxFileSizeMB)) {
+        toast({
+          title: "File too large",
+          description: `${file.name} exceeds ${maxFileSizeMB}MB limit.`,
+          variant: "destructive"
+        });
+        return false;
+      }
+
+      return true;
+    });
+
+    if (validFiles.length === 0) return;
+
+    try {
+      setCompressing(true);
+      
+      // Compress images
+      const compressionResults = await ImageCompressor.compressImages(validFiles, {
+        maxWidth: 1920,
+        maxHeight: 1920,
+        quality: 0.85,
+        format: 'jpeg',
+        maxSizeMB: 5
+      });
+
+      // Create preview images
+      const newImages: ProductImage[] = compressionResults.map((result, index) => ({
+        file: result.file,
+        url: URL.createObjectURL(result.file),
+        displayOrder: images.length + index,
+        isPrimary: images.length === 0 && index === 0,
+        fileSize: result.compressedSize,
+        mimeType: result.file.type,
+        width: result.width,
+        height: result.height
+      }));
+
+      updateImages([...images, ...newImages]);
+
+      toast({
+        title: "Images compressed successfully",
+        description: `${validFiles.length} image(s) compressed and ready for upload.`
+      });
+
+    } catch (error) {
+      console.error('Error compressing images:', error);
+      toast({
+        title: "Compression failed",
+        description: "Failed to compress one or more images.",
+        variant: "destructive"
+      });
+    } finally {
+      setCompressing(false);
+    }
+  };
+
+  const uploadImage = async (image: ProductImage, index: string): Promise<string | null> => {
+    if (!image.file) return null;
+
+    try {
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.jpg`;
+      const filePath = productId ? `products/${productId}/${fileName}` : `temp/${fileName}`;
+
+      const { data, error } = await supabase.storage
+        .from('product-images')
+        .upload(filePath, image.file, {
+          cacheControl: '3600',
+          upsert: false
+        });
+
+      if (error) throw error;
+
+      const { data: urlData } = supabase.storage
+        .from('product-images')
+        .getPublicUrl(data.path);
+
+      setUploadProgress(prev => ({ ...prev, [index]: 100 }));
+      
+      return urlData.publicUrl;
+
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      setUploadProgress(prev => ({ ...prev, [index]: 0 }));
+      throw error;
+    }
+  };
+
+  const handleUploadAll = async () => {
+    if (!productId) {
+      toast({
+        title: "No product ID",
+        description: "Please save the product first before uploading images.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const imagesToUpload = images.filter(img => img.file && !img.id);
+    if (imagesToUpload.length === 0) return;
+
+    setUploading(true);
+    
+    try {
+      // Upload all images
+      const uploadPromises = imagesToUpload.map(async (image, index) => {
+        const key = `upload-${index}`;
+        setUploadProgress(prev => ({ ...prev, [key]: 0 }));
+        
+        const url = await uploadImage(image, key);
+        if (!url) throw new Error('Failed to get image URL');
+
+        // Save to database
+        const { data, error } = await supabase
+          .from('product_images')
+          .insert({
+            product_id: productId,
+            image_url: url,
+            image_path: url.split('/').pop() || '',
+            display_order: image.displayOrder,
+            is_primary: image.isPrimary,
+            alt_text: image.altText,
+            file_size: image.fileSize,
+            mime_type: image.mimeType,
+            width: image.width,
+            height: image.height
+          })
+          .select()
+          .single();
+
+        if (error) throw error;
+
+        return { ...image, id: data.id, url };
+      });
+
+      const uploadedImages = await Promise.all(uploadPromises);
+      
+      // Update images state
+      const updatedImages = images.map(img => {
+        if (img.file && !img.id) {
+          const uploaded = uploadedImages.find(u => u.displayOrder === img.displayOrder);
+          return uploaded || img;
+        }
+        return img;
+      });
+
+      updateImages(updatedImages);
+      setUploadProgress({});
+
+      toast({
+        title: "Images uploaded successfully",
+        description: `${uploadedImages.length} image(s) uploaded to product.`
+      });
+
+    } catch (error) {
+      console.error('Error uploading images:', error);
+      toast({
+        title: "Upload failed",
+        description: "Failed to upload one or more images.",
+        variant: "destructive"
+      });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const removeImage = async (index: number) => {
+    const image = images[index];
+    
+    if (image.id && productId) {
+      try {
+        await supabase
+          .from('product_images')
+          .delete()
+          .eq('id', image.id);
+
+        if (image.path) {
+          await supabase.storage
+            .from('product-images')
+            .remove([image.path]);
+        }
+      } catch (error) {
+        console.error('Error removing image:', error);
+      }
+    }
+
+    if (image.url.startsWith('blob:')) {
+      URL.revokeObjectURL(image.url);
+    }
+
+    const newImages = images.filter((_, i) => i !== index);
+    updateImages(newImages);
+  };
+
+  const setPrimaryImage = (index: number) => {
+    const newImages = images.map((img, i) => ({
+      ...img,
+      isPrimary: i === index
+    }));
+    updateImages(newImages);
+  };
+
+  const moveImage = (fromIndex: number, toIndex: number) => {
+    const newImages = [...images];
+    const [removed] = newImages.splice(fromIndex, 1);
+    newImages.splice(toIndex, 0, removed);
+    
+    // Update display order
+    newImages.forEach((img, index) => {
+      img.displayOrder = index;
+    });
+    
+    updateImages(newImages);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragActive(false);
+    
+    if (e.dataTransfer.files) {
+      handleFiles(e.dataTransfer.files);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragActive(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragActive(false);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Upload Area */}
+      <Card 
+        className={`border-2 border-dashed transition-colors ${
+          dragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300'
+        }`}
+        onDrop={handleDrop}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+      >
+        <CardContent className="p-8 text-center">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={(e) => e.target.files && handleFiles(e.target.files)}
+          />
+          
+          {compressing ? (
+            <div className="space-y-4">
+              <Loader2 className="w-12 h-12 mx-auto animate-spin text-blue-500" />
+              <p className="text-lg font-medium">Compressing images...</p>
+              <p className="text-sm text-gray-600">This may take a moment for large files</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <ImageIcon className="w-16 h-16 mx-auto text-gray-400" />
+              <div>
+                <h3 className="text-lg font-medium">Upload Product Images</h3>
+                <p className="text-sm text-gray-600 mt-1">
+                  Drag and drop images here, or click to select files
+                </p>
+                <p className="text-xs text-gray-500 mt-2">
+                  Supports: JPEG, PNG, WebP • Max: {maxFileSizeMB}MB per file • Up to {maxImages} images
+                </p>
+              </div>
+              <Button 
+                type="button"
+                variant="outline"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={images.length >= maxImages}
+              >
+                <Upload className="w-4 h-4 mr-2" />
+                Select Images
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Images Grid */}
+      {images.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h4 className="font-medium">
+              Product Images ({images.length}/{maxImages})
+            </h4>
+            {images.some(img => img.file && !img.id) && (
+              <Button 
+                onClick={handleUploadAll}
+                disabled={uploading || !productId}
+                className="bg-blue-600 hover:bg-blue-700"
+              >
+                {uploading ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                ) : (
+                  <Upload className="w-4 h-4 mr-2" />
+                )}
+                Upload All
+              </Button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {images.map((image, index) => (
+              <Card key={`image-${index}`} className="relative group">
+                <CardContent className="p-2">
+                  <div className="relative aspect-square">
+                    <img
+                      src={image.url}
+                      alt={image.altText || `Product image ${index + 1}`}
+                      className="w-full h-full object-cover rounded"
+                    />
+                    
+                    {/* Image Status */}
+                    <div className="absolute top-2 left-2">
+                      {image.id ? (
+                        <Badge variant="default" className="bg-green-500">
+                          <CheckCircle className="w-3 h-3 mr-1" />
+                          Saved
+                        </Badge>
+                      ) : (
+                        <Badge variant="secondary">
+                          <AlertCircle className="w-3 h-3 mr-1" />
+                          Pending
+                        </Badge>
+                      )}
+                    </div>
+
+                    {/* Primary Badge */}
+                    {image.isPrimary && (
+                      <Badge className="absolute top-2 right-2 bg-blue-500">
+                        Primary
+                      </Badge>
+                    )}
+
+                    {/* Controls */}
+                    <div className="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center space-x-2">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => setPrimaryImage(index)}
+                        disabled={image.isPrimary}
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => removeImage(index)}
+                      >
+                        <X className="w-3 h-3" />
+                      </Button>
+                    </div>
+
+                    {/* Upload Progress */}
+                    {uploadProgress[`upload-${index}`] !== undefined && (
+                      <div className="absolute bottom-2 left-2 right-2">
+                        <Progress 
+                          value={uploadProgress[`upload-${index}`]} 
+                          className="h-2"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Image Info */}
+                  <div className="mt-2 space-y-1">
+                    <p className="text-xs text-gray-600">
+                      {image.fileSize ? ImageCompressor.formatFileSize(image.fileSize) : 'Unknown size'}
+                    </p>
+                    {image.width && image.height && (
+                      <p className="text-xs text-gray-500">
+                        {image.width} × {image.height}
+                      </p>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ProductImageUpload;

@@ -272,6 +272,54 @@ export type Database = {
         }
         Relationships: []
       }
+      product_images: {
+        Row: {
+          alt_text: string | null
+          created_at: string
+          display_order: number | null
+          file_size: number | null
+          height: number | null
+          id: string
+          image_path: string
+          image_url: string
+          is_primary: boolean | null
+          mime_type: string | null
+          product_id: string
+          updated_at: string
+          width: number | null
+        }
+        Insert: {
+          alt_text?: string | null
+          created_at?: string
+          display_order?: number | null
+          file_size?: number | null
+          height?: number | null
+          id?: string
+          image_path: string
+          image_url: string
+          is_primary?: boolean | null
+          mime_type?: string | null
+          product_id: string
+          updated_at?: string
+          width?: number | null
+        }
+        Update: {
+          alt_text?: string | null
+          created_at?: string
+          display_order?: number | null
+          file_size?: number | null
+          height?: number | null
+          id?: string
+          image_path?: string
+          image_url?: string
+          is_primary?: boolean | null
+          mime_type?: string | null
+          product_id?: string
+          updated_at?: string
+          width?: number | null
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           barcode: string | null
