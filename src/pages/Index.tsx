@@ -4,7 +4,8 @@ import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import PromotionalBanners from '@/components/PromotionalBanners';
 import FlashDeals from '@/components/FlashDeals';
-import CategoryShowcase from '@/components/CategoryShowcase';
+import VideoScrollingProducts from '@/components/VideoScrollingProducts';
+import NaivasCategoryShowcase from '@/components/NaivasCategoryShowcase';
 import FeaturedProducts from '@/components/FeaturedProducts';
 import BrandShowcase from '@/components/BrandShowcase';
 import PaymentMethods from '@/components/PaymentMethods';
@@ -20,7 +21,8 @@ const Index = () => {
       <Hero />
       <PromotionalBanners />
       <FlashDeals />
-      <CategoryShowcase />
+      <VideoScrollingProducts />
+      <NaivasCategoryShowcase />
       <FeaturedProducts />
       <BrandShowcase />
       <PaymentMethods />

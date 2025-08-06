@@ -1,0 +1,108 @@
+import React from 'react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Link } from 'react-router-dom';
+import { naivasCategories } from '@/data/naivasProducts';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
+
+const NaivasCategoryShowcase = () => {
+  return (
+    <section className="py-16 bg-white">
+      <div className="container mx-auto px-4">
+        <div className="text-center mb-12">
+          <Badge className="mb-4 bg-green-600 text-white px-6 py-2 text-lg">
+            🛍️ Shop by Category
+          </Badge>
+          <h2 className="text-4xl font-bold text-gray-900 mb-4">
+            Everything You Need, All in One Place
+          </h2>
+          <p className="text-gray-600 max-w-3xl mx-auto text-lg">
+            From fresh groceries to electronics, household items to personal care - discover thousands of products across all categories
+          </p>
+        </div>
+
+        <Carousel className="w-full">
+          <CarouselContent className="-ml-4">
+            {naivasCategories.map((category) => (
+              <CarouselItem key={category.id} className="pl-4 md:basis-1/2 lg:basis-1/3 xl:basis-1/4">
+                <Card className="group hover:shadow-xl hover:scale-105 transition-all duration-300 border-2 border-gray-200 hover:border-green-500 overflow-hidden">
+                  <CardContent className="p-0">
+                    <div className="bg-gradient-to-br from-green-50 to-green-100 p-8 text-center relative">
+                      <div className="text-6xl mb-4 group-hover:animate-bounce transition-all duration-300">
+                        {category.icon}
+                      </div>
+                      <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-green-600 transition-colors">
+                        {category.name}
+                      </h3>
+                      <p className="text-gray-600 text-sm mb-6">
+                        {category.subcategories.length} subcategories
+                      </p>
+                      <Link to={`/products?category=${category.name}`}>
+                        <Button className="bg-green-600 hover:bg-green-700 text-white font-bold px-6">
+                          Shop Now
+                        </Button>
+                      </Link>
+                    </div>
+                    
+                    <div className="p-4 bg-white">
+                      <div className="space-y-2">
+                        <h4 className="font-semibold text-green-600 text-sm">Popular Items:</h4>
+                        <div className="flex flex-wrap gap-1">
+                          {category.subcategories.slice(0, 3).map((subcategory) => (
+                            <Badge 
+                              key={subcategory} 
+                              variant="secondary" 
+                              className="text-xs bg-green-100 text-green-700 hover:bg-green-200"
+                            >
+                              {subcategory}
+                            </Badge>
+                          ))}
+                          {category.subcategories.length > 3 && (
+                            <Badge variant="outline" className="text-xs text-gray-500">
+                              +{category.subcategories.length - 3} more
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious className="left-4" />
+          <CarouselNext className="right-4" />
+        </Carousel>
+
+        {/* Quick Stats */}
+        <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="text-center p-6 bg-green-50 rounded-lg">
+            <div className="text-3xl font-bold text-green-600 mb-2">12+</div>
+            <div className="text-gray-600">Categories</div>
+          </div>
+          <div className="text-center p-6 bg-green-50 rounded-lg">
+            <div className="text-3xl font-bold text-green-600 mb-2">50+</div>
+            <div className="text-gray-600">Subcategories</div>
+          </div>
+          <div className="text-center p-6 bg-green-50 rounded-lg">
+            <div className="text-3xl font-bold text-green-600 mb-2">5000+</div>
+            <div className="text-gray-600">Products</div>
+          </div>
+          <div className="text-center p-6 bg-green-50 rounded-lg">
+            <div className="text-3xl font-bold text-green-600 mb-2">24/7</div>
+            <div className="text-gray-600">Delivery</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default NaivasCategoryShowcase;

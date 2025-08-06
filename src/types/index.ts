@@ -8,6 +8,7 @@ export interface Product {
   rating: number;
   reviews: number;
   category: string;
+  subcategory?: string;
   brand: string;
   description: string;
   features: string[];
@@ -15,6 +16,7 @@ export interface Product {
   stockLevel?: number;
   isNew?: boolean;
   isFeatured?: boolean;
+  unit?: string;
 }
 
 export interface DatabaseProduct {

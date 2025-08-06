@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
 import { useDebounce } from '@/hooks/useDebounce';
-import { allProducts } from '@/data/products';
+import { allNaivasProducts } from '@/data/naivasProducts';
 
 const SearchWithSuggestions = () => {
   const navigate = useNavigate();
@@ -17,17 +17,18 @@ const SearchWithSuggestions = () => {
     if (debouncedQuery.length < 2) return [];
     
     const query = debouncedQuery.toLowerCase();
-    return allProducts
+    return allNaivasProducts
       .filter(product => 
         product.name.toLowerCase().includes(query) ||
         product.brand.toLowerCase().includes(query) ||
-        product.category.toLowerCase().includes(query)
+        product.category.toLowerCase().includes(query) ||
+        (product.subcategory && product.subcategory.toLowerCase().includes(query))
       )
-      .slice(0, 6);
+      .slice(0, 8);
   }, [debouncedQuery]);
 
-  const categories = ['Smartphones', 'Laptops', 'Electronics', 'Appliances'];
-  const popularSearches = ['iPhone', 'Samsung', 'MacBook', 'TV', 'Air Fryer'];
+  const categories = ['Groceries', 'Fresh Produce', 'Dairy & Eggs', 'Electronics', 'Home Appliances', 'Personal Care', 'Household', 'Beverages'];
+  const popularSearches = ['Milk', 'Bread', 'Eggs', 'iPhone', 'Samsung', 'Rice', 'Sugar', 'Cooking Oil'];
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);

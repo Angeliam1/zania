@@ -71,6 +71,9 @@ const calculateTotals = (state: Omit<CartState, 'total' | 'itemCount'>): CartSta
 
 interface CartContextType {
   state: CartState;
+  items: CartItem[];
+  total: number;
+  itemCount: number;
   addItem: (product: Product) => void;
   removeItem: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
@@ -118,7 +121,16 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <CartContext.Provider value={{ state, addItem, removeItem, updateQuantity, clearCart }}>
+    <CartContext.Provider value={{ 
+      state, 
+      items: state.items, 
+      total: state.total, 
+      itemCount: state.itemCount, 
+      addItem, 
+      removeItem, 
+      updateQuantity, 
+      clearCart 
+    }}>
       {children}
     </CartContext.Provider>
   );
