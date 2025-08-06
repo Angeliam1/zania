@@ -1,15 +1,17 @@
 
 import React from 'react';
-import { Search, ShoppingCart, User, Menu } from 'lucide-react';
+import { Search, ShoppingCart, User, Menu, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Link } from 'react-router-dom';
+import { useAuth } from '@/context/AuthContext';
 import MobileMenu from './MobileMenu';
 import SearchWithSuggestions from './SearchWithSuggestions';
 import CartDrawer from './ShoppingCart/CartDrawer';
 import LoginDialog from './Auth/LoginDialog';
 
 const Header = () => {
+  const { user } = useAuth();
   return (
     <header className="bg-white shadow-sm border-b sticky top-0 z-50">
       <div className="container mx-auto px-4">
@@ -86,6 +88,14 @@ const Header = () => {
               Track Orders
             </Button>
           </Link>
+          {user && (
+            <Link to="/admin">
+              <Button variant="ghost" className="text-red-600 hover:text-red-700 flex items-center space-x-1">
+                <Shield className="h-4 w-4" />
+                <span>Admin</span>
+              </Button>
+            </Link>
+          )}
         </nav>
       </div>
     </header>
