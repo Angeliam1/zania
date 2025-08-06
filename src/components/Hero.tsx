@@ -8,6 +8,12 @@ const Hero = () => {
   return (
     <section className="gradient-bg text-white py-24 lg:py-32 relative overflow-hidden">
       <div className="hero-glow absolute inset-0"></div>
+      
+      {/* Promotional Banner */}
+      <div className="bg-red-500 text-white py-2 text-center font-bold animate-pulse">
+        🎉 GRAND OPENING SALE - UP TO 50% OFF ALL ELECTRONICS! Limited Time Only! 🎉
+      </div>
+      
       <div className="container mx-auto px-4 relative z-10">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
           <div className="animate-slide-in-left">

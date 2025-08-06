@@ -87,27 +87,38 @@ const FeaturedProducts = () => {
               <CarouselItem key={product.id} className="pl-4 md:basis-1/2 lg:basis-1/3">
                 <Card className="group hover:shadow-xl transition-all duration-300 border border-gray-200 overflow-hidden">
                   <CardContent className="p-0">
-                    <div className="relative bg-gray-50 p-8 text-center">
-                      <div className="text-6xl mb-4">📦</div>
-                      <Badge className="absolute top-4 left-4 bg-blue-600">
-                        Featured
-                      </Badge>
-                      {!product.inStock && (
-                        <Badge className="absolute top-4 left-4 bg-red-600">
-                          Out of Stock
-                        </Badge>
-                      )}
-                      <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button size="sm" variant="ghost" className="p-2 h-8 w-8">
-                          <Heart className="w-4 h-4" />
-                        </Button>
-                      </div>
-                      <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button size="sm" variant="ghost" className="p-2 h-8 w-8">
-                          <Eye className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
+                     <div className="relative bg-gray-50 p-8 text-center">
+                       <div className="text-6xl mb-4">📦</div>
+                       
+                       {/* Multiple badges for better visibility */}
+                       <div className="absolute top-4 left-4 flex flex-col gap-2">
+                         <Badge variant="featured" className="text-xs">
+                           Featured
+                         </Badge>
+                         {product.originalPrice && (
+                           <Badge variant="sale" className="text-xs font-bold">
+                             {Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}% OFF
+                           </Badge>
+                         )}
+                       </div>
+                       
+                       {!product.inStock && (
+                         <Badge className="absolute top-4 left-4 bg-red-600">
+                           Out of Stock
+                         </Badge>
+                       )}
+                       
+                       <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                         <Button size="sm" variant="ghost" className="p-2 h-8 w-8">
+                           <Heart className="w-4 h-4" />
+                         </Button>
+                       </div>
+                       <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                         <Button size="sm" variant="ghost" className="p-2 h-8 w-8">
+                           <Eye className="w-4 h-4" />
+                         </Button>
+                       </div>
+                     </div>
                     
                     <div className="p-6">
                       <p className="text-sm text-gray-500 mb-1">{product.category}</p>
@@ -123,18 +134,23 @@ const FeaturedProducts = () => {
                         <span className="text-sm text-gray-500 ml-2">({product.reviews} reviews)</span>
                       </div>
                       
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center space-x-2">
-                          <span className="text-2xl font-bold text-gray-900">
-                            KSH {product.price.toLocaleString()}
-                          </span>
-                          {product.originalPrice && (
-                            <span className="text-sm text-gray-500 line-through">
-                              KSH {product.originalPrice.toLocaleString()}
-                            </span>
-                          )}
-                        </div>
-                      </div>
+                       <div className="mb-4">
+                         <div className="flex items-center space-x-2 mb-2">
+                           <span className="text-2xl font-bold text-blue-600">
+                             KSH {product.price.toLocaleString()}
+                           </span>
+                           {product.originalPrice && (
+                             <span className="text-lg text-gray-500 line-through">
+                               KSH {product.originalPrice.toLocaleString()}
+                             </span>
+                           )}
+                         </div>
+                         {product.originalPrice && (
+                           <div className="text-green-600 font-bold text-sm">
+                             You save KSH {(product.originalPrice - product.price).toLocaleString()}!
+                           </div>
+                         )}
+                       </div>
                       
                       <Button 
                         className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50" 

@@ -16,12 +16,14 @@ const Header = () => {
     <header className="bg-white shadow-sm border-b sticky top-0 z-50">
       <div className="container mx-auto px-4">
         {/* Top bar */}
-        <div className="flex items-center justify-between py-2 text-sm border-b">
+        <div className="flex items-center justify-between py-2 text-sm border-b bg-blue-50">
           <div className="text-muted-foreground">
-            📞 Call us: +254725333337 | 📍 Githunguri town, Kiambu County
+            📞 Call us: +254725333337 | 📍 Delivering to: Githunguri town, Kiambu County
           </div>
-          <div className="text-muted-foreground">
-            Free delivery within Kiambu County
+          <div className="flex items-center space-x-4">
+            <div className="text-green-600 font-semibold">💳 Wallet: KSH 0.00</div>
+            <div className="text-blue-600 font-semibold">💖 Saved Items: 0</div>
+            <div className="text-muted-foreground">Free delivery within Kiambu County</div>
           </div>
         </div>
         
@@ -38,9 +40,14 @@ const Header = () => {
             </div>
           </Link>
 
-          {/* Search bar */}
-          <div className="hidden md:flex flex-1 max-w-2xl mx-8">
-            <SearchWithSuggestions />
+          {/* Search bar - More prominent */}
+          <div className="hidden md:flex flex-1 max-w-3xl mx-8">
+            <div className="w-full relative">
+              <SearchWithSuggestions />
+              <div className="absolute -bottom-1 left-0 text-xs text-blue-600 font-medium">
+                🔥 Trending: iPhone 15, MacBook Air, Smart TV
+              </div>
+            </div>
           </div>
 
           {/* Actions */}
