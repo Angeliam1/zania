@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Zap, Shield, Truck, Settings } from 'lucide-react';
+import { ArrowRight, Zap, Shield, Truck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Hero = () => {
@@ -24,7 +24,7 @@ const Hero = () => {
               Discover the <span className="font-semibold text-white">latest electronics</span>, premium appliances, and comfortable beddings. 
               <br />Quality products delivered right to your doorstep in Kenya.
             </p>
-            <div className="flex flex-col sm:flex-row gap-6 mb-8">
+            <div className="flex flex-col sm:flex-row gap-6 mb-16">
               <Link to="/products?category=Electronics">
                 <Button size="lg" className="bg-white text-blue-600 hover:bg-yellow-300 hover:text-blue-800 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl text-lg px-8 py-4">
                   Shop Electronics <ArrowRight className="w-6 h-6 ml-2" />
@@ -33,16 +33,6 @@ const Hero = () => {
               <Link to="/products">
                 <Button size="lg" variant="outline" className="border-2 border-white text-white hover:bg-white hover:text-blue-600 bg-white/10 backdrop-blur-sm transition-all duration-300 transform hover:scale-105 text-lg px-8 py-4">
                   View All Categories
-                </Button>
-              </Link>
-            </div>
-            
-            {/* Admin Access Button */}
-            <div className="mb-8">
-              <Link to="/admin">
-                <Button size="sm" className="bg-red-600 text-white hover:bg-red-700 transition-all duration-300 transform hover:scale-105 shadow-lg">
-                  <Settings className="w-4 h-4 mr-2" />
-                  Admin Panel Access
                 </Button>
               </Link>
             </div>
