@@ -1,6 +1,8 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { SecurityProvider } from "@/components/Security/SecurityProvider";
+import { useSecurityHeaders } from "@/hooks/useSecurityHeaders";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
@@ -23,10 +25,14 @@ import DealsPage from "./pages/DealsPage";
 import CareersPage from "./pages/CareersPage";
 import NotFound from "./pages/NotFound";
 
-const App = () => (
-  <AuthProvider>
-    <CartProvider>
-      <TooltipProvider>
+const App = () => {
+  useSecurityHeaders();
+  
+  return (
+    <AuthProvider>
+      <SecurityProvider>
+        <CartProvider>
+          <TooltipProvider>
         <Toaster />
         <Sonner />
         <BrowserRouter>
@@ -54,7 +60,9 @@ const App = () => (
         </BrowserRouter>
       </TooltipProvider>
     </CartProvider>
-  </AuthProvider>
+  </SecurityProvider>
+</AuthProvider>
 );
+};
 
 export default App;
