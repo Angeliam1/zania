@@ -6,24 +6,43 @@ import { useSecurityHeaders } from "@/hooks/useSecurityHeaders";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
-import Index from "./pages/Index";
-import ProductsPage from "./pages/ProductsPage";
-import ProductDetailPage from "./pages/ProductDetailPage";
-import ProfilePage from "./pages/ProfilePage";
-import AboutPage from "./pages/AboutPage";
-import OrdersPage from "./pages/OrdersPage";
-import AdminPage from "./pages/AdminPage";
-import AdminBackend from "./pages/AdminBackend";
-import AuthPage from "./components/Auth/AuthPage";
-import ContactPage from "./pages/ContactPage";
-import ShippingPage from "./pages/ShippingPage";
-import ReturnsPage from "./pages/ReturnsPage";
-import WarrantyPage from "./pages/WarrantyPage";
-import FAQPage from "./pages/FAQPage";
-import ComparePage from "./pages/ComparePage";
-import DealsPage from "./pages/DealsPage";
-import CareersPage from "./pages/CareersPage";
-import NotFound from "./pages/NotFound";
+import { Suspense, lazy } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+
+// Lazy load pages for better performance
+const Index = lazy(() => import("./pages/Index"));
+const ProductsPage = lazy(() => import("./pages/ProductsPage"));
+const ProductDetailPage = lazy(() => import("./pages/ProductDetailPage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const OrdersPage = lazy(() => import("./pages/OrdersPage"));
+const AdminPage = lazy(() => import("./pages/AdminPage"));
+const AdminBackend = lazy(() => import("./pages/AdminBackend"));
+const AuthPage = lazy(() => import("./components/Auth/AuthPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const ShippingPage = lazy(() => import("./pages/ShippingPage"));
+const ReturnsPage = lazy(() => import("./pages/ReturnsPage"));
+const WarrantyPage = lazy(() => import("./pages/WarrantyPage"));
+const FAQPage = lazy(() => import("./pages/FAQPage"));
+const ComparePage = lazy(() => import("./pages/ComparePage"));
+const DealsPage = lazy(() => import("./pages/DealsPage"));
+const CareersPage = lazy(() => import("./pages/CareersPage"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+
+// Loading component for Suspense
+const PageLoader = () => (
+  <div className="min-h-screen bg-background p-8">
+    <div className="max-w-7xl mx-auto space-y-6">
+      <Skeleton className="h-8 w-64" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <Skeleton className="h-32" />
+        <Skeleton className="h-32" />
+        <Skeleton className="h-32" />
+      </div>
+      <Skeleton className="h-64 w-full" />
+    </div>
+  </div>
+);
 
 const App = () => {
   useSecurityHeaders();
@@ -36,27 +55,29 @@ const App = () => {
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/products" element={<ProductsPage />} />
-            <Route path="/product/:id" element={<ProductDetailPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/orders" element={<OrdersPage />} />
-            <Route path="/admin-old" element={<AdminPage />} />
-            <Route path="/admin/*" element={<AdminBackend />} />
-            <Route path="/auth" element={<AuthPage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/shipping" element={<ShippingPage />} />
-            <Route path="/returns" element={<ReturnsPage />} />
-            <Route path="/warranty" element={<WarrantyPage />} />
-            <Route path="/faq" element={<FAQPage />} />
-            <Route path="/compare" element={<ComparePage />} />
-            <Route path="/deals" element={<DealsPage />} />
-            <Route path="/careers" element={<CareersPage />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/products" element={<ProductsPage />} />
+              <Route path="/product/:id" element={<ProductDetailPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/orders" element={<OrdersPage />} />
+              <Route path="/admin-old" element={<AdminPage />} />
+              <Route path="/admin/*" element={<AdminBackend />} />
+              <Route path="/auth" element={<AuthPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/shipping" element={<ShippingPage />} />
+              <Route path="/returns" element={<ReturnsPage />} />
+              <Route path="/warranty" element={<WarrantyPage />} />
+              <Route path="/faq" element={<FAQPage />} />
+              <Route path="/compare" element={<ComparePage />} />
+              <Route path="/deals" element={<DealsPage />} />
+              <Route path="/careers" element={<CareersPage />} />
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
         </BrowserRouter>
       </TooltipProvider>
     </CartProvider>

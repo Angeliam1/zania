@@ -1,5 +1,8 @@
 
 import React from 'react';
+import { StructuredData } from '@/components/SEO/StructuredData';
+import { PerformanceMonitor } from '@/components/Performance/PerformanceMonitor';
+import { WebVitals } from '@/components/Performance/WebVitals';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import PromotionalBanners from '@/components/PromotionalBanners';
@@ -18,8 +21,17 @@ import LiveChat from '@/components/LiveChat';
 import Footer from '@/components/Footer';
 
 const Index = () => {
+  const websiteSchema = {
+    name: 'Digital Den',
+    description: 'Your premium electronics store with the best deals on smartphones, laptops, gaming gear and more.',
+    url: 'https://digitalden.com',
+  };
+
   return (
     <div className="min-h-screen">
+      <StructuredData type="WebSite" data={websiteSchema} />
+      <PerformanceMonitor />
+      <WebVitals />
       <Header />
       <Hero />
       <PromotionalBanners />

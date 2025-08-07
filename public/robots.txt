@@ -1,8 +1,10 @@
 User-agent: Googlebot
 Allow: /
+Crawl-delay: 1
 
 User-agent: Bingbot
 Allow: /
+Crawl-delay: 1
 
 User-agent: Twitterbot
 Allow: /
@@ -12,3 +14,18 @@ Allow: /
 
 User-agent: *
 Allow: /
+Crawl-delay: 2
+
+# Sitemaps
+Sitemap: https://digitalden.com/sitemap.xml
+
+# Disallow admin areas
+Disallow: /admin/
+Disallow: /admin-old/
+Disallow: /auth/
+
+# Allow important pages
+Allow: /products
+Allow: /deals
+Allow: /about
+Allow: /contact

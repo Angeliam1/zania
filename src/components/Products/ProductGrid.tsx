@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
+import { LazyImage } from '@/components/Performance/LazyImage';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -196,11 +197,11 @@ const ProductGrid = () => {
                 <Card key={product.id} className="group hover:shadow-lg transition-all duration-300 card-hover">
                   <CardContent className="p-0">
                     <div className="relative">
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className="w-full h-48 object-cover rounded-t-lg"
-                      />
+                        <LazyImage
+                          src={product.image}
+                          alt={product.name}
+                          className="w-full h-48 object-cover rounded-t-lg"
+                        />
                       
                       {/* Badges */}
                       <div className="absolute top-3 left-3 flex flex-col gap-2">
