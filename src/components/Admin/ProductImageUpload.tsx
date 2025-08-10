@@ -15,7 +15,7 @@ import {
   Move
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { ImageCompressor } from '@/utils/imageCompressor';
+// Removed image compression for faster uploads
 
 interface ProductImage {
   id?: string;
@@ -71,9 +71,10 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
       return;
     }
 
-    // Filter and validate files
+    // Validate files without compression for speed
     const validFiles = fileArray.filter(file => {
-      if (!ImageCompressor.isImageFile(file)) {
+      // Check if it's an image file
+      if (!file.type.startsWith('image/')) {
         toast({
           title: "Invalid file type",
           description: `${file.name} is not a valid image file.`,
@@ -82,7 +83,9 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
         return false;
       }
 
-      if (!ImageCompressor.validateFileSize(file, maxFileSizeMB)) {
+      // Check file size (in MB)
+      const fileSizeMB = file.size / (1024 * 1024);
+      if (fileSizeMB > maxFileSizeMB) {
         toast({
           title: "File too large",
           description: `${file.name} exceeds ${maxFileSizeMB}MB limit.`,
@@ -96,47 +99,22 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
 
     if (validFiles.length === 0) return;
 
-    try {
-      setCompressing(true);
-      
-      // Compress images
-      const compressionResults = await ImageCompressor.compressImages(validFiles, {
-        maxWidth: 1920,
-        maxHeight: 1920,
-        quality: 0.85,
-        format: 'jpeg',
-        maxSizeMB: 5
-      });
+    // Create preview images directly without compression
+    const newImages: ProductImage[] = validFiles.map((file, index) => ({
+      file,
+      url: URL.createObjectURL(file),
+      displayOrder: images.length + index,
+      isPrimary: images.length === 0 && index === 0,
+      fileSize: file.size,
+      mimeType: file.type
+    }));
 
-      // Create preview images
-      const newImages: ProductImage[] = compressionResults.map((result, index) => ({
-        file: result.file,
-        url: URL.createObjectURL(result.file),
-        displayOrder: images.length + index,
-        isPrimary: images.length === 0 && index === 0,
-        fileSize: result.compressedSize,
-        mimeType: result.file.type,
-        width: result.width,
-        height: result.height
-      }));
+    updateImages([...images, ...newImages]);
 
-      updateImages([...images, ...newImages]);
-
-      toast({
-        title: "Images compressed successfully",
-        description: `${validFiles.length} image(s) compressed and ready for upload.`
-      });
-
-    } catch (error) {
-      console.error('Error compressing images:', error);
-      toast({
-        title: "Compression failed",
-        description: "Failed to compress one or more images.",
-        variant: "destructive"
-      });
-    } finally {
-      setCompressing(false);
-    }
+    toast({
+      title: "Images ready for upload",
+      description: `${validFiles.length} image(s) added and ready for upload.`
+    });
   };
 
   const uploadImage = async (image: ProductImage, index: string): Promise<string | null> => {
@@ -457,8 +435,8 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
 
                   {/* Image Info */}
                   <div className="mt-2 space-y-1">
-                    <p className="text-xs text-gray-600">
-                      {image.fileSize ? ImageCompressor.formatFileSize(image.fileSize) : 'Unknown size'}
+                     <p className="text-xs text-gray-600">
+                       {image.fileSize ? `${(image.fileSize / (1024 * 1024)).toFixed(2)} MB` : 'Unknown size'}
                     </p>
                     {image.width && image.height && (
                       <p className="text-xs text-gray-500">

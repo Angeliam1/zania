@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -38,6 +38,11 @@ const ProductsAdmin = () => {
     category_id: '',
     image_url: '',
   });
+
+  // Prevent form re-rendering by using useCallback for input handlers
+  const handleInputChange = useCallback((field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  }, []);
 
   const resetForm = () => {
     setFormData({
@@ -181,7 +186,7 @@ const ProductsAdmin = () => {
           <Input
             id="name"
             value={formData.name}
-            onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+            onChange={(e) => handleInputChange('name', e.target.value)}
             placeholder="iPhone 15 Pro"
             required
           />
@@ -190,7 +195,7 @@ const ProductsAdmin = () => {
           <Label>Category</Label>
           <Select 
             value={formData.category_id} 
-            onValueChange={(value) => setFormData(prev => ({ ...prev, category_id: value }))}
+            onValueChange={(value) => handleInputChange('category_id', value)}
           >
             <SelectTrigger>
               <SelectValue placeholder="Select category" />
@@ -208,13 +213,13 @@ const ProductsAdmin = () => {
 
       <div>
         <Label htmlFor="description">Description</Label>
-        <Textarea
-          id="description"
-          value={formData.description}
-          onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-          placeholder="Product description..."
-          rows={3}
-        />
+          <Textarea
+            id="description"
+            value={formData.description}
+            onChange={(e) => handleInputChange('description', e.target.value)}
+            placeholder="Product description..."
+            rows={3}
+          />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
@@ -224,7 +229,7 @@ const ProductsAdmin = () => {
             id="price"
             type="number"
             value={formData.price}
-            onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))}
+            onChange={(e) => handleInputChange('price', e.target.value)}
             placeholder="29999"
             required
           />
@@ -235,7 +240,7 @@ const ProductsAdmin = () => {
             id="cost"
             type="number"
             value={formData.cost}
-            onChange={(e) => setFormData(prev => ({ ...prev, cost: e.target.value }))}
+            onChange={(e) => handleInputChange('cost', e.target.value)}
             placeholder="25000"
             required
           />
@@ -249,7 +254,7 @@ const ProductsAdmin = () => {
             id="stock_quantity"
             type="number"
             value={formData.stock_quantity}
-            onChange={(e) => setFormData(prev => ({ ...prev, stock_quantity: e.target.value }))}
+            onChange={(e) => handleInputChange('stock_quantity', e.target.value)}
             placeholder="100"
             required
           />
@@ -260,7 +265,7 @@ const ProductsAdmin = () => {
             id="min_stock_level"
             type="number"
             value={formData.min_stock_level}
-            onChange={(e) => setFormData(prev => ({ ...prev, min_stock_level: e.target.value }))}
+            onChange={(e) => handleInputChange('min_stock_level', e.target.value)}
             placeholder="10"
             required
           />
@@ -272,7 +277,7 @@ const ProductsAdmin = () => {
         <Input
           id="barcode"
           value={formData.barcode}
-          onChange={(e) => setFormData(prev => ({ ...prev, barcode: e.target.value }))}
+          onChange={(e) => handleInputChange('barcode', e.target.value)}
           placeholder="123456789012"
         />
       </div>
