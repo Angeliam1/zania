@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -39,12 +39,12 @@ const ProductsAdmin = () => {
     image_url: '',
   });
 
-  // Prevent form re-rendering by using useCallback for input handlers
+  // Stable input handlers to prevent keyboard disappearing
   const handleInputChange = useCallback((field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   }, []);
 
-  const resetForm = () => {
+  const resetForm = useCallback(() => {
     setFormData({
       name: '',
       description: '',
@@ -57,9 +57,9 @@ const ProductsAdmin = () => {
       image_url: '',
     });
     setProductImages([]);
-  };
+  }, []);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = useCallback(async (e) => {
     e.preventDefault();
     setIsLoading(true);
 
@@ -120,7 +120,7 @@ const ProductsAdmin = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [formData, editingProduct, resetForm, refetch]);
 
   const handleEdit = async (product) => {
     setEditingProduct(product);
@@ -178,7 +178,15 @@ const ProductsAdmin = () => {
     }
   };
 
-  const ProductForm = () => (
+  const handleCloseDialog = useCallback(() => {
+    setIsAddDialogOpen(false);
+    setIsEditDialogOpen(false);
+    resetForm();
+    setEditingProduct(null);
+  }, [resetForm]);
+
+  // Memoized form component to prevent re-rendering
+  const ProductForm = useMemo(() => (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div>
@@ -305,12 +313,7 @@ const ProductsAdmin = () => {
         <Button 
           type="button" 
           variant="outline" 
-          onClick={() => {
-            setIsAddDialogOpen(false);
-            setIsEditDialogOpen(false);
-            resetForm();
-            setEditingProduct(null);
-          }}
+          onClick={handleCloseDialog}
         >
           Cancel
         </Button>
@@ -319,7 +322,7 @@ const ProductsAdmin = () => {
         </Button>
       </div>
     </form>
-  );
+  ), [formData, categories, productImages, editingProduct, isLoading, handleInputChange, handleSubmit, handleCloseDialog]);
 
   if (productsLoading) {
     return <div>Loading products...</div>;
@@ -344,7 +347,7 @@ const ProductsAdmin = () => {
             <DialogHeader>
               <DialogTitle>Add New Product</DialogTitle>
             </DialogHeader>
-            <ProductForm />
+            {ProductForm}
           </DialogContent>
         </Dialog>
 
@@ -353,7 +356,7 @@ const ProductsAdmin = () => {
             <DialogHeader>
               <DialogTitle>Edit Product</DialogTitle>
             </DialogHeader>
-            <ProductForm />
+            {ProductForm}
           </DialogContent>
         </Dialog>
       </div>
