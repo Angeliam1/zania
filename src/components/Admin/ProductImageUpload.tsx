@@ -169,16 +169,32 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
         const key = `upload-${index}`;
         setUploadProgress(prev => ({ ...prev, [key]: 0 }));
         
-        const url = await uploadImage(image, key);
-        if (!url) throw new Error('Failed to get image URL');
+        // Upload to storage first
+        const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.jpg`;
+        const filePath = `products/${productId}/${fileName}`;
+
+        const { data: uploadData, error: uploadError } = await supabase.storage
+          .from('product-images')
+          .upload(filePath, image.file!, {
+            cacheControl: '3600',
+            upsert: false
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { data: urlData } = supabase.storage
+          .from('product-images')
+          .getPublicUrl(uploadData.path);
+
+        setUploadProgress(prev => ({ ...prev, [key]: 100 }));
 
         // Save to database
-        const { data, error } = await supabase
+        const { data: dbData, error: dbError } = await supabase
           .from('product_images')
           .insert({
             product_id: productId,
-            image_url: url,
-            image_path: url.split('/').pop() || '',
+            image_url: urlData.publicUrl,
+            image_path: uploadData.path,
             display_order: image.displayOrder,
             is_primary: image.isPrimary,
             alt_text: image.altText,
@@ -190,9 +206,9 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
           .select()
           .single();
 
-        if (error) throw error;
+        if (dbError) throw dbError;
 
-        return { ...image, id: data.id, url };
+        return { ...image, id: dbData.id, url: urlData.publicUrl, path: uploadData.path };
       });
 
       const uploadedImages = await Promise.all(uploadPromises);
