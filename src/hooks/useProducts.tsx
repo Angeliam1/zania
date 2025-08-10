@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Product } from '@/types';
-import { allProducts as staticProducts, featuredProducts as staticFeatured } from '@/data/products';
 
 export function useProducts() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -25,15 +24,15 @@ export function useProducts() {
         .eq('is_active', true);
 
       if (productsError) {
-        console.warn('Error fetching from database, using static data:', productsError);
-        // Fallback to static data
-        setProducts(staticProducts);
-        setFeaturedProducts(staticFeatured);
+        console.error('Error fetching from database:', productsError);
+        setError(productsError.message);
+        setProducts([]);
+        setFeaturedProducts([]);
         setLoading(false);
         return;
       }
 
-      // If we have database products, transform and use them
+      // Only use database products - no fallback to static data
       if (productsData && productsData.length > 0) {
         const transformedProducts: Product[] = productsData.map(item => ({
           id: item.id,
@@ -53,26 +52,21 @@ export function useProducts() {
           isFeatured: false,
         }));
 
-        // Combine database products with static products for better user experience
-        const allProductsCombined = [...transformedProducts, ...staticProducts];
-        setProducts(allProductsCombined);
+        setProducts(transformedProducts);
+        setFeaturedProducts(transformedProducts.filter(p => p.isFeatured));
         
-        // Set featured products - mix of database and static
-        const featuredCombined = [...transformedProducts.slice(0, 3), ...staticFeatured.slice(0, 3)];
-        setFeaturedProducts(featuredCombined);
-        
-        console.log(`Loaded ${transformedProducts.length} database products and ${staticProducts.length} static products`);
+        console.log(`Loaded ${transformedProducts.length} products from database`);
       } else {
-        // No database products, use static data
-        setProducts(staticProducts);
-        setFeaturedProducts(staticFeatured);
+        // No database products - show empty state
+        console.log('No products found in database');
+        setProducts([]);
+        setFeaturedProducts([]);
       }
     } catch (err) {
       console.error('Error fetching products:', err);
-      // Fallback to static data on any error
-      setProducts(staticProducts);
-      setFeaturedProducts(staticFeatured);
-      setError(null); // Don't show error, just use static data
+      setError('Failed to load products');
+      setProducts([]);
+      setFeaturedProducts([]);
     } finally {
       setLoading(false);
     }
