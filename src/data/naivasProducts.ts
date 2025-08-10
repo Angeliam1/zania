@@ -1,91 +1,111 @@
 import { Product } from '@/types';
 
-// Empty product arrays - ready for your products
-export const groceriesProducts: Product[] = [];
-export const freshProduceProducts: Product[] = [];
-export const dairyProducts: Product[] = [];
-export const personalCareProducts: Product[] = [];
-export const householdProducts: Product[] = [];
-export const beveragesProducts: Product[] = [];
+// Product arrays by category - ready for your products
+export const smartphoneProducts: Product[] = [];
+export const computerLaptopProducts: Product[] = [];
+export const tvAudioProducts: Product[] = [];
+export const gamingProducts: Product[] = [];
+export const cameraProducts: Product[] = [];
+export const wearableProducts: Product[] = [];
+export const kitchenApplianceProducts: Product[] = [];
+export const homeApplianceProducts: Product[] = [];
+export const smartHomeProducts: Product[] = [];
+export const accessoryProducts: Product[] = [];
+export const officeElectronicsProducts: Product[] = [];
+export const outdoorElectronicsProducts: Product[] = [];
 
 // All products combined
-export const allNaivasProducts: Product[] = [];
+export const allDigitalDenProducts: Product[] = [
+  ...smartphoneProducts,
+  ...computerLaptopProducts,
+  ...tvAudioProducts,
+  ...gamingProducts,
+  ...cameraProducts,
+  ...wearableProducts,
+  ...kitchenApplianceProducts,
+  ...homeApplianceProducts,
+  ...smartHomeProducts,
+  ...accessoryProducts,
+  ...officeElectronicsProducts,
+  ...outdoorElectronicsProducts
+];
 
-// Categories for navigation (keeping structure for when you add products)
+// Categories for Digital Den - Electronics & Household Goods Store
 export const digitalDenCategories = [
   {
-    id: 'groceries',
-    name: 'Groceries',
-    icon: '🛒',
-    subcategories: ['Flour & Grains', 'Rice & Cereals', 'Cooking Oil', 'Sugar & Sweeteners', 'Spices & Seasonings']
-  },
-  {
-    id: 'fresh-produce',
-    name: 'Fresh Produce',
-    icon: '🥬',
-    subcategories: ['Vegetables', 'Fruits', 'Herbs', 'Organic']
-  },
-  {
-    id: 'dairy-eggs',
-    name: 'Dairy & Eggs',
-    icon: '🥛',
-    subcategories: ['Milk', 'Yogurt', 'Cheese', 'Eggs', 'Butter']
-  },
-  {
-    id: 'meat-poultry',
-    name: 'Meat & Poultry',
-    icon: '🥩',
-    subcategories: ['Beef', 'Chicken', 'Fish', 'Pork', 'Processed Meat']
-  },
-  {
-    id: 'personal-care',
-    name: 'Personal Care',
-    icon: '🧴',
-    subcategories: ['Soap & Body Wash', 'Oral Care', 'Hair Care', 'Skin Care', 'Feminine Care']
-  },
-  {
-    id: 'household',
-    name: 'Household',
-    icon: '🏠',
-    subcategories: ['Cleaning Supplies', 'Paper Products', 'Kitchen Supplies', 'Storage']
-  },
-  {
-    id: 'beverages',
-    name: 'Beverages',
-    icon: '🥤',
-    subcategories: ['Soft Drinks', 'Water', 'Tea & Coffee', 'Juices', 'Energy Drinks']
-  },
-  {
-    id: 'electronics',
-    name: 'Electronics',
+    id: 'smartphones',
+    name: 'Smartphones',
     icon: '📱',
-    subcategories: ['Smartphones', 'Laptops', 'TVs', 'Audio', 'Gaming']
+    subcategories: ['Android Phones', 'iPhones', 'Budget Phones', 'Flagship Phones', 'Gaming Phones']
+  },
+  {
+    id: 'computers-laptops',
+    name: 'Computers & Laptops',
+    icon: '💻',
+    subcategories: ['Laptops', 'Desktop PCs', 'Gaming PCs', 'Tablets', 'Accessories']
+  },
+  {
+    id: 'tv-audio',
+    name: 'TV & Audio',
+    icon: '📺',
+    subcategories: ['Smart TVs', 'Sound Systems', 'Headphones', 'Speakers', 'Home Theater']
+  },
+  {
+    id: 'gaming',
+    name: 'Gaming',
+    icon: '🎮',
+    subcategories: ['Gaming Consoles', 'Gaming Accessories', 'PC Gaming', 'VR Gaming', 'Gaming Chairs']
+  },
+  {
+    id: 'cameras',
+    name: 'Cameras & Photography',
+    icon: '📸',
+    subcategories: ['DSLR Cameras', 'Mirrorless Cameras', 'Action Cameras', 'Camera Accessories', 'Drones']
+  },
+  {
+    id: 'wearables',
+    name: 'Wearables',
+    icon: '⌚',
+    subcategories: ['Smart Watches', 'Fitness Trackers', 'Wireless Earbuds', 'Smart Bands']
+  },
+  {
+    id: 'kitchen-appliances',
+    name: 'Kitchen Appliances',
+    icon: '🍳',
+    subcategories: ['Refrigerators', 'Microwaves', 'Blenders', 'Coffee Makers', 'Small Appliances']
   },
   {
     id: 'home-appliances',
     name: 'Home Appliances',
     icon: '🏠',
-    subcategories: ['Laundry', 'Kitchen', 'Cooling', 'Small Appliances']
+    subcategories: ['Washing Machines', 'Air Conditioners', 'Vacuum Cleaners', 'Water Heaters', 'Fans']
   },
   {
-    id: 'baby-kids',
-    name: 'Baby & Kids',
-    icon: '👶',
-    subcategories: ['Baby Food', 'Diapers', 'Baby Care', 'Toys', 'Kids Clothing']
+    id: 'smart-home',
+    name: 'Smart Home',
+    icon: '🏡',
+    subcategories: ['Smart Lights', 'Smart Security', 'Smart Speakers', 'Smart Plugs', 'Smart Doorbells']
   },
   {
-    id: 'health-pharmacy',
-    name: 'Health & Pharmacy',
-    icon: '💊',
-    subcategories: ['Medicines', 'Vitamins', 'First Aid', 'Medical Devices']
+    id: 'accessories',
+    name: 'Accessories',
+    icon: '🔌',
+    subcategories: ['Phone Cases', 'Chargers & Cables', 'Power Banks', 'Memory Cards', 'Screen Protectors']
   },
   {
-    id: 'fashion-beauty',
-    name: 'Fashion & Beauty',
-    icon: '💄',
-    subcategories: ['Makeup', 'Perfumes', 'Accessories', 'Clothing']
+    id: 'office-electronics',
+    name: 'Office Electronics',
+    icon: '🖥️',
+    subcategories: ['Printers', 'Monitors', 'Keyboards & Mouse', 'Webcams', 'Office Chairs']
+  },
+  {
+    id: 'outdoor-electronics',
+    name: 'Outdoor & Sports',
+    icon: '🏃',
+    subcategories: ['Sports Electronics', 'Outdoor Gadgets', 'Car Electronics', 'Fitness Equipment']
   }
 ];
 
 export const naivasCategories = digitalDenCategories;
-export const featuredProducts = allNaivasProducts.filter(product => product.isFeatured).slice(0, 8);
+export const allNaivasProducts = allDigitalDenProducts; // For compatibility with existing hooks
+export const featuredProducts = allDigitalDenProducts.filter(product => product.isFeatured).slice(0, 8);
