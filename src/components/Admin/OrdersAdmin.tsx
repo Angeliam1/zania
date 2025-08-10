@@ -1,7 +1,184 @@
-import React from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Package, Search, Filter, Eye, Edit, Truck } from 'lucide-react';
+import { useOrders } from '@/hooks/useOrders';
+import { toast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { format } from 'date-fns';
 
 const OrdersAdmin = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [isOrderDialogOpen, setIsOrderDialogOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  
+  // Fetch all orders for admin (needs admin hook)
+  const [allOrders, setAllOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchAllOrders = useCallback(async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('orders')
+        .select('*')
+        .order('created_at', { ascending: false });
+      
+      if (!error && data) {
+        setAllOrders(data);
+      }
+    } catch (error) {
+      console.error('Error fetching orders:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    fetchAllOrders();
+  }, [fetchAllOrders]);
+
+  const handleInputChange = useCallback((field: string, value: string) => {
+    if (field === 'search') {
+      setSearchTerm(value);
+    } else if (field === 'status') {
+      setStatusFilter(value);
+    }
+  }, []);
+
+  const updateOrderStatus = useCallback(async (orderId: string, newStatus: string) => {
+    setIsLoading(true);
+    try {
+      const { error } = await supabase
+        .from('orders')
+        .update({ status: newStatus, updated_at: new Date().toISOString() })
+        .eq('id', orderId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Success!",
+        description: "Order status updated successfully",
+      });
+
+      fetchAllOrders();
+      setIsOrderDialogOpen(false);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update order status",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [fetchAllOrders]);
+
+  const getStatusColor = useCallback((status: string) => {
+    const colors = {
+      pending: 'bg-yellow-100 text-yellow-800',
+      processing: 'bg-blue-100 text-blue-800',
+      shipped: 'bg-purple-100 text-purple-800',
+      delivered: 'bg-green-100 text-green-800',
+      cancelled: 'bg-red-100 text-red-800',
+    };
+    return colors[status] || 'bg-gray-100 text-gray-800';
+  }, []);
+
+  const filteredOrders = useMemo(() => {
+    return allOrders.filter(order => {
+      const matchesSearch = order.order_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           order.payment_method.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
+      return matchesSearch && matchesStatus;
+    });
+  }, [allOrders, searchTerm, statusFilter]);
+
+  const OrderDetailsDialog = useMemo(() => (
+    <Dialog open={isOrderDialogOpen} onOpenChange={setIsOrderDialogOpen}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Order Details - {selectedOrder?.order_number}</DialogTitle>
+        </DialogHeader>
+        {selectedOrder && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Customer ID</Label>
+                <p className="text-sm text-muted-foreground">{selectedOrder.user_id}</p>
+              </div>
+              <div>
+                <Label>Payment Method</Label>
+                <p className="text-sm">{selectedOrder.payment_method}</p>
+              </div>
+              <div>
+                <Label>Total Amount</Label>
+                <p className="text-sm font-semibold">KES {selectedOrder.total_amount.toLocaleString()}</p>
+              </div>
+              <div>
+                <Label>Status</Label>
+                <Badge className={getStatusColor(selectedOrder.status)}>{selectedOrder.status}</Badge>
+              </div>
+            </div>
+
+            <div>
+              <Label>Shipping Information</Label>
+              <div className="mt-2 p-3 bg-muted rounded-lg text-sm">
+                {selectedOrder.shipping_info ? (
+                  <pre>{JSON.stringify(selectedOrder.shipping_info, null, 2)}</pre>
+                ) : (
+                  'No shipping information'
+                )}
+              </div>
+            </div>
+
+            <div>
+              <Label>Items</Label>
+              <div className="mt-2 p-3 bg-muted rounded-lg text-sm">
+                {selectedOrder.items ? (
+                  <pre>{JSON.stringify(selectedOrder.items, null, 2)}</pre>
+                ) : (
+                  'No items information'
+                )}
+              </div>
+            </div>
+
+            <div>
+              <Label>Update Status</Label>
+              <Select 
+                value={selectedOrder.status} 
+                onValueChange={(value) => updateOrderStatus(selectedOrder.id, value)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="processing">Processing</SelectItem>
+                  <SelectItem value="shipped">Shipped</SelectItem>
+                  <SelectItem value="delivered">Delivered</SelectItem>
+                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  ), [isOrderDialogOpen, selectedOrder, getStatusColor, updateOrderStatus]);
+
+  if (loading) {
+    return <div>Loading orders...</div>;
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -9,14 +186,97 @@ const OrdersAdmin = () => {
         <p className="text-gray-600 dark:text-gray-400">Manage and track all customer orders</p>
       </div>
 
+      {/* Filters */}
       <Card>
-        <CardHeader>
-          <CardTitle>Recent Orders</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-gray-500">Orders management coming soon...</p>
+        <CardContent className="pt-6">
+          <div className="flex gap-4">
+            <div className="flex-1">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Input
+                  placeholder="Search by order number or payment method..."
+                  value={searchTerm}
+                  onChange={(e) => handleInputChange('search', e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+            </div>
+            <Select value={statusFilter} onValueChange={(value) => handleInputChange('status', value)}>
+              <SelectTrigger className="w-48">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="processing">Processing</SelectItem>
+                <SelectItem value="shipped">Shipped</SelectItem>
+                <SelectItem value="delivered">Delivered</SelectItem>
+                <SelectItem value="cancelled">Cancelled</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </CardContent>
       </Card>
+
+      {/* Orders Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Orders ({filteredOrders.length})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Order #</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Customer</TableHead>
+                  <TableHead>Amount</TableHead>
+                  <TableHead>Payment</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredOrders.map((order) => (
+                  <TableRow key={order.id}>
+                    <TableCell className="font-medium">{order.order_number}</TableCell>
+                    <TableCell>{format(new Date(order.created_at), 'MMM dd, yyyy')}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{order.user_id}</TableCell>
+                    <TableCell className="font-semibold">KES {order.total_amount.toLocaleString()}</TableCell>
+                    <TableCell>{order.payment_method}</TableCell>
+                    <TableCell>
+                      <Badge className={getStatusColor(order.status)}>{order.status}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedOrder(order);
+                          setIsOrderDialogOpen(true);
+                        }}
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          
+          {filteredOrders.length === 0 && (
+            <div className="text-center py-8">
+              <Package className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+              <h3 className="text-lg font-medium">No orders found</h3>
+              <p className="text-muted-foreground">No orders match your current filters</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {OrderDetailsDialog}
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,14 +24,18 @@ const CategoriesAdmin = () => {
     description: '',
   });
 
-  const resetForm = () => {
+  const resetForm = useCallback(() => {
     setFormData({
       name: '',
       description: '',
     });
-  };
+  }, []);
 
-  const handleSubmit = async (e) => {
+  const handleInputChange = useCallback((field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  }, []);
+
+  const handleSubmit = useCallback(async (e) => {
     e.preventDefault();
     setIsLoading(true);
 
@@ -75,7 +79,7 @@ const CategoriesAdmin = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [formData, editingCategory, resetForm, refetch]);
 
   const handleEdit = (category) => {
     setEditingCategory(category);
@@ -118,7 +122,7 @@ const CategoriesAdmin = () => {
         <Input
           id="name"
           value={formData.name}
-          onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+          onChange={(e) => handleInputChange('name', e.target.value)}
           placeholder="Smartphones"
           required
         />
@@ -129,7 +133,7 @@ const CategoriesAdmin = () => {
         <Textarea
           id="description"
           value={formData.description}
-          onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+          onChange={(e) => handleInputChange('description', e.target.value)}
           placeholder="Category description..."
           rows={3}
         />
