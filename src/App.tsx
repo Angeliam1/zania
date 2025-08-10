@@ -2,6 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SecurityProvider } from "@/components/Security/SecurityProvider";
+import { SecurityEnhancer } from "@/components/Security/SecurityEnhancer";
 import { useSecurityHeaders } from "@/hooks/useSecurityHeaders";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { CartProvider } from "@/context/CartContext";
@@ -50,10 +51,11 @@ const App = () => {
   return (
     <AuthProvider>
       <SecurityProvider>
-        <CartProvider>
-          <TooltipProvider>
-        <Toaster />
-        <Sonner />
+        <SecurityEnhancer>
+          <CartProvider>
+            <TooltipProvider>
+              <Toaster />
+              <Sonner />
         <BrowserRouter>
           <Suspense fallback={<PageLoader />}>
             <Routes>
@@ -78,11 +80,12 @@ const App = () => {
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
-        </BrowserRouter>
-      </TooltipProvider>
-    </CartProvider>
-  </SecurityProvider>
-</AuthProvider>
+            </BrowserRouter>
+            </TooltipProvider>
+          </CartProvider>
+        </SecurityEnhancer>
+      </SecurityProvider>
+    </AuthProvider>
 );
 };
 

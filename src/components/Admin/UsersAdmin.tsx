@@ -55,12 +55,40 @@ const UsersAdmin = () => {
   const updateUserRole = useCallback(async (userId: string, newRole: string) => {
     setIsLoading(true);
     try {
+      // Rate limiting check for role changes
+      const { data: rateLimitCheck } = await supabase.rpc('check_rate_limit', {
+        action_name: 'role_change',
+        max_attempts: 3,
+        window_minutes: 60
+      });
+
+      if (!rateLimitCheck) {
+        toast({
+          title: "Rate Limited",
+          description: "Too many role changes. Please wait before trying again.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Use the admin-only policy for role updates
       const { error } = await supabase
         .from('profiles')
         .update({ role: newRole as 'admin' | 'manager' | 'cashier', updated_at: new Date().toISOString() })
         .eq('id', userId);
 
-      if (error) throw error;
+      if (error) {
+        if (error.code === '42501') {
+          toast({
+            title: "Authorization Error",
+            description: "You don't have permission to update user roles",
+            variant: "destructive",
+          });
+        } else {
+          throw error;
+        }
+        return;
+      }
 
       toast({
         title: "Success!",
