@@ -53,10 +53,10 @@ const LiveChat = () => {
       <div className="fixed bottom-6 right-6 z-50">
         <Button
           onClick={() => setIsOpen(true)}
-          className="rounded-full w-14 h-14 shadow-lg bg-blue-600 hover:bg-blue-700 relative"
+          className="rounded-full w-14 h-14 shadow-lg bg-primary hover:bg-primary/90 text-primary-foreground relative"
         >
           <MessageCircle className="w-6 h-6" />
-          <Badge className="absolute -top-2 -right-2 bg-red-500 text-white text-xs">
+          <Badge className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground text-xs">
             1
           </Badge>
         </Button>
@@ -67,9 +67,9 @@ const LiveChat = () => {
   return (
     <div className="fixed bottom-6 right-6 z-50">
       <Card className={`w-80 ${isMinimized ? 'h-14' : 'h-96'} shadow-xl transition-all duration-300`}>
-        <CardHeader className="flex flex-row items-center justify-between py-3 px-4 bg-blue-600 text-white rounded-t-lg">
+        <CardHeader className="flex flex-row items-center justify-between py-3 px-4 bg-primary text-primary-foreground rounded-t-lg">
           <div className="flex items-center gap-2">
-            <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+            <div className="w-2 h-2 bg-success rounded-full"></div>
             <CardTitle className="text-sm">Live Chat Support</CardTitle>
           </div>
           <div className="flex items-center gap-1">
@@ -77,7 +77,7 @@ const LiveChat = () => {
               variant="ghost"
               size="sm"
               onClick={() => setIsMinimized(!isMinimized)}
-              className="text-white hover:bg-blue-700 p-1 h-auto"
+              className="text-primary-foreground hover:bg-primary/80 p-1 h-auto"
             >
               <Minimize2 className="w-4 h-4" />
             </Button>
@@ -85,7 +85,7 @@ const LiveChat = () => {
               variant="ghost"
               size="sm"
               onClick={() => setIsOpen(false)}
-              className="text-white hover:bg-blue-700 p-1 h-auto"
+              className="text-primary-foreground hover:bg-primary/80 p-1 h-auto"
             >
               <X className="w-4 h-4" />
             </Button>
@@ -104,13 +104,13 @@ const LiveChat = () => {
                   <div
                     className={`max-w-[80%] rounded-lg px-3 py-2 text-sm ${
                       message.sender === 'user'
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-100 text-gray-800'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted text-muted-foreground'
                     }`}
                   >
                     <p>{message.text}</p>
                     <p className={`text-xs mt-1 ${
-                      message.sender === 'user' ? 'text-blue-100' : 'text-gray-500'
+                      message.sender === 'user' ? 'text-primary-foreground/70' : 'text-muted-foreground/70'
                     }`}>
                       {message.time}
                     </p>
@@ -128,12 +128,12 @@ const LiveChat = () => {
                   onChange={(e) => setNewMessage(e.target.value)}
                   onKeyPress={handleKeyPress}
                   placeholder="Type your message..."
-                  className="flex-1 px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="flex-1 px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 />
                 <Button
                   onClick={sendMessage}
                   size="sm"
-                  className="bg-blue-600 hover:bg-blue-700"
+                  className="bg-primary hover:bg-primary/90"
                 >
                   <Send className="w-4 h-4" />
                 </Button>
