@@ -17,9 +17,12 @@ import UsersAdmin from '@/components/Admin/UsersAdmin';
 import SettingsAdmin from '@/components/Admin/SettingsAdmin';
 
 const AdminBackend = () => {
+  console.log('AdminBackend component loading...');
   const { user } = useAuth();
   const navigate = useNavigate();
   const { isAdmin, loading } = useAdminAuth();
+  
+  console.log('AdminBackend state:', { user: !!user, isAdmin, loading });
 
   // Redirect to auth if not logged in
   if (!user) {
