@@ -7,55 +7,43 @@
 
 @layer base {
   :root {
+    /* Microless-inspired minimal color palette */
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 0 0% 9%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 0 0% 9%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 0 0% 9%;
 
-    --primary: 214 100% 60%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 217 91% 52%;  /* Clean blue like Microless */
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 9%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 45%;
 
-    --accent: 214 100% 60%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 0 0% 96%;
+    --accent-foreground: 0 0% 9%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 214 100% 60%;
+    --border: 0 0% 90%;
+    --input: 0 0% 100%;
+    --ring: 217 91% 52%;
 
-    --radius: 0.5rem;
+    --radius: 0.375rem;
 
-    /* Jumia-inspired colors */
-    --flash-sale: 0 84% 50%;
-    --flash-sale-foreground: 0 0% 100%;
-    --brand-day: 142 76% 36%;
-    --brand-day-foreground: 0 0% 100%;
-    --price-drop: 271 81% 56%;
-    --price-drop-foreground: 0 0% 100%;
-    --stock-low: 25 95% 53%;
-    --sponsored: 47 100% 50%;
-
-    /* Additional UI Colors */
-    --success: 142 76% 45%;
-    --success-foreground: 0 0% 100%;
-    --warning: 43 96% 56%;
-    --warning-foreground: 0 0% 100%;
-    --info: 178 66% 47%;
-    --info-foreground: 0 0% 100%;
-    --neutral: 220 13% 18%;
-    --neutral-foreground: 0 0% 100%;
+    /* Microless-specific colors */
+    --orange-accent: 24 100% 50%;  /* For sale badges */
+    --green-success: 142 71% 45%;  /* For delivery info */
+    --gray-light: 0 0% 96%;
+    --gray-medium: 0 0% 64%;
+    --gray-dark: 0 0% 20%;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;

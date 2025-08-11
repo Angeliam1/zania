@@ -1,9 +1,9 @@
 
 import React from 'react';
-import DigitalDenMegaMenu from './DigitalDenMegaMenu';
+import MicrolessHeader from './MicrolessHeader';
 
 const Header = () => {
-  return <DigitalDenMegaMenu />;
+  return <MicrolessHeader />;
 };
 
 export default Header;

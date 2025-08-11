@@ -4,7 +4,7 @@ import { StructuredData } from '@/components/SEO/StructuredData';
 import { PerformanceMonitor } from '@/components/Performance/PerformanceMonitor';
 import { WebVitals } from '@/components/Performance/WebVitals';
 import Header from '@/components/Header';
-import Hero from '@/components/Hero';
+import MicrolessHero from '@/components/MicrolessHero';
 import PromotionalBanners from '@/components/PromotionalBanners';
 import FlashDeals from '@/components/FlashDeals';
 import HorizontalScrollingProducts from '@/components/HorizontalScrollingProducts';
@@ -33,7 +33,7 @@ const Index = () => {
       <PerformanceMonitor />
       <WebVitals />
       <Header />
-      <Hero />
+      <MicrolessHero />
       <PromotionalBanners />
       <FlashDeals />
       <HorizontalScrollingProducts />

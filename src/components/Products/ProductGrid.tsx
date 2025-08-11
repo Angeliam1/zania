@@ -10,6 +10,7 @@ import { useProducts } from '@/hooks/useProducts';
 import { useSearchParams, Link } from 'react-router-dom';
 import ProductFilters from './ProductFilters';
 import ProductFiltersDrawer from './ProductFiltersDrawer';
+import MicrolessProductCard from './MicrolessProductCard';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const ProductGrid = () => {
@@ -146,7 +147,7 @@ const ProductGrid = () => {
   }
 
   return (
-    <div className="py-16">
+    <div className="py-8 bg-gray-50 min-h-screen">
       <div className="container mx-auto px-4">
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Desktop Filters Sidebar */}
@@ -191,135 +192,10 @@ const ProductGrid = () => {
               </div>
             </div>
 
-            {/* Products Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {/* Products Grid - Microless Style */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {filteredAndSortedProducts.slice(0, displayLimit).map((product) => (
-                <Card key={product.id} className="group hover:shadow-lg transition-all duration-300 card-hover">
-                  <CardContent className="p-0">
-                    <div className="relative">
-                        <LazyImage
-                          src={product.image}
-                          alt={product.name}
-                          className="w-full h-48 object-cover rounded-t-lg"
-                        />
-                      
-                      {/* Badges */}
-                      <div className="absolute top-3 left-3 flex flex-col gap-2">
-                        {product.isNew && (
-                          <Badge className="bg-green-600">New</Badge>
-                        )}
-                        {product.originalPrice && (
-                          <Badge variant="destructive">
-                            {Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}% OFF
-                          </Badge>
-                        )}
-                      </div>
-
-                      {/* Quick Actions */}
-                      <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button size="icon" variant="secondary" className="h-8 w-8">
-                          <Heart className="h-4 w-4" />
-                        </Button>
-                        <Link to={`/product/${product.id}`}>
-                          <Button size="icon" variant="secondary" className="h-8 w-8">
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                        </Link>
-                      </div>
-
-                      {/* Stock Status */}
-                      <div className="absolute bottom-3 left-3">
-                        {product.inStock ? (
-                          <Badge variant="secondary" className="bg-green-100 text-green-800">
-                            <CheckCircle className="h-3 w-3 mr-1" />
-                            In Stock
-                          </Badge>
-                        ) : (
-                          <Badge variant="secondary" className="bg-red-100 text-red-800">
-                            <Package className="h-3 w-3 mr-1" />
-                            Out of Stock
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="p-4 space-y-3">
-                      {/* Fulfilled By */}
-                      <div className="flex items-center justify-between">
-                        <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
-                          Fulfilled by Digital Den
-                        </Badge>
-                        {product.freeShipping && (
-                          <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
-                            Free Shipping
-                          </Badge>
-                        )}
-                      </div>
-
-                      {/* Product Info */}
-                      <div>
-                        <p className="text-sm text-muted-foreground">{product.brand}</p>
-                        <Link to={`/product/${product.id}`}>
-                          <h3 className="font-semibold line-clamp-2 hover:text-primary cursor-pointer">
-                            {product.name}
-                          </h3>
-                        </Link>
-                      </div>
-
-                      {/* Rating */}
-                      <div className="flex items-center gap-2">
-                        <div className="flex items-center">
-                          {Array.from({ length: 5 }).map((_, i) => (
-                            <Star
-                              key={i}
-                              className={`h-4 w-4 ${
-                                i < Math.floor(product.rating)
-                                  ? 'fill-yellow-400 text-yellow-400'
-                                  : 'text-gray-300'
-                              }`}
-                            />
-                          ))}
-                        </div>
-                        <span className="text-sm text-muted-foreground">
-                          {product.rating} ({product.reviews})
-                        </span>
-                      </div>
-
-                      {/* Price */}
-                      <div className="flex items-center gap-2">
-                        <p className="text-xl font-bold text-primary">
-                          KSh {product.price.toLocaleString()}
-                        </p>
-                        {product.originalPrice && (
-                          <p className="text-sm text-muted-foreground line-through">
-                            KSh {product.originalPrice.toLocaleString()}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Delivery Info */}
-                      {product.inStock && (
-                        <div className="text-sm text-green-600 font-medium">
-                          Delivered by {new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toLocaleDateString('en-US', { 
-                            weekday: 'short', 
-                            month: 'short', 
-                            day: 'numeric' 
-                          })}
-                        </div>
-                      )}
-
-                      {/* Add to Cart */}
-                      <Button
-                        className="w-full"
-                        onClick={() => handleAddToCart(product)}
-                        disabled={!product.inStock}
-                      >
-                        <ShoppingCart className="h-4 w-4 mr-2" />
-                        {product.inStock ? 'Add to Cart' : 'Out of Stock'}
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                <MicrolessProductCard key={product.id} product={product} />
               ))}
             </div>
 
