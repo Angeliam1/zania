@@ -1,11 +1,11 @@
 import { County } from '@/types';
 
 export const kenyaCounties: County[] = [
-  { name: 'Nairobi', deliveryDays: 1, deliveryCost: 200, cashOnDelivery: true },
-  { name: 'Kiambu', deliveryDays: 1, deliveryCost: 300, cashOnDelivery: true },
-  { name: 'Machakos', deliveryDays: 2, deliveryCost: 400, cashOnDelivery: true },
-  { name: 'Kajiado', deliveryDays: 2, deliveryCost: 450, cashOnDelivery: true },
-  { name: 'Mombasa', deliveryDays: 2, deliveryCost: 500, cashOnDelivery: true },
+  { name: 'Nairobi', deliveryDays: 1, deliveryCost: 200, cashOnDelivery: true, cities: ['Nairobi CBD', 'Westlands', 'Karen', 'Langata', 'Kasarani'] },
+  { name: 'Kiambu', deliveryDays: 1, deliveryCost: 300, cashOnDelivery: true, cities: ['Thika', 'Ruiru', 'Kikuyu', 'Limuru'] },
+  { name: 'Machakos', deliveryDays: 2, deliveryCost: 400, cashOnDelivery: true, cities: ['Machakos Town', 'Athi River', 'Kangundo'] },
+  { name: 'Kajiado', deliveryDays: 2, deliveryCost: 450, cashOnDelivery: true, cities: ['Kajiado Town', 'Kitengela', 'Ongata Rongai'] },
+  { name: 'Mombasa', deliveryDays: 2, deliveryCost: 500, cashOnDelivery: true, cities: ['Mombasa Island', 'Nyali', 'Bamburi', 'Likoni'] },
   { name: 'Kisumu', deliveryDays: 3, deliveryCost: 600, cashOnDelivery: true },
   { name: 'Nakuru', deliveryDays: 2, deliveryCost: 500, cashOnDelivery: true },
   { name: 'Uasin Gishu', deliveryDays: 3, deliveryCost: 650, cashOnDelivery: true },

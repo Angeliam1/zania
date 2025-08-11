@@ -244,6 +244,18 @@ const ProductGrid = () => {
                     </div>
 
                     <div className="p-4 space-y-3">
+                      {/* Fulfilled By */}
+                      <div className="flex items-center justify-between">
+                        <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
+                          Fulfilled by Digital Den
+                        </Badge>
+                        {product.freeShipping && (
+                          <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
+                            Free Shipping
+                          </Badge>
+                        )}
+                      </div>
+
                       {/* Product Info */}
                       <div>
                         <p className="text-sm text-muted-foreground">{product.brand}</p>
@@ -284,6 +296,17 @@ const ProductGrid = () => {
                           </p>
                         )}
                       </div>
+
+                      {/* Delivery Info */}
+                      {product.inStock && (
+                        <div className="text-sm text-green-600 font-medium">
+                          Delivered by {new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toLocaleDateString('en-US', { 
+                            weekday: 'short', 
+                            month: 'short', 
+                            day: 'numeric' 
+                          })}
+                        </div>
+                      )}
 
                       {/* Add to Cart */}
                       <Button

@@ -16,6 +16,8 @@ export interface Product {
   stockLevel?: number;
   isNew?: boolean;
   isFeatured?: boolean;
+  featured?: boolean;
+  freeShipping?: boolean;
   unit?: string;
 }
 
@@ -70,4 +72,5 @@ export interface County {
   deliveryDays: number;
   deliveryCost: number;
   cashOnDelivery: boolean;
+  cities?: string[];
 }

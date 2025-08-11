@@ -6,6 +6,9 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { naivasCategories } from '@/data/naivasProducts';
+import SearchWithSuggestions from './SearchWithSuggestions';
+import LocationSelector from './LocationSelector';
+import CartDrawer from './ShoppingCart/CartDrawer';
 
 const DigitalDenMegaMenu = () => {
   const { user } = useAuth();
@@ -21,10 +24,7 @@ const DigitalDenMegaMenu = () => {
       <div className="bg-blue-600 text-white py-2 text-sm">
         <div className="container mx-auto px-4 flex justify-between items-center">
           <div className="flex items-center space-x-4">
-            <span className="flex items-center">
-              <MapPin className="w-4 h-4 mr-1" />
-              Delivering to: Kiambu County
-            </span>
+            <LocationSelector compact />
             <span>📞 Call us: +254725333337</span>
           </div>
           <div className="flex items-center space-x-4">
@@ -51,24 +51,14 @@ const DigitalDenMegaMenu = () => {
 
             {/* Search Bar */}
             <div className="hidden md:flex flex-1 max-w-2xl mx-8">
-              <div className="w-full relative">
-                <input
-                  type="text"
-                  placeholder="Search for products, brands, categories..."
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <Button className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-blue-600 hover:bg-blue-700">
-                  Search
-                </Button>
-              </div>
+              <SearchWithSuggestions />
             </div>
 
             {/* Right Actions */}
             <div className="flex items-center space-x-4">
               {/* Location */}
-              <div className="hidden lg:flex items-center text-sm">
-                <MapPin className="w-4 h-4 text-blue-600 mr-1" />
-                <span>Kiambu</span>
+              <div className="hidden lg:flex">
+                <LocationSelector compact />
               </div>
 
               {/* Account */}
@@ -86,14 +76,7 @@ const DigitalDenMegaMenu = () => {
               </Button>
 
               {/* Cart */}
-              <Button variant="ghost" size="sm" className="relative">
-                <ShoppingCart className="w-5 h-5" />
-                {itemCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                    {itemCount}
-                  </span>
-                )}
-              </Button>
+              <CartDrawer />
 
               {/* Mobile Menu */}
               <Sheet open={isOpen} onOpenChange={setIsOpen}>
