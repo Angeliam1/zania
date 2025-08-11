@@ -216,11 +216,15 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
 
       const uploadedImages = await Promise.all(uploadPromises);
       
-      // Update images state
+      // Update images state - mark as uploaded
       const updatedImages = images.map(img => {
         if (img.file && !img.id) {
           const uploaded = uploadedImages.find(u => u.displayOrder === img.displayOrder);
-          return uploaded || img;
+          if (uploaded) {
+            // Remove the file object and update with saved data
+            const { file, ...imageWithoutFile } = uploaded;
+            return imageWithoutFile;
+          }
         }
         return img;
       });
@@ -230,14 +234,21 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
 
       toast({
         title: "Images uploaded successfully",
-        description: `${uploadedImages.length} image(s) uploaded to product.`
+        description: `${uploadedImages.length} image(s) uploaded to ${productId ? 'product' : 'storage'}.`
       });
 
     } catch (error) {
       console.error('Error uploading images:', error);
+      // Log detailed error for debugging
+      console.error('Upload error details:', {
+        error: error.message,
+        productId,
+        imagesToUpload: imagesToUpload.length
+      });
+      
       toast({
         title: "Upload failed",
-        description: "Failed to upload one or more images.",
+        description: error.message || "Failed to upload one or more images.",
         variant: "destructive"
       });
     } finally {
