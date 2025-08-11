@@ -84,13 +84,14 @@ const OrdersAdmin = () => {
 
   const getStatusColor = useCallback((status: string) => {
     const colors = {
-      pending: 'bg-yellow-100 text-yellow-800',
-      processing: 'bg-blue-100 text-blue-800',
-      shipped: 'bg-purple-100 text-purple-800',
-      delivered: 'bg-green-100 text-green-800',
-      cancelled: 'bg-red-100 text-red-800',
+      pending: 'bg-warning text-warning-foreground',
+      confirmed: 'bg-info text-info-foreground',
+      processing: 'bg-primary text-primary-foreground',
+      shipped: 'bg-secondary text-secondary-foreground',
+      delivered: 'bg-success text-success-foreground',
+      cancelled: 'bg-destructive text-destructive-foreground',
     };
-    return colors[status] || 'bg-gray-100 text-gray-800';
+    return colors[status] || 'bg-muted text-muted-foreground';
   }, []);
 
   const filteredOrders = useMemo(() => {
@@ -153,21 +154,34 @@ const OrdersAdmin = () => {
 
             <div>
               <Label>Update Status</Label>
-              <Select 
-                value={selectedOrder.status} 
-                onValueChange={(value) => updateOrderStatus(selectedOrder.id, value)}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="processing">Processing</SelectItem>
-                  <SelectItem value="shipped">Shipped</SelectItem>
-                  <SelectItem value="delivered">Delivered</SelectItem>
-                  <SelectItem value="cancelled">Cancelled</SelectItem>
-                </SelectContent>
-              </Select>
+              <div className="flex gap-2 mt-2">
+                <Select 
+                  value={selectedOrder.status} 
+                  onValueChange={(value) => updateOrderStatus(selectedOrder.id, value)}
+                >
+                  <SelectTrigger className="flex-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pending">Pending</SelectItem>
+                    <SelectItem value="confirmed">Confirmed</SelectItem>
+                    <SelectItem value="processing">Processing</SelectItem>
+                    <SelectItem value="shipped">Shipped</SelectItem>
+                    <SelectItem value="delivered">Delivered</SelectItem>
+                    <SelectItem value="cancelled">Cancelled</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => {
+                    // Add email notification functionality here
+                    console.log('Sending notification for order:', selectedOrder.order_number);
+                  }}
+                >
+                  Notify Customer
+                </Button>
+              </div>
             </div>
           </div>
         )}
@@ -208,6 +222,7 @@ const OrdersAdmin = () => {
               <SelectContent>
                 <SelectItem value="all">All Status</SelectItem>
                 <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="confirmed">Confirmed</SelectItem>
                 <SelectItem value="processing">Processing</SelectItem>
                 <SelectItem value="shipped">Shipped</SelectItem>
                 <SelectItem value="delivered">Delivered</SelectItem>

@@ -11,7 +11,8 @@ import {
   TrendingUp, 
   Upload, 
   Settings,
-  Store
+  Store,
+  MessageCircle
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -55,6 +56,11 @@ const sidebarItems = [
     title: 'Analytics',
     href: '/admin/analytics',
     icon: TrendingUp,
+  },
+  {
+    title: 'Live Chat',
+    href: '/admin/live-chat',
+    icon: MessageCircle,
   },
   {
     title: 'Bulk Operations',
