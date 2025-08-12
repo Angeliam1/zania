@@ -11,42 +11,36 @@ const MicrolessHero = () => {
   const banners = [
     {
       id: 1,
-      title: "LIMITED-TIME OFFERS",
-      subtitle: "ON PREMIUM CASES",
-      description: "Great savings on selected premium phone cases and accessories. Don't miss out!",
-      bgColor: "bg-gradient-to-r from-orange-500 to-red-500",
+      title: "Get the Latest Electronics",
+      subtitle: "Premium Smartphones & Laptops",
+      description: "Discover cutting-edge technology at unbeatable prices. Free delivery on orders over KSh 2000.",
+      bgColor: "bg-gradient-to-r from-blue-600 to-blue-700",
       textColor: "text-white",
-      badge: "Flash Sale",
-      cta: "Shop Now",
-      link: "/deals",
-      timeLeft: "Ends in 2 days",
-      savings: "Up to 70% off"
+      badge: "New Arrivals",
+      cta: "Shop Electronics",
+      link: "/products"
     },
     {
       id: 2,
-      title: "CLEARANCE SALE",
-      subtitle: "ELECTRONICS & MORE",
-      description: "Massive discounts on laptops, gaming gear, headphones and electronics essentials.",
-      bgColor: "bg-gradient-to-r from-purple-600 to-indigo-600",
+      title: "Gaming Excellence",
+      subtitle: "High-Performance Gaming Gear",
+      description: "Elevate your gaming experience with our premium collection of gaming laptops and accessories.",
+      bgColor: "bg-gradient-to-r from-purple-600 to-indigo-700",
       textColor: "text-white",
-      badge: "Limited Stock",
-      cta: "Browse Deals",
-      link: "/products?category=Electronics",
-      timeLeft: "While stocks last",
-      savings: "Save big"
+      badge: "Gaming",
+      cta: "Explore Gaming",
+      link: "/products?category=Gaming"
     },
     {
       id: 3,
-      title: "NEW ARRIVALS",
-      subtitle: "LATEST SMARTPHONES",
-      description: "Get your hands on the newest iPhone 15, Samsung Galaxy S24 and more cutting-edge devices.",
-      bgColor: "bg-gradient-to-r from-blue-600 to-cyan-600",
+      title: "Daily Offers",
+      subtitle: "Best Deals on Tech",
+      description: "Limited-time offers on selected electronics. Shop now while stocks last!",
+      bgColor: "bg-gradient-to-r from-orange-500 to-red-600",
       textColor: "text-white",
-      badge: "Just In",
-      cta: "Explore New",
-      link: "/products?category=Smartphones",
-      timeLeft: "Get them first",
-      savings: "Latest tech"
+      badge: "Limited Time",
+      cta: "View Deals",
+      link: "/deals"
     }
   ];
 
@@ -102,9 +96,6 @@ const MicrolessHero = () => {
                               {banners[currentSlide].cta}
                             </Button>
                           </Link>
-                          <div className="text-xs opacity-80 mt-1">
-                            ⏰ {banners[currentSlide].timeLeft}
-                          </div>
                         </div>
                       </div>
                     </div>
@@ -148,19 +139,19 @@ const MicrolessHero = () => {
           </Card>
         </div>
 
-        {/* Quick Access Cards - Microless Style */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {/* Quick Navigation - Clean Style */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { title: "Daily Offers", icon: "🔥", color: "bg-red-50 border-red-200 text-red-700", link: "/deals" },
-            { title: "New Arrivals", icon: "✨", color: "bg-blue-50 border-blue-200 text-blue-700", link: "/products?new=true" },
-            { title: "Best Selling", icon: "🏆", color: "bg-green-50 border-green-200 text-green-700", link: "/products?featured=true" },
-            { title: "Clearance", icon: "💸", color: "bg-orange-50 border-orange-200 text-orange-700", link: "/clearance" }
+            { title: "All Products", icon: "📱", link: "/products" },
+            { title: "Laptops", icon: "💻", link: "/products?category=Laptops" },
+            { title: "Gaming", icon: "🎮", link: "/products?category=Gaming" },
+            { title: "Accessories", icon: "🎧", link: "/products?category=Accessories" }
           ].map((item, index) => (
             <Link key={index} to={item.link}>
-              <Card className={`${item.color} hover:shadow-md transition-all duration-200 border cursor-pointer`}>
+              <Card className="bg-white hover:bg-gray-50 border border-gray-200 hover:shadow-sm transition-all duration-200 cursor-pointer">
                 <CardContent className="p-4 text-center">
-                  <div className="text-2xl mb-2">{item.icon}</div>
-                  <p className="text-sm font-medium">{item.title}</p>
+                  <div className="text-xl mb-2">{item.icon}</div>
+                  <p className="text-sm font-medium text-gray-900">{item.title}</p>
                 </CardContent>
               </Card>
             </Link>
