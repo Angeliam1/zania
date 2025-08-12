@@ -74,17 +74,17 @@ const DigitalDenHero = () => {
                 >
                   <div className="absolute inset-0 flex items-center">
                     <div className="container mx-auto px-6 md:px-12 max-w-4xl">
-                      <div className="max-w-2xl">
-                        <Badge className="mb-3 bg-white/20 text-white hover:bg-white/30 border-white/30 text-xs">
+                      <div className="max-w-2xl py-6">
+                        <Badge className="mb-4 bg-white/20 text-white hover:bg-white/30 border-white/30 text-xs">
                           {banners[currentSlide].badge}
                         </Badge>
-                        <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold mb-2 leading-tight">
+                        <h1 className="text-xl md:text-3xl lg:text-4xl font-bold mb-3 leading-tight">
                           {banners[currentSlide].title}
                         </h1>
-                        <h2 className="text-xl md:text-3xl lg:text-4xl font-bold mb-3 text-yellow-200">
+                        <h2 className="text-lg md:text-2xl lg:text-3xl font-bold mb-4 text-yellow-200">
                           {banners[currentSlide].subtitle}
                         </h2>
-                        <p className="text-sm md:text-base mb-4 opacity-90 max-w-lg leading-relaxed">
+                        <p className="text-sm md:text-base mb-6 opacity-90 max-w-lg leading-relaxed">
                           {banners[currentSlide].description}
                         </p>
                         <div className="flex flex-col sm:flex-row gap-3 items-start">
