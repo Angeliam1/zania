@@ -60,12 +60,12 @@ const FlashDeals = () => {
   };
 
   return (
-    <section className="py-16 bg-gradient-to-r from-red-50 to-orange-50">
+    <section className="py-16 bg-gray-50">
       <div className="container mx-auto px-4">
         {/* Header with Countdown */}
         <div className="text-center mb-12">
           <div className="flex justify-center items-center mb-4">
-            <Badge variant="flashSale" className="text-lg px-6 py-2 mr-4">
+            <Badge variant="destructive" className="text-lg px-6 py-2 mr-4">
               ⚡ FLASH DEALS
             </Badge>
             <div className="flex items-center space-x-2 bg-black text-white px-4 py-2 rounded-lg">
@@ -87,15 +87,15 @@ const FlashDeals = () => {
           <CarouselContent className="-ml-4">
             {flashDeals.map((deal) => (
               <CarouselItem key={deal.id} className="pl-4 md:basis-1/2 lg:basis-1/3">
-                <Card className="group hover:shadow-xl transition-all duration-300 border-2 border-red-200 overflow-hidden">
+                <Card className="group hover:shadow-xl transition-all duration-300 border border-gray-200 overflow-hidden">
                   <CardContent className="p-0">
-                    <div className="relative bg-gradient-to-br from-red-500 to-orange-500 text-white p-4">
-                      <Badge variant="flashSale" className="absolute top-2 left-2">
+                    <div className="relative bg-white border-b border-gray-200 p-4">
+                      <Badge variant="destructive" className="absolute top-2 left-2">
                         FLASH SALE
                       </Badge>
                       <div className="text-center mt-8">
                         <div className="text-5xl mb-2">⚡</div>
-                        <div className="text-xs">LIMITED STOCK</div>
+                        <div className="text-xs text-gray-600">LIMITED STOCK</div>
                       </div>
                     </div>
                     
@@ -119,14 +119,14 @@ const FlashDeals = () => {
                         </div>
                         <div className="w-full bg-gray-200 rounded-full h-2">
                           <div 
-                            className="bg-gradient-to-r from-orange-400 to-red-500 h-2 rounded-full transition-all duration-300"
+                            className="bg-primary h-2 rounded-full transition-all duration-300"
                             style={{ width: `${(deal.sold / (deal.sold + deal.stock)) * 100}%` }}
                           ></div>
                         </div>
                       </div>
                       
                       <Button 
-                        className="w-full bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white font-bold"
+                        className="w-full bg-primary hover:bg-primary/90 text-white font-bold"
                         onClick={() => handleAddToCart(deal)}
                       >
                         <ShoppingCart className="w-4 h-4 mr-2" />
