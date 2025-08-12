@@ -3,158 +3,192 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, Zap, Star, TrendingUp, Smartphone, Laptop, Gamepad2, Headphones } from 'lucide-react';
 
 const DigitalDenHero = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   
-  const banners = [
+  const heroSlides = [
     {
       id: 1,
-      title: "Get the Latest Electronics",
-      subtitle: "Premium Smartphones & Laptops",
-      description: "Discover cutting-edge technology at unbeatable prices. Free delivery on orders over KSh 2000.",
-      bgColor: "bg-gradient-to-r from-blue-600 to-blue-700",
-      textColor: "text-white",
+      title: "Next-Gen Technology",
+      subtitle: "Premium Electronics Collection",
+      description: "Discover cutting-edge smartphones, laptops, and accessories with industry-leading warranties.",
       badge: "New Arrivals",
-      cta: "Shop Electronics",
-      link: "/products"
+      ctaText: "Explore Collection",
+      link: "/products",
+      accent: "from-blue-600 to-purple-600"
     },
     {
       id: 2,
       title: "Gaming Excellence",
       subtitle: "High-Performance Gaming Gear",
-      description: "Elevate your gaming experience with our premium collection of gaming laptops and accessories.",
-      bgColor: "bg-gradient-to-r from-purple-600 to-indigo-700",
-      textColor: "text-white",
+      description: "Elevate your gaming with powerful laptops, mechanical keyboards, and premium headsets.",
       badge: "Gaming",
-      cta: "Explore Gaming",
-      link: "/products?category=Gaming"
+      ctaText: "Shop Gaming",
+      link: "/products?category=Gaming",
+      accent: "from-purple-600 to-pink-600"
     },
     {
       id: 3,
-      title: "Daily Offers",
+      title: "Smart Savings",
       subtitle: "Best Deals on Tech",
-      description: "Limited-time offers on selected electronics. Shop now while stocks last!",
-      bgColor: "bg-gradient-to-r from-orange-500 to-red-600",
-      textColor: "text-white",
-      badge: "Limited Time",
-      cta: "View Deals",
-      link: "/deals"
+      description: "Limited-time offers on premium electronics. Up to 40% off selected items.",
+      badge: "Flash Sale",
+      ctaText: "View Deals",
+      link: "/deals",
+      accent: "from-orange-500 to-red-500"
     }
   ];
 
-  // Auto-rotate banners
+  const categories = [
+    { 
+      name: "Smartphones", 
+      icon: Smartphone, 
+      count: "500+", 
+      link: "/products?category=Smartphones",
+      color: "from-blue-500 to-cyan-500"
+    },
+    { 
+      name: "Laptops", 
+      icon: Laptop, 
+      count: "200+", 
+      link: "/products?category=Laptops",
+      color: "from-purple-500 to-indigo-500"
+    },
+    { 
+      name: "Gaming", 
+      icon: Gamepad2, 
+      count: "150+", 
+      link: "/products?category=Gaming",
+      color: "from-green-500 to-emerald-500"
+    },
+    { 
+      name: "Audio", 
+      icon: Headphones, 
+      count: "300+", 
+      link: "/products?category=Audio",
+      color: "from-orange-500 to-amber-500"
+    }
+  ];
+
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % banners.length);
-    }, 6000);
-
+      setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 5000);
     return () => clearInterval(interval);
-  }, [banners.length]);
+  }, [heroSlides.length]);
 
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % banners.length);
-  };
-
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + banners.length) % banners.length);
-  };
+  const currentHero = heroSlides[currentSlide];
 
   return (
-    <section className="bg-white">
-      <div className="container mx-auto px-4 py-6">
-        {/* Main Hero Banner */}
-        <div className="relative mb-6">
-          <Card className="overflow-hidden border border-gray-200 shadow-lg">
-            <CardContent className="p-0 relative">
-              <div className="relative h-48 md:h-64 lg:h-80">
-                <div 
-                  className={`absolute inset-0 ${banners[currentSlide].bgColor} ${banners[currentSlide].textColor}`}
-                >
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="container mx-auto px-6 md:px-12 max-w-4xl">
-                      <div className="max-w-2xl py-6">
-                        <Badge className="mb-4 bg-white/20 text-white hover:bg-white/30 border-white/30 text-xs">
-                          {banners[currentSlide].badge}
-                        </Badge>
-                        <h1 className="text-xl md:text-3xl lg:text-4xl font-bold mb-3 leading-tight">
-                          {banners[currentSlide].title}
-                        </h1>
-                        <h2 className="text-lg md:text-2xl lg:text-3xl font-bold mb-4 text-yellow-200">
-                          {banners[currentSlide].subtitle}
-                        </h2>
-                        <p className="text-sm md:text-base mb-6 opacity-90 max-w-lg leading-relaxed">
-                          {banners[currentSlide].description}
-                        </p>
-                        <div className="flex flex-col sm:flex-row gap-3 items-start">
-                          <Link to={banners[currentSlide].link}>
-                            <Button 
-                              size="lg"
-                              className="bg-white text-gray-900 hover:bg-gray-100 font-semibold px-6 text-sm"
-                            >
-                              {banners[currentSlide].cta}
-                            </Button>
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+    <section className="relative overflow-hidden bg-gradient-to-br from-slate-50 to-blue-50/30">
+      <div className="container mx-auto px-4 py-8 lg:py-16">
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+          {/* Hero Content */}
+          <div className="space-y-8 order-2 lg:order-1">
+            <div className="space-y-6">
+              <Badge className="inline-flex items-center space-x-2 px-4 py-2 bg-white/90 text-primary border border-primary/20">
+                <Zap className="w-4 h-4" />
+                <span>{currentHero.badge}</span>
+              </Badge>
+              
+              <div className="space-y-4">
+                <h1 className="text-4xl lg:text-6xl font-bold text-gray-900 leading-tight">
+                  {currentHero.title}
+                </h1>
+                <h2 className={`text-2xl lg:text-3xl font-semibold bg-gradient-to-r ${currentHero.accent} bg-clip-text text-transparent`}>
+                  {currentHero.subtitle}
+                </h2>
+                <p className="text-lg text-gray-600 leading-relaxed max-w-lg">
+                  {currentHero.description}
+                </p>
+              </div>
+              
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Link to={currentHero.link}>
+                  <Button size="lg" className="btn-gradient group">
+                    {currentHero.ctaText}
+                    <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </Button>
+                </Link>
+                <Button variant="outline" size="lg" className="border-2">
+                  Learn More
+                </Button>
+              </div>
+            </div>
+
+            {/* Trust Indicators */}
+            <div className="flex items-center space-x-8 pt-8 border-t border-gray-200">
+              <div className="flex items-center space-x-2">
+                <div className="flex -space-x-1">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+                  ))}
                 </div>
+                <span className="text-sm text-gray-600">4.9/5 Rating</span>
               </div>
-
-              {/* Navigation Arrows */}
-              <Button
-                variant="ghost"
-                size="icon"
-                className="absolute left-3 top-1/2 transform -translate-y-1/2 bg-white/10 hover:bg-white/20 text-white border-white/20"
-                onClick={prevSlide}
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 bg-white/10 hover:bg-white/20 text-white border-white/20"
-                onClick={nextSlide}
-              >
-                <ChevronRight className="h-5 w-5" />
-              </Button>
-
-              {/* Dots Indicator */}
-              <div className="absolute bottom-3 left-1/2 transform -translate-x-1/2 flex space-x-2">
-                {banners.map((_, index) => (
-                  <button
-                    key={index}
-                    className={`w-2 h-2 rounded-full transition-all ${
-                      index === currentSlide 
-                        ? 'bg-white' 
-                        : 'bg-white/50 hover:bg-white/70'
-                    }`}
-                    onClick={() => setCurrentSlide(index)}
-                  />
-                ))}
+              <div className="flex items-center space-x-2">
+                <TrendingUp className="w-5 h-5 text-green-500" />
+                <span className="text-sm text-gray-600">50K+ Happy Customers</span>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
+
+          {/* Hero Visual */}
+          <div className="order-1 lg:order-2">
+            <Card className="glass hover-lift">
+              <CardContent className="p-8">
+                <div className={`h-80 rounded-2xl bg-gradient-to-br ${currentHero.accent} flex items-center justify-center relative overflow-hidden`}>
+                  <div className="absolute inset-0 bg-black/10"></div>
+                  <div className="relative z-10 text-center text-white">
+                    <div className="text-6xl mb-4">🚀</div>
+                    <h3 className="text-2xl font-bold mb-2">Digital Excellence</h3>
+                    <p className="opacity-90">Premium Tech Solutions</p>
+                  </div>
+                  
+                  {/* Floating elements */}
+                  <div className="absolute top-4 right-4 w-3 h-3 bg-white/30 rounded-full animate-bounce"></div>
+                  <div className="absolute bottom-8 left-8 w-2 h-2 bg-white/40 rounded-full animate-bounce" style={{ animationDelay: '0.5s' }}></div>
+                  <div className="absolute top-1/2 left-4 w-4 h-4 bg-white/20 rounded-full animate-bounce" style={{ animationDelay: '1s' }}></div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
-        {/* Quick Navigation - Clean Style */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {[
-            { title: "All Products", icon: "📱", link: "/products" },
-            { title: "Laptops", icon: "💻", link: "/products?category=Laptops" },
-            { title: "Gaming", icon: "🎮", link: "/products?category=Gaming" },
-            { title: "Accessories", icon: "🎧", link: "/products?category=Accessories" }
-          ].map((item, index) => (
-            <Link key={index} to={item.link}>
-              <Card className="bg-white hover:bg-gray-50 border border-gray-200 hover:shadow-sm transition-all duration-200 cursor-pointer">
-                <CardContent className="p-4 text-center">
-                  <div className="text-xl mb-2">{item.icon}</div>
-                  <p className="text-sm font-medium text-gray-900">{item.title}</p>
-                </CardContent>
-              </Card>
-            </Link>
+        {/* Category Quick Access */}
+        <div className="mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {categories.map((category, index) => {
+            const IconComponent = category.icon;
+            return (
+              <Link key={index} to={category.link}>
+                <Card className="hover-lift group cursor-pointer border-0 shadow-sm">
+                  <CardContent className="p-6 text-center">
+                    <div className={`w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br ${category.color} flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                      <IconComponent className="w-8 h-8 text-white" />
+                    </div>
+                    <h3 className="font-semibold text-gray-900 mb-1">{category.name}</h3>
+                    <p className="text-sm text-gray-500">{category.count} products</p>
+                  </CardContent>
+                </Card>
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Slide indicators */}
+        <div className="flex justify-center mt-8 space-x-2">
+          {heroSlides.map((_, index) => (
+            <button
+              key={index}
+              className={`w-3 h-3 rounded-full transition-all ${
+                index === currentSlide 
+                  ? 'bg-primary w-8' 
+                  : 'bg-gray-300 hover:bg-gray-400'
+              }`}
+              onClick={() => setCurrentSlide(index)}
+            />
           ))}
         </div>
       </div>
