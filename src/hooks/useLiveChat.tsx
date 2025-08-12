@@ -34,7 +34,9 @@ export const useLiveChat = () => {
   // Create a new conversation
   const createConversation = useCallback(async (userEmail?: string, userName?: string, subject?: string) => {
     try {
+      console.log('Creating conversation with:', { userEmail, userName, subject });
       const { data: { user } } = await supabase.auth.getUser();
+      console.log('Current user:', user);
       
       const conversationData = {
         user_id: user?.id || null,
@@ -44,13 +46,23 @@ export const useLiveChat = () => {
         status: 'active'
       };
 
+      console.log('Conversation data:', conversationData);
+      
       const { data, error } = await supabase
         .from('chat_conversations')
         .insert(conversationData)
         .select()
         .single();
 
+      console.log('Conversation insert result:', { data, error });
+      
       if (error) throw error;
+      
+      toast({
+        title: "Chat Started",
+        description: "Welcome to live chat support!",
+      });
+      
       return data;
     } catch (error) {
       console.error('Error creating conversation:', error);
@@ -66,6 +78,7 @@ export const useLiveChat = () => {
   // Send a message
   const sendMessage = useCallback(async (conversationId: string, message: string, senderType: 'user' | 'admin' = 'user') => {
     try {
+      console.log('Sending message:', { conversationId, message, senderType });
       const { data: { user } } = await supabase.auth.getUser();
       
       const messageData = {
@@ -76,13 +89,23 @@ export const useLiveChat = () => {
         is_read: false
       };
 
+      console.log('Message data:', messageData);
+      
       const { data, error } = await supabase
         .from('chat_messages')
         .insert(messageData)
         .select()
         .single();
 
+      console.log('Message insert result:', { data, error });
+      
       if (error) throw error;
+      
+      toast({
+        title: "Message Sent",
+        description: "Your message has been sent",
+      });
+      
       return data;
     } catch (error) {
       console.error('Error sending message:', error);
