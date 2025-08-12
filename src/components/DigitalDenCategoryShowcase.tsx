@@ -3,7 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Link } from 'react-router-dom';
-import { naivasCategories } from '@/data/naivasProducts';
+import { digitalDenCategories } from '@/data/digitalDenProducts';
 import {
   Carousel,
   CarouselContent,
@@ -30,7 +30,7 @@ const DigitalDenCategoryShowcase = () => {
 
         <Carousel className="w-full">
           <CarouselContent className="-ml-4">
-            {naivasCategories.map((category) => (
+            {digitalDenCategories.map((category) => (
               <CarouselItem key={category.id} className="pl-4 md:basis-1/2 lg:basis-1/3 xl:basis-1/4">
                 <Card className="group hover:shadow-xl hover:scale-105 transition-all duration-300 border-2 border-gray-200 hover:border-blue-500 overflow-hidden">
                   <CardContent className="p-0">

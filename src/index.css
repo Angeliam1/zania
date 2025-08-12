@@ -3,11 +3,11 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Microless Electronics Store Design System */
+/* Digital Den Electronics Store Design System */
 
 @layer base {
   :root {
-    /* Clean minimal Microless palette */
+    /* Clean minimal Digital Den palette */
     --background: 0 0% 100%;
     --foreground: 0 0% 9%;
 
@@ -17,7 +17,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 9%;
 
-    --primary: 214 100% 52%;  /* Microless blue */
+    --primary: 214 100% 52%;  /* Digital Den blue */
     --primary-foreground: 0 0% 100%;
 
     --secondary: 0 0% 96%;
@@ -38,7 +38,7 @@
 
     --radius: 0.375rem;
 
-    /* Microless brand colors */
+    /* Digital Den brand colors */
     --orange-sale: 24 100% 50%;
     --green-delivery: 142 71% 45%;
     --blue-info: 214 100% 52%;

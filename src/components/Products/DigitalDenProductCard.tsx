@@ -9,11 +9,11 @@ import { toast } from '@/hooks/use-toast';
 import { Link } from 'react-router-dom';
 import { Product } from '@/types';
 
-interface MicrolessProductCardProps {
+interface DigitalDenProductCardProps {
   product: Product;
 }
 
-const MicrolessProductCard: React.FC<MicrolessProductCardProps> = ({ product }) => {
+const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }) => {
   const { addItem } = useCart();
 
   const handleAddToCart = () => {
@@ -78,7 +78,7 @@ const MicrolessProductCard: React.FC<MicrolessProductCardProps> = ({ product }) 
           <div className="flex items-center justify-between">
             <span className="text-xs text-gray-500 font-medium">{product.brand}</span>
             <Badge variant="outline" className="text-xs text-blue-600 border-blue-200 bg-blue-50">
-              Fulfilled by Microless
+              Fulfilled by Digital Den
             </Badge>
           </div>
 
@@ -164,4 +164,4 @@ const MicrolessProductCard: React.FC<MicrolessProductCardProps> = ({ product }) 
   );
 };
 
-export default MicrolessProductCard;
+export default DigitalDenProductCard;

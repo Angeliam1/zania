@@ -10,7 +10,7 @@ import { useProducts } from '@/hooks/useProducts';
 import { useSearchParams, Link } from 'react-router-dom';
 import ProductFilters from './ProductFilters';
 import ProductFiltersDrawer from './ProductFiltersDrawer';
-import MicrolessProductCard from './MicrolessProductCard';
+import DigitalDenProductCard from './DigitalDenProductCard';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const ProductGrid = () => {
@@ -195,7 +195,7 @@ const ProductGrid = () => {
             {/* Products Grid - Microless Style */}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {filteredAndSortedProducts.slice(0, displayLimit).map((product) => (
-                <MicrolessProductCard key={product.id} product={product} />
+                <DigitalDenProductCard key={product.id} product={product} />
               ))}
             </div>
 

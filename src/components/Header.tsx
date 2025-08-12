@@ -1,9 +1,9 @@
 
 import React from 'react';
-import MicrolessHeader from './MicrolessHeader';
+import DigitalDenHeader from './DigitalDenHeader';
 
 const Header = () => {
-  return <MicrolessHeader />;
+  return <DigitalDenHeader />;
 };
 
 export default Header;

@@ -5,12 +5,12 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
-import { naivasCategories } from '@/data/naivasProducts';
+import { digitalDenCategories } from '@/data/digitalDenProducts';
 import SearchWithSuggestions from './SearchWithSuggestions';
 import LocationSelector from './LocationSelector';
 import CartDrawer from './ShoppingCart/CartDrawer';
 
-const MicrolessHeader = () => {
+const DigitalDenHeader = () => {
   const { user } = useAuth();
   const { items } = useCart();
   const [isOpen, setIsOpen] = useState(false);
@@ -48,10 +48,10 @@ const MicrolessHeader = () => {
             {/* Logo */}
             <Link to="/" className="flex items-center space-x-2">
               <div className="w-10 h-10 bg-primary rounded flex items-center justify-center">
-                <span className="text-white font-bold text-lg">M</span>
+                <span className="text-white font-bold text-lg">DD</span>
               </div>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">Microless</h1>
+                <h1 className="text-xl font-bold text-gray-900">Digital Den</h1>
                 <p className="text-xs text-gray-500 hidden sm:block">Electronics Store</p>
               </div>
             </Link>
@@ -96,7 +96,7 @@ const MicrolessHeader = () => {
 
           {/* Categories Navigation - Clean Horizontal */}
           <nav className="hidden lg:flex py-3 border-t border-gray-100 space-x-8 overflow-x-auto">
-            {naivasCategories.slice(0, 8).map((category) => (
+            {digitalDenCategories.slice(0, 8).map((category) => (
               <div
                 key={category.id}
                 className="relative group"
@@ -154,7 +154,7 @@ const MicrolessMobileMenu = ({ onClose }: { onClose: () => void }) => {
       </div>
       
       <div className="p-4 space-y-1">
-        {naivasCategories.map((category) => (
+        {digitalDenCategories.map((category) => (
           <div key={category.id}>
             <div
               className="flex items-center justify-between py-3 cursor-pointer hover:bg-gray-50 rounded-lg px-2"
@@ -188,4 +188,4 @@ const MicrolessMobileMenu = ({ onClose }: { onClose: () => void }) => {
   );
 };
 
-export default MicrolessHeader;
+export default DigitalDenHeader;

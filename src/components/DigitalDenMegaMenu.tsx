@@ -5,7 +5,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
-import { naivasCategories } from '@/data/naivasProducts';
+import { digitalDenCategories } from '@/data/digitalDenProducts';
 import SearchWithSuggestions from './SearchWithSuggestions';
 import LocationSelector from './LocationSelector';
 import CartDrawer from './ShoppingCart/CartDrawer';
@@ -94,7 +94,7 @@ const DigitalDenMegaMenu = () => {
 
           {/* Categories Navigation */}
           <nav className="hidden lg:flex py-3 border-t border-gray-200 space-x-8 overflow-x-auto">
-            {naivasCategories.slice(0, 10).map((category) => (
+            {digitalDenCategories.slice(0, 10).map((category) => (
               <div
                 key={category.id}
                 className="relative group"
@@ -157,7 +157,7 @@ const DigitalDenMobileMenu = ({ onClose }: { onClose: () => void }) => {
       </div>
       
       <div className="p-4 space-y-2">
-        {naivasCategories.map((category) => (
+        {digitalDenCategories.map((category) => (
           <div key={category.id}>
             <div
               className="flex items-center justify-between py-3 cursor-pointer hover:bg-gray-50 rounded"

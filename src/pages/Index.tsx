@@ -4,7 +4,7 @@ import { StructuredData } from '@/components/SEO/StructuredData';
 import { PerformanceMonitor } from '@/components/Performance/PerformanceMonitor';
 import { WebVitals } from '@/components/Performance/WebVitals';
 import Header from '@/components/Header';
-import MicrolessHero from '@/components/MicrolessHero';
+import DigitalDenHero from '@/components/DigitalDenHero';
 
 import FlashDeals from '@/components/FlashDeals';
 import HorizontalScrollingProducts from '@/components/HorizontalScrollingProducts';
@@ -22,9 +22,9 @@ import Footer from '@/components/Footer';
 
 const Index = () => {
   const websiteSchema = {
-    name: 'Microless',
+    name: 'Digital Den',
     description: 'Premium electronics store in Kenya. Best deals on smartphones, laptops, gaming gear and tech accessories with fast delivery.',
-    url: 'https://microless.com',
+    url: 'https://digitalden.com',
   };
 
   return (
@@ -33,7 +33,7 @@ const Index = () => {
       <PerformanceMonitor />
       <WebVitals />
       <Header />
-      <MicrolessHero />
+      <DigitalDenHero />
       <FlashDeals />
       <HorizontalScrollingProducts />
       <FeaturedProducts />

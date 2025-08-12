@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { ShoppingCart, Heart, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { toast } from '@/hooks/use-toast';
-import { allNaivasProducts } from '@/data/naivasProducts';
+import { allDigitalDenProducts } from '@/data/digitalDenProducts';
 import PricingDisplay from './Products/PricingDisplay';
 import StockIndicator from './StockIndicator';
 
@@ -16,7 +16,7 @@ const HorizontalScrollingProducts = () => {
   const [canScrollRight, setCanScrollRight] = useState(true);
 
   // Get a selection of products for horizontal scrolling
-  const scrollingProducts = allNaivasProducts.slice(0, 20);
+  const scrollingProducts = allDigitalDenProducts.slice(0, 20);
 
   const handleAddToCart = (product: any) => {
     addItem(product);

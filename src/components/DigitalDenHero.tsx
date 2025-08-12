@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-const MicrolessHero = () => {
+const DigitalDenHero = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   
   const banners = [
@@ -162,4 +162,4 @@ const MicrolessHero = () => {
   );
 };
 
-export default MicrolessHero;
+export default DigitalDenHero;
