@@ -11,6 +11,7 @@ import LocationSelector from './LocationSelector';
 import CartDrawer from './ShoppingCart/CartDrawer';
 import UserAccountButton from './Auth/UserAccountButton';
 import LanguageSwitcher from './LanguageSwitcher';
+import ThemeSwitcher from './ThemeSwitcher';
 import { useLanguage } from '@/context/LanguageContext';
 
 const DigitalDenHeader = () => {
@@ -41,6 +42,7 @@ const DigitalDenHeader = () => {
           <div className="flex items-center space-x-4 text-gray-600">
             <span className="hidden md:block hover:text-primary cursor-pointer">{t('orders.track')}</span>
             <span className="hidden md:block hover:text-primary cursor-pointer">Help</span>
+            <ThemeSwitcher />
             <LanguageSwitcher />
           </div>
         </div>

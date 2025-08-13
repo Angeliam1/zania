@@ -1,6 +1,7 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { ThemeProvider } from "next-themes";
 import { SecurityProvider } from "@/components/Security/SecurityProvider";
 import { SecurityEnhancer } from "@/components/Security/SecurityEnhancer";
 import { useSecurityHeaders } from "@/hooks/useSecurityHeaders";
@@ -50,16 +51,17 @@ const App = () => {
   useSecurityHeaders();
   
   return (
-    <AuthProvider>
-      <SecurityProvider>
-        <SecurityEnhancer>
-          <CartProvider>
-            <TooltipProvider>
-              <Toaster />
-              <Sonner />
-        <BrowserRouter>
-          <Suspense fallback={<PageLoader />}>
-            <Routes>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+      <AuthProvider>
+        <SecurityProvider>
+          <SecurityEnhancer>
+            <CartProvider>
+              <TooltipProvider>
+                <Toaster />
+                <Sonner />
+          <BrowserRouter>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/products" element={<ProductsPage />} />
               <Route path="/product/:id" element={<ProductDetailPage />} />
@@ -79,14 +81,15 @@ const App = () => {
               <Route path="/careers" element={<CareersPage />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-            </BrowserRouter>
-            </TooltipProvider>
-          </CartProvider>
-        </SecurityEnhancer>
-      </SecurityProvider>
-    </AuthProvider>
+              </Routes>
+            </Suspense>
+              </BrowserRouter>
+              </TooltipProvider>
+            </CartProvider>
+          </SecurityEnhancer>
+        </SecurityProvider>
+      </AuthProvider>
+    </ThemeProvider>
 );
 };
 

@@ -102,20 +102,20 @@ export const useLiveChat = () => {
       
       if (error) throw error;
       
-      toast({
-        title: "Message Sent",
-        description: "Your message has been sent",
-      });
+      // Add message to state immediately for better UX
+      if (data) {
+        setMessages(prev => [...prev, data as ChatMessage]);
+      }
       
-      return data;
+      return true;
     } catch (error) {
       console.error('Error sending message:', error);
       toast({
         title: "Error",
-        description: "Failed to send message",
+        description: "Failed to send message. Please try again.",
         variant: "destructive",
       });
-      return null;
+      return false;
     }
   }, [toast]);
 
