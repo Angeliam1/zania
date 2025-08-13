@@ -15,7 +15,7 @@ const Index = lazy(() => import("./pages/Index"));
 const ProductsPage = lazy(() => import("./pages/ProductsPage"));
 const ProductDetailPage = lazy(() => import("./pages/ProductDetailPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
-const AboutPage = lazy(() => import("./pages/AboutPage"));
+const OrderTrackingPage = lazy(() => import("./pages/OrderTrackingPage"));
 const OrdersPage = lazy(() => import("./pages/OrdersPage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
 const AdminBackend = lazy(() => import("./pages/AdminBackend"));
@@ -64,7 +64,7 @@ const App = () => {
               <Route path="/product/:id" element={<ProductDetailPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/about" element={<AboutPage />} />
-              <Route path="/orders" element={<OrdersPage />} />
+              <Route path="/track-order" element={<OrderTrackingPage />} />
               <Route path="/admin-old" element={<AdminPage />} />
               <Route path="/admin/*" element={<AdminBackend />} />
               <Route path="/auth" element={<AuthPage />} />

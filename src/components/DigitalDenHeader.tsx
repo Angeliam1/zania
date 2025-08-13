@@ -10,10 +10,13 @@ import SearchWithSuggestions from './SearchWithSuggestions';
 import LocationSelector from './LocationSelector';
 import CartDrawer from './ShoppingCart/CartDrawer';
 import UserAccountButton from './Auth/UserAccountButton';
+import LanguageSwitcher from './LanguageSwitcher';
+import { useLanguage } from '@/context/LanguageContext';
 
 const DigitalDenHeader = () => {
   const { user } = useAuth();
   const { items } = useCart();
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
@@ -36,8 +39,9 @@ const DigitalDenHeader = () => {
             </div>
           </div>
           <div className="flex items-center space-x-4 text-gray-600">
-            <span className="hidden md:block hover:text-primary cursor-pointer">Track Order</span>
+            <span className="hidden md:block hover:text-primary cursor-pointer">{t('orders.track')}</span>
             <span className="hidden md:block hover:text-primary cursor-pointer">Help</span>
+            <LanguageSwitcher />
           </div>
         </div>
       </div>
@@ -74,7 +78,7 @@ const DigitalDenHeader = () => {
               {/* Wishlist */}
               <Button variant="ghost" size="sm" className="hidden md:flex flex-col text-xs text-gray-600 hover:text-primary h-12 w-12">
                 <Heart className="w-5 h-5 mb-1" />
-                <span>Wishlist</span>
+                <span>{t('nav.wishlist')}</span>
               </Button>
 
               {/* Mobile Account Button */}

@@ -10,6 +10,8 @@ import BrandShowcase from '@/components/BrandShowcase';
 import PaymentMethods from '@/components/PaymentMethods';
 import WhyChooseUs from '@/components/WhyChooseUs';
 import LiveChat from '@/components/LiveChat';
+import LiveChatWidget from '@/components/LiveChat/LiveChatWidget';
+import ProductRecommendations from '@/components/ProductRecommendations';
 import Footer from '@/components/Footer';
 
 const Index = () => {
@@ -27,11 +29,12 @@ const Index = () => {
       <Header />
       <DigitalDenHero />
       <FeaturedProducts />
+      <ProductRecommendations title="Trending Products" showTitle={true} />
       <BrandShowcase />
       <WhyChooseUs />
       <PaymentMethods />
       <Footer />
-      <LiveChat />
+      <LiveChatWidget />
     </div>
   );
 };

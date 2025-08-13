@@ -1,6 +1,7 @@
 import React from 'react';
 import Header from '@/components/Header';
 import ProductGrid from '@/components/Products/ProductGrid';
+import LiveChatWidget from '@/components/LiveChat/LiveChatWidget';
 import Footer from '@/components/Footer';
 
 const ProductsPage = () => {
@@ -9,6 +10,7 @@ const ProductsPage = () => {
       <Header />
       <ProductGrid />
       <Footer />
+      <LiveChatWidget />
     </div>
   );
 };
