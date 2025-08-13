@@ -10,14 +10,14 @@ import {
 
 const BrandShowcase = () => {
   const brands = [
-    { name: 'Apple', logo: '🍎', description: 'Premium Technology' },
-    { name: 'Samsung', logo: '📱', description: 'Innovation Redefined' },
-    { name: 'Sony', logo: '🎵', description: 'Audio Excellence' },
-    { name: 'LG', logo: '📺', description: 'Smart Home Solutions' },
-    { name: 'Dyson', logo: '🌪️', description: 'Advanced Engineering' },
-    { name: 'Dell', logo: '💻', description: 'Computing Power' },
-    { name: 'Breville', logo: '☕', description: 'Kitchen Innovation' },
-    { name: 'Philips', logo: '💡', description: 'Health & Wellness' },
+    { name: 'TCL', logo: '📺', description: 'Smart TV Solutions' },
+    { name: 'Skyworth', logo: '🖥️', description: 'Premium Displays' },
+    { name: 'Samsung', logo: '📱', description: 'Innovation Leader' },
+    { name: 'Tecno', logo: '📞', description: 'Smart Mobile Tech' },
+    { name: 'Redmi', logo: '🔴', description: 'Value Performance' },
+    { name: 'VITRON', logo: '⚡', description: 'Home Electronics' },
+    { name: 'Haier', logo: '🏠', description: 'Smart Appliances' },
+    { name: 'Glad', logo: '✨', description: 'Quality Essentials' },
   ];
 
   return (
@@ -26,7 +26,7 @@ const BrandShowcase = () => {
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold text-gray-900 mb-4">Trusted Brands</h2>
           <p className="text-gray-600 max-w-2xl mx-auto">
-            We partner with the world's leading brands to bring you quality products
+            TCL, Skyworth, Samsung, Tecno, Redmi, VITRON, Haier, Glad, and more with local presence and affordable prices
           </p>
         </div>
 
