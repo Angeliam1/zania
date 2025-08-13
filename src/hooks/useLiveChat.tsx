@@ -38,10 +38,11 @@ export const useLiveChat = () => {
       const { data: { user } } = await supabase.auth.getUser();
       console.log('Current user:', user);
       
+      // Allow anonymous conversations
       const conversationData = {
         user_id: user?.id || null,
-        user_email: userEmail || user?.email || null,
-        user_name: userName || null,
+        user_email: userEmail || user?.email || 'anonymous@guest.com',
+        user_name: userName || 'Guest User',
         subject: subject || 'Live Chat Support',
         status: 'active'
       };
