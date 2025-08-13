@@ -15,7 +15,7 @@ interface ReviewFormProps {
 }
 
 export const ReviewForm: React.FC<ReviewFormProps> = ({ productId, review, onClose }) => {
-  const { createReview, updateReview } = useReviews(productId);
+  const { addReview, updateReview } = useReviews(productId);
   const [rating, setRating] = useState(review?.rating || 0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [title, setTitle] = useState(review?.title || '');
@@ -48,8 +48,7 @@ export const ReviewForm: React.FC<ReviewFormProps> = ({ productId, review, onClo
           description: "Your review has been successfully updated.",
         });
       } else {
-        await createReview({
-          product_id: productId,
+        await addReview({
           rating,
           title: title.trim() || undefined,
           comment: comment.trim() || undefined,

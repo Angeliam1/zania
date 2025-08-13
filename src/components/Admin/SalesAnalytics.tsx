@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { format, subDays, startOfDay, endOfDay } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
-import { DatabaseOrder } from '@/hooks/useOrders';
+import { Order } from '@/hooks/useOrders';
 
 interface SalesMetrics {
   totalRevenue: number;

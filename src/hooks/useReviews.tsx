@@ -13,69 +13,47 @@ export interface Review {
   helpful_count: number;
   created_at: string;
   updated_at: string;
-  user_profile?: {
-    first_name: string;
-    last_name: string;
-  };
 }
 
 export const useReviews = (productId?: string) => {
   const [reviews, setReviews] = useState<Review[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
 
   const fetchReviews = async () => {
     if (!productId) return;
     
-    setLoading(true);
-    setError(null);
-    
     try {
-      const { data, error: fetchError } = await supabase
+      setLoading(true);
+      const { data, error } = await supabase
         .from('reviews')
         .select('*')
         .eq('product_id', productId)
         .order('created_at', { ascending: false });
 
-      if (fetchError) throw fetchError;
-      
-      // Fetch user profiles separately
-      const userIds = data?.map(review => review.user_id) || [];
-      const { data: profiles } = await supabase
-        .from('profiles')
-        .select('id, first_name, last_name')
-        .in('id', userIds);
-      
-      const formattedReviews = data?.map(review => ({
-        ...review,
-        user_profile: profiles?.find(profile => profile.id === review.user_id) ? {
-          first_name: profiles.find(profile => profile.id === review.user_id)!.first_name,
-          last_name: profiles.find(profile => profile.id === review.user_id)!.last_name
-        } : undefined
-      })) || [];
-      
-      setReviews(formattedReviews);
+      if (error) throw error;
+      setReviews(data || []);
     } catch (err) {
-      console.error('Error fetching reviews:', err);
       setError(err instanceof Error ? err.message : 'Failed to fetch reviews');
     } finally {
       setLoading(false);
     }
   };
 
-  const createReview = async (reviewData: {
-    product_id: string;
+  const addReview = async (reviewData: {
     rating: number;
     title?: string;
     comment?: string;
   }) => {
-    if (!user) throw new Error('User not authenticated');
+    if (!user) throw new Error('User must be logged in to add review');
+    if (!productId) throw new Error('Product ID is required');
 
     const { data, error } = await supabase
       .from('reviews')
       .insert({
         user_id: user.id,
+        product_id: productId,
         ...reviewData,
       })
       .select()
@@ -83,8 +61,8 @@ export const useReviews = (productId?: string) => {
 
     if (error) throw error;
     
-    // Refresh reviews after creating
-    fetchReviews();
+    // Refresh reviews
+    await fetchReviews();
     return data;
   };
 
@@ -93,43 +71,44 @@ export const useReviews = (productId?: string) => {
     title?: string;
     comment?: string;
   }) => {
-    const { data, error } = await supabase
+    if (!user) throw new Error('User must be logged in to update review');
+
+    const { error } = await supabase
       .from('reviews')
       .update(updates)
       .eq('id', reviewId)
-      .select()
-      .single();
+      .eq('user_id', user.id);
 
     if (error) throw error;
-    
-    // Refresh reviews after updating
-    fetchReviews();
-    return data;
+    await fetchReviews();
   };
 
   const deleteReview = async (reviewId: string) => {
+    if (!user) throw new Error('User must be logged in to delete review');
+
     const { error } = await supabase
       .from('reviews')
       .delete()
-      .eq('id', reviewId);
+      .eq('id', reviewId)
+      .eq('user_id', user.id);
 
     if (error) throw error;
-    
-    // Refresh reviews after deleting
-    fetchReviews();
+    await fetchReviews();
   };
 
   useEffect(() => {
-    fetchReviews();
+    if (productId) {
+      fetchReviews();
+    }
   }, [productId]);
 
   return {
     reviews,
     loading,
     error,
-    createReview,
+    addReview,
     updateReview,
     deleteReview,
-    refetch: fetchReviews,
+    fetchReviews,
   };
 };

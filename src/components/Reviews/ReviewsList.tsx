@@ -131,10 +131,7 @@ export const ReviewsList: React.FC<ReviewsListProps> = ({ productId }) => {
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <span className="font-medium">
-                      {review.user_profile 
-                        ? `${review.user_profile.first_name} ${review.user_profile.last_name.charAt(0)}.`
-                        : 'Anonymous User'
-                      }
+                       Customer User
                     </span>
                     {review.verified_purchase && (
                       <Badge variant="secondary" className="text-xs">

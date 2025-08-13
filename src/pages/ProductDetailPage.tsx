@@ -14,6 +14,8 @@ import { toast } from '@/hooks/use-toast';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { ReviewsList } from '@/components/Reviews/ReviewsList';
+import EnhancedReviewsList from '@/components/Reviews/EnhancedReviewsList';
+import ProductRecommendations from '@/components/ProductRecommendations';
 
 const ProductDetailPage = () => {
   const { id } = useParams();
@@ -335,8 +337,26 @@ const ProductDetailPage = () => {
             </Tabs>
           </div>
         </div>
+        {/* Customer Reviews */}
+        <section className="py-12">
+          <div className="container mx-auto px-4">
+            <EnhancedReviewsList productId={product.id} />
+          </div>
+        </section>
+
+        {/* Related Products */}
+        <section className="py-12 bg-muted/50">
+          <div className="container mx-auto px-4">
+            <ProductRecommendations 
+              productId={product.id} 
+              category={product.category}
+              title="You Might Also Like" 
+              showTitle={true} 
+            />
+          </div>
+        </section>
       </div>
-      
+
       <Footer />
     </div>
   );

@@ -10,8 +10,8 @@ import BrandShowcase from '@/components/BrandShowcase';
 import PaymentMethods from '@/components/PaymentMethods';
 import WhyChooseUs from '@/components/WhyChooseUs';
 import LiveChat from '@/components/LiveChat';
-import LiveChatWidget from '@/components/LiveChat/LiveChatWidget';
 import ProductRecommendations from '@/components/ProductRecommendations';
+import LiveChatWidget from '@/components/LiveChat/LiveChatWidget';
 import Footer from '@/components/Footer';
 
 const Index = () => {
@@ -33,7 +33,15 @@ const Index = () => {
       <BrandShowcase />
       <WhyChooseUs />
       <PaymentMethods />
-      <Footer />
+        
+        {/* AI-Powered Product Recommendations */}
+        <section className="py-12">
+          <div className="container mx-auto px-4">
+            <ProductRecommendations title="Recommended for You" showTitle={true} />
+          </div>
+        </section>
+        
+        <Footer />
       <LiveChatWidget />
     </div>
   );

@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Star } from 'lucide-react';
+import { useReviews } from '@/hooks/useReviews';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -19,6 +20,7 @@ const EnhancedReviewForm: React.FC<EnhancedReviewFormProps> = ({
 }) => {
   const { user } = useAuth();
   const { t } = useLanguage();
+  const { addReview } = useReviews(productId);
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [title, setTitle] = useState('');
@@ -46,24 +48,17 @@ const EnhancedReviewForm: React.FC<EnhancedReviewFormProps> = ({
       return;
     }
 
-    setIsSubmitting(true);
-
     try {
-      const { error } = await supabase
-        .from('reviews')
-        .insert({
-          product_id: productId,
-          user_id: user.id,
-          rating,
-          title: title.trim() || null,
-          comment: comment.trim() || null,
-        });
-
-      if (error) throw error;
+      setIsSubmitting(true);
+      await addReview({
+        rating,
+        title: title.trim() || undefined,
+        comment: comment.trim() || undefined,
+      });
 
       toast({
-        title: t('general.success'),
-        description: 'Review submitted successfully!',
+        title: "Review Submitted",
+        description: "Thank you for your review!",
       });
 
       // Reset form
@@ -73,11 +68,10 @@ const EnhancedReviewForm: React.FC<EnhancedReviewFormProps> = ({
       
       onSuccess?.();
     } catch (error) {
-      console.error('Error submitting review:', error);
       toast({
-        title: t('general.error'),
-        description: 'Failed to submit review. Please try again.',
-        variant: 'destructive'
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to submit review",
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);

@@ -14,8 +14,9 @@ import {
   Calendar,
   CreditCard
 } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { useOrders } from '@/hooks/useOrders';
 import { useAuth } from '@/context/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import { useLanguage } from '@/context/LanguageContext';
 import { toast } from '@/hooks/use-toast';
 
@@ -42,6 +43,7 @@ interface TrackingEvent {
 const OrderTrackingSystem = () => {
   const { user } = useAuth();
   const { t } = useLanguage();
+  const { getOrderByNumber } = useOrders();
   const [orders, setOrders] = useState<Order[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [trackingNumber, setTrackingNumber] = useState('');
