@@ -20,7 +20,7 @@ const PaymentMethods = () => {
       description: 'Pay with M-Pesa when your order arrives',
       icon: Smartphone,
       color: 'bg-green-700',
-      fees: 'KSh 50 handling fee',
+      fees: 'No additional fees',
       note: 'Available in major cities only',
     },
     {
@@ -37,7 +37,7 @@ const PaymentMethods = () => {
       description: 'Pay with Airtel Money when your order arrives',
       icon: Smartphone,
       color: 'bg-red-700',
-      fees: 'KSh 50 handling fee',
+      fees: 'No additional fees',
       note: 'Available in major cities only',
     },
     {
@@ -54,7 +54,7 @@ const PaymentMethods = () => {
       description: 'Pay cash when your order arrives',
       icon: Truck,
       color: 'bg-orange-600',
-      fees: 'KSh 100 handling fee',
+      fees: 'No additional fees',
       note: 'Available in major cities only',
     },
   ];
