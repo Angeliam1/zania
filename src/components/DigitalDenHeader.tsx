@@ -9,6 +9,7 @@ import { digitalDenCategories } from '@/data/digitalDenProducts';
 import SearchWithSuggestions from './SearchWithSuggestions';
 import LocationSelector from './LocationSelector';
 import CartDrawer from './ShoppingCart/CartDrawer';
+import UserAccountButton from './Auth/UserAccountButton';
 
 const DigitalDenHeader = () => {
   const { user } = useAuth();
@@ -45,13 +46,13 @@ const DigitalDenHeader = () => {
       <header className="bg-white shadow-sm sticky top-0 z-50 border-b border-gray-200">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between py-4">
-            {/* Logo */}
-            <Link to="/" className="flex items-center space-x-2">
+            {/* Logo - Clickable Home Button */}
+            <Link to="/" className="flex items-center space-x-2 hover:opacity-80 transition-opacity">
               <div className="w-10 h-10 bg-primary rounded flex items-center justify-center">
                 <span className="text-white font-bold text-lg">DD</span>
               </div>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">Digital Den</h1>
+                <h1 className="text-xl font-bold text-gray-900 hover:text-primary transition-colors">Digital Den</h1>
                 <p className="text-xs text-gray-500 hidden sm:block">Electronics Store</p>
               </div>
             </Link>
@@ -63,19 +64,23 @@ const DigitalDenHeader = () => {
               </div>
             </div>
 
-            {/* Right Actions - Minimal */}
+            {/* Right Actions - Enhanced */}
             <div className="flex items-center space-x-3">
-              {/* Account */}
-              <Link to="/auth" className="hidden md:flex flex-col items-center text-xs text-gray-600 hover:text-primary">
-                <User className="w-5 h-5 mb-1" />
-                <span>{user ? 'Account' : 'Sign In'}</span>
-              </Link>
+              {/* Account - Enhanced with Balance and Dropdown */}
+              <div className="hidden md:block">
+                <UserAccountButton />
+              </div>
 
               {/* Wishlist */}
               <Button variant="ghost" size="sm" className="hidden md:flex flex-col text-xs text-gray-600 hover:text-primary h-12 w-12">
                 <Heart className="w-5 h-5 mb-1" />
                 <span>Wishlist</span>
               </Button>
+
+              {/* Mobile Account Button */}
+              <div className="md:hidden">
+                <UserAccountButton />
+              </div>
 
               {/* Cart */}
               <CartDrawer />

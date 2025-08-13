@@ -8,6 +8,7 @@ interface Profile {
   first_name: string | null;
   last_name: string | null;
   phone?: string | null;
+  balance?: number;
 }
 
 interface AuthContextType {
@@ -43,7 +44,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setTimeout(async () => {
             const { data: profileData } = await supabase
               .from('profiles')
-              .select('*')
+              .select('id, first_name, last_name, phone, balance')
               .eq('id', session.user.id)
               .single();
             
