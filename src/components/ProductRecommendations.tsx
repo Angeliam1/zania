@@ -62,14 +62,19 @@ const ProductRecommendations: React.FC<ProductRecommendationsProps> = ({
       
       if (data?.recommendations && data.recommendations.length > 0) {
         const transformedProducts = data.recommendations.map(product => ({
-          ...product,
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          description: product.description || '',
           image: product.image_url || '/placeholder.svg',
+          images: Array.isArray(product.images) ? product.images.map(String) : [],
           rating: 4.2,
           reviews: 42,
           category: product.category_id || 'Electronics',
           brand: 'Digital Den',
           inStock: product.stock_quantity > 0,
-          originalPrice: product.price * 1.2
+          originalPrice: product.price * 1.2,
+          features: []
         }));
         setRecommendations(transformedProducts);
         setStrategy(data.strategy || 'ai-powered');
@@ -108,7 +113,23 @@ const ProductRecommendations: React.FC<ProductRecommendationsProps> = ({
 
       if (error) throw error;
 
-      setRecommendations(data || []);
+      const transformedFallback = data?.map(product => ({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        description: product.description || '',
+        image: product.image_url || '/placeholder.svg',
+        images: Array.isArray(product.images) ? product.images.map(String) : [],
+        rating: 4.2,
+        reviews: 42,
+        category: product.category_id || 'Electronics',
+        brand: 'Digital Den',
+        inStock: product.stock_quantity > 0,
+        originalPrice: product.price * 1.2,
+        features: []
+      })) || [];
+      
+      setRecommendations(transformedFallback);
       setStrategy('fallback');
     } catch (error) {
       console.error('Error fetching fallback recommendations:', error);
@@ -193,7 +214,7 @@ const ProductRecommendations: React.FC<ProductRecommendationsProps> = ({
                 <Link to={`/products/${product.id}`}>
                   <div className="relative bg-muted rounded-lg p-4 mb-3 h-32 flex items-center justify-center group-hover:bg-muted/80 transition-colors">
                     <div className="text-4xl">📦</div>
-                    {product.price < (product.cost * 1.3) && (
+                    {product.originalPrice && product.price < product.originalPrice && (
                       <Badge className="absolute top-2 left-2 bg-destructive text-destructive-foreground text-xs">
                         Sale
                       </Badge>
@@ -217,9 +238,9 @@ const ProductRecommendations: React.FC<ProductRecommendationsProps> = ({
                     <div className="font-bold text-primary">
                       KSh {product.price.toLocaleString()}
                     </div>
-                    {product.price < (product.cost * 1.3) && (
+                    {product.originalPrice && product.price < product.originalPrice && (
                       <div className="text-xs text-muted-foreground line-through">
-                        KSh {(product.cost * 1.3).toLocaleString()}
+                        KSh {product.originalPrice.toLocaleString()}
                       </div>
                     )}
                   </div>
@@ -228,10 +249,10 @@ const ProductRecommendations: React.FC<ProductRecommendationsProps> = ({
                     size="sm"
                     onClick={() => handleAddToCart(product)}
                     className="w-full text-xs py-2"
-                    disabled={product.stock_quantity === 0}
+                    disabled={!product.inStock}
                   >
                     <ShoppingCart className="w-3 h-3 mr-1" />
-                    {product.stock_quantity > 0 ? t('product.addToCart') : t('product.outOfStock')}
+                    {product.inStock ? t('product.addToCart') : t('product.outOfStock')}
                   </Button>
                 </div>
               </CardContent>
