@@ -147,69 +147,86 @@ const ProductGrid = () => {
   }
 
   return (
-    <div className="py-8 bg-gray-50 min-h-screen">
+    <div className="py-8 bg-background min-h-screen">
       <div className="container mx-auto px-4">
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Desktop Filters Sidebar */}
           <div className="hidden lg:block lg:w-1/4">
-            <ProductFilters onFiltersChange={setFilters} />
+            <div className="sticky top-24">
+              <ProductFilters onFiltersChange={setFilters} />
+            </div>
           </div>
 
           {/* Products Section */}
           <div className="lg:w-3/4 w-full">
-            {/* Header with Mobile Filters */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
-              <div className="flex-1">
-                <h2 className="text-3xl font-bold mb-2">
-                  {categoryParam ? `${categoryParam} Products` : 'All Products'}
-                </h2>
-                <p className="text-muted-foreground">
-                  Showing {filteredAndSortedProducts.length} products
-                  {searchQuery && ` for "${searchQuery}"`}
-                  {categoryParam && ` in ${categoryParam}`}
-                </p>
-              </div>
-              
-              <div className="flex items-center gap-3 w-full sm:w-auto">
-                {/* Mobile Filter Button */}
-                <div className="lg:hidden">
-                  <ProductFiltersDrawer onFiltersChange={setFilters} filters={filters} />
+            {/* Enhanced Header */}
+            <div className="bg-card border border-border rounded-lg p-6 mb-8 shadow-sm">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div className="flex-1">
+                  <h1 className="text-3xl font-bold text-foreground mb-2 font-heading">
+                    {categoryParam ? `${categoryParam} Products` : 'All Products'}
+                  </h1>
+                  <p className="text-muted-foreground text-lg">
+                    Showing <span className="font-semibold text-primary">{filteredAndSortedProducts.length}</span> products
+                    {searchQuery && <span> for "<span className="font-semibold">{searchQuery}</span>"</span>}
+                    {categoryParam && <span> in <span className="font-semibold">{categoryParam}</span></span>}
+                  </p>
                 </div>
                 
-                {/* Sort Dropdown */}
-                <Select value={sortBy} onValueChange={setSortBy}>
-                  <SelectTrigger className="w-full sm:w-[200px]">
-                    <SelectValue placeholder="Sort by..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="featured">Featured</SelectItem>
-                    <SelectItem value="price-low">Price: Low to High</SelectItem>
-                    <SelectItem value="price-high">Price: High to Low</SelectItem>
-                    <SelectItem value="rating">Highest Rated</SelectItem>
-                    <SelectItem value="newest">Newest First</SelectItem>
-                  </SelectContent>
-                </Select>
+                <div className="flex items-center gap-3 w-full sm:w-auto">
+                  {/* Mobile Filter Button */}
+                  <div className="lg:hidden">
+                    <ProductFiltersDrawer onFiltersChange={setFilters} filters={filters} />
+                  </div>
+                  
+                  {/* Sort Dropdown */}
+                  <Select value={sortBy} onValueChange={setSortBy}>
+                    <SelectTrigger className="w-full sm:w-[200px] border-primary/20 focus:border-primary">
+                      <SelectValue placeholder="Sort by..." />
+                    </SelectTrigger>
+                    <SelectContent className="bg-popover border-border">
+                      <SelectItem value="featured">Featured</SelectItem>
+                      <SelectItem value="price-low">Price: Low to High</SelectItem>
+                      <SelectItem value="price-high">Price: High to Low</SelectItem>
+                      <SelectItem value="rating">Highest Rated</SelectItem>
+                      <SelectItem value="newest">Newest First</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
             </div>
 
-            {/* Products Grid - Microless Style */}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {filteredAndSortedProducts.slice(0, displayLimit).map((product) => (
-                <DigitalDenProductCard key={product.id} product={product} />
-              ))}
-            </div>
-
-            {/* Load More */}
-            {displayLimit < filteredAndSortedProducts.length && (
-              <div className="text-center mt-12">
-                <Button 
-                  variant="outline" 
-                  size="lg"
-                  onClick={() => setDisplayLimit(prev => prev + 12)}
-                >
-                  Load More Products ({filteredAndSortedProducts.length - displayLimit} remaining)
-                </Button>
+            {filteredAndSortedProducts.length === 0 ? (
+              <div className="text-center py-16 bg-card border border-border rounded-lg">
+                <div className="text-6xl mb-4">🔍</div>
+                <h3 className="text-xl font-semibold text-foreground mb-2">No products found</h3>
+                <p className="text-muted-foreground">Try adjusting your filters or search terms</p>
               </div>
+            ) : (
+              <>
+                {/* Enhanced Products Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {filteredAndSortedProducts.slice(0, displayLimit).map((product) => (
+                    <DigitalDenProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+
+                {/* Load More */}
+                {displayLimit < filteredAndSortedProducts.length && (
+                  <div className="text-center mt-12 p-8 bg-card border border-border rounded-lg">
+                    <p className="text-muted-foreground mb-4">
+                      Showing {displayLimit} of {filteredAndSortedProducts.length} products
+                    </p>
+                    <Button 
+                      size="lg"
+                      onClick={() => setDisplayLimit(prev => prev + 12)}
+                      className="bg-primary hover:bg-primary/90 text-primary-foreground px-8"
+                    >
+                      Load More Products ({filteredAndSortedProducts.length - displayLimit} remaining)
+                    </Button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>

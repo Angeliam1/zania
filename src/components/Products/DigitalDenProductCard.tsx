@@ -39,123 +39,142 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
     : 0;
 
   return (
-    <Card className="group hover:shadow-lg transition-all duration-300 border border-gray-200 bg-white overflow-hidden">
+    <Card className="group product-card-enhanced rounded-lg overflow-hidden shadow-sm">
       <CardContent className="p-0">
-        <div className="relative bg-white">
+        <div className="relative product-image-container h-56 flex items-center justify-center">
           <LazyImage
-            src={product.image}
+            src={product.image || "/placeholder.svg"}
             alt={product.name}
-            className="w-full h-48 object-cover"
+            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
           />
           
-          {/* Badges */}
-          <div className="absolute top-2 left-2 flex flex-col gap-1">
+          {/* Enhanced Badges */}
+          <div className="absolute top-3 left-3 flex flex-col gap-2">
             {hasDiscount && (
-              <Badge className="bg-orange-500 hover:bg-orange-500 text-white text-xs px-2 py-1">
+              <Badge className="product-badge-premium text-destructive-foreground text-xs font-bold px-3 py-1.5 shadow-lg">
                 -{discountPercent}%
               </Badge>
             )}
             {product.isNew && (
-              <Badge className="bg-green-600 hover:bg-green-600 text-white text-xs px-2 py-1">New</Badge>
+              <Badge className="bg-success text-success-foreground text-xs font-semibold px-3 py-1.5 shadow-lg">
+                New
+              </Badge>
+            )}
+            {product.isFeatured && (
+              <Badge className="bg-info text-info-foreground text-xs font-semibold px-3 py-1.5 shadow-lg">
+                Featured
+              </Badge>
             )}
           </div>
 
-          {/* Quick Actions */}
-          <div className="absolute top-2 right-2 flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-            <Button size="icon" variant="secondary" className="h-8 w-8 bg-white/90 hover:bg-white shadow-sm">
+          {/* Enhanced Quick Actions */}
+          <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-2 group-hover:translate-x-0">
+            <Button size="icon" variant="secondary" className="h-9 w-9 bg-background/95 backdrop-blur-sm hover:bg-background shadow-lg border clean-border">
               <Heart className="h-4 w-4" />
             </Button>
             <Link to={`/product/${product.id}`}>
-              <Button size="icon" variant="secondary" className="h-8 w-8 bg-white/90 hover:bg-white shadow-sm">
+              <Button size="icon" variant="secondary" className="h-9 w-9 bg-background/95 backdrop-blur-sm hover:bg-background shadow-lg border clean-border">
                 <Eye className="h-4 w-4" />
               </Button>
             </Link>
           </div>
         </div>
 
-        <div className="p-3 space-y-2">
+        <div className="p-5 space-y-3">
           {/* Brand and Fulfilled By */}
           <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-500 font-medium">{product.brand}</span>
-            <Badge variant="outline" className="text-xs text-blue-600 border-blue-200 bg-blue-50">
-              Fulfilled by Digital Den
+            <span className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">{product.brand}</span>
+            <Badge variant="outline" className="text-xs text-primary border-primary/20 bg-primary/5 font-medium">
+              Digital Den
             </Badge>
           </div>
 
           {/* Product Name */}
           <Link to={`/product/${product.id}`}>
-            <h3 className="font-medium text-sm line-clamp-2 hover:text-primary cursor-pointer text-gray-900 leading-tight">
+            <h3 className="font-semibold text-base text-foreground hover:text-primary cursor-pointer leading-tight font-heading line-clamp-2 min-h-[3rem]">
               {product.name}
             </h3>
           </Link>
 
           {/* Rating */}
-          <div className="flex items-center gap-1">
-            <div className="flex items-center">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star
-                  key={i}
-                  className={`h-3 w-3 ${
-                    i < Math.floor(product.rating)
-                      ? 'fill-yellow-400 text-yellow-400'
-                      : 'text-gray-300'
-                  }`}
-                />
-              ))}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1">
+              <div className="flex items-center">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star
+                    key={i}
+                    className={`h-3.5 w-3.5 ${
+                      i < Math.floor(product.rating)
+                        ? 'fill-yellow-400 text-yellow-400'
+                        : 'text-muted-foreground/30'
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="text-xs text-muted-foreground font-medium">
+                ({product.reviews})
+              </span>
             </div>
-            <span className="text-xs text-gray-500">
-              ({product.reviews})
+            <span className="text-xs text-muted-foreground font-medium">
+              {product.rating}/5
             </span>
           </div>
 
-          {/* Price */}
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <p className="text-lg font-bold text-gray-900">
+          {/* Enhanced Price Display */}
+          <div className="space-y-2">
+            <div className="flex items-baseline gap-2">
+              <p className="text-xl font-bold text-foreground">
                 KSh {product.price.toLocaleString()}
               </p>
               {hasDiscount && (
-                <p className="text-sm text-gray-500 line-through">
+                <p className="text-sm text-muted-foreground line-through">
                   KSh {product.originalPrice!.toLocaleString()}
                 </p>
               )}
             </div>
             {hasDiscount && (
-              <p className="text-xs text-green-600 font-medium">
-                You save KSh {(product.originalPrice! - product.price).toLocaleString()}
+              <p className="text-sm text-success font-semibold">
+                Save KSh {(product.originalPrice! - product.price).toLocaleString()}
               </p>
             )}
           </div>
 
-          {/* Stock Status */}
-          {product.inStock && (
-            <div className="flex items-center gap-1 text-green-600">
-              <CheckCircle className="h-3 w-3" />
-              <span className="text-xs font-medium">In Stock</span>
-            </div>
-          )}
-
-          {/* Delivery Info */}
-          {product.inStock && (
-            <div className="bg-green-50 rounded p-2 space-y-1">
-              <div className="flex items-center gap-1 text-green-700">
-                <Truck className="h-3 w-3" />
-                <span className="text-xs font-medium">FREE Delivery</span>
+          {/* Stock and Delivery Section */}
+          <div className="space-y-2">
+            {/* Stock Status */}
+            {product.inStock ? (
+              <div className="flex items-center gap-2 text-success">
+                <CheckCircle className="h-4 w-4" />
+                <span className="text-sm font-medium">In Stock</span>
               </div>
-              <div className="flex items-center gap-1 text-green-600">
-                <Calendar className="h-3 w-3" />
-                <span className="text-xs">Delivered by {deliveryString}</span>
+            ) : (
+              <div className="flex items-center gap-2 text-destructive">
+                <span className="text-sm font-medium">Out of Stock</span>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Add to Cart */}
+            {/* Delivery Info */}
+            {product.inStock && (
+              <div className="bg-success/5 border border-success/20 rounded-lg p-3 space-y-2">
+                <div className="flex items-center gap-2 text-success">
+                  <Truck className="h-4 w-4" />
+                  <span className="text-sm font-semibold">FREE Delivery</span>
+                </div>
+                <div className="flex items-center gap-2 text-success/80">
+                  <Calendar className="h-4 w-4" />
+                  <span className="text-sm">Delivered by {deliveryString}</span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Enhanced Add to Cart Button */}
           <Button
-            className="w-full text-sm py-2 bg-primary hover:bg-primary/90"
+            className="w-full py-3 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleAddToCart}
             disabled={!product.inStock}
           >
-            <ShoppingCart className="h-4 w-4 mr-1" />
+            <ShoppingCart className="h-4 w-4 mr-2" />
             {product.inStock ? 'Add to Cart' : 'Out of Stock'}
           </Button>
         </div>

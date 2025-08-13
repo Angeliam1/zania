@@ -72,88 +72,88 @@ const FeaturedProducts = () => {
   }
 
   return (
-    <section className="py-20">
+    <section className="py-20 bg-background">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold text-gray-900 mb-4">Featured Products</h2>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <h2 className="text-4xl font-bold text-foreground mb-4 font-heading">Featured Products</h2>
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
             Hand-picked products with the best value and quality for our customers
           </p>
         </div>
 
         <Carousel className="w-full">
-          <CarouselContent className="-ml-4">
+          <CarouselContent className="-ml-6">
             {products.map((product) => (
-              <CarouselItem key={product.id} className="pl-4 md:basis-1/2 lg:basis-1/3">
-                <Card className="group hover:shadow-xl transition-all duration-300 border border-gray-200 overflow-hidden">
+              <CarouselItem key={product.id} className="pl-6 md:basis-1/2 lg:basis-1/3">
+                <Card className="group product-card-enhanced overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300">
                   <CardContent className="p-0">
-                     <div className="relative bg-gray-50 p-8 text-center">
-                       <div className="text-6xl mb-4">📦</div>
+                     <div className="relative bg-muted p-8 h-56 flex items-center justify-center">
+                       <div className="text-6xl group-hover:scale-110 transition-transform duration-300">📦</div>
                        
-                       {/* Multiple badges for better visibility */}
+                       {/* Enhanced badges */}
                        <div className="absolute top-4 left-4 flex flex-col gap-2">
-                         <Badge variant="featured" className="text-xs">
+                         <Badge className="bg-primary text-primary-foreground text-xs font-semibold shadow-sm">
                            Featured
                          </Badge>
                          {product.originalPrice && (
-                           <Badge variant="sale" className="text-xs font-bold">
+                           <Badge className="bg-destructive text-destructive-foreground text-xs font-bold shadow-sm">
                              {Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}% OFF
                            </Badge>
                          )}
                        </div>
                        
                        {!product.inStock && (
-                         <Badge className="absolute top-4 left-4 bg-red-600">
+                         <Badge className="absolute top-4 left-4 bg-destructive text-destructive-foreground shadow-sm">
                            Out of Stock
                          </Badge>
                        )}
                        
-                       <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                         <Button size="sm" variant="ghost" className="p-2 h-8 w-8">
+                       <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-all duration-300">
+                         <Button size="sm" variant="secondary" className="p-2 h-8 w-8 bg-background/95 backdrop-blur-sm shadow-md">
                            <Heart className="w-4 h-4" />
                          </Button>
                        </div>
-                       <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                         <Button size="sm" variant="ghost" className="p-2 h-8 w-8">
+                       <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-all duration-300">
+                         <Button size="sm" variant="secondary" className="p-2 h-8 w-8 bg-background/95 backdrop-blur-sm shadow-md">
                            <Eye className="w-4 h-4" />
                          </Button>
                        </div>
                      </div>
                     
-                    <div className="p-6">
-                      <p className="text-sm text-gray-500 mb-1">{product.category}</p>
-                      <h3 className="font-semibold text-lg text-gray-900 mb-2 group-hover:text-blue-600 transition-colors">
+                    <div className="p-6 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm text-muted-foreground font-medium uppercase tracking-wider">{product.category}</p>
+                        <div className="flex items-center gap-1">
+                          <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                          <span className="text-sm font-medium">{product.rating}</span>
+                          <span className="text-xs text-muted-foreground">({product.reviews})</span>
+                        </div>
+                      </div>
+                      
+                      <h3 className="font-semibold text-lg text-foreground group-hover:text-primary transition-colors font-heading leading-tight">
                         {product.name}
                       </h3>
                       
-                      <div className="flex items-center mb-3">
-                        <div className="flex items-center">
-                          <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                          <span className="text-sm font-medium ml-1">{product.rating}</span>
-                        </div>
-                        <span className="text-sm text-gray-500 ml-2">({product.reviews} reviews)</span>
-                      </div>
-                      
-                       <div className="mb-4">
-                         <div className="flex items-center space-x-2 mb-2">
-                           <span className="text-2xl font-bold text-blue-600">
-                             KSH {product.price.toLocaleString()}
+                       <div className="space-y-2">
+                         <div className="flex items-center space-x-2">
+                           <span className="text-2xl font-bold text-primary">
+                             KSh {product.price.toLocaleString()}
                            </span>
                            {product.originalPrice && (
-                             <span className="text-lg text-gray-500 line-through">
-                               KSH {product.originalPrice.toLocaleString()}
+                             <span className="text-lg text-muted-foreground line-through">
+                               KSh {product.originalPrice.toLocaleString()}
                              </span>
                            )}
                          </div>
                          {product.originalPrice && (
-                           <div className="text-green-600 font-bold text-sm">
-                             You save KSH {(product.originalPrice - product.price).toLocaleString()}!
+                           <div className="text-success font-semibold text-sm">
+                             Save KSh {(product.originalPrice - product.price).toLocaleString()}
                            </div>
                          )}
                        </div>
                       
                       <Button 
-                        className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50" 
+                        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium py-2.5 shadow-sm hover:shadow-md transition-all duration-200 disabled:opacity-50" 
                         disabled={!product.inStock}
                         onClick={() => handleAddToCart(product)}
                       >
@@ -166,13 +166,13 @@ const FeaturedProducts = () => {
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselPrevious className="left-4" />
-          <CarouselNext className="right-4" />
+          <CarouselPrevious className="left-4 bg-background border-border hover:bg-muted" />
+          <CarouselNext className="right-4 bg-background border-border hover:bg-muted" />
         </Carousel>
         
         <div className="text-center mt-12">
           <Link to="/products">
-            <Button size="lg" variant="outline" className="border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white">
+            <Button size="lg" variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground font-medium px-8 py-3 shadow-sm hover:shadow-md transition-all duration-200">
               View All Products
             </Button>
           </Link>
