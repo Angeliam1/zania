@@ -61,7 +61,7 @@ const ProductRecommendations: React.FC<ProductRecommendationsProps> = ({
       console.log('AI recommendations response:', data);
       
       if (data?.recommendations && data.recommendations.length > 0) {
-        const transformedProducts = data.recommendations.map(product => ({
+        const transformedProducts: Product[] = data.recommendations.map(product => ({
           id: product.id,
           name: product.name,
           price: product.price,
@@ -113,7 +113,7 @@ const ProductRecommendations: React.FC<ProductRecommendationsProps> = ({
 
       if (error) throw error;
 
-      const transformedFallback = data?.map(product => ({
+      const transformedFallback: Product[] = data?.map(product => ({
         id: product.id,
         name: product.name,
         price: product.price,
