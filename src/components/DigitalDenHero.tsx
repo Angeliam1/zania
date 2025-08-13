@@ -21,13 +21,13 @@ const DigitalDenHero = () => {
     },
     {
       id: 2,
-      title: "Gaming Excellence",
-      subtitle: "High-Performance Gaming Gear",
-      description: "Elevate your gaming with powerful laptops, mechanical keyboards, and premium headsets.",
-      badge: "Gaming",
-      ctaText: "Shop Gaming",
-      link: "/products?category=Gaming",
-      accent: "from-purple-600 to-pink-600"
+      title: "Smart Productivity",
+      subtitle: "Professional Work Solutions",
+      description: "Power up your productivity with premium laptops, tablets, and professional accessories.",
+      badge: "Professional",
+      ctaText: "Shop Professional",
+      link: "/products?category=Laptops",
+      accent: "from-teal-500 to-blue-600"
     },
     {
       id: 3,
@@ -57,11 +57,11 @@ const DigitalDenHero = () => {
       color: "from-purple-500 to-indigo-500"
     },
     { 
-      name: "Gaming", 
-      icon: Gamepad2, 
+      name: "Tablets", 
+      icon: Smartphone, 
       count: "150+", 
-      link: "/products?category=Gaming",
-      color: "from-green-500 to-emerald-500"
+      link: "/products?category=Tablets",
+      color: "from-teal-500 to-cyan-500"
     },
     { 
       name: "Audio", 
