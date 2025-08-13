@@ -106,12 +106,12 @@ const DigitalDenHero = () => {
               </div>
               
               <div className="flex flex-col sm:flex-row gap-4">
-                <Link to={currentHero.link}>
-                  <Button size="lg" className="btn-gradient group">
-                    {currentHero.ctaText}
-                    <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </Button>
-                </Link>
+                 <Link to={currentHero.link}>
+                   <Button size="lg" className="bg-gradient-to-r from-teal-500 to-blue-600 hover:from-teal-600 hover:to-blue-700 text-white border-0 px-8 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 group">
+                     {currentHero.ctaText}
+                     <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                   </Button>
+                 </Link>
                 <Button variant="outline" size="lg" className="border-2">
                   Learn More
                 </Button>

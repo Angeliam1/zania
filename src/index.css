@@ -45,6 +45,8 @@
     --warning-foreground: 0 0% 100%;
     --info: 199 89% 48%;
     --info-foreground: 0 0% 100%;
+    --teal: 174 83% 52%;
+    --teal-foreground: 0 0% 100%;
 
     /* Gradient colors */
     --gradient-primary: linear-gradient(135deg, hsl(220 100% 60%) 0%, hsl(260 100% 60%) 100%);
@@ -97,6 +99,8 @@
     --warning-foreground: 0 0% 100%;
     --info: 199 89% 48%;
     --info-foreground: 0 0% 100%;
+    --teal: 174 83% 52%;
+    --teal-foreground: 0 0% 100%;
 
     --gradient-primary: linear-gradient(135deg, hsl(220 100% 70%) 0%, hsl(260 100% 70%) 100%);
     --gradient-secondary: linear-gradient(135deg, hsl(240 3.7% 15.9%) 0%, hsl(240 10% 3.9%) 100%);
