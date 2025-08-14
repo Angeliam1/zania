@@ -3,7 +3,7 @@ import { LazyImage } from '@/components/Performance/LazyImage';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Star, ShoppingCart, Heart, Eye, Package, CheckCircle } from 'lucide-react';
+import { Star, ShoppingCart, Heart, Eye, Package, CheckCircle, Grid3X3, List } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { toast } from '@/hooks/use-toast';
 import { useProducts } from '@/hooks/useProducts';
@@ -179,6 +179,26 @@ const ProductGrid = () => {
                     <ProductFiltersDrawer onFiltersChange={setFilters} filters={filters} />
                   </div>
                   
+                  {/* View Mode Toggle */}
+                  <div className="flex border rounded-lg overflow-hidden">
+                    <Button
+                      variant={viewMode === 'grid' ? 'default' : 'ghost'}
+                      size="sm"
+                      onClick={() => setViewMode('grid')}
+                      className="rounded-none"
+                    >
+                      <Grid3X3 className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant={viewMode === 'list' ? 'default' : 'ghost'}
+                      size="sm"
+                      onClick={() => setViewMode('list')}
+                      className="rounded-none"
+                    >
+                      <List className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  
                   {/* Sort Dropdown */}
                   <Select value={sortBy} onValueChange={setSortBy}>
                     <SelectTrigger className="w-full sm:w-[200px] border-primary/20 focus:border-primary">
@@ -205,9 +225,15 @@ const ProductGrid = () => {
             ) : (
               <>
                 {/* Enhanced Products Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div className={viewMode === 'grid' 
+                  ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
+                  : "grid grid-cols-1 gap-4"
+                }>
                   {filteredAndSortedProducts.slice(0, displayLimit).map((product) => (
-                    <DigitalDenProductCard key={product.id} product={product} />
+                    <DigitalDenProductCard 
+                      key={product.id} 
+                      product={product}
+                    />
                   ))}
                 </div>
 
