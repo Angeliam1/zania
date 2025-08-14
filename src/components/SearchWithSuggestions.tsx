@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useNavigate } from 'react-router-dom';
 import { useDebounce } from '@/hooks/useDebounce';
-import { allDigitalDenProducts } from '@/data/digitalDenProducts';
+
 import { useProducts } from '@/hooks/useProducts';
 
 const SearchWithSuggestions = () => {

@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Play, Pause, Volume2, VolumeX, ShoppingCart, Heart } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { toast } from '@/hooks/use-toast';
-import { allDigitalDenProducts } from '@/data/digitalDenProducts';
+import { useProducts } from '@/hooks/useProducts';
 import PricingDisplay from './Products/PricingDisplay';
 
 interface VideoProduct {

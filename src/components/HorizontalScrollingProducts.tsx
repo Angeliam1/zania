@@ -5,18 +5,19 @@ import { Badge } from '@/components/ui/badge';
 import { ShoppingCart, Heart, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { toast } from '@/hooks/use-toast';
-import { allDigitalDenProducts } from '@/data/digitalDenProducts';
+import { useProducts } from '@/hooks/useProducts';
 import PricingDisplay from './Products/PricingDisplay';
 import StockIndicator from './StockIndicator';
 
 const HorizontalScrollingProducts = () => {
   const { addItem } = useCart();
+  const { products } = useProducts();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
 
   // Get a selection of products for horizontal scrolling
-  const scrollingProducts = allDigitalDenProducts.slice(0, 20);
+  const scrollingProducts = products.slice(0, 20);
 
   const handleAddToCart = (product: any) => {
     addItem(product);
