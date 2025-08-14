@@ -65,11 +65,15 @@ const ProductsAdmin = () => {
 
     try {
       const productData = {
-        ...formData,
+        name: formData.name,
+        description: formData.description,
         price: parseFloat(formData.price),
         cost: parseFloat(formData.cost),
         stock_quantity: parseInt(formData.stock_quantity),
         min_stock_level: parseInt(formData.min_stock_level),
+        category_id: formData.category_id || null,
+        barcode: formData.barcode && formData.barcode.trim() !== '' ? formData.barcode.trim() : null,
+        image_url: formData.image_url || null,
       };
 
       let productId;
@@ -93,7 +97,7 @@ const ProductsAdmin = () => {
           .from('products')
           .insert([{
             ...productData,
-            sku: `SKU-${Date.now()}`, // Generate SKU
+            sku: '', // Let the trigger generate the SKU
           }])
           .select()
           .single();
@@ -112,6 +116,7 @@ const ProductsAdmin = () => {
       setEditingProduct(null);
       refetch();
     } catch (error) {
+      console.error('Product save error:', error);
       toast({
         title: "Error",
         description: error.message || "Something went wrong",
