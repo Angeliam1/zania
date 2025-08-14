@@ -14,14 +14,13 @@ export function useProducts() {
       setError(null);
 
       const { data: productsData, error: productsError } = await supabase
-        .from('products')
+        .from('public_products')
         .select(`
           *,
           categories (
             name
           )
-        `)
-        .eq('is_active', true);
+        `);
 
       if (productsError) {
         console.error('Error fetching from database:', productsError);
@@ -46,8 +45,8 @@ export function useProducts() {
           brand: 'Generic', // Add brand to database later if needed
           description: item.description || '',
           features: [], // Add features to database later if needed
-          inStock: item.stock_quantity > 0,
-          stockLevel: item.stock_quantity,
+          inStock: item.in_stock,
+          stockLevel: 0, // Hidden from public view for security
           isNew: false,
           isFeatured: false,
         }));
