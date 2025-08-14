@@ -3,7 +3,7 @@ import { LazyImage } from '@/components/Performance/LazyImage';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Star, ShoppingCart, Heart, Eye, Package, CheckCircle, Grid3X3, List } from 'lucide-react';
+import { Star, ShoppingCart, Heart, Eye, Package, CheckCircle, Grid3X3, List, Grid2X2, Grid } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { toast } from '@/hooks/use-toast';
 import { useProducts } from '@/hooks/useProducts';
@@ -19,6 +19,7 @@ const ProductGrid = () => {
   const [searchParams] = useSearchParams();
   const [sortBy, setSortBy] = React.useState('featured');
   const [viewMode, setViewMode] = React.useState('grid');
+  const [gridCols, setGridCols] = React.useState(2); // Mobile grid columns: 2, 3, or 4
   const [displayLimit, setDisplayLimit] = React.useState(12);
   const [filters, setFilters] = React.useState({
     priceRange: [0, 200000],
@@ -209,6 +210,36 @@ const ProductGrid = () => {
                     </Button>
                   </div>
                   
+                  {/* Mobile Grid Column Selector - Only show on mobile when grid mode is active */}
+                  {viewMode === 'grid' && (
+                    <div className="flex md:hidden border rounded-lg overflow-hidden">
+                      <Button
+                        variant={gridCols === 2 ? 'default' : 'ghost'}
+                        size="sm"
+                        onClick={() => setGridCols(2)}
+                        className="rounded-none px-2"
+                      >
+                        <Grid2X2 className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant={gridCols === 3 ? 'default' : 'ghost'}
+                        size="sm"
+                        onClick={() => setGridCols(3)}
+                        className="rounded-none px-2"
+                      >
+                        <Grid className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant={gridCols === 4 ? 'default' : 'ghost'}
+                        size="sm"
+                        onClick={() => setGridCols(4)}
+                        className="rounded-none px-2"
+                      >
+                        <Grid3X3 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  )}
+                  
                   {/* Sort Dropdown */}
                   <Select value={sortBy} onValueChange={setSortBy}>
                     <SelectTrigger className="w-full sm:w-[200px] border-primary/20 focus:border-primary">
@@ -236,7 +267,7 @@ const ProductGrid = () => {
               <>
                 {/* Enhanced Products Grid */}
                 <div className={viewMode === 'grid' 
-                  ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
+                  ? `grid gap-4 md:gap-6 grid-cols-${gridCols} md:grid-cols-2 xl:grid-cols-3`
                   : "grid grid-cols-1 gap-4"
                 }>
                   {filteredAndSortedProducts.slice(0, displayLimit).map((product) => (
