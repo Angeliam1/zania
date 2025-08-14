@@ -149,11 +149,14 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
   };
 
   const handleUploadAll = async () => {
-    // Allow uploading to temp folder if no productId
-    const targetProductId = productId || 'temp';
-    
-    if (!productId) {
-      console.log("No product ID provided, uploading to temp folder");
+    // Check if we have a valid productId (not 'temp')
+    if (!productId || productId === 'temp') {
+      toast({
+        title: "Save product first",
+        description: "Please save the product details before uploading images.",
+        variant: "destructive"
+      });
+      return;
     }
 
     const imagesToUpload = images.filter(img => img.file && !img.id);
@@ -169,7 +172,7 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
         
         // Upload to storage first
         const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.jpg`;
-        const filePath = productId ? `products/${productId}/${fileName}` : `temp/${fileName}`;
+        const filePath = `products/${productId}/${fileName}`;
 
         const { data: uploadData, error: uploadError } = await supabase.storage
           .from('product-images')
@@ -186,32 +189,27 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
 
         setUploadProgress(prev => ({ ...prev, [key]: 100 }));
 
-        // Save to database only if we have a productId
-        if (productId) {
-          const { data: dbData, error: dbError } = await supabase
-            .from('product_images')
-            .insert({
-              product_id: productId,
-              image_url: urlData.publicUrl,
-              image_path: uploadData.path,
-              display_order: image.displayOrder,
-              is_primary: image.isPrimary,
-              alt_text: image.altText,
-              file_size: image.fileSize,
-              mime_type: image.mimeType,
-              width: image.width,
-              height: image.height
-            })
-            .select()
-            .single();
+        // Save to database
+        const { data: dbData, error: dbError } = await supabase
+          .from('product_images')
+          .insert({
+            product_id: productId,
+            image_url: urlData.publicUrl,
+            image_path: uploadData.path,
+            display_order: image.displayOrder,
+            is_primary: image.isPrimary,
+            alt_text: image.altText,
+            file_size: image.fileSize,
+            mime_type: image.mimeType,
+            width: image.width,
+            height: image.height
+          })
+          .select()
+          .single();
 
-          if (dbError) throw dbError;
+        if (dbError) throw dbError;
 
-          return { ...image, id: dbData.id, url: urlData.publicUrl, path: uploadData.path };
-        } else {
-          // Just return the image with the uploaded URL for temp storage
-          return { ...image, url: urlData.publicUrl, path: uploadData.path };
-        }
+        return { ...image, id: dbData.id, url: urlData.publicUrl, path: uploadData.path };
       });
 
       const uploadedImages = await Promise.all(uploadPromises);
@@ -234,18 +232,11 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
 
       toast({
         title: "Images uploaded successfully",
-        description: `${uploadedImages.length} image(s) uploaded to ${productId ? 'product' : 'storage'}.`
+        description: `${uploadedImages.length} image(s) uploaded and saved to product.`
       });
 
     } catch (error) {
       console.error('Error uploading images:', error);
-      // Log detailed error for debugging
-      console.error('Upload error details:', {
-        error: error.message,
-        productId,
-        imagesToUpload: imagesToUpload.length
-      });
-      
       toast({
         title: "Upload failed",
         description: error.message || "Failed to upload one or more images.",
