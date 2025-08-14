@@ -971,7 +971,45 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_reviews: {
+        Row: {
+          comment: string | null
+          created_at: string | null
+          helpful_count: number | null
+          id: string | null
+          product_id: string | null
+          rating: number | null
+          reviewer_name: string | null
+          title: string | null
+          updated_at: string | null
+          verified_purchase: boolean | null
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string | null
+          helpful_count?: number | null
+          id?: string | null
+          product_id?: string | null
+          rating?: number | null
+          reviewer_name?: never
+          title?: string | null
+          updated_at?: string | null
+          verified_purchase?: boolean | null
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string | null
+          helpful_count?: number | null
+          id?: string | null
+          product_id?: string | null
+          rating?: number | null
+          reviewer_name?: never
+          title?: string | null
+          updated_at?: string | null
+          verified_purchase?: boolean | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       check_rate_limit: {
