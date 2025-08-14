@@ -9,7 +9,7 @@ import { Slider } from '@/components/ui/slider';
 import { Grid3X3, List, Filter, Search } from 'lucide-react';
 import { Product } from '@/types';
 import CleanProductCard from './CleanProductCard';
-import { allDigitalDenProducts } from '@/data/digitalDenProducts';
+import { useProducts } from '@/hooks/useProducts';
 
 type ViewMode = 'grid' | 'list';
 type SortOption = 'name' | 'price-low' | 'price-high' | 'rating' | 'newest';
@@ -40,15 +40,18 @@ const ProductsShowcase: React.FC<ProductsShowcaseProps> = ({
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 500000]);
   const [showFiltersPanel, setShowFiltersPanel] = useState(false);
 
+  // Get products from database
+  const { products: dbProducts, loading, error } = useProducts();
+
   // Get unique categories
   const categories = useMemo(() => {
-    const cats = [...new Set(allDigitalDenProducts.map(p => p.category))];
+    const cats = [...new Set(dbProducts.map(p => p.category))];
     return cats.sort();
-  }, []);
+  }, [dbProducts]);
 
   // Filter and sort products
   const filteredProducts = useMemo(() => {
-    let filtered = [...allDigitalDenProducts];
+    let filtered = [...dbProducts];
 
     // Apply feature filter
     if (featuredOnly) {
@@ -106,7 +109,38 @@ const ProductsShowcase: React.FC<ProductsShowcaseProps> = ({
     }
 
     return filtered;
-  }, [allDigitalDenProducts, selectedCategory, searchTerm, priceRange, sortBy, featuredOnly, categoryFilter, maxItems]);
+  }, [dbProducts, selectedCategory, searchTerm, priceRange, sortBy, featuredOnly, categoryFilter, maxItems]);
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="space-y-8">
+        <div className="text-center space-y-4">
+          <h2 className="text-3xl font-bold text-foreground">{title}</h2>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">{subtitle}</p>
+        </div>
+        <div className="text-center py-12">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+          <p className="mt-4">Loading products...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="space-y-8">
+        <div className="text-center space-y-4">
+          <h2 className="text-3xl font-bold text-foreground">{title}</h2>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">{subtitle}</p>
+        </div>
+        <div className="text-center py-12">
+          <p className="text-red-600">Error loading products: {error}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
