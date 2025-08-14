@@ -1034,8 +1034,8 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           id?: string | null
-          image_url?: string | null
-          images?: Json | null
+          image_url?: never
+          images?: never
           in_stock?: never
           is_active?: boolean | null
           name?: string | null
@@ -1047,8 +1047,8 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           id?: string | null
-          image_url?: string | null
-          images?: Json | null
+          image_url?: never
+          images?: never
           in_stock?: never
           is_active?: boolean | null
           name?: string | null
