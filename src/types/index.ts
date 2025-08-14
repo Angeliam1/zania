@@ -35,6 +35,8 @@ export interface DatabaseProduct {
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  image_url?: string;
+  image?: string; // For processed primary image
   categories?: {
     id: string;
     name: string;

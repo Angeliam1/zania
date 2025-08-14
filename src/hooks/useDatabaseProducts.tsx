@@ -37,8 +37,31 @@ export const useDatabaseProducts = () => {
         return;
       }
 
-      // Type assertion since we know the data structure matches our interface
-      setProducts((data as unknown as DatabaseProduct[]) || []);
+      // Process the data to include the primary image
+      const processedProducts = (data as unknown as DatabaseProduct[])?.map(product => {
+        let primaryImageUrl = "/placeholder.svg";
+        
+        // Try to get primary image from product_images
+        if (product.product_images && product.product_images.length > 0) {
+          const primaryImage = product.product_images.find(img => img.is_primary);
+          if (primaryImage) {
+            primaryImageUrl = primaryImage.image_url;
+          } else {
+            // If no primary image, use the first image
+            primaryImageUrl = product.product_images[0].image_url;
+          }
+        } else if (product.image_url) {
+          // Fallback to image_url field
+          primaryImageUrl = product.image_url;
+        }
+        
+        return {
+          ...product,
+          image: primaryImageUrl
+        };
+      }) || [];
+      
+      setProducts(processedProducts);
     } catch (error) {
       console.error('Error:', error);
       setError('An unexpected error occurred');
