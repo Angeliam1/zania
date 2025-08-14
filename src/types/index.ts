@@ -35,6 +35,17 @@ export interface DatabaseProduct {
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  categories?: {
+    id: string;
+    name: string;
+  };
+  product_images?: Array<{
+    id: string;
+    image_url: string;
+    display_order: number;
+    is_primary: boolean;
+    alt_text?: string;
+  }>;
 }
 
 export interface CartItem {

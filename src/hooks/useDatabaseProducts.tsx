@@ -19,6 +19,13 @@ export const useDatabaseProducts = () => {
           categories (
             id,
             name
+          ),
+          product_images (
+            id,
+            image_url,
+            display_order,
+            is_primary,
+            alt_text
           )
         `)
         .eq('is_active', true)
@@ -30,7 +37,8 @@ export const useDatabaseProducts = () => {
         return;
       }
 
-      setProducts(data || []);
+      // Type assertion since we know the data structure matches our interface
+      setProducts((data as unknown as DatabaseProduct[]) || []);
     } catch (error) {
       console.error('Error:', error);
       setError('An unexpected error occurred');
