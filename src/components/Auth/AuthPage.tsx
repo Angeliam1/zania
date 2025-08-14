@@ -20,7 +20,12 @@ const AuthPage = () => {
     lastName: '', 
     email: '', 
     password: '', 
-    confirmPassword: '' 
+    confirmPassword: '',
+    phone: '',
+    county: '',
+    city: '',
+    address: '',
+    landmarks: ''
   });
 
   // Redirect if already logged in
@@ -79,7 +84,14 @@ const AuthPage = () => {
         registerData.firstName, 
         registerData.lastName, 
         registerData.email, 
-        registerData.password
+        registerData.password,
+        {
+          phone: registerData.phone,
+          county: registerData.county,
+          city: registerData.city,
+          address: registerData.address,
+          landmarks: registerData.landmarks
+        }
       );
       
       if (!error) {
@@ -187,6 +199,16 @@ const AuthPage = () => {
                     </div>
                   </div>
                   <div>
+                    <Label htmlFor="phone">Phone Number</Label>
+                    <Input
+                      id="phone"
+                      value={registerData.phone}
+                      onChange={(e) => setRegisterData(prev => ({ ...prev, phone: e.target.value }))}
+                      placeholder="+254712345678"
+                      required
+                    />
+                  </div>
+                  <div>
                     <Label htmlFor="reg-email">Email</Label>
                     <Input
                       id="reg-email"
@@ -195,6 +217,60 @@ const AuthPage = () => {
                       onChange={(e) => setRegisterData(prev => ({ ...prev, email: e.target.value }))}
                       placeholder="your@email.com"
                       required
+                    />
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="county">County</Label>
+                      <select
+                        id="county"
+                        value={registerData.county}
+                        onChange={(e) => setRegisterData(prev => ({ ...prev, county: e.target.value }))}
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                        required
+                      >
+                        <option value="">Select County</option>
+                        <option value="Nairobi">Nairobi</option>
+                        <option value="Kiambu">Kiambu</option>
+                        <option value="Machakos">Machakos</option>
+                        <option value="Kajiado">Kajiado</option>
+                        <option value="Mombasa">Mombasa</option>
+                        <option value="Kisumu">Kisumu</option>
+                        <option value="Nakuru">Nakuru</option>
+                        <option value="Other">Other Counties</option>
+                      </select>
+                    </div>
+                    <div>
+                      <Label htmlFor="city">City/Town</Label>
+                      <Input
+                        id="city"
+                        value={registerData.city}
+                        onChange={(e) => setRegisterData(prev => ({ ...prev, city: e.target.value }))}
+                        placeholder="Nairobi"
+                        required
+                      />
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="address">Street Address</Label>
+                    <Input
+                      id="address"
+                      value={registerData.address}
+                      onChange={(e) => setRegisterData(prev => ({ ...prev, address: e.target.value }))}
+                      placeholder="123 Main Street, Apt 4B"
+                      required
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="landmarks">Nearest Landmarks (Optional)</Label>
+                    <Input
+                      id="landmarks"
+                      value={registerData.landmarks}
+                      onChange={(e) => setRegisterData(prev => ({ ...prev, landmarks: e.target.value }))}
+                      placeholder="Near Naivas Supermarket, opposite KCB Bank"
                     />
                   </div>
                   <div>

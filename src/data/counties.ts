@@ -1,51 +1,51 @@
 import { County } from '@/types';
 
 export const kenyaCounties: County[] = [
-  { name: 'Nairobi', deliveryDays: 1, deliveryCost: 200, cashOnDelivery: true, cities: ['Nairobi CBD', 'Westlands', 'Karen', 'Langata', 'Kasarani'] },
-  { name: 'Kiambu', deliveryDays: 1, deliveryCost: 300, cashOnDelivery: true, cities: ['Thika', 'Ruiru', 'Kikuyu', 'Limuru'] },
-  { name: 'Machakos', deliveryDays: 2, deliveryCost: 400, cashOnDelivery: true, cities: ['Machakos Town', 'Athi River', 'Kangundo'] },
-  { name: 'Kajiado', deliveryDays: 2, deliveryCost: 450, cashOnDelivery: true, cities: ['Kajiado Town', 'Kitengela', 'Ongata Rongai'] },
-  { name: 'Mombasa', deliveryDays: 2, deliveryCost: 500, cashOnDelivery: true, cities: ['Mombasa Island', 'Nyali', 'Bamburi', 'Likoni'] },
-  { name: 'Kisumu', deliveryDays: 3, deliveryCost: 600, cashOnDelivery: true },
-  { name: 'Nakuru', deliveryDays: 2, deliveryCost: 500, cashOnDelivery: true },
-  { name: 'Uasin Gishu', deliveryDays: 3, deliveryCost: 650, cashOnDelivery: true },
-  { name: 'Meru', deliveryDays: 3, deliveryCost: 600, cashOnDelivery: true },
-  { name: 'Nyeri', deliveryDays: 2, deliveryCost: 450, cashOnDelivery: true },
-  { name: 'Murang\'a', deliveryDays: 2, deliveryCost: 400, cashOnDelivery: true },
-  { name: 'Kirinyaga', deliveryDays: 2, deliveryCost: 450, cashOnDelivery: true },
-  { name: 'Embu', deliveryDays: 3, deliveryCost: 550, cashOnDelivery: true },
-  { name: 'Tharaka Nithi', deliveryDays: 3, deliveryCost: 600, cashOnDelivery: true },
-  { name: 'Isiolo', deliveryDays: 4, deliveryCost: 800, cashOnDelivery: false },
-  { name: 'Kwale', deliveryDays: 3, deliveryCost: 650, cashOnDelivery: true },
-  { name: 'Kilifi', deliveryDays: 3, deliveryCost: 600, cashOnDelivery: true },
-  { name: 'Tana River', deliveryDays: 4, deliveryCost: 900, cashOnDelivery: false },
-  { name: 'Lamu', deliveryDays: 4, deliveryCost: 1000, cashOnDelivery: false },
-  { name: 'Taita Taveta', deliveryDays: 3, deliveryCost: 700, cashOnDelivery: true },
-  { name: 'Garissa', deliveryDays: 4, deliveryCost: 1000, cashOnDelivery: false },
-  { name: 'Wajir', deliveryDays: 5, deliveryCost: 1200, cashOnDelivery: false },
-  { name: 'Mandera', deliveryDays: 5, deliveryCost: 1300, cashOnDelivery: false },
-  { name: 'Marsabit', deliveryDays: 5, deliveryCost: 1200, cashOnDelivery: false },
-  { name: 'Turkana', deliveryDays: 5, deliveryCost: 1400, cashOnDelivery: false },
-  { name: 'West Pokot', deliveryDays: 4, deliveryCost: 900, cashOnDelivery: false },
-  { name: 'Samburu', deliveryDays: 4, deliveryCost: 800, cashOnDelivery: false },
-  { name: 'Trans Nzoia', deliveryDays: 3, deliveryCost: 700, cashOnDelivery: true },
-  { name: 'Bungoma', deliveryDays: 3, deliveryCost: 650, cashOnDelivery: true },
-  { name: 'Busia', deliveryDays: 3, deliveryCost: 700, cashOnDelivery: true },
-  { name: 'Siaya', deliveryDays: 3, deliveryCost: 650, cashOnDelivery: true },
-  { name: 'Kakamega', deliveryDays: 3, deliveryCost: 600, cashOnDelivery: true },
-  { name: 'Vihiga', deliveryDays: 3, deliveryCost: 650, cashOnDelivery: true },
-  { name: 'Nandi', deliveryDays: 3, deliveryCost: 700, cashOnDelivery: true },
-  { name: 'Baringo', deliveryDays: 4, deliveryCost: 800, cashOnDelivery: true },
-  { name: 'Elgeyo Marakwet', deliveryDays: 4, deliveryCost: 750, cashOnDelivery: true },
-  { name: 'Nyandarua', deliveryDays: 2, deliveryCost: 500, cashOnDelivery: true },
-  { name: 'Laikipia', deliveryDays: 3, deliveryCost: 600, cashOnDelivery: true },
-  { name: 'Narok', deliveryDays: 3, deliveryCost: 650, cashOnDelivery: true },
-  { name: 'Kericho', deliveryDays: 3, deliveryCost: 600, cashOnDelivery: true },
-  { name: 'Bomet', deliveryDays: 3, deliveryCost: 650, cashOnDelivery: true },
-  { name: 'Kisii', deliveryDays: 3, deliveryCost: 700, cashOnDelivery: true },
-  { name: 'Nyamira', deliveryDays: 3, deliveryCost: 700, cashOnDelivery: true },
-  { name: 'Migori', deliveryDays: 4, deliveryCost: 750, cashOnDelivery: true },
-  { name: 'Homa Bay', deliveryDays: 3, deliveryCost: 700, cashOnDelivery: true },
-  { name: 'Makueni', deliveryDays: 2, deliveryCost: 450, cashOnDelivery: true },
-  { name: 'Kitui', deliveryDays: 3, deliveryCost: 550, cashOnDelivery: true },
+  { name: 'Nairobi', deliveryDays: 1, deliveryCost: 0, cashOnDelivery: true, cities: ['Nairobi CBD', 'Westlands', 'Karen', 'Langata', 'Kasarani'] }, // Same day delivery
+  { name: 'Kiambu', deliveryDays: 1, deliveryCost: 150, cashOnDelivery: true, cities: ['Thika', 'Ruiru', 'Kikuyu', 'Limuru'] }, // Same day delivery
+  { name: 'Machakos', deliveryDays: 1, deliveryCost: 200, cashOnDelivery: true, cities: ['Machakos Town', 'Athi River', 'Kangundo'] }, // Same day delivery
+  { name: 'Kajiado', deliveryDays: 1, deliveryCost: 200, cashOnDelivery: true, cities: ['Kajiado Town', 'Kitengela', 'Ongata Rongai'] }, // Same day delivery
+  { name: 'Mombasa', deliveryDays: 1, deliveryCost: 300, cashOnDelivery: true, cities: ['Mombasa Island', 'Nyali', 'Bamburi', 'Likoni'] }, // Same day delivery
+  { name: 'Kisumu', deliveryDays: 1, deliveryCost: 350, cashOnDelivery: true }, // Same day delivery
+  { name: 'Nakuru', deliveryDays: 1, deliveryCost: 300, cashOnDelivery: true }, // Same day delivery
+  { name: 'Uasin Gishu', deliveryDays: 1, deliveryCost: 400, cashOnDelivery: true }, // Same day delivery
+  { name: 'Meru', deliveryDays: 1, deliveryCost: 350, cashOnDelivery: true }, // Same day delivery
+  { name: 'Nyeri', deliveryDays: 1, deliveryCost: 250, cashOnDelivery: true }, // Same day delivery
+  { name: 'Murang\'a', deliveryDays: 1, deliveryCost: 200, cashOnDelivery: true }, // Same day delivery
+  { name: 'Kirinyaga', deliveryDays: 1, deliveryCost: 250, cashOnDelivery: true }, // Same day delivery
+  { name: 'Embu', deliveryDays: 1, deliveryCost: 300, cashOnDelivery: true }, // Same day delivery
+  { name: 'Tharaka Nithi', deliveryDays: 1, deliveryCost: 350, cashOnDelivery: true }, // Same day delivery
+  { name: 'Isiolo', deliveryDays: 1, deliveryCost: 500, cashOnDelivery: true }, // Same day delivery
+  { name: 'Kwale', deliveryDays: 1, deliveryCost: 400, cashOnDelivery: true }, // Same day delivery
+  { name: 'Kilifi', deliveryDays: 1, deliveryCost: 350, cashOnDelivery: true }, // Same day delivery
+  { name: 'Tana River', deliveryDays: 1, deliveryCost: 600, cashOnDelivery: true }, // Same day delivery
+  { name: 'Lamu', deliveryDays: 1, deliveryCost: 700, cashOnDelivery: true }, // Same day delivery
+  { name: 'Taita Taveta', deliveryDays: 1, deliveryCost: 450, cashOnDelivery: true }, // Same day delivery
+  { name: 'Garissa', deliveryDays: 1, deliveryCost: 700, cashOnDelivery: true }, // Same day delivery
+  { name: 'Wajir', deliveryDays: 1, deliveryCost: 800, cashOnDelivery: true }, // Same day delivery
+  { name: 'Mandera', deliveryDays: 1, deliveryCost: 900, cashOnDelivery: true }, // Same day delivery
+  { name: 'Marsabit', deliveryDays: 1, deliveryCost: 800, cashOnDelivery: true }, // Same day delivery
+  { name: 'Turkana', deliveryDays: 1, deliveryCost: 1000, cashOnDelivery: true }, // Same day delivery
+  { name: 'West Pokot', deliveryDays: 1, deliveryCost: 600, cashOnDelivery: true }, // Same day delivery
+  { name: 'Samburu', deliveryDays: 1, deliveryCost: 500, cashOnDelivery: true }, // Same day delivery
+  { name: 'Trans Nzoia', deliveryDays: 1, deliveryCost: 450, cashOnDelivery: true }, // Same day delivery
+  { name: 'Bungoma', deliveryDays: 1, deliveryCost: 400, cashOnDelivery: true }, // Same day delivery
+  { name: 'Busia', deliveryDays: 1, deliveryCost: 450, cashOnDelivery: true }, // Same day delivery
+  { name: 'Siaya', deliveryDays: 1, deliveryCost: 400, cashOnDelivery: true }, // Same day delivery
+  { name: 'Kakamega', deliveryDays: 1, deliveryCost: 350, cashOnDelivery: true }, // Same day delivery
+  { name: 'Vihiga', deliveryDays: 1, deliveryCost: 400, cashOnDelivery: true }, // Same day delivery
+  { name: 'Nandi', deliveryDays: 1, deliveryCost: 450, cashOnDelivery: true }, // Same day delivery
+  { name: 'Baringo', deliveryDays: 1, deliveryCost: 500, cashOnDelivery: true }, // Same day delivery
+  { name: 'Elgeyo Marakwet', deliveryDays: 1, deliveryCost: 450, cashOnDelivery: true }, // Same day delivery
+  { name: 'Nyandarua', deliveryDays: 1, deliveryCost: 300, cashOnDelivery: true }, // Same day delivery
+  { name: 'Laikipia', deliveryDays: 1, deliveryCost: 350, cashOnDelivery: true }, // Same day delivery
+  { name: 'Narok', deliveryDays: 1, deliveryCost: 400, cashOnDelivery: true }, // Same day delivery
+  { name: 'Kericho', deliveryDays: 1, deliveryCost: 350, cashOnDelivery: true }, // Same day delivery
+  { name: 'Bomet', deliveryDays: 1, deliveryCost: 400, cashOnDelivery: true }, // Same day delivery
+  { name: 'Kisii', deliveryDays: 1, deliveryCost: 450, cashOnDelivery: true }, // Same day delivery
+  { name: 'Nyamira', deliveryDays: 1, deliveryCost: 450, cashOnDelivery: true }, // Same day delivery
+  { name: 'Migori', deliveryDays: 1, deliveryCost: 500, cashOnDelivery: true }, // Same day delivery
+  { name: 'Homa Bay', deliveryDays: 1, deliveryCost: 450, cashOnDelivery: true }, // Same day delivery
+  { name: 'Makueni', deliveryDays: 1, deliveryCost: 250, cashOnDelivery: true }, // Same day delivery
+  { name: 'Kitui', deliveryDays: 1, deliveryCost: 300, cashOnDelivery: true }, // Same day delivery
 ];

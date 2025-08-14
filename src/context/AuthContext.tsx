@@ -9,6 +9,10 @@ interface Profile {
   last_name: string | null;
   phone?: string | null;
   balance?: number;
+  county?: string | null;
+  city?: string | null;
+  address?: string | null;
+  landmarks?: string | null;
 }
 
 interface AuthContextType {
@@ -16,7 +20,7 @@ interface AuthContextType {
   profile: Profile | null;
   session: Session | null;
   login: (email: string, password: string) => Promise<{ error?: string }>;
-  register: (firstName: string, lastName: string, email: string, password: string) => Promise<{ error?: string }>;
+  register: (firstName: string, lastName: string, email: string, password: string, addressInfo?: { phone?: string; county?: string; city?: string; address?: string; landmarks?: string }) => Promise<{ error?: string }>;
   logout: () => Promise<void>;
   orders: Order[];
   fetchOrders: () => Promise<void>;
@@ -44,7 +48,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setTimeout(async () => {
             const { data: profileData } = await supabase
               .from('profiles')
-              .select('id, first_name, last_name, phone, balance')
+              .select('id, first_name, last_name, phone, balance, county, city, address, landmarks')
               .eq('id', session.user.id)
               .single();
             
@@ -81,7 +85,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return {};
   };
 
-  const register = async (firstName: string, lastName: string, email: string, password: string): Promise<{ error?: string }> => {
+  const register = async (firstName: string, lastName: string, email: string, password: string, addressInfo?: { phone?: string; county?: string; city?: string; address?: string; landmarks?: string }): Promise<{ error?: string }> => {
     const redirectUrl = `${window.location.origin}/`;
     
     const { error } = await supabase.auth.signUp({
@@ -92,6 +96,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         data: {
           first_name: firstName,
           last_name: lastName,
+          phone: addressInfo?.phone,
+          county: addressInfo?.county,
+          city: addressInfo?.city,
+          address: addressInfo?.address,
+          landmarks: addressInfo?.landmarks,
         }
       }
     });

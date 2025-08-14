@@ -24,12 +24,13 @@ const CheckoutDialog = () => {
   const { logSecurityEvent } = useAuditLog();
   
   const [shippingInfo, setShippingInfo] = useState({
-    name: profile?.first_name || '',
+    name: profile?.first_name && profile?.last_name ? `${profile.first_name} ${profile.last_name}` : '',
     email: user?.email || '',
     phone: profile?.phone || '',
-    county: '',
-    city: '',
-    address: '',
+    county: profile?.county || '',
+    city: profile?.city || '',
+    address: profile?.address || '',
+    landmarks: profile?.landmarks || '',
   });
   
   const [paymentMethod, setPaymentMethod] = useState('mpesa');
@@ -55,7 +56,7 @@ const CheckoutDialog = () => {
         !shippingInfo.county || !shippingInfo.city || !shippingInfo.address) {
       toast({
         title: "Missing Information",
-        description: "Please fill in all shipping information.",
+        description: "Please fill in all required shipping information.",
         variant: "destructive",
       });
       return;
@@ -207,6 +208,16 @@ const CheckoutDialog = () => {
           value={shippingInfo.address}
           onChange={(e) => setShippingInfo(prev => ({ ...prev, address: e.target.value }))}
           placeholder="123 Main Street, Apt 4B"
+        />
+      </div>
+      
+      <div>
+        <Label htmlFor="landmarks">Nearest Landmarks (Optional)</Label>
+        <Input
+          id="landmarks"
+          value={shippingInfo.landmarks}
+          onChange={(e) => setShippingInfo(prev => ({ ...prev, landmarks: e.target.value }))}
+          placeholder="Near Naivas Supermarket, opposite KCB Bank"
         />
       </div>
     </div>

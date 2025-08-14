@@ -53,15 +53,15 @@ const DigitalDenHeader = () => {
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between py-4">
             {/* Logo - Clickable Home Button */}
-            <Link to="/" className="flex items-center space-x-2 hover:opacity-80 transition-opacity">
+            <a href="https://www.digitalden.co.ke" className="flex items-center space-x-2 hover:opacity-80 transition-opacity">
               <div className="w-10 h-10 bg-primary rounded flex items-center justify-center">
                 <span className="text-white font-bold text-lg">DD</span>
               </div>
               <div>
-                <h1 className="text-xl font-bold text-gray-900 hover:text-primary transition-colors">Digital Den</h1>
+                <h1 className="text-xl font-black text-gray-900 hover:text-primary transition-colors">Digital Den</h1>
                 <p className="text-xs text-gray-500 hidden sm:block">Electronics Store</p>
               </div>
-            </Link>
+            </a>
 
             {/* Search Bar - Prominent Microless Style */}
             <div className="hidden md:flex flex-1 max-w-2xl mx-8">
