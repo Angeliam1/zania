@@ -9,7 +9,8 @@ import { Slider } from '@/components/ui/slider';
 import { Grid3X3, List, Filter, Search } from 'lucide-react';
 import { Product } from '@/types';
 import CleanProductCard from './CleanProductCard';
-import { useProducts } from '@/hooks/useProducts';
+import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
+import { convertDatabaseProductToProduct } from '@/utils/productUtils';
 
 type ViewMode = 'grid' | 'list';
 type SortOption = 'name' | 'price-low' | 'price-high' | 'rating' | 'newest';
@@ -41,7 +42,11 @@ const ProductsShowcase: React.FC<ProductsShowcaseProps> = ({
   const [showFiltersPanel, setShowFiltersPanel] = useState(false);
 
   // Get products from database
-  const { products: dbProducts, loading, error } = useProducts();
+  const { products: rawDbProducts, loading, error } = useDatabaseProducts();
+  const dbProducts = React.useMemo(() => 
+    rawDbProducts.map(convertDatabaseProductToProduct), 
+    [rawDbProducts]
+  );
 
   // Get unique categories
   const categories = useMemo(() => {

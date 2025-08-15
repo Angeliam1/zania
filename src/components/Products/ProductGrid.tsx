@@ -6,7 +6,8 @@ import { Badge } from '@/components/ui/badge';
 import { Star, ShoppingCart, Heart, Eye, Package, CheckCircle, Grid3X3, List, Grid2X2, Grid } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { toast } from '@/hooks/use-toast';
-import { useProducts } from '@/hooks/useProducts';
+import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
+import { convertDatabaseProductToProduct } from '@/utils/productUtils';
 import { useSearchParams, Link } from 'react-router-dom';
 import ProductFilters from './ProductFilters';
 import ProductFiltersDrawer from './ProductFiltersDrawer';
@@ -15,7 +16,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 const ProductGrid = () => {
   const { addItem } = useCart();
-  const { products: allProducts, loading, error } = useProducts();
+  const { products: dbProducts, loading, error } = useDatabaseProducts();
+  const allProducts = React.useMemo(() => 
+    dbProducts.map(convertDatabaseProductToProduct), 
+    [dbProducts]
+  );
   const [searchParams] = useSearchParams();
   const [sortBy, setSortBy] = React.useState('featured');
   const [viewMode, setViewMode] = React.useState('grid');
