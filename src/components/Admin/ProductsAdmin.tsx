@@ -267,7 +267,7 @@ const ProductsAdmin = () => {
   // Memoized form component to prevent re-rendering
   const ProductForm = useMemo(() => (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <Label htmlFor="name">Product Name</Label>
           <Input
@@ -309,7 +309,7 @@ const ProductsAdmin = () => {
           />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <Label htmlFor="price">Price (KSh)</Label>
           <Input
@@ -334,7 +334,7 @@ const ProductsAdmin = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <Label htmlFor="stock_quantity">Stock Quantity</Label>
           <Input
@@ -389,15 +389,20 @@ const ProductsAdmin = () => {
         maxFileSizeMB={200}
       />
 
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-col-reverse sm:flex-row justify-end gap-2">
         <Button 
           type="button" 
           variant="outline" 
           onClick={handleCloseDialog}
+          className="w-full sm:w-auto"
         >
           Cancel
         </Button>
-        <Button type="submit" disabled={isLoading}>
+        <Button 
+          type="submit" 
+          disabled={isLoading}
+          className="w-full sm:w-auto"
+        >
           {isLoading ? 'Saving...' : editingProduct ? 'Update Product' : 'Add Product'}
         </Button>
       </div>
@@ -423,20 +428,24 @@ const ProductsAdmin = () => {
               Add Product
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="w-[95vw] max-w-4xl h-[90vh] max-h-[90vh] overflow-y-auto p-4 md:p-6">
             <DialogHeader>
               <DialogTitle>Add New Product</DialogTitle>
             </DialogHeader>
-            {ProductForm}
+            <div className="pr-2">
+              {ProductForm}
+            </div>
           </DialogContent>
         </Dialog>
 
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="w-[95vw] max-w-4xl h-[90vh] max-h-[90vh] overflow-y-auto p-4 md:p-6">
             <DialogHeader>
               <DialogTitle>Edit Product</DialogTitle>
             </DialogHeader>
-            {ProductForm}
+            <div className="pr-2">
+              {ProductForm}
+            </div>
           </DialogContent>
         </Dialog>
       </div>
