@@ -14,82 +14,73 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <Header />
       
-      {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-br from-background via-muted/20 to-background">
+      {/* Compact Hero Section */}
+      <section className="section-padding-sm bg-gradient-to-br from-background via-muted/10 to-background">
         <div className="container">
-          <div className="max-w-4xl mx-auto text-center space-y-8">
-            <Badge className="bg-primary/10 text-primary border-primary/20 text-sm px-4 py-2">
-              Digital Den - Your Tech Partner
-            </Badge>
-            
-            <h1 className="text-4xl md:text-6xl font-bold text-balance">
+          <div className="max-w-3xl mx-auto text-center space-y-6">
+            <h1 className="text-3xl md:text-5xl font-bold text-balance">
               Premium Electronics & 
-              <span className="text-primary"> Technology Solutions</span>
+              <span className="text-primary"> Technology</span>
             </h1>
             
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto text-balance">
-              Discover cutting-edge technology, authentic products, and exceptional service. 
-              From smartphones to smart homes, we've got you covered.
+            <p className="text-lg text-muted-foreground max-w-xl mx-auto">
+              Authentic products, unbeatable prices, fast delivery
             </p>
             
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/products">
-                <Button size="lg" className="btn-primary">
-                  Shop Now
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </Link>
-              <Button variant="outline" size="lg" className="focus-ring">
-                View Categories
+            <Link to="/products">
+              <Button size="lg" className="btn-primary">
+                Shop Now
+                <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
-            </div>
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Trust Indicators */}
-      <section className="section-padding-sm bg-muted/30">
+      {/* Compact Trust Indicators */}
+      <section className="py-8 bg-muted/20">
         <div className="container">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="flex flex-wrap justify-center gap-8 text-center">
             {[
-              { icon: Shield, title: "Authentic Products", desc: "100% genuine electronics" },
-              { icon: Truck, title: "Fast Delivery", desc: "Same-day delivery in Nairobi" },
-              { icon: Star, title: "Top Rated", desc: "4.8/5 customer satisfaction" },
-              { icon: Headphones, title: "24/7 Support", desc: "Always here to help" }
+              { icon: Shield, title: "Authentic", desc: "100% genuine" },
+              { icon: Truck, title: "Fast Delivery", desc: "Same-day in Nairobi" },
+              { icon: Star, title: "Top Rated", desc: "4.8/5 satisfaction" },
+              { icon: Headphones, title: "24/7 Support", desc: "Always available" }
             ].map((feature, index) => (
-              <Card key={index} className="card-clean text-center">
-                <CardContent className="p-6">
-                  <feature.icon className="w-8 h-8 text-primary mx-auto mb-3" />
-                  <h3 className="font-semibold mb-2">{feature.title}</h3>
-                  <p className="text-sm text-muted-foreground">{feature.desc}</p>
-                </CardContent>
-              </Card>
+              <div key={index} className="flex items-center space-x-3">
+                <feature.icon className="w-6 h-6 text-primary" />
+                <div className="text-left">
+                  <div className="font-semibold text-sm">{feature.title}</div>
+                  <div className="text-xs text-muted-foreground">{feature.desc}</div>
+                </div>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Featured Products - Using the working SimpleProductGrid */}
+      {/* Main Products Grid - Primary Focus */}
       <section className="section-padding">
         <div className="container">
-          <div className="text-center space-y-4 mb-12">
-            <h2 className="text-3xl font-bold">Featured Products</h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Hand-picked products just for you
+          <div className="text-center space-y-3 mb-8">
+            <h2 className="text-2xl md:text-3xl font-bold">Shop Our Products</h2>
+            <p className="text-muted-foreground">
+              Discover amazing deals on premium electronics
             </p>
           </div>
           <SimpleProductGrid />
+          
+          {/* View All Products CTA */}
+          <div className="text-center mt-12">
+            <Link to="/products">
+              <Button size="lg" variant="outline" className="focus-ring">
+                View All Products
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </Link>
+          </div>
         </div>
       </section>
-
-      {/* AI Recommendations - Remove for now since it's also having issues */}
-      {/* <section className="section-padding bg-muted/20">
-        <div className="container">
-          <ProductRecommendations title="Recommended for You" showTitle={true} />
-        </div>
-      </section> */}
-
-      {/* Remove the problematic ProductsShowcase section */}
 
       <Footer />
       <LiveChatWidget />
