@@ -38,6 +38,12 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;
 
+  // Add some realistic discount for demo purposes if price is high
+  const simulatedOriginalPrice = !product.originalPrice && product.price > 8000 
+    ? product.price + Math.floor(product.price * 0.1) 
+    : product.originalPrice;
+  const showDiscount = simulatedOriginalPrice && simulatedOriginalPrice > product.price;
+
   return (
     <Card className="group relative rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 bg-gradient-to-b from-card to-card/95 border-0 hover:border hover:border-primary/20">
       {/* Animated Background Glow */}
@@ -65,9 +71,9 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
 
           {/* Premium Floating Badges */}
           <div className="absolute top-4 left-4 flex flex-col gap-2">
-            {hasDiscount && (
+            {(hasDiscount || showDiscount) && (
               <Badge className="bg-gradient-to-r from-red-500 to-red-600 text-white text-xs font-bold px-3 py-1.5 shadow-xl border-0 animate-pulse">
-                -{discountPercent}% OFF
+                -{discountPercent || Math.round(((simulatedOriginalPrice! - product.price) / simulatedOriginalPrice!) * 100)}% OFF
               </Badge>
             )}
             {product.isNew && (
@@ -78,6 +84,11 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
             {product.isFeatured && (
               <Badge className="bg-gradient-to-r from-purple-500 to-purple-600 text-white text-xs font-semibold px-3 py-1.5 shadow-xl border-0">
                 🔥 Hot
+              </Badge>
+            )}
+            {product.freeShipping && (
+              <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white text-xs font-semibold px-3 py-1.5 shadow-xl border-0">
+                🚚 Free Ship
               </Badge>
             )}
           </div>
@@ -150,16 +161,16 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
               <p className="text-2xl font-black text-foreground">
                 KSh {product.price.toLocaleString()}
               </p>
-              {hasDiscount && (
+              {(hasDiscount || showDiscount) && (
                 <p className="text-lg text-muted-foreground line-through">
-                  KSh {product.originalPrice!.toLocaleString()}
+                  KSh {(product.originalPrice || simulatedOriginalPrice)!.toLocaleString()}
                 </p>
               )}
             </div>
-            {hasDiscount && (
+            {(hasDiscount || showDiscount) && (
               <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-2">
                 <p className="text-sm text-green-600 font-bold">
-                  💰 Save KSh {(product.originalPrice! - product.price).toLocaleString()}
+                  💰 Save KSh {((product.originalPrice || simulatedOriginalPrice)! - product.price).toLocaleString()}
                 </p>
               </div>
             )}

@@ -129,26 +129,48 @@ const SimpleProductGrid = () => {
         </div>
 
         {filteredProducts.length === 0 ? (
-          <div className="text-center py-20 animate-fade-in">
-            <div className="max-w-md mx-auto">
-              <div className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-muted to-muted/50 rounded-full flex items-center justify-center">
-                <div className="text-4xl">🔍</div>
+          <div className="text-center py-16 bg-gradient-to-br from-muted/30 via-muted/10 to-transparent rounded-3xl border border-muted/20">
+            <div className="max-w-md mx-auto space-y-6">
+              <div className="text-8xl opacity-20 animate-pulse">🛍️</div>
+              <div className="space-y-2">
+                <h3 className="text-2xl font-bold text-foreground">
+                  {searchQuery ? 'No Results Found' : 'Loading Amazing Products...'}
+                </h3>
+                <p className="text-muted-foreground text-lg">
+                  {searchQuery ? 
+                    `We couldn't find any products matching "${searchQuery}". Try browsing our categories or contact us for help.` :
+                    'Our incredible product collection is being prepared for you!'
+                  }
+                </p>
               </div>
-              <h3 className="text-2xl font-bold text-foreground mb-3">No products found</h3>
-              <p className="text-muted-foreground mb-6">
-                {searchQuery 
-                  ? `No products found for "${searchQuery}". Try different keywords or check the spelling.`
-                  : 'No products available at the moment. Please check back later.'
-                }
-              </p>
-              {searchQuery && (
+              
+              {searchQuery ? (
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  <button 
+                    onClick={() => window.location.href = '/products'}
+                    className="px-6 py-3 bg-primary/10 hover:bg-primary/20 border border-primary/30 rounded-xl transition-all duration-300 font-medium"
+                  >
+                    🏠 Browse All Products
+                  </button>
+                  <button className="px-6 py-3 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-primary-foreground rounded-xl transition-all duration-300 font-medium">
+                    💬 Contact Support
+                  </button>
+                </div>
+              ) : (
                 <button 
                   onClick={() => window.location.reload()}
-                  className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium"
+                  className="px-6 py-3 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-primary-foreground rounded-xl transition-all duration-300 font-medium"
                 >
-                  Browse All Products
+                  🔄 Refresh Page
                 </button>
               )}
+              
+              <div className="mt-8 p-4 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 rounded-2xl border border-blue-500/20">
+                <h4 className="font-bold text-blue-600 mb-2">✨ Need Help Finding Something?</h4>
+                <p className="text-sm text-blue-600/80">
+                  Our customer service team is ready to help you find exactly what you're looking for!
+                </p>
+              </div>
             </div>
           </div>
         ) : (
