@@ -18,19 +18,19 @@ const AdminHeader = () => {
   return (
     <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 h-16 flex items-center justify-between px-6 fixed top-0 left-0 right-0 z-40">
       {/* Logo & Title */}
-      <div className="flex items-center space-x-4">
+      <div className="flex items-center space-x-4 ml-12 lg:ml-0">
         <div className="flex items-center space-x-2">
-          <Shield className="h-8 w-8 text-primary" />
-          <div>
-            <h1 className="text-xl font-bold text-gray-900 dark:text-white">Admin Panel</h1>
-            <p className="text-xs text-gray-500 dark:text-gray-400">E-commerce Management System</p>
+          <Shield className="h-6 w-6 md:h-8 md:w-8 text-primary" />
+          <div className="hidden sm:block">
+            <h1 className="text-lg md:text-xl font-bold text-gray-900 dark:text-white">Admin Panel</h1>
+            <p className="text-xs text-gray-500 dark:text-gray-400 hidden md:block">E-commerce Management System</p>
           </div>
         </div>
       </div>
 
-      {/* Search Bar */}
-      <div className="flex-1 max-w-md mx-8">
-        <div className="relative">
+      {/* Search Bar - Hidden on mobile */}
+      <div className="hidden md:flex flex-1 max-w-md mx-8">
+        <div className="relative w-full">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
           <input
             type="text"
@@ -41,7 +41,12 @@ const AdminHeader = () => {
       </div>
 
       {/* Actions */}
-      <div className="flex items-center space-x-4">
+      <div className="flex items-center space-x-2 md:space-x-4">
+        {/* Search Button for Mobile */}
+        <Button variant="ghost" size="sm" className="md:hidden">
+          <Search className="h-5 w-5" />
+        </Button>
+
         {/* Notifications */}
         <Button variant="ghost" size="sm" className="relative">
           <Bell className="h-5 w-5" />
@@ -53,13 +58,13 @@ const AdminHeader = () => {
         {/* Admin Profile */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="flex items-center space-x-2 hover:bg-gray-100 dark:hover:bg-gray-700">
-              <Avatar className="h-8 w-8">
-                <AvatarFallback className="bg-primary text-primary-foreground">
+            <Button variant="ghost" className="flex items-center space-x-2 hover:bg-gray-100 dark:hover:bg-gray-700 p-1 md:p-2">
+              <Avatar className="h-6 w-6 md:h-8 md:w-8">
+                <AvatarFallback className="bg-primary text-primary-foreground text-xs md:text-sm">
                   {profile?.first_name?.[0]}{profile?.last_name?.[0]}
                 </AvatarFallback>
               </Avatar>
-              <div className="text-left">
+              <div className="text-left hidden md:block">
                 <p className="text-sm font-medium">{profile?.first_name} {profile?.last_name}</p>
                 <p className="text-xs text-gray-500">Administrator</p>
               </div>
