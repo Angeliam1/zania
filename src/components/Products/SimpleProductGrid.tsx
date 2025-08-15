@@ -37,9 +37,29 @@ const SimpleProductGrid = () => {
     return (
       <div className="py-16">
         <div className="container mx-auto px-4">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-4">Loading products...</p>
+          <div className="text-center space-y-6 animate-fade-in">
+            <div className="w-16 h-16 mx-auto bg-gradient-to-r from-primary to-primary/50 rounded-full flex items-center justify-center animate-pulse">
+              <div className="w-8 h-8 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-xl font-semibold">Loading Amazing Products...</h3>
+              <p className="text-muted-foreground">We're fetching the best deals for you</p>
+            </div>
+            
+            {/* Beautiful Loading Skeleton */}
+            <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 mt-12">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="bg-card rounded-2xl overflow-hidden shadow-lg animate-pulse">
+                  <div className="aspect-square bg-gradient-to-br from-muted to-muted/50"></div>
+                  <div className="p-6 space-y-4">
+                    <div className="h-4 bg-muted rounded-lg w-3/4"></div>
+                    <div className="h-6 bg-muted rounded-lg w-full"></div>
+                    <div className="h-4 bg-muted rounded-lg w-1/2"></div>
+                    <div className="h-10 bg-muted rounded-xl w-full"></div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -50,8 +70,21 @@ const SimpleProductGrid = () => {
     return (
       <div className="py-16">
         <div className="container mx-auto px-4">
-          <div className="text-center">
-            <p className="text-red-600">Error loading products: {error}</p>
+          <div className="text-center max-w-md mx-auto space-y-6 animate-fade-in">
+            <div className="w-20 h-20 mx-auto bg-gradient-to-br from-red-500/10 to-red-600/10 rounded-full flex items-center justify-center border border-red-500/20">
+              <div className="text-4xl">⚠️</div>
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-xl font-semibold text-foreground">Oops! Something went wrong</h3>
+              <p className="text-red-600 font-medium">Error loading products: {error}</p>
+              <p className="text-muted-foreground">Please try refreshing the page or contact support if the issue persists.</p>
+            </div>
+            <button 
+              onClick={() => window.location.reload()}
+              className="px-6 py-3 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors font-medium shadow-lg hover:shadow-xl"
+            >
+              🔄 Retry Loading
+            </button>
           </div>
         </div>
       </div>
@@ -59,36 +92,104 @@ const SimpleProductGrid = () => {
   }
 
   return (
-    <div className="py-8 bg-background min-h-screen">
+    <div className="py-8 bg-gradient-to-br from-background via-background to-muted/20 min-h-screen">
       <div className="container mx-auto px-4">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            {searchQuery ? `Search Results for "${searchQuery}"` : 'All Products'}
+        {/* Enhanced Header with Animations */}
+        <div className="mb-12 text-center space-y-6 animate-fade-in">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium mb-4">
+            <span className="w-2 h-2 bg-primary rounded-full animate-pulse"></span>
+            {searchQuery ? `Search Results for "${searchQuery}"` : 'Digital Den Store'}
+          </div>
+          
+          <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent leading-tight">
+            {searchQuery ? `Found ${filteredProducts.length} Products` : 'Premium Electronics Collection'}
           </h1>
-          <p className="text-muted-foreground text-lg">
-            Showing {filteredProducts.length} products
+          
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+            Discover cutting-edge technology, authentic products, and exceptional quality. 
+            From smartphones to smart homes, we've got everything you need.
           </p>
+          
+          <div className="flex items-center justify-center gap-6 pt-4">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+              <span className="font-medium">{filteredProducts.length} Products Available</span>
+            </div>
+            <div className="w-px h-4 bg-border"></div>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+              <span className="font-medium">Free Delivery</span>
+            </div>
+            <div className="w-px h-4 bg-border"></div>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+              <span className="font-medium">Authentic Products</span>
+            </div>
+          </div>
         </div>
 
         {filteredProducts.length === 0 ? (
-          <div className="text-center py-16 bg-card border border-border rounded-lg">
-            <div className="text-6xl mb-4">🔍</div>
-            <h3 className="text-xl font-semibold text-foreground mb-2">No products found</h3>
-            <p className="text-muted-foreground">
-              {searchQuery 
-                ? `No products found for "${searchQuery}". Try different keywords.`
-                : 'No products available at the moment.'
-              }
-            </p>
+          <div className="text-center py-20 animate-fade-in">
+            <div className="max-w-md mx-auto">
+              <div className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-muted to-muted/50 rounded-full flex items-center justify-center">
+                <div className="text-4xl">🔍</div>
+              </div>
+              <h3 className="text-2xl font-bold text-foreground mb-3">No products found</h3>
+              <p className="text-muted-foreground mb-6">
+                {searchQuery 
+                  ? `No products found for "${searchQuery}". Try different keywords or check the spelling.`
+                  : 'No products available at the moment. Please check back later.'
+                }
+              </p>
+              {searchQuery && (
+                <button 
+                  onClick={() => window.location.reload()}
+                  className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium"
+                >
+                  Browse All Products
+                </button>
+              )}
+            </div>
           </div>
         ) : (
-          <div className="grid gap-4 md:gap-6 grid-cols-2 md:grid-cols-2 xl:grid-cols-3">
-            {filteredProducts.map((product) => (
-              <DigitalDenProductCard 
-                key={product.id} 
-                product={product}
-              />
-            ))}
+          <div className="space-y-8">
+            {/* Enhanced Products Grid with Stagger Animation */}
+            <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {filteredProducts.map((product, index) => (
+                <div 
+                  key={product.id} 
+                  className="animate-fade-in hover-scale"
+                  style={{ 
+                    animationDelay: `${index * 100}ms`,
+                    animationFillMode: 'both'
+                  }}
+                >
+                  <DigitalDenProductCard 
+                    product={product}
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Enhanced Call to Action */}
+            <div className="text-center py-16 animate-fade-in">
+              <div className="max-w-2xl mx-auto">
+                <h3 className="text-3xl font-bold mb-4 bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
+                  Discover More Amazing Products
+                </h3>
+                <p className="text-muted-foreground mb-8 text-lg">
+                  Join thousands of satisfied customers who trust Digital Den for their tech needs
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <button className="px-8 py-4 bg-gradient-to-r from-primary to-primary/90 text-primary-foreground rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-300 font-medium">
+                    Browse All Categories
+                  </button>
+                  <button className="px-8 py-4 border border-border rounded-xl hover:bg-muted/50 transition-colors font-medium">
+                    Contact Support
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </div>
