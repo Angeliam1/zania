@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import OrderStatusBadge from './OrderStatusBadge';
+import { DeliveryConfirmation } from './DeliveryConfirmation';
 
 interface OrderDetailModalProps {
   order: any;
@@ -46,6 +47,7 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
       { id: 'confirmed', label: 'Confirmed', icon: Clock },
       { id: 'processing', label: 'Processing', icon: Clock },
       { id: 'shipped', label: 'Shipped', icon: Truck },
+      { id: 'out_for_delivery', label: 'Out for Delivery', icon: Truck },
       { id: 'delivered', label: 'Delivered', icon: MapPin },
     ];
 
@@ -112,6 +114,16 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
             </CardContent>
           </Card>
 
+          {/* Delivery Confirmation Section */}
+          <DeliveryConfirmation 
+            order={order}
+            onConfirm={() => {
+              onClose();
+              // Refresh parent component
+              window.location.reload();
+            }}
+          />
+
           {/* Order Progress */}
           <Card>
             <CardHeader>
@@ -136,12 +148,13 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                         <p className={`font-medium ${step.active ? 'text-primary' : ''}`}>
                           {step.label}
                         </p>
-                        {step.active && (
+                         {step.active && (
                           <p className="text-sm text-muted-foreground">
                             {step.id === 'pending' && 'We have received your order'}
                             {step.id === 'confirmed' && 'Your order has been confirmed'}
                             {step.id === 'processing' && 'Your order is being prepared'}
                             {step.id === 'shipped' && 'Your order is on the way'}
+                            {step.id === 'out_for_delivery' && 'Order is out for delivery'}
                             {step.id === 'delivered' && 'Order delivered successfully'}
                           </p>
                         )}

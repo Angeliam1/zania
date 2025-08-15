@@ -23,6 +23,7 @@ const OrderStatusUpdater: React.FC<OrderStatusUpdaterProps> = ({ order, onUpdate
     { value: 'confirmed', label: 'Confirmed', color: 'bg-blue-100 text-blue-800', icon: CheckCircle },
     { value: 'processing', label: 'Processing', color: 'bg-purple-100 text-purple-800', icon: Package },
     { value: 'shipped', label: 'Shipped', color: 'bg-indigo-100 text-indigo-800', icon: Truck },
+    { value: 'out_for_delivery', label: 'Out for Delivery', color: 'bg-orange-100 text-orange-800', icon: Truck },
     { value: 'delivered', label: 'Delivered', color: 'bg-green-100 text-green-800', icon: CheckCircle },
     { value: 'cancelled', label: 'Cancelled', color: 'bg-red-100 text-red-800', icon: X },
   ];
@@ -48,9 +49,28 @@ const OrderStatusUpdater: React.FC<OrderStatusUpdaterProps> = ({ order, onUpdate
 
       if (error) throw error;
 
+      // Send notification to customer
+      try {
+        const { error: notificationError } = await supabase.functions.invoke('send-order-notification', {
+          body: {
+            orderId: order.id,
+            newStatus,
+            customerEmail: order.shipping_info?.email,
+            customerPhone: order.shipping_info?.phone,
+            customerName: order.shipping_info?.name
+          }
+        });
+
+        if (notificationError) {
+          console.error('Error sending notification:', notificationError);
+        }
+      } catch (notifError) {
+        console.error('Failed to send notification:', notifError);
+      }
+
       toast({
         title: "Status Updated",
-        description: `Order status changed to ${newStatus}`,
+        description: `Order status changed to ${newStatus} and customer notified`,
       });
 
       onUpdate();

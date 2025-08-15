@@ -263,6 +263,44 @@ export type Database = {
           },
         ]
       }
+      delivery_confirmations: {
+        Row: {
+          confirmed_at: string
+          confirmed_by: string | null
+          created_at: string
+          delivery_code: string
+          id: string
+          notes: string | null
+          order_id: string
+        }
+        Insert: {
+          confirmed_at?: string
+          confirmed_by?: string | null
+          created_at?: string
+          delivery_code: string
+          id?: string
+          notes?: string | null
+          order_id: string
+        }
+        Update: {
+          confirmed_at?: string
+          confirmed_by?: string | null
+          created_at?: string
+          delivery_code?: string
+          id?: string
+          notes?: string | null
+          order_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_confirmations_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       locations: {
         Row: {
           address: string | null
@@ -340,6 +378,8 @@ export type Database = {
       orders: {
         Row: {
           created_at: string
+          delivery_code: string | null
+          delivery_confirmed_at: string | null
           delivery_fee: number
           id: string
           items: Json
@@ -354,6 +394,8 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          delivery_code?: string | null
+          delivery_confirmed_at?: string | null
           delivery_fee?: number
           id?: string
           items: Json
@@ -368,6 +410,8 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          delivery_code?: string | null
+          delivery_confirmed_at?: string | null
           delivery_fee?: number
           id?: string
           items?: Json
