@@ -5,7 +5,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ArrowLeft } from 'lucide-react';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import ShareButton from '@/components/ShareButton';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
@@ -118,50 +119,95 @@ const ProductDetailPage = () => {
 
           <div className="grid lg:grid-cols-2 gap-12">
             {/* Product Images */}
-              <div className="space-y-4">
-              <div className="aspect-square rounded-lg overflow-hidden bg-gray-100">
-                {product.image && product.image !== '/placeholder.svg' ? (
-                  <img
-                    src={product.images && product.images.length > 0 
-                      ? (product.images[selectedImageIndex] || product.image)
-                      : product.image
-                    }
-                    alt={product.name}
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                      e.currentTarget.nextElementSibling?.classList.remove('hidden');
-                    }}
-                  />
-                ) : null}
-                <div className={`w-full h-full flex items-center justify-center bg-gray-200 ${product.image && product.image !== '/placeholder.svg' ? 'hidden' : ''}`}>
-                  <div className="text-center text-gray-500">
-                    <div className="w-16 h-16 mx-auto mb-2 bg-gray-300 rounded-full flex items-center justify-center">
-                      <span className="text-2xl">📷</span>
+            <div className="space-y-4">
+              <div className="relative">
+                <div className="aspect-square rounded-lg overflow-hidden bg-gray-100 relative">
+                  {product.image && product.image !== '/placeholder.svg' ? (
+                    <img
+                      src={product.images && product.images.length > 0 
+                        ? (product.images[selectedImageIndex] || product.image)
+                        : product.image
+                      }
+                      alt={product.name}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                        e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                      }}
+                    />
+                  ) : null}
+                  <div className={`w-full h-full flex items-center justify-center bg-gray-200 ${product.image && product.image !== '/placeholder.svg' ? 'hidden' : ''}`}>
+                    <div className="text-center text-gray-500">
+                      <div className="w-16 h-16 mx-auto mb-2 bg-gray-300 rounded-full flex items-center justify-center">
+                        <span className="text-2xl">📷</span>
+                      </div>
+                      <p className="text-sm">No image available</p>
                     </div>
-                    <p className="text-sm">No image available</p>
                   </div>
+                  
+                  {/* Navigation arrows for main image */}
+                  {product.images && product.images.length > 1 && (
+                    <>
+                      <Button
+                        variant="secondary"
+                        size="icon"
+                        className="absolute left-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-white/80 hover:bg-white shadow-lg"
+                        onClick={() => setSelectedImageIndex(selectedImageIndex > 0 ? selectedImageIndex - 1 : product.images!.length - 1)}
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="icon"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-white/80 hover:bg-white shadow-lg"
+                        onClick={() => setSelectedImageIndex(selectedImageIndex < product.images!.length - 1 ? selectedImageIndex + 1 : 0)}
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </Button>
+                    </>
+                  )}
+                  
+                  {/* Image indicator dots */}
+                  {product.images && product.images.length > 1 && (
+                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1">
+                      {product.images.map((_, index) => (
+                        <button
+                          key={index}
+                          onClick={() => setSelectedImageIndex(index)}
+                          className={`w-2 h-2 rounded-full transition-colors ${
+                            selectedImageIndex === index ? 'bg-white' : 'bg-white/50'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
               
+              {/* Thumbnail carousel */}
               {product.images && product.images.length > 1 && (
-                <div className="grid grid-cols-5 gap-2">
-                  {product.images.slice(0, 5).map((image, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setSelectedImageIndex(index)}
-                      className={`aspect-square rounded-md overflow-hidden border-2 ${
-                        selectedImageIndex === index ? 'border-primary' : 'border-transparent'
-                      }`}
-                    >
-                      <img
-                        src={image}
-                        alt={`${product.name} ${index + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                    </button>
-                  ))}
-                </div>
+                <Carousel className="w-full">
+                  <CarouselContent className="ml-0">
+                    {product.images.map((image, index) => (
+                      <CarouselItem key={index} className="pl-2 basis-1/5 md:basis-1/6">
+                        <button
+                          onClick={() => setSelectedImageIndex(index)}
+                          className={`aspect-square rounded-md overflow-hidden border-2 transition-colors ${
+                            selectedImageIndex === index ? 'border-primary' : 'border-border hover:border-primary/50'
+                          }`}
+                        >
+                          <img
+                            src={image}
+                            alt={`${product.name} ${index + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                        </button>
+                      </CarouselItem>
+                    ))}
+                  </CarouselContent>
+                  <CarouselPrevious />
+                  <CarouselNext />
+                </Carousel>
               )}
             </div>
 
