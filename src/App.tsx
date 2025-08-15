@@ -68,6 +68,7 @@ const App = () => {
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/track-order" element={<OrderTrackingPage />} />
+              <Route path="/orders" element={<OrdersPage />} />
               <Route path="/admin-old" element={<AdminPage />} />
               <Route path="/admin/*" element={<AdminBackend />} />
               <Route path="/auth" element={<AuthPage />} />

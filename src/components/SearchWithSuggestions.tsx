@@ -7,11 +7,16 @@ import { Badge } from '@/components/ui/badge';
 import { useNavigate } from 'react-router-dom';
 import { useDebounce } from '@/hooks/useDebounce';
 
-import { useProducts } from '@/hooks/useProducts';
+import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
+import { convertDatabaseProductToProduct } from '@/utils/productUtils';
 
 const SearchWithSuggestions = () => {
   const navigate = useNavigate();
-  const { products } = useProducts();
+  const { products: dbProducts } = useDatabaseProducts();
+  const products = React.useMemo(() => 
+    dbProducts.map(convertDatabaseProductToProduct), 
+    [dbProducts]
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);

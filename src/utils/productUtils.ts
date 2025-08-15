@@ -4,16 +4,25 @@ import { DatabaseProduct, Product } from '@/types';
  * Converts a DatabaseProduct to a Product for compatibility with existing components
  */
 export const convertDatabaseProductToProduct = (dbProduct: DatabaseProduct): Product => {
-  // Get primary image or first image
+  // Get primary image from database or first image
   const primaryImage = dbProduct.product_images?.find(img => img.is_primary);
   const firstImage = dbProduct.product_images?.[0];
-  const defaultImage = '/placeholder.svg';
+  
+  // Use image_url from products table if available, then product_images, then default
+  let imageUrl = '/placeholder.svg';
+  if (dbProduct.image_url) {
+    imageUrl = dbProduct.image_url;
+  } else if (primaryImage?.image_url) {
+    imageUrl = primaryImage.image_url;
+  } else if (firstImage?.image_url) {
+    imageUrl = firstImage.image_url;
+  }
   
   return {
     id: dbProduct.id,
     name: dbProduct.name,
     price: dbProduct.price,
-    image: primaryImage?.image_url || firstImage?.image_url || defaultImage,
+    image: imageUrl,
     images: dbProduct.product_images
       ?.sort((a, b) => a.display_order - b.display_order)
       .map(img => img.image_url) || [],
