@@ -71,14 +71,14 @@ const UsersAdmin = () => {
         return;
       }
 
-      // Use the admin-only policy for role updates
-      const { error } = await supabase
-        .from('profiles')
-        .update({ role: newRole as 'admin' | 'manager' | 'cashier', updated_at: new Date().toISOString() })
-        .eq('id', userId);
+      // Use the secure admin function for role updates
+      const { data, error } = await supabase.rpc('admin_update_user_role', {
+        target_user_id: userId,
+        new_role: newRole as any // Cast to any since RPC function handles validation
+      });
 
       if (error) {
-        if (error.code === '42501') {
+        if (error.message.includes('Only admins can update user roles')) {
           toast({
             title: "Authorization Error",
             description: "You don't have permission to update user roles",
@@ -180,7 +180,6 @@ const UsersAdmin = () => {
                 <SelectContent>
                   <SelectItem value="cashier">Cashier</SelectItem>
                   <SelectItem value="manager">Manager</SelectItem>
-                  <SelectItem value="owner">Owner</SelectItem>
                   <SelectItem value="admin">Admin</SelectItem>
                 </SelectContent>
               </Select>

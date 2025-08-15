@@ -4,9 +4,10 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Star } from 'lucide-react';
 import { useReviews } from '@/hooks/useReviews';
-import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
+import { useSecurityValidation } from '@/hooks/useSecurityValidation';
+import { useRateLimit } from '@/hooks/useRateLimit';
 import { toast } from '@/hooks/use-toast';
 
 interface EnhancedReviewFormProps {
@@ -21,11 +22,14 @@ const EnhancedReviewForm: React.FC<EnhancedReviewFormProps> = ({
   const { user } = useAuth();
   const { t } = useLanguage();
   const { addReview } = useReviews(productId);
+  const { validateReviewContent, sanitizeInput } = useSecurityValidation();
+  const { checkRateLimit } = useRateLimit();
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [title, setTitle] = useState('');
   const [comment, setComment] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,12 +52,41 @@ const EnhancedReviewForm: React.FC<EnhancedReviewFormProps> = ({
       return;
     }
 
+    // Rate limiting check
+    const rateLimitPassed = await checkRateLimit('review_submission', 3, 60);
+    if (!rateLimitPassed) {
+      toast({
+        title: "Rate Limited",
+        description: "You can only submit 3 reviews per hour. Please try again later.",
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    // Sanitize inputs
+    const sanitizedTitle = sanitizeInput(title.trim());
+    const sanitizedComment = sanitizeInput(comment.trim());
+
+    // Validate content for spam/malicious content
+    const contentErrors = validateReviewContent(sanitizedTitle, sanitizedComment, rating);
+    if (contentErrors.length > 0) {
+      setValidationErrors(contentErrors);
+      toast({
+        title: "Validation Error",
+        description: contentErrors[0],
+        variant: 'destructive'
+      });
+      return;
+    }
+
     try {
       setIsSubmitting(true);
+      setValidationErrors([]);
+      
       await addReview({
         rating,
-        title: title.trim() || undefined,
-        comment: comment.trim() || undefined,
+        title: sanitizedTitle || undefined,
+        comment: sanitizedComment || undefined,
       });
 
       toast({
@@ -124,6 +157,11 @@ const EnhancedReviewForm: React.FC<EnhancedReviewFormProps> = ({
           placeholder="Summarize your experience..."
           maxLength={100}
         />
+        {validationErrors.length > 0 && (
+          <div className="text-xs text-destructive">
+            {validationErrors.join(', ')}
+          </div>
+        )}
       </div>
 
       {/* Review Comment */}
