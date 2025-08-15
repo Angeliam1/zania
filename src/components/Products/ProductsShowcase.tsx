@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Slider } from '@/components/ui/slider';
 import { Grid3X3, List, Filter, Search } from 'lucide-react';
 import { Product } from '@/types';
-import CleanProductCard from './CleanProductCard';
+import DigitalDenProductCard from './DigitalDenProductCard';
 import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
 import { convertDatabaseProductToProduct } from '@/utils/productUtils';
 
@@ -288,10 +288,9 @@ const ProductsShowcase: React.FC<ProductsShowcaseProps> = ({
             : 'space-y-4'
         }>
           {filteredProducts.map((product) => (
-            <CleanProductCard
+            <DigitalDenProductCard
               key={product.id}
               product={product}
-              className={viewMode === 'list' ? 'md:flex md:items-center' : ''}
             />
           ))}
         </div>

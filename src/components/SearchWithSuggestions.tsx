@@ -80,7 +80,7 @@ const SearchWithSuggestions = () => {
 
   const handleProductClick = (product: any) => {
     setIsOpen(false);
-    navigate(`/product/${product.id}`);
+    navigate(`/products/${product.id}`);
   };
 
   const clearSearch = () => {
@@ -179,9 +179,12 @@ const SearchWithSuggestions = () => {
                       >
                         <div className="flex items-center gap-3">
                           <img 
-                            src={product.image} 
+                            src={product.image || '/placeholder.svg'} 
                             alt={product.name}
                             className="w-10 h-10 object-cover rounded"
+                            onError={(e) => {
+                              e.currentTarget.src = '/placeholder.svg';
+                            }}
                           />
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium truncate">{product.name}</p>

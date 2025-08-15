@@ -119,22 +119,28 @@ const ProductDetailPage = () => {
             {/* Product Images */}
               <div className="space-y-4">
               <div className="aspect-square rounded-lg overflow-hidden bg-gray-100">
-                {product.images && product.images.length > 0 ? (
+                {product.image && product.image !== '/placeholder.svg' ? (
                   <img
-                    src={product.images[selectedImageIndex] || product.image}
+                    src={product.images && product.images.length > 0 
+                      ? (product.images[selectedImageIndex] || product.image)
+                      : product.image
+                    }
                     alt={product.name}
                     className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                      e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                    }}
                   />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gray-200">
-                    <div className="text-center text-gray-500">
-                      <div className="w-16 h-16 mx-auto mb-2 bg-gray-300 rounded-full flex items-center justify-center">
-                        <span className="text-2xl">📷</span>
-                      </div>
-                      <p className="text-sm">No image available</p>
+                ) : null}
+                <div className={`w-full h-full flex items-center justify-center bg-gray-200 ${product.image && product.image !== '/placeholder.svg' ? 'hidden' : ''}`}>
+                  <div className="text-center text-gray-500">
+                    <div className="w-16 h-16 mx-auto mb-2 bg-gray-300 rounded-full flex items-center justify-center">
+                      <span className="text-2xl">📷</span>
                     </div>
+                    <p className="text-sm">No image available</p>
                   </div>
-                )}
+                </div>
               </div>
               
               {product.images && product.images.length > 1 && (

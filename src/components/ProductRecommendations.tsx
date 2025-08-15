@@ -212,8 +212,21 @@ const ProductRecommendations: React.FC<ProductRecommendationsProps> = ({
             >
               <CardContent className="p-4">
                 <Link to={`/products/${product.id}`}>
-                  <div className="relative bg-muted rounded-lg p-4 mb-3 h-32 flex items-center justify-center group-hover:bg-muted/80 transition-colors">
-                    <div className="text-4xl">📦</div>
+                  <div className="relative bg-muted rounded-lg p-4 mb-3 h-32 flex items-center justify-center group-hover:bg-muted/80 transition-colors overflow-hidden">
+                    {product.image && product.image !== '/placeholder.svg' ? (
+                      <img 
+                        src={product.image} 
+                        alt={product.name}
+                        className="w-full h-full object-cover rounded-md"
+                        onError={(e) => {
+                          e.currentTarget.src = '/placeholder.svg';
+                          e.currentTarget.className = 'text-4xl';
+                          e.currentTarget.innerHTML = '📦';
+                        }}
+                      />
+                    ) : (
+                      <div className="text-4xl">📦</div>
+                    )}
                     {product.originalPrice && product.price < product.originalPrice && (
                       <Badge className="absolute top-2 left-2 bg-destructive text-destructive-foreground text-xs">
                         Sale
