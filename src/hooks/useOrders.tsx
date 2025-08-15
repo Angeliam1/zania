@@ -71,23 +71,37 @@ export const useOrders = () => {
     // Generate order number
     const orderNumber = `DD-${Date.now()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
 
-    const { data, error } = await supabase
-      .from('orders')
-      .insert({
-        user_id: user.id,
-        order_number: orderNumber,
-        subtotal: orderData.subtotal,
-        delivery_fee: orderData.delivery_fee || 0,
-        ...orderData,
-      })
-      .select()
-      .single();
+    try {
+      const { data, error } = await supabase
+        .from('orders')
+        .insert({
+          user_id: user.id,
+          order_number: orderNumber,
+          status: 'pending',
+          subtotal: orderData.subtotal,
+          delivery_fee: orderData.delivery_fee || 0,
+          total_amount: orderData.total_amount,
+          payment_method: orderData.payment_method,
+          shipping_info: orderData.shipping_info,
+          items: orderData.items,
+        })
+        .select()
+        .single();
 
-    if (error) throw error;
-    
-    // Refresh orders
-    await fetchOrders();
-    return data;
+      if (error) {
+        console.error('Order creation error:', error);
+        throw error;
+      }
+      
+      console.log('Order created successfully:', data);
+      
+      // Refresh orders
+      await fetchOrders();
+      return data;
+    } catch (error) {
+      console.error('Failed to create order:', error);
+      throw error;
+    }
   };
 
   const updateOrderStatus = async (orderId: string, status: string) => {

@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Package, Search, Filter, Eye, Edit, Truck } from 'lucide-react';
+import OrderStatusUpdater from './OrderStatusUpdater';
 import { useOrders } from '@/hooks/useOrders';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
@@ -29,14 +30,33 @@ const OrdersAdmin = () => {
       setLoading(true);
       const { data, error } = await supabase
         .from('orders')
-        .select('*')
+        .select(`
+          *,
+          profiles:user_id (
+            first_name,
+            last_name,
+            phone
+          )
+        `)
         .order('created_at', { ascending: false });
       
-      if (!error && data) {
-        setAllOrders(data);
+      if (error) {
+        console.error('Error fetching orders:', error);
+        toast({
+          title: "Error",
+          description: "Failed to fetch orders",
+          variant: "destructive",
+        });
+      } else {
+        setAllOrders(data || []);
       }
     } catch (error) {
       console.error('Error fetching orders:', error);
+      toast({
+        title: "Error", 
+        description: "Failed to fetch orders",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -132,9 +152,19 @@ const OrdersAdmin = () => {
 
             <div>
               <Label>Shipping Information</Label>
-              <div className="mt-2 p-3 bg-muted rounded-lg text-sm">
+              <div className="mt-2 p-3 bg-muted rounded-lg">
                 {selectedOrder.shipping_info ? (
-                  <pre>{JSON.stringify(selectedOrder.shipping_info, null, 2)}</pre>
+                  <div className="space-y-2">
+                    <p><strong>Name:</strong> {selectedOrder.shipping_info.name}</p>
+                    <p><strong>Phone:</strong> {selectedOrder.shipping_info.phone}</p>
+                    <p><strong>Email:</strong> {selectedOrder.shipping_info.email}</p>
+                    <p><strong>Address:</strong> {selectedOrder.shipping_info.address}</p>
+                    <p><strong>City:</strong> {selectedOrder.shipping_info.city}</p>
+                    <p><strong>County:</strong> {selectedOrder.shipping_info.county}</p>
+                    {selectedOrder.shipping_info.landmarks && (
+                      <p><strong>Landmarks:</strong> {selectedOrder.shipping_info.landmarks}</p>
+                    )}
+                  </div>
                 ) : (
                   'No shipping information'
                 )}
@@ -142,13 +172,32 @@ const OrdersAdmin = () => {
             </div>
 
             <div>
-              <Label>Items</Label>
-              <div className="mt-2 p-3 bg-muted rounded-lg text-sm">
-                {selectedOrder.items ? (
-                  <pre>{JSON.stringify(selectedOrder.items, null, 2)}</pre>
-                ) : (
-                  'No items information'
-                )}
+              <Label>Order Items</Label>
+              <div className="mt-2 space-y-3">
+                {selectedOrder.items && Array.isArray(selectedOrder.items) ? 
+                  selectedOrder.items.map((item: any, index: number) => (
+                    <div key={index} className="flex items-center gap-3 p-3 bg-muted rounded-lg">
+                      <img 
+                        src={item.product?.image || '/placeholder.svg'} 
+                        alt={item.product?.name || 'Product'} 
+                        className="w-12 h-12 object-cover rounded"
+                      />
+                      <div className="flex-1">
+                        <h4 className="font-medium">{item.product?.name || 'Unknown Product'}</h4>
+                        <p className="text-sm text-muted-foreground">
+                          Quantity: {item.quantity} × KES {item.product?.price?.toLocaleString() || '0'}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-medium">
+                          KES {((item.product?.price || 0) * (item.quantity || 0)).toLocaleString()}
+                        </p>
+                      </div>
+                    </div>
+                  )) : (
+                    <p className="text-muted-foreground">No items information</p>
+                  )
+                }
               </div>
             </div>
 
@@ -257,24 +306,35 @@ const OrdersAdmin = () => {
                   <TableRow key={order.id}>
                     <TableCell className="font-medium">{order.order_number}</TableCell>
                     <TableCell>{format(new Date(order.created_at), 'MMM dd, yyyy')}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{order.user_id}</TableCell>
+                     <TableCell>
+                       {order.profiles ? 
+                         `${order.profiles.first_name} ${order.profiles.last_name}` : 
+                         order.shipping_info?.name || 'Unknown Customer'
+                       }
+                     </TableCell>
                     <TableCell className="font-semibold">KES {order.total_amount.toLocaleString()}</TableCell>
                     <TableCell>{order.payment_method}</TableCell>
                     <TableCell>
                       <Badge className={getStatusColor(order.status)}>{order.status}</Badge>
                     </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setSelectedOrder(order);
-                          setIsOrderDialogOpen(true);
-                        }}
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                    </TableCell>
+                     <TableCell>
+                       <div className="flex gap-2">
+                         <Button
+                           variant="outline"
+                           size="sm"
+                           onClick={() => {
+                             setSelectedOrder(order);
+                             setIsOrderDialogOpen(true);
+                           }}
+                         >
+                           <Eye className="h-4 w-4" />
+                         </Button>
+                         <OrderStatusUpdater 
+                           order={order} 
+                           onUpdate={fetchAllOrders}
+                         />
+                       </div>
+                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

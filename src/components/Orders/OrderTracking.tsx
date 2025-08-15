@@ -7,6 +7,7 @@ import { Package, Truck, MapPin, Clock, Phone, MessageCircle } from 'lucide-reac
 import { useAuth } from '@/context/AuthContext';
 import { useOrders } from '@/hooks/useOrders';
 import { toast } from '@/hooks/use-toast';
+import OrderStatusBadge from './OrderStatusBadge';
 
 const OrderTracking = () => {
   const { user } = useAuth();
@@ -85,10 +86,8 @@ const OrderTracking = () => {
                   <div className="flex justify-between items-start">
                     <div>
                       <CardTitle className="flex items-center gap-2">
-                        Order #{order.id}
-                        <Badge className={getStatusColor(order.status)}>
-                          {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
-                        </Badge>
+                        Order #{order.order_number || order.id}
+                        <OrderStatusBadge status={order.status} showIcon />
                       </CardTitle>
                       <p className="text-sm text-muted-foreground mt-1">
                         Placed on {new Date(order.created_at).toLocaleDateString('en-GB')}
