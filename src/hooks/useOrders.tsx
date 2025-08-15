@@ -95,6 +95,23 @@ export const useOrders = () => {
       
       console.log('Order created successfully:', data);
       
+      // Send notifications to both customer and admin
+      try {
+        await supabase.functions.invoke('send-order-notification', {
+          body: {
+            orderId: data.id,
+            newStatus: 'confirmed',
+            customerEmail: orderData.shipping_info.email,
+            customerPhone: orderData.shipping_info.phone,
+            customerName: orderData.shipping_info.name,
+            isNewOrder: true
+          }
+        });
+      } catch (notificationError) {
+        console.error('Failed to send notifications:', notificationError);
+        // Don't throw - order creation succeeded, notification is secondary
+      }
+      
       // Refresh orders
       await fetchOrders();
       return data;
