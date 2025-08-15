@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ArrowLeft } from 'lucide-react';
+import ShareButton from '@/components/ShareButton';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
@@ -271,9 +272,13 @@ const ProductDetailPage = () => {
                   >
                     <Heart className={`w-4 h-4 ${isInWishlist(product.id) ? 'fill-red-500 text-red-500' : ''}`} />
                   </Button>
-                  <Button variant="outline">
-                    <Share2 className="w-4 h-4" />
-                  </Button>
+                  <ShareButton
+                    title={product.name}
+                    url={`${window.location.origin}/product/${product.id}`}
+                    description={`Check out this amazing ${product.name} at KSh ${product.price.toLocaleString()}!`}
+                    image={product.image}
+                    variant="outline"
+                  />
                 </div>
               </div>
 

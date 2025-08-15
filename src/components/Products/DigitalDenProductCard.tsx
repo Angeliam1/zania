@@ -8,6 +8,7 @@ import { useCart } from '@/context/CartContext';
 import { toast } from '@/hooks/use-toast';
 import { Link } from 'react-router-dom';
 import { Product } from '@/types';
+import ShareButton from '@/components/ShareButton';
 
 interface DigitalDenProductCardProps {
   product: Product;
@@ -51,65 +52,69 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
       
       <CardContent className="p-0 relative z-10">
         {/* Enhanced Image Container */}
-        <div className="relative overflow-hidden rounded-t-2xl bg-gradient-to-br from-muted/30 to-muted/10">
-          <div className="aspect-square flex items-center justify-center p-6 group-hover:p-4 transition-all duration-300">
-            {product.image && product.image !== '/placeholder.svg' ? (
-              <img
-                src={product.image}
-                alt={product.name}
-                className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500 filter group-hover:brightness-110"
-                onError={(e) => {
-                  e.currentTarget.src = '/placeholder.svg';
-                }}
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-muted to-muted/50 rounded-lg">
-                <div className="text-4xl opacity-50">📦</div>
-              </div>
-            )}
+        <Link to={`/product/${product.id}`} className="block">
+          <div className="relative overflow-hidden rounded-t-2xl bg-gradient-to-br from-muted/30 to-muted/10">
+            <div className="aspect-square flex items-center justify-center p-6 group-hover:p-4 transition-all duration-300">
+              {product.image && product.image !== '/placeholder.svg' ? (
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500 filter group-hover:brightness-110"
+                  onError={(e) => {
+                    e.currentTarget.src = '/placeholder.svg';
+                  }}
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-muted to-muted/50 rounded-lg">
+                  <div className="text-4xl opacity-50">📦</div>
+                </div>
+              )}
+            </div>
           </div>
+        </Link>
 
-          {/* Premium Floating Badges */}
-          <div className="absolute top-4 left-4 flex flex-col gap-2">
-            {(hasDiscount || showDiscount) && (
-              <Badge className="bg-gradient-to-r from-red-500 to-red-600 text-white text-xs font-bold px-3 py-1.5 shadow-xl border-0 animate-pulse">
-                -{discountPercent || Math.round(((simulatedOriginalPrice! - product.price) / simulatedOriginalPrice!) * 100)}% OFF
-              </Badge>
-            )}
-            {product.isNew && (
-              <Badge className="bg-gradient-to-r from-green-500 to-emerald-600 text-white text-xs font-semibold px-3 py-1.5 shadow-xl border-0">
-                ✨ New
-              </Badge>
-            )}
-            {product.isFeatured && (
-              <Badge className="bg-gradient-to-r from-purple-500 to-purple-600 text-white text-xs font-semibold px-3 py-1.5 shadow-xl border-0">
-                🔥 Hot
-              </Badge>
-            )}
-            {product.freeShipping && (
-              <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white text-xs font-semibold px-3 py-1.5 shadow-xl border-0">
-                🚚 Free Ship
-              </Badge>
-            )}
-          </div>
+        {/* Premium Floating Badges */}
+        <div className="absolute top-4 left-4 flex flex-col gap-2">
+          {(hasDiscount || showDiscount) && (
+            <Badge className="bg-gradient-to-r from-red-500 to-red-600 text-white text-xs font-bold px-3 py-1.5 shadow-xl border-0 animate-pulse">
+              -{discountPercent || Math.round(((simulatedOriginalPrice! - product.price) / simulatedOriginalPrice!) * 100)}% OFF
+            </Badge>
+          )}
+          {product.isNew && (
+            <Badge className="bg-gradient-to-r from-green-500 to-emerald-600 text-white text-xs font-semibold px-3 py-1.5 shadow-xl border-0">
+              ✨ New
+            </Badge>
+          )}
+          {product.isFeatured && (
+            <Badge className="bg-gradient-to-r from-purple-500 to-purple-600 text-white text-xs font-semibold px-3 py-1.5 shadow-xl border-0">
+              🔥 Hot
+            </Badge>
+          )}
+          {product.freeShipping && (
+            <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white text-xs font-semibold px-3 py-1.5 shadow-xl border-0">
+              🚚 Free Ship
+            </Badge>
+          )}
+        </div>
 
-          {/* Floating Action Buttons */}
-          <div className="absolute top-4 right-4 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-4 group-hover:translate-x-0">
-            <Button 
-              size="icon" 
-              className="h-10 w-10 rounded-xl bg-white/90 backdrop-blur-md hover:bg-white shadow-lg border-0 text-gray-600 hover:text-red-500 hover:scale-110 transition-all duration-200"
-            >
-              <Heart className="h-4 w-4" />
-            </Button>
-            <Link to={`/product/${product.id}`}>
-              <Button 
-                size="icon" 
-                className="h-10 w-10 rounded-xl bg-white/90 backdrop-blur-md hover:bg-white shadow-lg border-0 text-gray-600 hover:text-primary hover:scale-110 transition-all duration-200"
-              >
-                <Eye className="h-4 w-4" />
-              </Button>
-            </Link>
-          </div>
+        {/* Floating Action Buttons */}
+        <div className="absolute top-4 right-4 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-4 group-hover:translate-x-0">
+          <Button 
+            size="icon" 
+            className="h-10 w-10 rounded-xl bg-white/90 backdrop-blur-md hover:bg-white shadow-lg border-0 text-gray-600 hover:text-red-500 hover:scale-110 transition-all duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Heart className="h-4 w-4" />
+          </Button>
+          <ShareButton
+            title={product.name}
+            url={`${window.location.origin}/product/${product.id}`}
+            description={`Check out this amazing ${product.name} at a great price!`}
+            image={product.image}
+            variant="outline"
+            size="icon"
+            className="h-10 w-10 rounded-xl bg-white/90 backdrop-blur-md hover:bg-white shadow-lg border-0 text-gray-600 hover:text-primary hover:scale-110 transition-all duration-200"
+          />
         </div>
 
         {/* Enhanced Content Section */}
@@ -207,7 +212,11 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
           {/* Premium CTA Button */}
           <Button
             className="w-full py-4 bg-gradient-to-r from-primary via-primary to-primary/90 hover:from-primary/90 hover:via-primary hover:to-primary text-primary-foreground font-bold text-base rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed group-hover:scale-105 border-0"
-            onClick={handleAddToCart}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              handleAddToCart();
+            }}
             disabled={!product.inStock}
           >
             <ShoppingCart className="h-5 w-5 mr-2" />
