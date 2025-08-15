@@ -30,14 +30,7 @@ const OrdersAdmin = () => {
       setLoading(true);
       const { data, error } = await supabase
         .from('orders')
-        .select(`
-          *,
-          profiles:user_id (
-            first_name,
-            last_name,
-            phone
-          )
-        `)
+        .select('*')
         .order('created_at', { ascending: false });
       
       if (error) {
