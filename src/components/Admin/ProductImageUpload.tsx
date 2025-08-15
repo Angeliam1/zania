@@ -149,8 +149,8 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
   };
 
   const handleUploadAll = async () => {
-    // Check if we have a valid productId (not 'temp')
-    if (!productId || productId === 'temp') {
+    // Check if we have a valid productId (not 'temp' or 'new')
+    if (!productId || productId === 'temp' || productId === 'new') {
       toast({
         title: "Save product first",
         description: "Please save the product details before uploading images.",

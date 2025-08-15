@@ -87,9 +87,12 @@ const ProductsAdmin = () => {
         if (error) throw error;
         productId = editingProduct.id;
 
+        // Auto-upload any pending images
+        await uploadPendingImages(editingProduct.id);
+
         toast({
           title: "Success!",
-          description: "Product updated successfully",
+          description: "Product and images updated successfully",
         });
         setIsEditDialogOpen(false);
       } else {
@@ -105,9 +108,12 @@ const ProductsAdmin = () => {
         if (error) throw error;
         productId = data.id;
 
+        // Auto-upload any pending images
+        await uploadPendingImages(productId);
+
         toast({
           title: "Success!",
-          description: "Product added successfully. You can now upload images.",
+          description: "Product and images added successfully!",
         });
         setIsAddDialogOpen(false);
       }
@@ -125,7 +131,60 @@ const ProductsAdmin = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [formData, editingProduct, resetForm, refetch]);
+  }, [formData, editingProduct, resetForm, refetch, productImages]);
+
+  const uploadPendingImages = async (productId: string) => {
+    const imagesToUpload = productImages.filter(img => img.file && !img.id);
+    if (imagesToUpload.length === 0) return;
+
+    try {
+      const uploadPromises = imagesToUpload.map(async (image) => {
+        const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.jpg`;
+        const filePath = `products/${productId}/${fileName}`;
+
+        // Upload to storage
+        const { data: uploadData, error: uploadError } = await supabase.storage
+          .from('product-images')
+          .upload(filePath, image.file!, {
+            cacheControl: '3600',
+            upsert: false
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { data: urlData } = supabase.storage
+          .from('product-images')
+          .getPublicUrl(uploadData.path);
+
+        // Save to database
+        const { data: dbData, error: dbError } = await supabase
+          .from('product_images')
+          .insert({
+            product_id: productId,
+            image_url: urlData.publicUrl,
+            image_path: uploadData.path,
+            display_order: image.displayOrder,
+            is_primary: image.isPrimary,
+            alt_text: image.altText || image.file?.name,
+            file_size: image.fileSize,
+            mime_type: image.mimeType,
+            width: image.width,
+            height: image.height
+          })
+          .select()
+          .single();
+
+        if (dbError) throw dbError;
+
+        return { ...image, id: dbData.id, url: urlData.publicUrl, path: uploadData.path };
+      });
+
+      await Promise.all(uploadPromises);
+    } catch (error) {
+      console.error('Error uploading images:', error);
+      throw error;
+    }
+  };
 
   const handleEdit = async (product) => {
     setEditingProduct(product);
@@ -296,18 +355,19 @@ const ProductsAdmin = () => {
       </div>
 
       <ProductImageUpload
-        productId={editingProduct?.id}
+        productId={editingProduct?.id || 'new'}
         existingImages={productImages.map(img => ({
           id: img.id,
-          url: img.image_url,
+          url: img.image_url || img.url,
           path: img.image_path,
-          displayOrder: img.display_order,
-          isPrimary: img.is_primary,
-          altText: img.alt_text,
-          fileSize: img.file_size,
-          mimeType: img.mime_type,
+          displayOrder: img.display_order || img.displayOrder,
+          isPrimary: img.is_primary || img.isPrimary,
+          altText: img.alt_text || img.altText,
+          fileSize: img.file_size || img.fileSize,
+          mimeType: img.mime_type || img.mimeType,
           width: img.width,
-          height: img.height
+          height: img.height,
+          file: img.file
         }))}
         onImagesChange={(images) => setProductImages(images)}
         maxImages={10}
