@@ -85,7 +85,10 @@ const ProductGrid = () => {
     const activeCategories = categoryParam ? [categoryParam] : filters.selectedCategories;
     if (activeCategories.length > 0) {
       products = products.filter(product => 
-        activeCategories.includes(product.category)
+        activeCategories.some(cat => 
+          product.category.toLowerCase().includes(cat.toLowerCase()) ||
+          cat.toLowerCase().includes(product.category.toLowerCase())
+        )
       );
     }
     

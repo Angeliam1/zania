@@ -78,6 +78,11 @@ const SearchWithSuggestions = () => {
     navigate(`/products?search=${encodeURIComponent(trimmed)}`);
   };
 
+  const handleProductClick = (product: any) => {
+    setIsOpen(false);
+    navigate(`/product/${product.id}`);
+  };
+
   const clearSearch = () => {
     setSearchQuery('');
     setIsOpen(false);
@@ -102,7 +107,13 @@ const SearchWithSuggestions = () => {
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (activeIndex >= 0 && allSuggestions[activeIndex]) {
-        handleSearch(allSuggestions[activeIndex].name);
+        const selectedItem = allSuggestions[activeIndex];
+        // If it's a product (has id), navigate to product page, otherwise search
+        if ('id' in selectedItem && selectedItem.id) {
+          handleProductClick(selectedItem);
+        } else {
+          handleSearch(selectedItem.name);
+        }
       } else {
         handleSearch(searchQuery);
       }
@@ -164,7 +175,7 @@ const SearchWithSuggestions = () => {
                         className={`w-full text-left p-2 rounded-md transition-colors ${
                           activeIndex === index ? 'bg-accent' : 'hover:bg-accent/50'
                         }`}
-                        onClick={() => handleSearch(product.name)}
+                        onClick={() => handleProductClick(product)}
                       >
                         <div className="flex items-center gap-3">
                           <img 

@@ -10,7 +10,7 @@ export const convertDatabaseProductToProduct = (dbProduct: DatabaseProduct): Pro
   
   // Use image_url from products table if available, then product_images, then default
   let imageUrl = '/placeholder.svg';
-  if (dbProduct.image_url) {
+  if (dbProduct.image_url && dbProduct.image_url.trim() !== '') {
     imageUrl = dbProduct.image_url;
   } else if (primaryImage?.image_url) {
     imageUrl = primaryImage.image_url;
