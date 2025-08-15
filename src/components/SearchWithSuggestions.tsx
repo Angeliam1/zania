@@ -80,7 +80,7 @@ const SearchWithSuggestions = () => {
 
   const handleProductClick = (product: any) => {
     setIsOpen(false);
-    navigate(`/products/${product.id}`);
+    navigate(`/product/${product.id}`);
   };
 
   const clearSearch = () => {

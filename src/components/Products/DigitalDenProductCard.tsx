@@ -90,7 +90,7 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
             >
               <Heart className="h-4 w-4" />
             </Button>
-            <Link to={`/products/${product.id}`}>
+            <Link to={`/product/${product.id}`}>
               <Button 
                 size="icon" 
                 className="h-10 w-10 rounded-xl bg-white/90 backdrop-blur-md hover:bg-white shadow-lg border-0 text-gray-600 hover:text-primary hover:scale-110 transition-all duration-200"
@@ -114,7 +114,7 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
           </div>
 
           {/* Product Title with Link */}
-          <Link to={`/products/${product.id}`} className="block">
+          <Link to={`/product/${product.id}`} className="block">
             <h3 className="font-bold text-lg text-foreground hover:text-primary cursor-pointer leading-snug line-clamp-2 min-h-[3.5rem] transition-colors duration-200 group-hover:text-primary">
               {product.name}
             </h3>
