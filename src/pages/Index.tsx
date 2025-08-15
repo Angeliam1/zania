@@ -1,8 +1,7 @@
 import React from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import ProductsShowcase from '@/components/Products/ProductsShowcase';
-import ProductRecommendations from '@/components/ProductRecommendations';
+import SimpleProductGrid from '@/components/Products/SimpleProductGrid';
 import LiveChatWidget from '@/components/LiveChat/LiveChatWidget';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -70,54 +69,27 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Featured Products */}
-      <section className="section-padding">
-        <div className="container">
-          <ProductsShowcase
-            title="Featured Products"
-            subtitle="Hand-picked products just for you"
-            featuredOnly={true}
-            maxItems={8}
-            showFilters={false}
-          />
-        </div>
-      </section>
-
-      {/* AI Recommendations */}
-      <section className="section-padding bg-muted/20">
-        <div className="container">
-          <ProductRecommendations title="Recommended for You" showTitle={true} />
-        </div>
-      </section>
-
-      {/* All Products Preview */}
+      {/* Featured Products - Using the working SimpleProductGrid */}
       <section className="section-padding">
         <div className="container">
           <div className="text-center space-y-4 mb-12">
-            <h2 className="text-3xl font-bold">Explore All Products</h2>
+            <h2 className="text-3xl font-bold">Featured Products</h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Browse our complete collection of premium electronics and tech accessories
+              Hand-picked products just for you
             </p>
           </div>
-          
-          <ProductsShowcase
-            title=""
-            subtitle=""
-            maxItems={12}
-            showSearch={true}
-            showFilters={true}
-          />
-          
-          <div className="text-center mt-12">
-            <Link to="/products">
-              <Button size="lg" variant="outline" className="focus-ring">
-                View All Products
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
-          </div>
+          <SimpleProductGrid />
         </div>
       </section>
+
+      {/* AI Recommendations - Remove for now since it's also having issues */}
+      {/* <section className="section-padding bg-muted/20">
+        <div className="container">
+          <ProductRecommendations title="Recommended for You" showTitle={true} />
+        </div>
+      </section> */}
+
+      {/* Remove the problematic ProductsShowcase section */}
 
       <Footer />
       <LiveChatWidget />
