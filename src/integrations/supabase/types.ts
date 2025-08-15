@@ -874,6 +874,13 @@ export type Database = {
             foreignKeyName: "transactions_customer_id_fkey"
             columns: ["customer_id"]
             isOneToOne: false
+            referencedRelation: "customer_analytics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
             referencedRelation: "customers"
             referencedColumns: ["id"]
           },
@@ -1000,6 +1007,37 @@ export type Database = {
       }
     }
     Views: {
+      customer_analytics: {
+        Row: {
+          address: string | null
+          business_id: string | null
+          company_name: string | null
+          contact_person: string | null
+          created_at: string | null
+          credit_limit: number | null
+          current_balance: number | null
+          customer_status: string | null
+          email: string | null
+          id: string | null
+          last_order_date: string | null
+          loyalty_points: number | null
+          phone: string | null
+          tax_id: string | null
+          tier: Database["public"]["Enums"]["customer_tier"] | null
+          total_orders: number | null
+          total_spent: number | null
+          updated_at: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customers_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_reviews: {
         Row: {
           comment: string | null

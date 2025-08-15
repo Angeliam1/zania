@@ -51,6 +51,11 @@ const sidebarItems = [
     icon: Users,
   },
   {
+    title: 'Customer Insights',
+    href: '/admin/customer-insights',
+    icon: TrendingUp,
+  },
+  {
     title: 'Users',
     href: '/admin/users',
     icon: UserCheck,

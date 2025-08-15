@@ -13,6 +13,7 @@ import SalesAnalytics from '@/components/Admin/SalesAnalytics';
 import BulkOperations from '@/components/Admin/BulkOperations';
 import OrdersAdmin from '@/components/Admin/OrdersAdmin';
 import CustomersAdmin from '@/components/Admin/CustomersAdmin';
+import CustomerInsights from '@/components/Admin/CustomerInsights';
 import UsersAdmin from '@/components/Admin/UsersAdmin';
 import SettingsAdmin from '@/components/Admin/SettingsAdmin';
 
@@ -81,6 +82,7 @@ const AdminBackend = () => {
             <Route path="inventory" element={<InventoryAdmin />} />
             <Route path="orders" element={<OrdersAdmin />} />
             <Route path="customers" element={<CustomersAdmin />} />
+            <Route path="customer-insights" element={<CustomerInsights />} />
             <Route path="users" element={<UsersAdmin />} />
             <Route path="analytics" element={<SalesAnalytics />} />
             <Route path="bulk" element={<BulkOperations />} />

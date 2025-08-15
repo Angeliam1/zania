@@ -8,10 +8,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { UserPlus, Search, Edit, Trash2, Users, Crown, Star, Award } from 'lucide-react';
+import { UserPlus, Search, Edit, Trash2, Users, Crown, Star, Award, Eye } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
+import CustomerDetailModal from './CustomerDetailModal';
 
 const CustomersAdmin = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -20,6 +21,8 @@ const CustomersAdmin = () => {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -39,15 +42,27 @@ const CustomersAdmin = () => {
     try {
       setLoading(true);
       const { data, error } = await supabase
-        .from('customers')
+        .from('customer_analytics')
         .select('*')
         .order('created_at', { ascending: false });
       
       if (!error && data) {
         setCustomers(data);
+      } else if (error) {
+        console.error('Error fetching customers:', error);
+        toast({
+          title: "Error",
+          description: "Failed to load customers. Please try again.",
+          variant: "destructive",
+        });
       }
     } catch (error) {
       console.error('Error fetching customers:', error);
+      toast({
+        title: "Error", 
+        description: "Failed to load customers. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -184,6 +199,26 @@ const CustomersAdmin = () => {
       platinum: <Crown className="h-4 w-4" />,
     };
     return icons[tier] || <Award className="h-4 w-4" />;
+  }, []);
+
+  const getStatusColor = useCallback((status: string) => {
+    const colors = {
+      'New': 'bg-blue-100 text-blue-800',
+      'Regular': 'bg-green-100 text-green-800', 
+      'Loyal': 'bg-purple-100 text-purple-800',
+      'VIP': 'bg-yellow-100 text-yellow-800',
+    };
+    return colors[status] || 'bg-gray-100 text-gray-800';
+  }, []);
+
+  const getStatusIcon = useCallback((status: string) => {
+    const icons = {
+      'New': <Users className="h-4 w-4" />,
+      'Regular': <Star className="h-4 w-4" />,
+      'Loyal': <Award className="h-4 w-4" />,
+      'VIP': <Crown className="h-4 w-4" />,
+    };
+    return icons[status] || <Users className="h-4 w-4" />;
   }, []);
 
   const filteredCustomers = useMemo(() => {
@@ -394,9 +429,10 @@ const CustomersAdmin = () => {
                   <TableHead>Company</TableHead>
                   <TableHead>Contact Person</TableHead>
                   <TableHead>Email</TableHead>
-                  <TableHead>Tier</TableHead>
-                  <TableHead>Credit Limit</TableHead>
-                  <TableHead>Loyalty Points</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Orders</TableHead>
+                  <TableHead>Total Spent</TableHead>
+                  <TableHead>Last Order</TableHead>
                   <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -407,15 +443,28 @@ const CustomersAdmin = () => {
                     <TableCell>{customer.contact_person}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{customer.email}</TableCell>
                     <TableCell>
-                      <Badge className={getTierColor(customer.tier)}>
-                        {getTierIcon(customer.tier)}
-                        <span className="ml-1 capitalize">{customer.tier}</span>
+                      <Badge className={getStatusColor(customer.customer_status)}>
+                        {getStatusIcon(customer.customer_status)}
+                        <span className="ml-1">{customer.customer_status}</span>
                       </Badge>
                     </TableCell>
-                    <TableCell>KES {customer.credit_limit?.toLocaleString() || 0}</TableCell>
-                    <TableCell>{customer.loyalty_points || 0}</TableCell>
+                    <TableCell>{customer.total_orders || 0}</TableCell>
+                    <TableCell>KES {customer.total_spent?.toLocaleString() || 0}</TableCell>
+                    <TableCell>
+                      {customer.last_order_date ? format(new Date(customer.last_order_date), 'MMM d, yyyy') : 'Never'}
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedCustomer(customer);
+                            setIsDetailModalOpen(true);
+                          }}
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
                         <Button
                           variant="outline"
                           size="sm"
@@ -447,6 +496,15 @@ const CustomersAdmin = () => {
           )}
         </CardContent>
       </Card>
+
+      <CustomerDetailModal
+        customer={selectedCustomer}
+        isOpen={isDetailModalOpen}
+        onClose={() => {
+          setIsDetailModalOpen(false);
+          setSelectedCustomer(null);
+        }}
+      />
     </div>
   );
 };
