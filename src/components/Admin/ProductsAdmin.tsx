@@ -176,10 +176,25 @@ const ProductsAdmin = () => {
 
         if (dbError) throw dbError;
 
+        // Update main product with primary image URL if this is the primary image
+        if (image.isPrimary) {
+          await supabase
+            .from('products')
+            .update({ image_url: urlData.publicUrl })
+            .eq('id', productId);
+        }
+
         return { ...image, id: dbData.id, url: urlData.publicUrl, path: uploadData.path };
       });
 
       await Promise.all(uploadPromises);
+      
+      // Clear the productImages state to remove pending images
+      setProductImages([]);
+      
+      // Refetch products to get updated data
+      refetch();
+      
     } catch (error) {
       console.error('Error uploading images:', error);
       throw error;
