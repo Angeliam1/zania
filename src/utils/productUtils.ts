@@ -56,7 +56,9 @@ export const convertDatabaseProductToProduct = (dbProduct: DatabaseProduct): Pro
     category: dbProduct.categories?.name || 'General',
     brand: extractBrandFromName(dbProduct.name) || 'Digital Den',
     description: dbProduct.description || `Premium ${dbProduct.name} available at Digital Den. High quality product with excellent features and reliable performance.`,
-    features: generateFeatures(dbProduct.categories?.name || 'General'),
+    features: dbProduct.features && Array.isArray(dbProduct.features) && dbProduct.features.length > 0 
+      ? dbProduct.features 
+      : generateFeatures(dbProduct.categories?.name || 'General'),
     inStock: dbProduct.stock_quantity > 0,
     stockLevel: dbProduct.stock_quantity,
     isNew,

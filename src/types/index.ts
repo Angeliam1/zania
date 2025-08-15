@@ -37,6 +37,7 @@ export interface DatabaseProduct {
   updated_at: string;
   image_url?: string;
   image?: string; // For processed primary image
+  features?: string[] | any; // Database features
   categories?: {
     id: string;
     name: string;

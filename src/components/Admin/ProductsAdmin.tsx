@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Edit, Trash2, Upload, Eye, Package } from 'lucide-react';
+import { Plus, Edit, Trash2, Upload, Eye, Package, X } from 'lucide-react';
 import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
 import { useCategories } from '@/hooks/useCategories';
 import { toast } from '@/hooks/use-toast';
@@ -37,11 +37,30 @@ const ProductsAdmin = () => {
     barcode: '',
     category_id: '',
     image_url: '',
+    features: [] as string[],
   });
 
   // Stable input handlers to prevent keyboard disappearing
   const handleInputChange = useCallback((field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+  }, []);
+
+  const addFeature = useCallback(() => {
+    setFormData(prev => ({ ...prev, features: [...prev.features, ''] }));
+  }, []);
+
+  const updateFeature = useCallback((index: number, value: string) => {
+    setFormData(prev => ({
+      ...prev,
+      features: prev.features.map((feature, i) => i === index ? value : feature)
+    }));
+  }, []);
+
+  const removeFeature = useCallback((index: number) => {
+    setFormData(prev => ({
+      ...prev,
+      features: prev.features.filter((_, i) => i !== index)
+    }));
   }, []);
 
   const resetForm = useCallback(() => {
@@ -55,6 +74,7 @@ const ProductsAdmin = () => {
       barcode: '',
       category_id: '',
       image_url: '',
+      features: [],
     });
     setProductImages([]);
   }, []);
@@ -74,6 +94,7 @@ const ProductsAdmin = () => {
         category_id: formData.category_id || null,
         barcode: formData.barcode && formData.barcode.trim() !== '' ? formData.barcode.trim() : null,
         image_url: formData.image_url || null,
+        features: formData.features.filter(f => f.trim() !== ''),
       };
 
       let productId;
@@ -213,6 +234,7 @@ const ProductsAdmin = () => {
       barcode: product.barcode || '',
       category_id: product.category_id || '',
       image_url: product.image_url || '',
+      features: Array.isArray(product.features) ? product.features : [],
     });
 
     // Load existing images for this product
@@ -367,6 +389,39 @@ const ProductsAdmin = () => {
           onChange={(e) => handleInputChange('barcode', e.target.value)}
           placeholder="123456789012"
         />
+      </div>
+
+      <div>
+        <Label>Product Features</Label>
+        <div className="space-y-2">
+          {formData.features.map((feature, index) => (
+            <div key={index} className="flex gap-2">
+              <Input
+                value={feature}
+                onChange={(e) => updateFeature(index, e.target.value)}
+                placeholder="Enter product feature..."
+                className="flex-1"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => removeFeature(index)}
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          ))}
+          <Button
+            type="button"
+            variant="outline"
+            onClick={addFeature}
+            className="w-full"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Add Feature
+          </Button>
+        </div>
       </div>
 
       <ProductImageUpload
