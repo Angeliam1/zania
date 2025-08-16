@@ -56,7 +56,7 @@ const DigitalDenCategoryShowcase = () => {
                           alt={category.name}
                           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                         />
-                        <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-all duration-300"></div>
+                        
                         <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
                           <div className="text-4xl mb-3 group-hover:animate-bounce transition-all duration-300">
                             {category.icon}
