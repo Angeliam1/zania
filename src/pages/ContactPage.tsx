@@ -40,6 +40,7 @@ const ContactPage = () => {
                   <div>
                     <h3 className="font-semibold">WhatsApp</h3>
                     <p className="text-muted-foreground">+254725333337</p>
+                    <p className="text-muted-foreground">+254735333394</p>
                   </div>
                 </div>
 
