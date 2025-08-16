@@ -147,13 +147,19 @@ export const useLiveChat = () => {
   const loadConversations = useCallback(async () => {
     try {
       setLoading(true);
+      console.log('Loading conversations for admin...');
+      
       const { data, error } = await supabase
         .from('chat_conversations')
         .select('*')
         .order('last_message_at', { ascending: false });
 
+      console.log('Conversations loaded:', { data, error });
+      
       if (error) throw error;
       setConversations(data || []);
+      
+      console.log('Set conversations state:', data?.length || 0, 'conversations');
     } catch (error) {
       console.error('Error loading conversations:', error);
       toast({

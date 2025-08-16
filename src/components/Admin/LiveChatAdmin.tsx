@@ -49,9 +49,11 @@ const LiveChatAdmin = () => {
   const handleSendMessage = async () => {
     if (!newMessage.trim() || !selectedConversationId) return;
 
-    const success = await sendMessage(selectedConversationId, newMessage, 'admin');
+    const success = await sendMessage(selectedConversationId, newMessage, 'support');
     if (success) {
       setNewMessage('');
+      // Reload messages to ensure we see the sent message
+      await loadMessages(selectedConversationId);
     }
   };
 
