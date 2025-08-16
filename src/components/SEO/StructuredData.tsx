@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface StructuredDataProps {
-  type: 'WebSite' | 'Product' | 'Organization';
+  type: 'WebSite' | 'Product' | 'Organization' | 'BreadcrumbList';
   data: any;
 }
 

@@ -42,21 +42,28 @@ export const generateBreadcrumbSchema = (items: Array<{ name: string; url?: stri
 export const generateOrganizationSchema = () => ({
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  name: 'Digital Den',
-  description: 'Premium electronics store with the best deals on smartphones, laptops, gaming gear and more.',
+  name: 'Digital Den Kenya',
+  description: 'Kenya\'s #1 electronics store. Shop VITRON TV, Hisense Smart TV, GLD TV, Samsung phones, iPhone, dispensers & home appliances.',
   url: 'https://digitalden.com',
   logo: 'https://digitalden.com/logo.png',
+  address: {
+    '@type': 'PostalAddress',
+    addressCountry: 'Kenya',
+    addressRegion: 'Nairobi'
+  },
   contactPoint: {
     '@type': 'ContactPoint',
-    telephone: '+254-xxx-xxxx',
+    telephone: '+254735333394',
     contactType: 'Customer Service',
-    availableLanguage: 'English'
+    availableLanguage: ['English', 'Swahili'],
+    areaServed: 'Kenya'
   },
   sameAs: [
     'https://facebook.com/digitalden',
     'https://twitter.com/digitalden',
     'https://instagram.com/digitalden'
-  ]
+  ],
+  keywords: 'VITRON TV Kenya, Hisense TV Kenya, GLD TV Kenya, Samsung phones Kenya, iPhone Kenya, electronics Kenya, water dispensers Kenya'
 });
 
 export const updateMetaTags = (title: string, description: string, image?: string) => {
