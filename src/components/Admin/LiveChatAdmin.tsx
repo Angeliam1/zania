@@ -26,19 +26,13 @@ const LiveChatAdmin = () => {
 
   const [newMessage, setNewMessage] = useState('');
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [loginEmail, setLoginEmail] = useState('michaelmwangi2@gmail.com');
-  const [loginPassword, setLoginPassword] = useState('');
+  const [isLoggedIn, setIsLoggedIn] = useState(true); // Remove authentication requirement for now
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
-  // Check authentication status
+  // Skip authentication check for now
   useEffect(() => {
-    const checkAuth = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      setIsLoggedIn(!!user);
-    };
-    checkAuth();
+    setIsLoggedIn(true);
   }, []);
 
   useEffect(() => {
@@ -80,29 +74,7 @@ const LiveChatAdmin = () => {
     }
   };
 
-  const handleLogin = async () => {
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: loginEmail,
-        password: loginPassword,
-      });
-      
-      if (error) throw error;
-      
-      setIsLoggedIn(true);
-      toast({
-        title: "Logged in successfully",
-        description: "You can now manage live chat conversations",
-      });
-    } catch (error) {
-      console.error('Login error:', error);
-      toast({
-        title: "Login failed",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
-  };
+  // Login function removed - direct access for now
 
   const getUnreadCount = (conversationId: string) => {
     return messages.filter(
@@ -112,39 +84,7 @@ const LiveChatAdmin = () => {
     ).length;
   };
 
-  // Show login form if not authenticated
-  if (!isLoggedIn) {
-    return (
-      <div className="max-w-md mx-auto mt-20">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <LogIn className="h-5 w-5" />
-              Admin Login Required
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Input
-              type="email"
-              placeholder="Admin email"
-              value={loginEmail}
-              onChange={(e) => setLoginEmail(e.target.value)}
-            />
-            <Input
-              type="password"
-              placeholder="Password"
-              value={loginPassword}
-              onChange={(e) => setLoginPassword(e.target.value)}
-              onKeyPress={(e) => e.key === 'Enter' && handleLogin()}
-            />
-            <Button onClick={handleLogin} className="w-full">
-              Login as Admin
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  // Skip login form - direct access for now
 
   if (loading && conversations.length === 0) {
     return (
