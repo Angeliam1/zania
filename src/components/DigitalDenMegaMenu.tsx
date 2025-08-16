@@ -5,7 +5,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
-import { digitalDenCategories } from '@/data/digitalDenProducts';
+import { useCategories } from '@/hooks/useCategories';
 import SearchWithSuggestions from './SearchWithSuggestions';
 import LocationSelector from './LocationSelector';
 import CartDrawer from './ShoppingCart/CartDrawer';
@@ -13,6 +13,7 @@ import CartDrawer from './ShoppingCart/CartDrawer';
 const DigitalDenMegaMenu = () => {
   const { user } = useAuth();
   const { items } = useCart();
+  const { categories } = useCategories();
   const [isOpen, setIsOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
@@ -94,7 +95,7 @@ const DigitalDenMegaMenu = () => {
 
           {/* Categories Navigation */}
           <nav className="hidden lg:flex py-3 border-t border-gray-200 space-x-8 overflow-x-auto">
-            {digitalDenCategories.slice(0, 10).map((category) => (
+            {categories.slice(0, 10).map((category) => (
               <div
                 key={category.id}
                 className="relative group"
@@ -105,36 +106,10 @@ const DigitalDenMegaMenu = () => {
                   to={`/products?category=${category.name}`}
                   className="flex items-center space-x-2 text-gray-700 hover:text-blue-600 whitespace-nowrap py-2"
                 >
-                  <span className="text-lg">{category.icon}</span>
+                  <span className="text-lg">🛍️</span>
                   <span className="font-medium">{category.name}</span>
                   <ChevronRight className="w-4 h-4" />
                 </Link>
-
-                {/* Mega Menu Dropdown */}
-                {activeCategory === category.id && (
-                  <div className="absolute top-full left-0 w-80 bg-white shadow-xl border rounded-lg mt-2 p-6 z-50">
-                    <h3 className="font-bold text-lg text-blue-600 mb-4">{category.name}</h3>
-                    <div className="grid grid-cols-1 gap-2">
-                      {category.subcategories.map((subcategory) => (
-                        <Link
-                          key={subcategory}
-                          to={`/products?category=${category.name}&subcategory=${subcategory}`}
-                          className="text-gray-600 hover:text-blue-600 hover:bg-blue-50 p-2 rounded transition-colors"
-                        >
-                          {subcategory}
-                        </Link>
-                      ))}
-                    </div>
-                    <div className="mt-4 pt-4 border-t">
-                      <Link
-                        to={`/products?category=${category.name}`}
-                        className="text-blue-600 font-medium hover:underline"
-                      >
-                        View All {category.name} →
-                      </Link>
-                    </div>
-                  </div>
-                )}
               </div>
             ))}
           </nav>
@@ -145,7 +120,7 @@ const DigitalDenMegaMenu = () => {
 };
 
 const DigitalDenMobileMenu = ({ onClose }: { onClose: () => void }) => {
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const { categories } = useCategories();
 
   return (
     <div className="h-full bg-white">
@@ -157,33 +132,16 @@ const DigitalDenMobileMenu = ({ onClose }: { onClose: () => void }) => {
       </div>
       
       <div className="p-4 space-y-2">
-        {digitalDenCategories.map((category) => (
+        {categories.map((category) => (
           <div key={category.id}>
-            <div
-              className="flex items-center justify-between py-3 cursor-pointer hover:bg-gray-50 rounded"
-              onClick={() => setActiveCategory(activeCategory === category.id ? null : category.id)}
+            <Link
+              to={`/products?category=${category.name}`}
+              className="flex items-center space-x-3 py-3 cursor-pointer hover:bg-gray-50 rounded"
+              onClick={onClose}
             >
-              <div className="flex items-center space-x-3">
-                <span className="text-lg">{category.icon}</span>
-                <span className="font-medium">{category.name}</span>
-              </div>
-              <ChevronRight className={`w-4 h-4 transition-transform ${activeCategory === category.id ? 'rotate-90' : ''}`} />
-            </div>
-            
-            {activeCategory === category.id && (
-              <div className="ml-6 space-y-1">
-                {category.subcategories.map((subcategory) => (
-                  <Link
-                    key={subcategory}
-                    to={`/products?category=${category.name}&subcategory=${subcategory}`}
-                    className="block py-2 text-gray-600 hover:text-blue-600"
-                    onClick={onClose}
-                  >
-                    {subcategory}
-                  </Link>
-                ))}
-              </div>
-            )}
+              <span className="text-lg">🛍️</span>
+              <span className="font-medium">{category.name}</span>
+            </Link>
           </div>
         ))}
       </div>

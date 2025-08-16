@@ -5,7 +5,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
-import { digitalDenCategories } from '@/data/digitalDenProducts';
+import { useCategories } from '@/hooks/useCategories';
 import SearchWithSuggestions from './SearchWithSuggestions';
 import LocationSelector from './LocationSelector';
 import CartDrawer from './ShoppingCart/CartDrawer';
@@ -18,6 +18,7 @@ const DigitalDenHeader = () => {
   const { user } = useAuth();
   const { items } = useCart();
   const { t } = useLanguage();
+  const { categories } = useCategories();
   const [isOpen, setIsOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
@@ -107,7 +108,7 @@ const DigitalDenHeader = () => {
 
           {/* Categories Navigation - Clean Horizontal */}
           <nav className="hidden lg:flex py-3 border-t border-gray-100 space-x-8 overflow-x-auto">
-            {digitalDenCategories.slice(0, 8).map((category) => (
+            {categories.slice(0, 8).map((category) => (
               <div
                 key={category.id}
                 className="relative group"
@@ -118,26 +119,9 @@ const DigitalDenHeader = () => {
                   to={`/products?category=${category.name}`}
                   className="flex items-center space-x-2 text-gray-700 hover:text-primary whitespace-nowrap py-2 transition-colors"
                 >
-                  <span className="text-base">{category.icon}</span>
+                  <span className="text-base">🛍️</span>
                   <span className="font-medium text-sm">{category.name}</span>
                 </Link>
-
-                {/* Simple Dropdown */}
-                {activeCategory === category.id && (
-                  <div className="absolute top-full left-0 w-64 bg-white shadow-lg border border-gray-200 rounded-lg mt-1 p-4 z-50">
-                    <div className="space-y-2">
-                      {category.subcategories.slice(0, 6).map((subcategory) => (
-                        <Link
-                          key={subcategory}
-                          to={`/products?category=${category.name}&subcategory=${subcategory}`}
-                          className="block text-sm text-gray-600 hover:text-primary hover:bg-gray-50 p-2 rounded transition-colors"
-                        >
-                          {subcategory}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
             ))}
           </nav>
@@ -153,7 +137,7 @@ const DigitalDenHeader = () => {
 };
 
 const MicrolessMobileMenu = ({ onClose }: { onClose: () => void }) => {
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const { categories } = useCategories();
 
   return (
     <div className="h-full bg-white">
@@ -165,33 +149,16 @@ const MicrolessMobileMenu = ({ onClose }: { onClose: () => void }) => {
       </div>
       
       <div className="p-4 space-y-1">
-        {digitalDenCategories.map((category) => (
+        {categories.map((category) => (
           <div key={category.id}>
-            <div
-              className="flex items-center justify-between py-3 cursor-pointer hover:bg-gray-50 rounded-lg px-2"
-              onClick={() => setActiveCategory(activeCategory === category.id ? null : category.id)}
+            <Link
+              to={`/products?category=${category.name}`}
+              className="flex items-center space-x-3 py-3 cursor-pointer hover:bg-gray-50 rounded-lg px-2"
+              onClick={onClose}
             >
-              <div className="flex items-center space-x-3">
-                <span className="text-lg">{category.icon}</span>
-                <span className="font-medium text-gray-900">{category.name}</span>
-              </div>
-              <ChevronRight className={`w-4 h-4 transition-transform text-gray-400 ${activeCategory === category.id ? 'rotate-90' : ''}`} />
-            </div>
-            
-            {activeCategory === category.id && (
-              <div className="ml-8 space-y-1 pb-2">
-                {category.subcategories.map((subcategory) => (
-                  <Link
-                    key={subcategory}
-                    to={`/products?category=${category.name}&subcategory=${subcategory}`}
-                    className="block py-2 text-sm text-gray-600 hover:text-primary"
-                    onClick={onClose}
-                  >
-                    {subcategory}
-                  </Link>
-                ))}
-              </div>
-            )}
+              <span className="text-lg">🛍️</span>
+              <span className="font-medium text-gray-900">{category.name}</span>
+            </Link>
           </div>
         ))}
       </div>

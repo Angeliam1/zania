@@ -6,42 +6,36 @@ export const digitalDenCategories = [
     id: 'smartphones',
     name: 'Smartphones',
     icon: '📱',
-    image: '/src/assets/category-smartphones.jpg',
     subcategories: ['Android Phones', 'iPhones', 'Budget Phones', 'Flagship Phones', 'Gaming Phones']
   },
   {
     id: 'computers-laptops',
     name: 'Computers & Laptops',
     icon: '💻',
-    image: '/src/assets/category-laptops.jpg',
     subcategories: ['Laptops', 'Desktop PCs', 'Gaming PCs', 'Tablets', 'Accessories']
   },
   {
     id: 'tv-audio',
     name: 'TV & Audio',
     icon: '📺',
-    image: '/src/assets/category-tv-audio.jpg',
     subcategories: ['Smart TVs', 'Sound Systems', 'Headphones', 'Speakers', 'Home Theater']
   },
   {
     id: 'gaming',
     name: 'Gaming',
     icon: '🎮',
-    image: '/src/assets/category-gaming.jpg',
     subcategories: ['Gaming Consoles', 'Gaming Accessories', 'PC Gaming', 'VR Gaming', 'Gaming Chairs']
   },
   {
     id: 'cameras',
     name: 'Cameras & Photography',
     icon: '📸',
-    image: '/src/assets/category-cameras.jpg',
     subcategories: ['DSLR Cameras', 'Mirrorless Cameras', 'Action Cameras', 'Camera Accessories', 'Drones']
   },
   {
     id: 'wearables',
     name: 'Wearables',
     icon: '⌚',
-    image: '/src/assets/category-wearables.jpg',
     subcategories: ['Smart Watches', 'Fitness Trackers', 'Wireless Earbuds', 'Smart Bands']
   },
   {
