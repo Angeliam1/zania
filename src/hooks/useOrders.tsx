@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/context/AuthContext';
+import { useEmailNotifications } from './useEmailNotifications';
 
 export interface Order {
   id: string;
@@ -22,6 +23,7 @@ export const useOrders = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
+  const { sendOrderNotification } = useEmailNotifications();
 
   const fetchOrders = async () => {
     if (!user) return;
@@ -95,7 +97,28 @@ export const useOrders = () => {
       
       console.log('Order created successfully:', data);
       
-      // Send notifications to both customer and admin
+      // Send email notification to customer
+      try {
+        await sendOrderNotification({
+          customerEmail: orderData.shipping_info.email,
+          customerName: orderData.shipping_info.name,
+          orderNumber: orderNumber,
+          orderStatus: 'confirmed',
+          orderItems: orderData.items.map((item: any) => ({
+            name: item.name,
+            quantity: item.quantity,
+            price: item.price
+          })),
+          totalAmount: orderData.total_amount,
+          shippingAddress: `${orderData.shipping_info.address}, ${orderData.shipping_info.city}, ${orderData.shipping_info.county}`,
+          estimatedDelivery: 'Within 2-3 business days'
+        });
+      } catch (notificationError) {
+        console.error('Failed to send email notification:', notificationError);
+        // Don't throw - order creation succeeded, notification is secondary
+      }
+
+      // Send legacy notification to admin
       try {
         await supabase.functions.invoke('send-order-notification', {
           body: {
@@ -107,9 +130,8 @@ export const useOrders = () => {
             isNewOrder: true
           }
         });
-      } catch (notificationError) {
-        console.error('Failed to send notifications:', notificationError);
-        // Don't throw - order creation succeeded, notification is secondary
+      } catch (adminNotificationError) {
+        console.error('Failed to send admin notification:', adminNotificationError);
       }
       
       // Refresh orders

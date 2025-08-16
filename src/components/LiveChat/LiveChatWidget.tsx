@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { MessageCircle, Send, X, Minimize2, Maximize2 } from 'lucide-react';
+import WhatsAppButton from './WhatsAppButton';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -307,7 +308,7 @@ const LiveChatWidget = () => {
             </div>
 
             {/* Message Input */}
-            <div className="p-4 border-t">
+            <div className="p-4 border-t space-y-3">
               <form onSubmit={handleSubmit} className="flex gap-2">
                 <Input
                   value={newMessage}
@@ -319,6 +320,17 @@ const LiveChatWidget = () => {
                   <Send className="w-4 h-4" />
                 </Button>
               </form>
+              
+              {/* WhatsApp Alternative */}
+              <div className="text-center">
+                <p className="text-xs text-muted-foreground mb-2">
+                  Need faster assistance?
+                </p>
+                <WhatsAppButton 
+                  className="w-full text-sm py-2 h-8"
+                  message="Hello! I need assistance from Digital Den support team."
+                />
+              </div>
             </div>
           </CardContent>
         )}

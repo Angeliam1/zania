@@ -1,5 +1,11 @@
+import React from 'npm:react@18.3.1'
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { Resend } from 'npm:resend@4.0.0'
+import { renderAsync } from 'npm:@react-email/components@0.0.22'
+import { OrderConfirmationEmail } from './_templates/order-confirmation.tsx'
+
+const resend = new Resend(Deno.env.get('RESEND_API_KEY') as string)
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -15,6 +21,21 @@ interface NotificationRequest {
   isNewOrder?: boolean;
 }
 
+interface EmailNotificationRequest {
+  customerEmail: string;
+  customerName: string;
+  orderNumber: string;
+  orderStatus: string;
+  orderItems: Array<{
+    name: string;
+    quantity: number;
+    price: number;
+  }>;
+  totalAmount: number;
+  shippingAddress: string;
+  estimatedDelivery?: string;
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -26,7 +47,62 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    const { orderId, newStatus, customerEmail, customerPhone, customerName, isNewOrder }: NotificationRequest = await req.json();
+    const body = await req.json();
+    
+    // Check if this is the new email format or legacy format
+    if (body.customerEmail && body.orderNumber && body.orderStatus && body.orderItems) {
+      // New email notification format
+      const {
+        customerEmail,
+        customerName,
+        orderNumber,
+        orderStatus,
+        orderItems,
+        totalAmount,
+        shippingAddress,
+        estimatedDelivery
+      }: EmailNotificationRequest = body;
+
+      console.log('Sending email notification for order:', orderNumber);
+
+      // Generate the email HTML using React Email
+      const html = await renderAsync(
+        React.createElement(OrderConfirmationEmail, {
+          customerName,
+          orderNumber,
+          orderStatus,
+          orderItems,
+          totalAmount,
+          shippingAddress,
+          estimatedDelivery,
+        })
+      );
+
+      // Send email using Resend
+      const { data, error } = await resend.emails.send({
+        from: 'Digital Den <orders@digitalden.com>',
+        to: [customerEmail],
+        subject: `Order ${orderStatus.charAt(0).toUpperCase() + orderStatus.slice(1)} - #${orderNumber}`,
+        html,
+      });
+
+      if (error) {
+        console.error('Resend error:', error);
+        throw new Error(`Failed to send email: ${error.message}`);
+      }
+
+      console.log('Email sent successfully:', data);
+
+      return new Response(
+        JSON.stringify({ success: true, emailId: data?.id }),
+        {
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        }
+      );
+    }
+
+    // Legacy notification format
+    const { orderId, newStatus, customerEmail, customerPhone, customerName, isNewOrder }: NotificationRequest = body;
 
     console.log('Processing notification for order:', orderId, 'status:', newStatus);
 
