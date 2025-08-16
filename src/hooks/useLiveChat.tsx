@@ -149,22 +149,33 @@ export const useLiveChat = () => {
       setLoading(true);
       console.log('Loading conversations for admin...');
       
+      // Force authentication check
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError) {
+        console.error('Auth error:', authError);
+        throw authError;
+      }
+      console.log('Authenticated user:', user?.email);
+      
       const { data, error } = await supabase
         .from('chat_conversations')
         .select('*')
         .order('last_message_at', { ascending: false });
 
-      console.log('Conversations loaded:', { data, error });
+      console.log('Conversations query result:', { data, error, count: data?.length });
       
-      if (error) throw error;
+      if (error) {
+        console.error('Supabase error:', error);
+        throw error;
+      }
+      
       setConversations(data || []);
-      
-      console.log('Set conversations state:', data?.length || 0, 'conversations');
+      console.log('Successfully set conversations state:', data?.length || 0, 'conversations');
     } catch (error) {
       console.error('Error loading conversations:', error);
       toast({
         title: "Error",
-        description: "Failed to load conversations",
+        description: `Failed to load conversations: ${error.message}`,
         variant: "destructive",
       });
     } finally {

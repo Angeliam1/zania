@@ -27,8 +27,13 @@ const LiveChatAdmin = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    console.log('LiveChatAdmin mounted, loading conversations...');
     loadConversations();
   }, [loadConversations]);
+
+  useEffect(() => {
+    console.log('Conversations state updated:', conversations.length, 'conversations');
+  }, [conversations]);
 
   useEffect(() => {
     if (selectedConversationId) {
@@ -78,6 +83,9 @@ const LiveChatAdmin = () => {
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
           <p>Loading conversations...</p>
+          <p className="text-sm text-muted-foreground mt-2">
+            If this takes too long, check your admin permissions
+          </p>
         </div>
       </div>
     );
