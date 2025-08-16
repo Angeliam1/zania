@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Link } from 'react-router-dom';
 import { digitalDenCategories } from '@/data/digitalDenProducts';
+import { useCategories } from '@/hooks/useCategories';
 import {
   Carousel,
   CarouselContent,
@@ -19,6 +20,8 @@ import camerasImg from '@/assets/category-cameras.jpg';
 import wearablesImg from '@/assets/category-wearables.jpg';
 
 const DigitalDenCategoryShowcase = () => {
+  const { categories: databaseCategories } = useCategories();
+  
   const categoryImages: Record<string, string> = {
     'smartphones': smartphonesImg,
     'computers-laptops': laptopsImg,
@@ -27,6 +30,17 @@ const DigitalDenCategoryShowcase = () => {
     'cameras': camerasImg,
     'wearables': wearablesImg,
   };
+
+  // Use database categories if available, otherwise fall back to hardcoded ones
+  const categoriesToShow = databaseCategories && databaseCategories.length > 0 
+    ? databaseCategories.map(dbCat => ({
+        id: dbCat.name.toLowerCase().replace(/\s+/g, '-'),
+        name: dbCat.name,
+        icon: '🛍️',
+        subcategories: ['Various items'],
+        image_url: dbCat.image_url
+      }))
+    : digitalDenCategories;
 
   return (
     <section className="py-16 bg-white">
@@ -45,14 +59,14 @@ const DigitalDenCategoryShowcase = () => {
 
         <Carousel className="w-full">
           <CarouselContent className="-ml-4">
-            {digitalDenCategories.map((category) => (
+            {categoriesToShow.map((category) => (
               <CarouselItem key={category.id} className="pl-4 md:basis-1/2 lg:basis-1/3 xl:basis-1/4">
                 <Card className="group hover:shadow-xl hover:scale-105 transition-all duration-300 border-2 border-gray-200 hover:border-blue-500 overflow-hidden">
                   <CardContent className="p-0">
-                    {categoryImages[category.id] ? (
+                    {(category.image_url || categoryImages[category.id]) ? (
                       <div className="relative h-48 overflow-hidden bg-white">
                         <img 
-                          src={categoryImages[category.id]} 
+                          src={category.image_url || categoryImages[category.id]} 
                           alt={category.name}
                           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                         />
