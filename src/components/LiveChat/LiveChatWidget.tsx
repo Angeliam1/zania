@@ -214,7 +214,7 @@ const LiveChatWidget = () => {
   const sendSupportResponse = async (userMessage: string) => {
     setIsTyping(true);
     
-    // Simple auto-responses (in real app, this would be handled by support staff)
+    // Simple auto-responses
     const responses = [
       "Thank you for contacting Digital Den! I'm here to help you.",
       "I understand your concern. Let me assist you with that.",
@@ -226,7 +226,28 @@ const LiveChatWidget = () => {
     setTimeout(async () => {
       setIsTyping(false);
       const response = responses[Math.floor(Math.random() * responses.length)];
-      await sendMessage(response, 'support');
+      
+      // Send support message directly to database
+      const supportMessage = {
+        conversation_id: conversation!.id,
+        message: response,
+        sender_type: 'support' as const,
+        sender_id: null,
+        is_read: false
+      };
+
+      const { data, error } = await supabase
+        .from('chat_messages')
+        .insert(supportMessage)
+        .select()
+        .single();
+
+      if (!error && data) {
+        setMessages(prev => [...prev, {
+          ...data,
+          sender_type: data.sender_type as 'user' | 'support'
+        }]);
+      }
     }, 1500);
   };
 
