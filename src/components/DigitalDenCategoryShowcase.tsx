@@ -11,8 +11,23 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import smartphonesImg from '@/assets/category-smartphones.jpg';
+import laptopsImg from '@/assets/category-laptops.jpg';
+import tvAudioImg from '@/assets/category-tv-audio.jpg';
+import gamingImg from '@/assets/category-gaming.jpg';
+import camerasImg from '@/assets/category-cameras.jpg';
+import wearablesImg from '@/assets/category-wearables.jpg';
 
 const DigitalDenCategoryShowcase = () => {
+  const categoryImages: Record<string, string> = {
+    'smartphones': smartphonesImg,
+    'computers-laptops': laptopsImg,
+    'tv-audio': tvAudioImg,
+    'gaming': gamingImg,
+    'cameras': camerasImg,
+    'wearables': wearablesImg,
+  };
+
   return (
     <section className="py-16 bg-white">
       <div className="container mx-auto px-4">
@@ -34,22 +49,49 @@ const DigitalDenCategoryShowcase = () => {
               <CarouselItem key={category.id} className="pl-4 md:basis-1/2 lg:basis-1/3 xl:basis-1/4">
                 <Card className="group hover:shadow-xl hover:scale-105 transition-all duration-300 border-2 border-gray-200 hover:border-blue-500 overflow-hidden">
                   <CardContent className="p-0">
-                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-8 text-center relative">
-                      <div className="text-6xl mb-4 group-hover:animate-bounce transition-all duration-300">
-                        {category.icon}
+                    {categoryImages[category.id] ? (
+                      <div className="relative h-48 overflow-hidden">
+                        <img 
+                          src={categoryImages[category.id]} 
+                          alt={category.name}
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                        />
+                        <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-all duration-300"></div>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
+                          <div className="text-4xl mb-3 group-hover:animate-bounce transition-all duration-300">
+                            {category.icon}
+                          </div>
+                          <h3 className="text-xl font-bold mb-2 text-center">
+                            {category.name}
+                          </h3>
+                          <p className="text-white/90 text-sm mb-4">
+                            {category.subcategories.length} subcategories
+                          </p>
+                          <Link to={`/products?category=${category.name}`}>
+                            <Button className="bg-white/20 hover:bg-white/30 text-white font-bold px-6 backdrop-blur-sm border border-white/30">
+                              Shop Now
+                            </Button>
+                          </Link>
+                        </div>
                       </div>
-                      <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors">
-                        {category.name}
-                      </h3>
-                      <p className="text-gray-600 text-sm mb-6">
-                        {category.subcategories.length} subcategories
-                      </p>
-                      <Link to={`/products?category=${category.name}`}>
-                        <Button className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6">
-                          Shop Now
-                        </Button>
-                      </Link>
-                    </div>
+                    ) : (
+                      <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-8 text-center relative">
+                        <div className="text-6xl mb-4 group-hover:animate-bounce transition-all duration-300">
+                          {category.icon}
+                        </div>
+                        <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors">
+                          {category.name}
+                        </h3>
+                        <p className="text-gray-600 text-sm mb-6">
+                          {category.subcategories.length} subcategories
+                        </p>
+                        <Link to={`/products?category=${category.name}`}>
+                          <Button className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6">
+                            Shop Now
+                          </Button>
+                        </Link>
+                      </div>
+                    )}
                     
                     <div className="p-4 bg-white">
                       <div className="space-y-2">
