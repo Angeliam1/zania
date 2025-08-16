@@ -23,18 +23,18 @@ const ShippingPage = () => {
               <div className="space-y-4">
                 <div>
                   <h3 className="font-medium">Standard Delivery</h3>
-                  <p className="text-sm text-muted-foreground">3-5 business days</p>
-                  <p className="text-sm text-muted-foreground">KSh 200 - KSh 500 (depending on location)</p>
+                  <p className="text-sm text-muted-foreground">1-2 business days</p>
+                  <p className="text-sm text-muted-foreground">KSh 0 - KSh 300 (depending on location)</p>
                 </div>
                 <div>
                   <h3 className="font-medium">Express Delivery</h3>
-                  <p className="text-sm text-muted-foreground">1-2 business days</p>
-                  <p className="text-sm text-muted-foreground">KSh 500 - KSh 800 (depending on location)</p>
+                  <p className="text-sm text-muted-foreground">1 business days</p>
+                  <p className="text-sm text-muted-foreground">KSh 100 - KSh 300 (depending on location)</p>
                 </div>
                 <div>
                   <h3 className="font-medium">Same Day Delivery</h3>
                   <p className="text-sm text-muted-foreground">Available in Nairobi & surrounding areas</p>
-                  <p className="text-sm text-muted-foreground">KSh 800 - KSh 1,200</p>
+                  <p className="text-sm text-muted-foreground">KSh 100 - KSh 200</p>
                 </div>
               </div>
             </div>
@@ -46,9 +46,9 @@ const ShippingPage = () => {
               </div>
               <div className="space-y-2">
                 <p className="text-sm"><strong>Nairobi:</strong> Same day & next day delivery</p>
-                <p className="text-sm"><strong>Central Kenya:</strong> 1-2 business days</p>
-                <p className="text-sm"><strong>Major Towns:</strong> 2-3 business days</p>
-                <p className="text-sm"><strong>Remote Areas:</strong> 3-5 business days</p>
+                <p className="text-sm"><strong>Central Kenya:</strong> 1 business days</p>
+                <p className="text-sm"><strong>Major Towns:</strong> 1-2 business days</p>
+                <p className="text-sm"><strong>Remote Areas:</strong> 1-2 business days</p>
               </div>
             </div>
           </div>
@@ -75,7 +75,7 @@ const ShippingPage = () => {
               <ul className="space-y-2 text-muted-foreground">
                 <li>• Orders placed before 2:00 PM are processed the same day</li>
                 <li>• Orders placed after 2:00 PM are processed the next business day</li>
-                <li>• Weekend orders are processed on Monday</li>
+                <li>• Sunday orders are processed on Monday</li>
                 <li>• You'll receive tracking information once your order ships</li>
               </ul>
             </div>
@@ -83,7 +83,7 @@ const ShippingPage = () => {
             <div className="bg-primary/10 p-6 rounded-lg">
               <h2 className="text-xl font-semibold mb-4">Free Shipping</h2>
               <p className="text-muted-foreground">
-                Enjoy free standard shipping on orders over KSh 10,000 within Nairobi and KSh 15,000 for other areas in Kenya.
+                Enjoy free standard shipping on orders over KSh 5,000 within Nairobi and KSh 10,000 for other areas in Kenya.
               </p>
             </div>
 
