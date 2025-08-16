@@ -79,42 +79,7 @@ const CheckoutDialog = () => {
     setIsProcessing(true);
 
     try {
-      let currentUser = user;
-      
-      // If user is not logged in, create a guest account
-      if (!currentUser) {
-        const tempPassword = Math.random().toString(36).slice(-8) + 'A1!';
-        const nameParts = shippingInfo.name.split(' ');
-        const firstName = nameParts[0] || shippingInfo.name;
-        const lastName = nameParts.slice(1).join(' ') || '';
-        
-        const { error: registrationError } = await register(
-          firstName,
-          lastName,
-          shippingInfo.email,
-          tempPassword,
-          {
-            phone: shippingInfo.phone,
-            county: shippingInfo.county,
-            city: shippingInfo.city,
-            address: shippingInfo.address,
-            landmarks: shippingInfo.landmarks
-          }
-        );
-
-        if (registrationError) {
-          throw new Error(`Registration failed: ${registrationError}`);
-        }
-
-        // Get the newly created user
-        const { data: { user: newUser } } = await supabase.auth.getUser();
-        currentUser = newUser;
-        
-        toast({
-          title: "Account Created",
-          description: "A new account has been created for you with your order.",
-        });
-      }
+      // Support true guest checkout - no forced account creation
 
       const orderData = {
         subtotal: cartState.total,
@@ -188,7 +153,7 @@ const CheckoutDialog = () => {
       {!user && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
           <p className="text-sm text-blue-700">
-            💡 An account will be created for you automatically to track your order
+            💡 Checkout as guest - no account required! Track your order via SMS.
           </p>
         </div>
       )}
