@@ -13,7 +13,6 @@ import {
   CheckCircle
 } from 'lucide-react';
 import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
-import AdminNotifications from '@/components/Admin/AdminNotifications';
 
 const DashboardOverview = () => {
   const { products, loading } = useDatabaseProducts();
@@ -153,9 +152,6 @@ const DashboardOverview = () => {
           </Card>
         ))}
       </div>
-
-      {/* Notifications */}
-      <AdminNotifications />
 
       {/* Additional Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

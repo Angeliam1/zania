@@ -12,7 +12,6 @@ interface NotificationRequest {
   customerEmail?: string;
   customerPhone?: string;
   customerName?: string;
-  isNewOrder?: boolean;
 }
 
 serve(async (req) => {
@@ -26,7 +25,7 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    const { orderId, newStatus, customerEmail, customerPhone, customerName, isNewOrder }: NotificationRequest = await req.json();
+    const { orderId, newStatus, customerEmail, customerPhone, customerName }: NotificationRequest = await req.json();
 
     console.log('Processing notification for order:', orderId, 'status:', newStatus);
 
@@ -89,56 +88,6 @@ serve(async (req) => {
       default:
         title = 'Order Update';
         message = `Your order #${order.order_number} status has been updated to ${newStatus}.`;
-    }
-
-    // Create customer notification in database
-    const { error: customerNotificationError } = await supabase
-      .from('notifications')
-      .insert({
-        user_id: order.user_id,
-        title: title,
-        message: message,
-        type: 'info',
-        metadata: {
-          order_id: orderId,
-          order_number: order.order_number,
-          delivery_code: deliveryCode
-        }
-      });
-
-    if (customerNotificationError) {
-      console.error('Failed to create customer notification:', customerNotificationError);
-    }
-
-    // If this is a new order, send notification to all admins
-    if (isNewOrder) {
-      const { data: adminProfiles } = await supabase
-        .from('profiles')
-        .select('id')
-        .eq('role', 'admin');
-
-      if (adminProfiles && adminProfiles.length > 0) {
-        const adminNotifications = adminProfiles.map(admin => ({
-          user_id: admin.id,
-          title: 'New Order Received',
-          message: `New order #${order.order_number} from ${customerName || 'Customer'} for KSh ${order.total_amount}`,
-          type: 'info',
-          metadata: {
-            order_id: orderId,
-            order_number: order.order_number,
-            customer_name: customerName,
-            total_amount: order.total_amount
-          }
-        }));
-
-        const { error: adminNotificationError } = await supabase
-          .from('notifications')
-          .insert(adminNotifications);
-
-        if (adminNotificationError) {
-          console.error('Failed to create admin notifications:', adminNotificationError);
-        }
-      }
     }
 
     // For demo purposes, we'll log the notification
