@@ -32,10 +32,6 @@ const LiveChatAdmin = () => {
   }, [loadConversations]);
 
   useEffect(() => {
-    console.log('Conversations state updated:', conversations.length, 'conversations');
-  }, [conversations]);
-
-  useEffect(() => {
     if (selectedConversationId) {
       loadMessages(selectedConversationId);
     }
