@@ -149,20 +149,12 @@ export const useLiveChat = () => {
       setLoading(true);
       console.log('Loading conversations for admin...');
       
-      // Force authentication check
-      const { data: { user }, error: authError } = await supabase.auth.getUser();
-      if (authError) {
-        console.error('Auth error:', authError);
-        throw authError;
-      }
-      console.log('Authenticated user:', user?.email);
-      
       const { data, error } = await supabase
         .from('chat_conversations')
         .select('*')
         .order('last_message_at', { ascending: false });
 
-      console.log('Conversations query result:', { data, error, count: data?.length });
+      console.log('Conversations loaded:', { data, error, count: data?.length });
       
       if (error) {
         console.error('Supabase error:', error);
@@ -170,7 +162,7 @@ export const useLiveChat = () => {
       }
       
       setConversations(data || []);
-      console.log('Successfully set conversations state:', data?.length || 0, 'conversations');
+      console.log('Successfully loaded conversations:', data?.length || 0);
     } catch (error) {
       console.error('Error loading conversations:', error);
       toast({
