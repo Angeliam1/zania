@@ -4,10 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { MessageCircle, Send, User, Clock } from 'lucide-react';
+import { MessageCircle, Send, User, Clock, LogIn } from 'lucide-react';
 import { useLiveChat, ChatConversation, ChatMessage } from '@/hooks/useLiveChat';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
 
 const LiveChatAdmin = () => {
   const {
@@ -24,12 +26,27 @@ const LiveChatAdmin = () => {
 
   const [newMessage, setNewMessage] = useState('');
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [loginEmail, setLoginEmail] = useState('michaelmwangi2@gmail.com');
+  const [loginPassword, setLoginPassword] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
+
+  // Check authentication status
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      setIsLoggedIn(!!user);
+    };
+    checkAuth();
+  }, []);
 
   useEffect(() => {
-    console.log('LiveChatAdmin mounted, loading conversations...');
-    loadConversations();
-  }, [loadConversations]);
+    if (isLoggedIn) {
+      console.log('LiveChatAdmin mounted, loading conversations...');
+      loadConversations();
+    }
+  }, [loadConversations, isLoggedIn]);
 
   useEffect(() => {
     if (selectedConversationId) {
@@ -63,6 +80,30 @@ const LiveChatAdmin = () => {
     }
   };
 
+  const handleLogin = async () => {
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: loginEmail,
+        password: loginPassword,
+      });
+      
+      if (error) throw error;
+      
+      setIsLoggedIn(true);
+      toast({
+        title: "Logged in successfully",
+        description: "You can now manage live chat conversations",
+      });
+    } catch (error) {
+      console.error('Login error:', error);
+      toast({
+        title: "Login failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
   const getUnreadCount = (conversationId: string) => {
     return messages.filter(
       msg => msg.conversation_id === conversationId && 
@@ -70,6 +111,40 @@ const LiveChatAdmin = () => {
              !msg.is_read
     ).length;
   };
+
+  // Show login form if not authenticated
+  if (!isLoggedIn) {
+    return (
+      <div className="max-w-md mx-auto mt-20">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <LogIn className="h-5 w-5" />
+              Admin Login Required
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Input
+              type="email"
+              placeholder="Admin email"
+              value={loginEmail}
+              onChange={(e) => setLoginEmail(e.target.value)}
+            />
+            <Input
+              type="password"
+              placeholder="Password"
+              value={loginPassword}
+              onChange={(e) => setLoginPassword(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleLogin()}
+            />
+            <Button onClick={handleLogin} className="w-full">
+              Login as Admin
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   if (loading && conversations.length === 0) {
     return (
