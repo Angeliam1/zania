@@ -13,13 +13,14 @@ import { useOrders } from '@/hooks/useOrders';
 import { useAuditLog } from '@/hooks/useAuditLog';
 import { kenyaCounties } from '@/data/counties';
 import { toast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
 
 const CheckoutDialog = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const { state: cartState, clearCart } = useCart();
-  const { user, profile } = useAuth();
+  const { user, profile, register } = useAuth();
   const { createOrder } = useOrders();
   const { logSecurityEvent } = useAuditLog();
   
@@ -42,15 +43,6 @@ const CheckoutDialog = () => {
   const totalAmount = cartState.total + finalDeliveryFee;
 
   const handlePlaceOrder = async () => {
-    if (!user) {
-      toast({
-        title: "Please login",
-        description: "You need to be logged in to place an order.",
-        variant: "destructive",
-      });
-      return;
-    }
-
     // Validate shipping information
     if (!shippingInfo.name || !shippingInfo.phone || !shippingInfo.email || 
         !shippingInfo.county || !shippingInfo.city || !shippingInfo.address) {
@@ -87,6 +79,43 @@ const CheckoutDialog = () => {
     setIsProcessing(true);
 
     try {
+      let currentUser = user;
+      
+      // If user is not logged in, create a guest account
+      if (!currentUser) {
+        const tempPassword = Math.random().toString(36).slice(-8) + 'A1!';
+        const nameParts = shippingInfo.name.split(' ');
+        const firstName = nameParts[0] || shippingInfo.name;
+        const lastName = nameParts.slice(1).join(' ') || '';
+        
+        const { error: registrationError } = await register(
+          firstName,
+          lastName,
+          shippingInfo.email,
+          tempPassword,
+          {
+            phone: shippingInfo.phone,
+            county: shippingInfo.county,
+            city: shippingInfo.city,
+            address: shippingInfo.address,
+            landmarks: shippingInfo.landmarks
+          }
+        );
+
+        if (registrationError) {
+          throw new Error(`Registration failed: ${registrationError}`);
+        }
+
+        // Get the newly created user
+        const { data: { user: newUser } } = await supabase.auth.getUser();
+        currentUser = newUser;
+        
+        toast({
+          title: "Account Created",
+          description: "A new account has been created for you with your order.",
+        });
+      }
+
       const orderData = {
         subtotal: cartState.total,
         delivery_fee: finalDeliveryFee,
@@ -94,7 +123,6 @@ const CheckoutDialog = () => {
         payment_method: paymentMethod,
         shipping_info: {
           ...shippingInfo,
-          // Store original phone for functionality, masking is for display
           phone: shippingInfo.phone
         },
         items: cartState.items,
@@ -106,7 +134,8 @@ const CheckoutDialog = () => {
       await logSecurityEvent('order_created', 'order', newOrder.id, {
         order_number: newOrder.order_number,
         total_amount: totalAmount,
-        item_count: cartState.items.length
+        item_count: cartState.items.length,
+        guest_checkout: !user
       });
 
       clearCart();
@@ -141,7 +170,28 @@ const CheckoutDialog = () => {
 
   const renderStep1 = () => (
     <div className="space-y-4">
-      <h3 className="font-semibold">Shipping Information</h3>
+      <div className="flex items-center justify-between">
+        <h3 className="font-semibold">Shipping Information</h3>
+        {!user && (
+          <Badge variant="secondary" className="text-xs">
+            Guest Checkout
+          </Badge>
+        )}
+      </div>
+      {user && profile && (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+          <p className="text-sm text-green-700">
+            ✓ Your delivery details have been pre-filled from your profile
+          </p>
+        </div>
+      )}
+      {!user && (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+          <p className="text-sm text-blue-700">
+            💡 An account will be created for you automatically to track your order
+          </p>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-4">
         <div>
           <Label htmlFor="name">Full Name</Label>

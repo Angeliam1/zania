@@ -9,6 +9,8 @@ import { User, Loader2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Link } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { kenyaCounties } from '@/data/counties';
 
 const LoginDialog = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -16,7 +18,17 @@ const LoginDialog = () => {
   const { user, profile, login, register, logout } = useAuth();
   
   const [loginData, setLoginData] = useState({ email: '', password: '' });
-  const [registerData, setRegisterData] = useState({ name: '', email: '', password: '', confirmPassword: '' });
+  const [registerData, setRegisterData] = useState({ 
+    name: '', 
+    email: '', 
+    password: '', 
+    confirmPassword: '',
+    phone: '',
+    county: '',
+    city: '',
+    address: '',
+    landmarks: ''
+  });
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,14 +80,36 @@ const LoginDialog = () => {
       const firstName = nameParts[0] || registerData.name;
       const lastName = nameParts.slice(1).join(' ') || '';
       
-      const { error } = await register(firstName, lastName, registerData.email, registerData.password);
+      const { error } = await register(
+        firstName, 
+        lastName, 
+        registerData.email, 
+        registerData.password,
+        {
+          phone: registerData.phone,
+          county: registerData.county,
+          city: registerData.city,
+          address: registerData.address,
+          landmarks: registerData.landmarks
+        }
+      );
       if (!error) {
         toast({
           title: "Account created!",
           description: "Please check your email to confirm your account.",
         });
         setIsOpen(false);
-        setRegisterData({ name: '', email: '', password: '', confirmPassword: '' });
+        setRegisterData({ 
+          name: '', 
+          email: '', 
+          password: '', 
+          confirmPassword: '',
+          phone: '',
+          county: '',
+          city: '',
+          address: '',
+          landmarks: ''
+        });
       } else {
         toast({
           title: "Registration failed",
@@ -205,6 +239,67 @@ const LoginDialog = () => {
                       required
                     />
                   </div>
+                  
+                  <div className="space-y-4 border-t pt-4">
+                    <h4 className="font-medium text-sm">Delivery Information</h4>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <Label htmlFor="reg-phone">Phone Number</Label>
+                        <Input
+                          id="reg-phone"
+                          value={registerData.phone}
+                          onChange={(e) => setRegisterData(prev => ({ ...prev, phone: e.target.value }))}
+                          placeholder="+254712345678"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label>County</Label>
+                        <Select value={registerData.county} onValueChange={(value) => setRegisterData(prev => ({ ...prev, county: value }))}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select county" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {kenyaCounties.map((county) => (
+                              <SelectItem key={county.name} value={county.name}>
+                                {county.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor="reg-city">City/Town</Label>
+                      <Input
+                        id="reg-city"
+                        value={registerData.city}
+                        onChange={(e) => setRegisterData(prev => ({ ...prev, city: e.target.value }))}
+                        placeholder="Nairobi"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="reg-address">Address</Label>
+                      <Input
+                        id="reg-address"
+                        value={registerData.address}
+                        onChange={(e) => setRegisterData(prev => ({ ...prev, address: e.target.value }))}
+                        placeholder="123 Main Street"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="reg-landmarks">Landmarks (Optional)</Label>
+                      <Input
+                        id="reg-landmarks"
+                        value={registerData.landmarks}
+                        onChange={(e) => setRegisterData(prev => ({ ...prev, landmarks: e.target.value }))}
+                        placeholder="Near Naivas Supermarket"
+                      />
+                    </div>
+                  </div>
+                  
                   <Button type="submit" className="w-full" disabled={isLoading}>
                     {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Create Account
