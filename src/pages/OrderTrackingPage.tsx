@@ -1,6 +1,7 @@
 import React from 'react';
 import Header from '@/components/Header';
 import OrderTrackingSystem from '@/components/Orders/OrderTrackingSystem';
+import WhatsAppButton from '@/components/LiveChat/WhatsAppButton';
 
 import Footer from '@/components/Footer';
 import { useLanguage } from '@/context/LanguageContext';
@@ -23,6 +24,7 @@ const OrderTrackingPage = () => {
         <OrderTrackingSystem />
       </main>
       <Footer />
+      <WhatsAppButton />
     </div>
   );
 };

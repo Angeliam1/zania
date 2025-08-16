@@ -2,6 +2,7 @@ import React from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import SimpleProductGrid from '@/components/Products/SimpleProductGrid';
+import WhatsAppButton from '@/components/LiveChat/WhatsAppButton';
 
 import FeaturedCategories from '@/components/FeaturedCategories';
 import TrustBadges from '@/components/TrustBadges';
@@ -107,6 +108,7 @@ const Index = () => {
       </section>
 
       <Footer />
+      <WhatsAppButton />
     </div>
   );
 };
