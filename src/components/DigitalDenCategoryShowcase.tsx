@@ -3,7 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Link } from 'react-router-dom';
-import { digitalDenCategories } from '@/data/digitalDenProducts';
+import { useCategories } from '@/hooks/useCategories';
 import {
   Carousel,
   CarouselContent,
@@ -13,6 +13,21 @@ import {
 } from "@/components/ui/carousel";
 
 const DigitalDenCategoryShowcase = () => {
+  const { categories: databaseCategories } = useCategories();
+  
+  // Only use database categories with uploaded images
+  const categoriesToShow = databaseCategories && databaseCategories.length > 0 
+    ? databaseCategories
+        .filter(dbCat => dbCat.image_url) // Only show categories with uploaded images
+        .map(dbCat => ({
+          id: dbCat.id,
+          name: dbCat.name,
+          icon: '🛍️',
+          subcategories: ['Various items'],
+          image_url: dbCat.image_url
+        }))
+    : [];
+
   return (
     <section className="py-16 bg-white">
       <div className="container mx-auto px-4">
@@ -28,28 +43,40 @@ const DigitalDenCategoryShowcase = () => {
           </p>
         </div>
 
-        <Carousel className="w-full">
-          <CarouselContent className="-ml-4">
-            {digitalDenCategories.map((category) => (
+        {categoriesToShow.length > 0 ? (
+          <Carousel className="w-full">
+            <CarouselContent className="-ml-4">
+              {categoriesToShow.map((category) => (
               <CarouselItem key={category.id} className="pl-4 md:basis-1/2 lg:basis-1/3 xl:basis-1/4">
                 <Card className="group hover:shadow-xl hover:scale-105 transition-all duration-300 border-2 border-gray-200 hover:border-blue-500 overflow-hidden">
                   <CardContent className="p-0">
-                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-8 text-center relative">
-                      <div className="text-6xl mb-4 group-hover:animate-bounce transition-all duration-300">
-                        {category.icon}
+                    {category.image_url ? (
+                      <div className="relative h-48 overflow-hidden bg-white">
+                        <img 
+                          src={category.image_url} 
+                          alt={category.name}
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                        />
+                        
+                        <div className="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm p-3">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <h3 className="text-lg font-bold text-gray-900 mb-1">
+                                {category.name}
+                              </h3>
+                              <p className="text-gray-600 text-sm">
+                                {category.subcategories.length} subcategories
+                              </p>
+                            </div>
+                            <Link to={`/products?category=${category.name}`}>
+                              <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white font-bold">
+                                Shop Now
+                              </Button>
+                            </Link>
+                          </div>
+                        </div>
                       </div>
-                      <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors">
-                        {category.name}
-                      </h3>
-                      <p className="text-gray-600 text-sm mb-6">
-                        {category.subcategories.length} subcategories
-                      </p>
-                      <Link to={`/products?category=${category.name}`}>
-                        <Button className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6">
-                          Shop Now
-                        </Button>
-                      </Link>
-                    </div>
+                    ) : null}
                     
                     <div className="p-4 bg-white">
                       <div className="space-y-2">
@@ -75,11 +102,18 @@ const DigitalDenCategoryShowcase = () => {
                   </CardContent>
                 </Card>
               </CarouselItem>
-            ))}
-          </CarouselContent>
-          <CarouselPrevious className="left-4" />
-          <CarouselNext className="right-4" />
-        </Carousel>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious className="left-4" />
+            <CarouselNext className="right-4" />
+          </Carousel>
+        ) : (
+          <div className="text-center py-16">
+            <div className="text-6xl mb-4">📂</div>
+            <h3 className="text-2xl font-bold text-gray-900 mb-2">No Categories Available</h3>
+            <p className="text-gray-600 mb-6">Upload category images in the admin panel to display categories here.</p>
+          </div>
+        )}
 
         {/* Quick Stats */}
         <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6">
