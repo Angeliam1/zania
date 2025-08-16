@@ -5,11 +5,6 @@ export interface Category {
   id: string;
   name: string;
   description?: string;
-  image_url?: string;
-  image_path?: string;
-  created_at?: string;
-  updated_at?: string;
-  business_id?: string;
 }
 
 export function useCategories() {
