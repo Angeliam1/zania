@@ -117,6 +117,27 @@ const LiveChatWidget = () => {
       console.log('Conversation created:', data);
       setConversation(data);
       
+      // Send welcome message immediately
+      const welcomeMessage = {
+        conversation_id: data.id,
+        message: 'Hello! Welcome to Digital Den support. How can we help you today?',
+        sender_type: 'support',
+        sender_id: null,
+      };
+
+      const { data: welcomeData, error: welcomeError } = await supabase
+        .from('chat_messages')
+        .insert(welcomeMessage)
+        .select()
+        .single();
+
+      if (!welcomeError && welcomeData) {
+        setMessages([{
+          ...welcomeData,
+          sender_type: welcomeData.sender_type as 'user' | 'support'
+        }]);
+      }
+      
       toast({
         title: 'Chat Started',
         description: 'Welcome to Digital Den support!',
@@ -125,8 +146,8 @@ const LiveChatWidget = () => {
     } catch (error) {
       console.error('Error starting conversation:', error);
       toast({
-        title: t('general.error'),
-        description: 'Failed to start chat. Please try again.',
+        title: 'Chat Failed',
+        description: 'Could not start chat. Please try WhatsApp for immediate assistance.',
         variant: 'destructive'
       });
     }
@@ -148,21 +169,33 @@ const LiveChatWidget = () => {
         sender_id: user?.id || null,
       };
 
-      const { error } = await supabase
+      console.log('Message data to insert:', messageData);
+
+      const { data, error } = await supabase
         .from('chat_messages')
-        .insert(messageData);
+        .insert(messageData)
+        .select()
+        .single();
 
       if (error) {
         console.error('Message insert error:', error);
         throw error;
       }
 
-      console.log('Message sent successfully');
+      console.log('Message sent successfully:', data);
 
       if (senderType === 'user') {
         setNewMessage('');
         
-        // Simulate support response (in real app, this would be handled by support staff)
+        // Add user message to local state immediately for better UX
+        if (data) {
+          setMessages(prev => [...prev, {
+            ...data,
+            sender_type: data.sender_type as 'user' | 'support'
+          }]);
+        }
+        
+        // Simulate support response
         setTimeout(() => {
           sendSupportResponse(messageText);
         }, 1000 + Math.random() * 2000);
@@ -171,8 +204,8 @@ const LiveChatWidget = () => {
     } catch (error) {
       console.error('Error sending message:', error);
       toast({
-        title: t('general.error'),
-        description: 'Failed to send message. Please try again.',
+        title: 'Message Failed',
+        description: 'Failed to send message. Please try WhatsApp for faster assistance.',
         variant: 'destructive'
       });
     }
@@ -347,7 +380,8 @@ const LiveChatWidget = () => {
                 </p>
                 <WhatsAppButton 
                   className="w-full text-sm py-2 h-8"
-                  message="Hello! I need assistance from Digital Den support team."
+                  phoneNumber="254725333337"
+                  message="Hello! I need assistance from Digital Den support team. I'm visiting your website and need help with your products and services."
                 />
               </div>
             </div>
