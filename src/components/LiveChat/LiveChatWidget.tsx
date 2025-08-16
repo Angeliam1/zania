@@ -92,6 +92,7 @@ const LiveChatWidget = () => {
 
   const startNewConversation = async () => {
     try {
+      console.log('Starting new conversation...');
       const conversationData = {
         user_id: user?.id || null,
         user_name: user?.user_metadata?.full_name || 'Guest',
@@ -100,18 +101,26 @@ const LiveChatWidget = () => {
         status: 'active'
       };
 
+      console.log('Conversation data:', conversationData);
+
       const { data, error } = await supabase
         .from('chat_conversations')
         .insert(conversationData)
         .select()
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Database error:', error);
+        throw error;
+      }
 
+      console.log('Conversation created:', data);
       setConversation(data);
       
-      // Send welcome message
-      await sendMessage('Hello! How can we help you today?', 'support');
+      toast({
+        title: 'Chat Started',
+        description: 'Welcome to Digital Den support!',
+      });
       
     } catch (error) {
       console.error('Error starting conversation:', error);
@@ -124,9 +133,14 @@ const LiveChatWidget = () => {
   };
 
   const sendMessage = async (messageText: string, senderType: 'user' | 'support' = 'user') => {
-    if (!messageText.trim() || !conversation) return;
+    if (!messageText.trim() || !conversation) {
+      console.log('Cannot send message: missing text or conversation');
+      return;
+    }
 
     try {
+      console.log('Sending message:', { messageText, senderType, conversationId: conversation.id });
+      
       const messageData = {
         conversation_id: conversation.id,
         message: messageText.trim(),
@@ -138,7 +152,12 @@ const LiveChatWidget = () => {
         .from('chat_messages')
         .insert(messageData);
 
-      if (error) throw error;
+      if (error) {
+        console.error('Message insert error:', error);
+        throw error;
+      }
+
+      console.log('Message sent successfully');
 
       if (senderType === 'user') {
         setNewMessage('');
