@@ -177,21 +177,21 @@ const LiveChatAdmin = () => {
                         key={message.id}
                         className={cn(
                           "flex",
-                          message.sender_type === 'admin' ? 'justify-end' : 'justify-start'
+                          (message.sender_type === 'admin' || message.sender_type === 'support') ? 'justify-end' : 'justify-start'
                         )}
                       >
                         <div
                           className={cn(
                             "max-w-[80%] rounded-lg px-3 py-2 text-sm",
-                            message.sender_type === 'admin'
+                            (message.sender_type === 'admin' || message.sender_type === 'support')
                               ? 'bg-primary text-primary-foreground'
                               : 'bg-muted text-muted-foreground'
                           )}
                         >
                           <p>{message.message}</p>
-                          <p className={cn(
+                           <p className={cn(
                             "text-xs mt-1",
-                            message.sender_type === 'admin' 
+                            (message.sender_type === 'admin' || message.sender_type === 'support')
                               ? 'text-primary-foreground/70' 
                               : 'text-muted-foreground/70'
                           )}>

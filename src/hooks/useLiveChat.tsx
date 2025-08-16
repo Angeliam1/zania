@@ -5,7 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 export interface ChatMessage {
   id: string;
   conversation_id: string;
-  sender_type: 'user' | 'admin';
+  sender_type: 'user' | 'admin' | 'support';
   sender_id?: string;
   message: string;
   created_at: string;
@@ -77,7 +77,7 @@ export const useLiveChat = () => {
   }, [toast]);
 
   // Send a message
-  const sendMessage = useCallback(async (conversationId: string, message: string, senderType: 'user' | 'admin' = 'user') => {
+  const sendMessage = useCallback(async (conversationId: string, message: string, senderType: 'user' | 'admin' | 'support' = 'user') => {
     try {
       console.log('Sending message:', { conversationId, message, senderType });
       const { data: { user } } = await supabase.auth.getUser();
