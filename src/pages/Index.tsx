@@ -7,27 +7,13 @@ import FeaturedCategories from '@/components/FeaturedCategories';
 import TrustBadges from '@/components/TrustBadges';
 import Testimonials from '@/components/Testimonials';
 import NewsletterSignup from '@/components/NewsletterSignup';
-import { MetaTags } from '@/components/SEO/MetaTags';
-import { StructuredData } from '@/components/SEO/StructuredData';
-import { generateOrganizationSchema } from '@/utils/seoHelpers';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Shield, Truck, Star, Award, RefreshCw, HeadphonesIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Index = () => {
-  const organizationSchema = generateOrganizationSchema();
-  
   return (
     <div className="min-h-screen bg-background">
-      <MetaTags
-        title="Digital Den Kenya - VITRON TV, Hisense, GLD TV, Phones & Appliances | Best Prices"
-        description="Kenya's #1 electronics store. Shop VITRON TV, Hisense Smart TV, GLD TV, Samsung phones, iPhone, dispensers & home appliances. Best prices, genuine products, fast delivery nationwide."
-        keywords="VITRON TV Kenya, Hisense TV Kenya, GLD TV Kenya, Samsung phones Kenya, iPhone Kenya, water dispensers Kenya, electronics store Kenya, home appliances Kenya, Digital Den Kenya"
-        image="https://digitalden.com/og-image.jpg"
-        url="https://digitalden.com"
-        type="website"
-      />
-      <StructuredData type="Organization" data={organizationSchema} />
       <Header />
       
       {/* Enhanced Hero Section */}
@@ -36,13 +22,13 @@ const Index = () => {
           <div className="max-w-4xl mx-auto text-center space-y-8">
             <div className="space-y-4">
               <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight">
-                VITRON TV, Hisense & GLD TV 
-                <span className="text-primary block md:inline"> Best Prices Kenya</span>
+                Premium Electronics at 
+                <span className="text-primary block md:inline"> Best Prices</span>
               </h1>
               
               <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-                Shop premium VITRON TV, Hisense Smart TV, Samsung phones, iPhone, dispensers & home appliances. 
-                Kenya's #1 electronics store with authentic products & fast delivery nationwide.
+                Kenya's most trusted destination for authentic electronics, home appliances, and bedding. 
+                Fast delivery nationwide with 100% genuine products.
               </p>
             </div>
             
