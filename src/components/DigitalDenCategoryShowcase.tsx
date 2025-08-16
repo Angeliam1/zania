@@ -50,28 +50,29 @@ const DigitalDenCategoryShowcase = () => {
                 <Card className="group hover:shadow-xl hover:scale-105 transition-all duration-300 border-2 border-gray-200 hover:border-blue-500 overflow-hidden">
                   <CardContent className="p-0">
                     {categoryImages[category.id] ? (
-                      <div className="relative h-48 overflow-hidden">
+                      <div className="relative h-48 overflow-hidden bg-white">
                         <img 
                           src={categoryImages[category.id]} 
                           alt={category.name}
                           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                         />
                         
-                        <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
-                          <div className="text-4xl mb-3 group-hover:animate-bounce transition-all duration-300">
-                            {category.icon}
+                        <div className="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm p-3">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <h3 className="text-lg font-bold text-gray-900 mb-1">
+                                {category.name}
+                              </h3>
+                              <p className="text-gray-600 text-sm">
+                                {category.subcategories.length} subcategories
+                              </p>
+                            </div>
+                            <Link to={`/products?category=${category.name}`}>
+                              <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white font-bold">
+                                Shop Now
+                              </Button>
+                            </Link>
                           </div>
-                          <h3 className="text-xl font-bold mb-2 text-center">
-                            {category.name}
-                          </h3>
-                          <p className="text-white/90 text-sm mb-4">
-                            {category.subcategories.length} subcategories
-                          </p>
-                          <Link to={`/products?category=${category.name}`}>
-                            <Button className="bg-white/20 hover:bg-white/30 text-white font-bold px-6 backdrop-blur-sm border border-white/30">
-                              Shop Now
-                            </Button>
-                          </Link>
                         </div>
                       </div>
                     ) : (
