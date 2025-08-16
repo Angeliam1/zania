@@ -131,11 +131,9 @@ const LiveChatWidget = () => {
         .select()
         .single();
 
-      if (!welcomeError && welcomeData) {
-        setMessages([{
-          ...welcomeData,
-          sender_type: welcomeData.sender_type as 'user' | 'support'
-        }]);
+      // Load all messages instead of setting just welcome message
+      if (!welcomeError) {
+        await loadConversationMessages(data.id);
       }
       
       toast({
@@ -187,13 +185,8 @@ const LiveChatWidget = () => {
       if (senderType === 'user') {
         setNewMessage('');
         
-        // Add user message to local state immediately for better UX
-        if (data) {
-          setMessages(prev => [...prev, {
-            ...data,
-            sender_type: data.sender_type as 'user' | 'support'
-          }]);
-        }
+        // Don't add to local state - let real-time subscription handle it
+        // This prevents duplicate messages
         
         // Simulate support response
         setTimeout(() => {
@@ -242,12 +235,8 @@ const LiveChatWidget = () => {
         .select()
         .single();
 
-      if (!error && data) {
-        setMessages(prev => [...prev, {
-          ...data,
-          sender_type: data.sender_type as 'user' | 'support'
-        }]);
-      }
+      // Don't add to local state - let real-time subscription handle it
+      // This prevents duplicate messages
     }, 1500);
   };
 
