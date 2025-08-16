@@ -25,14 +25,6 @@ const FeaturedCategories: React.FC<FeaturedCategoriesProps> = ({
   const categoriesWithImages = categories.filter(category => category.image_url);
   const displayedCategories = categoriesWithImages.slice(0, limit);
 
-  const gradients = [
-    'from-blue-500 to-blue-600',
-    'from-purple-500 to-purple-600', 
-    'from-green-500 to-green-600',
-    'from-red-500 to-red-600',
-    'from-pink-500 to-pink-600',
-    'from-orange-500 to-orange-600'
-  ];
 
   if (loading) {
     return (
@@ -89,8 +81,8 @@ const FeaturedCategories: React.FC<FeaturedCategoriesProps> = ({
                         e.currentTarget.src = '/placeholder.svg';
                       }}
                     />
-                    {/* Gradient Overlay */}
-                    <div className={`absolute inset-0 bg-gradient-to-br ${gradients[index % gradients.length]} opacity-80 group-hover:opacity-70 transition-opacity duration-300`} />
+                    {/* Dark overlay for text readability */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent group-hover:from-black/50 transition-all duration-300" />
                     
                     {/* Content Overlay */}
                     <div className="absolute inset-0 p-6 flex flex-col justify-end text-white">
