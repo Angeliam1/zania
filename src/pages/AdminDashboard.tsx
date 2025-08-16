@@ -8,7 +8,7 @@ import ProductsAdmin from '@/components/Admin/ProductsAdmin';
 import CategoriesAdmin from '@/components/Admin/CategoriesAdmin';
 import InventoryAdmin from '@/components/Admin/InventoryAdmin';
 import SalesAnalytics from '@/components/Admin/SalesAnalytics';
-import LiveChatAdmin from '@/components/Admin/LiveChatAdmin';
+
 import BulkOperations from '@/components/Admin/BulkOperations';
 import OrdersAdmin from '@/components/Admin/OrdersAdmin';
 import CustomersAdmin from '@/components/Admin/CustomersAdmin';
@@ -37,7 +37,7 @@ const AdminDashboard = () => {
               <Route path="customers" element={<CustomersAdmin />} />
               <Route path="users" element={<UsersAdmin />} />
               <Route path="analytics" element={<SalesAnalytics />} />
-              <Route path="live-chat" element={<LiveChatAdmin />} />
+              
               <Route path="bulk" element={<BulkOperations />} />
               <Route path="settings" element={<SettingsAdmin />} />
             </Routes>

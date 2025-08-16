@@ -2,7 +2,7 @@ import React from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import SimpleProductGrid from '@/components/Products/SimpleProductGrid';
-import LiveChat from '@/components/LiveChat';
+
 import FeaturedCategories from '@/components/FeaturedCategories';
 import TrustBadges from '@/components/TrustBadges';
 import Testimonials from '@/components/Testimonials';
@@ -107,7 +107,6 @@ const Index = () => {
       </section>
 
       <Footer />
-      <LiveChat />
     </div>
   );
 };

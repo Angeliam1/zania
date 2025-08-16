@@ -1,7 +1,7 @@
 import React from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import LiveChat from '@/components/LiveChat';
+
 import { Phone, Mail, MapPin, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -118,7 +118,6 @@ const ContactPage = () => {
         </div>
       </div>
       <Footer />
-      <LiveChat />
     </div>
   );
 };

@@ -1,7 +1,7 @@
 import React from 'react';
 import Header from '@/components/Header';
 import OrderTrackingSystem from '@/components/Orders/OrderTrackingSystem';
-import LiveChat from '@/components/LiveChat';
+
 import Footer from '@/components/Footer';
 import { useLanguage } from '@/context/LanguageContext';
 
@@ -23,7 +23,6 @@ const OrderTrackingPage = () => {
         <OrderTrackingSystem />
       </main>
       <Footer />
-      <LiveChat />
     </div>
   );
 };
