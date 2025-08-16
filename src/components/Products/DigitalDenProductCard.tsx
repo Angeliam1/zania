@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { LazyImage } from '@/components/Performance/LazyImage';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { QuantitySelector } from '@/components/ui/quantity-selector';
 import { Star, ShoppingCart, Heart, Eye, CheckCircle, Calendar, Truck } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { toast } from '@/hooks/use-toast';
@@ -16,12 +17,15 @@ interface DigitalDenProductCardProps {
 
 const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }) => {
   const { addItem } = useCart();
+  const [quantity, setQuantity] = useState(1);
 
   const handleAddToCart = () => {
-    addItem(product);
+    for (let i = 0; i < quantity; i++) {
+      addItem(product);
+    }
     toast({
       title: "Added to cart",
-      description: `${product.name} has been added to your cart.`,
+      description: `${quantity} ${product.name}${quantity > 1 ? 's' : ''} added to your cart.`,
     });
   };
 
@@ -209,19 +213,32 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
             )}
           </div>
 
-          {/* Premium CTA Button */}
-          <Button
-            className="w-full py-4 bg-gradient-to-r from-primary via-primary to-primary/90 hover:from-primary/90 hover:via-primary hover:to-primary text-primary-foreground font-bold text-base rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed group-hover:scale-105 border-0"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              handleAddToCart();
-            }}
-            disabled={!product.inStock}
-          >
-            <ShoppingCart className="h-5 w-5 mr-2" />
-            {product.inStock ? '🛒 Add to Cart' : '❌ Out of Stock'}
-          </Button>
+          {/* Quantity Selector and Premium CTA Button */}
+          <div className="space-y-4">
+            {product.inStock && (
+              <div className="flex items-center justify-between bg-muted/30 rounded-lg p-3">
+                <span className="text-sm font-bold text-foreground">Quantity:</span>
+                <QuantitySelector
+                  quantity={quantity}
+                  onQuantityChange={setQuantity}
+                  className="border-primary/20 bg-background"
+                />
+              </div>
+            )}
+            
+            <Button
+              className="w-full py-4 bg-gradient-to-r from-primary via-primary to-primary/90 hover:from-primary/90 hover:via-primary hover:to-primary text-primary-foreground font-bold text-base rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed group-hover:scale-105 border-0"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleAddToCart();
+              }}
+              disabled={!product.inStock}
+            >
+              <ShoppingCart className="h-5 w-5 mr-2" />
+              {product.inStock ? '🛒 Add to Cart' : '❌ Out of Stock'}
+            </Button>
+          </div>
         </div>
       </CardContent>
     </Card>

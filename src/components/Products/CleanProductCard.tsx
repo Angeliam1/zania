@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { QuantitySelector } from '@/components/ui/quantity-selector';
 import { Star, ShoppingCart, Heart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Product } from '@/types';
@@ -15,14 +16,17 @@ interface CleanProductCardProps {
 
 const CleanProductCard: React.FC<CleanProductCardProps> = ({ product, className = '' }) => {
   const { addItem } = useCart();
+  const [quantity, setQuantity] = useState(1);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addItem(product);
+    for (let i = 0; i < quantity; i++) {
+      addItem(product);
+    }
     toast({
       title: "Added to cart",
-      description: `${product.name} has been added to your cart.`,
+      description: `${quantity} ${product.name}${quantity > 1 ? 's' : ''} added to your cart.`,
     });
   };
 
@@ -139,16 +143,29 @@ const CleanProductCard: React.FC<CleanProductCardProps> = ({ product, className 
               )}
             </div>
 
-            {/* Add to Cart Button */}
-            <Button
-              onClick={handleAddToCart}
-              disabled={!product.inStock}
-              className="w-full mt-4 btn-primary"
-              size="sm"
-            >
-              <ShoppingCart className="w-4 h-4 mr-2" />
-              Add to Cart
-            </Button>
+            {/* Quantity Selector and Add to Cart Button */}
+            <div className="space-y-3 mt-4">
+              {product.inStock && (
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-muted-foreground">Qty:</span>
+                  <QuantitySelector
+                    quantity={quantity}
+                    onQuantityChange={setQuantity}
+                    className="border-muted"
+                  />
+                </div>
+              )}
+              
+              <Button
+                onClick={handleAddToCart}
+                disabled={!product.inStock}
+                className="w-full btn-primary"
+                size="sm"
+              >
+                <ShoppingCart className="w-4 h-4 mr-2" />
+                Add to Cart
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>

@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { LazyImage } from '@/components/Performance/LazyImage';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { QuantitySelector } from '@/components/ui/quantity-selector';
 import { Star, ShoppingCart, Heart, Eye, Package, CheckCircle, Truck, Calendar } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { toast } from '@/hooks/use-toast';
@@ -21,12 +22,15 @@ const EnhancedProductCard: React.FC<EnhancedProductCardProps> = ({
   showFulfilledBy = true 
 }) => {
   const { addItem } = useCart();
+  const [quantity, setQuantity] = useState(1);
 
   const handleAddToCart = () => {
-    addItem(product);
+    for (let i = 0; i < quantity; i++) {
+      addItem(product);
+    }
     toast({
       title: "Added to cart",
-      description: `${product.name} has been added to your cart.`,
+      description: `${quantity} ${product.name}${quantity > 1 ? 's' : ''} added to your cart.`,
     });
   };
 
@@ -176,15 +180,28 @@ const EnhancedProductCard: React.FC<EnhancedProductCardProps> = ({
             </div>
           )}
 
-          {/* Add to Cart */}
-          <Button
-            className="w-full"
-            onClick={handleAddToCart}
-            disabled={!product.inStock}
-          >
-            <ShoppingCart className="h-4 w-4 mr-2" />
-            {product.inStock ? 'Add to Cart' : 'Out of Stock'}
-          </Button>
+          {/* Quantity Selector and Add to Cart */}
+          <div className="space-y-3">
+            {product.inStock && (
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium">Quantity:</span>
+                <QuantitySelector
+                  quantity={quantity}
+                  onQuantityChange={setQuantity}
+                  className="border-muted"
+                />
+              </div>
+            )}
+            
+            <Button
+              className="w-full"
+              onClick={handleAddToCart}
+              disabled={!product.inStock}
+            >
+              <ShoppingCart className="h-4 w-4 mr-2" />
+              {product.inStock ? 'Add to Cart' : 'Out of Stock'}
+            </Button>
+          </div>
         </div>
       </CardContent>
     </Card>
