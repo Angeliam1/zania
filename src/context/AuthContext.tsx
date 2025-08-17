@@ -44,8 +44,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUser(session?.user ?? null);
         
         if (session?.user) {
-          // Fetch user profile
-          setTimeout(async () => {
+          // Fetch user profile immediately
+          const fetchProfile = async () => {
             const { data: profileData } = await supabase
               .from('profiles')
               .select('id, first_name, last_name, phone, balance, county, city, address, landmarks')
@@ -53,7 +53,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               .single();
             
             setProfile(profileData);
-          }, 0);
+          };
+          fetchProfile();
         } else {
           setProfile(null);
           setOrders([]);

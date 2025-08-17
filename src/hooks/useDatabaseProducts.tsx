@@ -32,18 +32,17 @@ export const useDatabaseProducts = () => {
         .order('created_at', { ascending: false });
 
       if (fetchError) {
-        console.error('Error fetching products:', fetchError);
-        setError('Failed to fetch products');
-        return;
+        throw fetchError;
       }
 
       // Return the data directly - let productUtils handle image processing
       const processedProducts = (data as unknown as DatabaseProduct[]) || [];
       
       setProducts(processedProducts);
-    } catch (error) {
-      console.error('Error:', error);
-      setError('An unexpected error occurred');
+      setError('');
+    } catch (error: any) {
+      setError(error.message || 'Failed to fetch products');
+      setProducts([]);
     } finally {
       setLoading(false);
     }

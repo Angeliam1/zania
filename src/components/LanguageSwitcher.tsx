@@ -22,7 +22,7 @@ const LanguageSwitcher = () => {
           </span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-40">
+      <DropdownMenuContent align="end" className="w-40 bg-background border border-border z-50">
         <DropdownMenuItem 
           onClick={() => setLanguage('en')}
           className={language === 'en' ? 'bg-primary/10' : ''}

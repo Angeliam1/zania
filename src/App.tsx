@@ -2,6 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "next-themes";
+import { LanguageProvider } from "@/context/LanguageContext";
 import { SecurityProvider } from "@/components/Security/SecurityProvider";
 import { SecurityEnhancer } from "@/components/Security/SecurityEnhancer";
 import { useSecurityHeaders } from "@/hooks/useSecurityHeaders";
@@ -52,13 +53,14 @@ const App = () => {
   
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-      <AuthProvider>
-        <SecurityProvider>
-          <SecurityEnhancer>
-            <CartProvider>
-              <TooltipProvider>
-                <Toaster />
-                <Sonner />
+      <LanguageProvider>
+        <AuthProvider>
+          <SecurityProvider>
+            <SecurityEnhancer>
+              <CartProvider>
+                <TooltipProvider>
+                  <Toaster />
+                  <Sonner />
           <BrowserRouter>
             <Suspense fallback={<PageLoader />}>
               <Routes>
@@ -90,6 +92,7 @@ const App = () => {
           </SecurityEnhancer>
         </SecurityProvider>
       </AuthProvider>
+      </LanguageProvider>
     </ThemeProvider>
 );
 };

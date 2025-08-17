@@ -25,13 +25,13 @@ const SimpleProductGrid = () => {
     );
   }, [products, searchQuery]);
 
-  console.log('SimpleProductGrid Debug:', {
-    dbProductsCount: dbProducts.length,
-    productsCount: products.length,
-    filteredCount: filteredProducts.length,
-    searchQuery,
-    sampleProducts: products.slice(0, 2)
-  });
+  // Remove debug logging for production
+  React.useEffect(() => {
+    console.log('Products loaded:', {
+      total: filteredProducts.length,
+      query: searchQuery || 'none'
+    });
+  }, [filteredProducts.length, searchQuery]);
 
   if (loading) {
     return (

@@ -3,6 +3,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import SimpleProductGrid from '@/components/Products/SimpleProductGrid';
 import WhatsAppButton from '@/components/LiveChat/WhatsAppButton';
+import SEOHead from '@/components/SEO/SEOHead';
 
 import FeaturedCategories from '@/components/FeaturedCategories';
 import TrustBadges from '@/components/TrustBadges';
@@ -15,6 +16,12 @@ import { Link } from 'react-router-dom';
 const Index = () => {
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead 
+        title="Digital Den - Premium Electronics Store in Kenya"
+        description="Shop authentic electronics, home appliances, and bedding at Digital Den. Fast delivery across Kenya with 100% genuine products and competitive prices."
+        keywords="electronics store Kenya, smartphones, laptops, home appliances, bedding, authentic products, free delivery Kenya"
+        url="https://digitalden.co.ke"
+      />
       <Header />
       
       {/* Enhanced Hero Section */}
