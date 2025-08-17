@@ -3,7 +3,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': 'https://adecb1b3-335c-4159-a75c-4034a9639d5e.lovableproject.com',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
@@ -16,42 +16,71 @@ serve(async (req) => {
   try {
     console.log('AI Recommendations function called');
     
-    const { userId, productId, category, userPreferences, limit = 5 } = await req.json();
+    // Verify authentication
+    const authHeader = req.headers.get('authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Authorization required' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    // Create client with user token for RLS
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_ANON_KEY')!,
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false
+        },
+        global: {
+          headers: {
+            authorization: authHeader
+          }
+        }
+      }
+    );
+
+    // Get authenticated user
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    if (userError || !user) {
+      return new Response(JSON.stringify({ error: 'Invalid authentication' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    const { productId, category, userPreferences, limit = 5 } = await req.json();
+    const userId = user.id; // Use authenticated user ID
     
     const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
     if (!openAIApiKey) {
       throw new Error('OPENAI_API_KEY is not set');
     }
 
-    // Initialize Supabase client
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
     console.log('Fetching user data and product catalog...');
 
-    // Fetch user's order history and preferences
+    // Fetch user's order history and preferences using RLS-protected client
     let userOrderHistory = [];
     let userWishlist = [];
     
-    if (userId) {
-      const { data: orders } = await supabase
-        .from('orders')
-        .select('items')
-        .eq('user_id', userId)
-        .limit(10);
-      
-      userOrderHistory = orders?.flatMap(order => order.items) || [];
+    const { data: orders } = await supabase
+      .from('orders')
+      .select('items')
+      .eq('user_id', userId)
+      .limit(10);
+    
+    userOrderHistory = orders?.flatMap(order => order.items) || [];
 
-      const { data: wishlist } = await supabase
-        .from('wishlist')
-        .select('product_id')
-        .eq('user_id', userId);
-      
-      userWishlist = wishlist?.map(w => w.product_id) || [];
-    }
+    const { data: wishlist } = await supabase
+      .from('wishlist')
+      .select('product_id')
+      .eq('user_id', userId);
+    
+    userWishlist = wishlist?.map(w => w.product_id) || [];
 
-    // Fetch all active products
+    // Fetch all active products (public read access)
     const { data: products, error: productsError } = await supabase
       .from('products')
       .select('*')
@@ -65,7 +94,7 @@ serve(async (req) => {
 
     console.log(`Found ${products?.length || 0} active products`);
 
-    // Fetch product reviews for ratings
+    // Fetch product reviews for ratings (public read access)
     const { data: reviews } = await supabase
       .from('reviews')
       .select('product_id, rating');
@@ -82,7 +111,7 @@ serve(async (req) => {
       });
     }
 
-    // Prepare context for AI
+    // Prepare context for AI (without sensitive user data)
     const userContext = {
       orderHistory: userOrderHistory.slice(0, 10), // Last 10 purchased items
       wishlist: userWishlist,
@@ -193,8 +222,7 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({ 
         recommendations: sortedRecommendations,
-        strategy: 'ai-powered',
-        userContext: userContext
+        strategy: 'AI-powered collaborative filtering with product catalog matching'
       }), 
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -205,27 +233,50 @@ serve(async (req) => {
   } catch (error) {
     console.error('Error in ai-recommendations function:', error);
     
-    // Fallback to simple recommendations
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-    
-    const { data: fallbackProducts } = await supabase
-      .from('products')
-      .select('*')
-      .eq('is_active', true)
-      .limit(5);
-
-    return new Response(
-      JSON.stringify({ 
-        recommendations: fallbackProducts || [],
-        strategy: 'fallback',
-        error: error.message
-      }), 
-      {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200,
+    // Fallback to simple recommendations (still requires auth)
+    try {
+      const authHeader = req.headers.get('authorization');
+      if (!authHeader) {
+        throw new Error('No auth for fallback');
       }
-    );
+
+      const supabase = createClient(
+        Deno.env.get('SUPABASE_URL')!,
+        Deno.env.get('SUPABASE_ANON_KEY')!,
+        {
+          global: {
+            headers: { authorization: authHeader }
+          }
+        }
+      );
+      
+      const { data: fallbackProducts } = await supabase
+        .from('products')
+        .select('*')
+        .eq('is_active', true)
+        .limit(5);
+
+      return new Response(
+        JSON.stringify({ 
+          recommendations: fallbackProducts || [],
+          strategy: 'fallback'
+        }), 
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 200,
+        }
+      );
+    } catch (fallbackError) {
+      return new Response(
+        JSON.stringify({ 
+          error: 'Authentication required',
+          recommendations: []
+        }), 
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 401,
+        }
+      );
+    }
   }
 });

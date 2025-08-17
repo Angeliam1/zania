@@ -8,7 +8,7 @@ import { OrderConfirmationEmail } from './_templates/order-confirmation.tsx'
 const resend = new Resend(Deno.env.get('RESEND_API_KEY') as string)
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': 'https://adecb1b3-335c-4159-a75c-4034a9639d5e.lovableproject.com',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
@@ -42,9 +42,64 @@ serve(async (req) => {
   }
 
   try {
+    // Verify authentication
+    const authHeader = req.headers.get('authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Authorization required' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    // Create client with user token for RLS
+    const userClient = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false
+        },
+        global: {
+          headers: {
+            authorization: authHeader
+          }
+        }
+      }
+    );
+
+    // Verify user is admin
+    const { data: { user }, error: userError } = await userClient.auth.getUser();
+    if (userError || !user) {
+      return new Response(JSON.stringify({ error: 'Invalid authentication' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    const { data: profile } = await userClient
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single();
+
+    if (!profile || profile.role !== 'admin') {
+      return new Response(JSON.stringify({ error: 'Admin access required' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    // Service role client for operations that bypass RLS
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false
+        }
+      }
     );
 
     const body = await req.json();
@@ -104,9 +159,33 @@ serve(async (req) => {
     // Legacy notification format
     const { orderId, newStatus, customerEmail, customerPhone, customerName, isNewOrder }: NotificationRequest = body;
 
+    // Validate newStatus
+    const validStatuses = ['pending', 'confirmed', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'];
+    if (!validStatuses.includes(newStatus)) {
+      throw new Error(`Invalid status: ${newStatus}`);
+    }
+
+    // Validate status transition using user client (respects RLS)
+    const { data: currentOrder } = await userClient
+      .from('orders')
+      .select('status')
+      .eq('id', orderId)
+      .single();
+
+    if (currentOrder) {
+      const { data: isValidTransition } = await userClient.rpc('validate_order_status_transition', {
+        old_status: currentOrder.status,
+        new_status: newStatus
+      });
+
+      if (!isValidTransition) {
+        throw new Error(`Invalid status transition from ${currentOrder.status} to ${newStatus}`);
+      }
+    }
+
     console.log('Processing notification for order:', orderId, 'status:', newStatus);
 
-    // Get order details
+    // Get order details using service role for operations
     const { data: order, error: orderError } = await supabase
       .from('orders')
       .select('*')
@@ -217,30 +296,15 @@ serve(async (req) => {
       }
     }
 
-    // For demo purposes, we'll log the notification
-    // In production, you would integrate with SMS/Email services like Twilio, SendGrid, etc.
+    // Secure logging without PII
     console.log('=== ORDER NOTIFICATION ===');
-    console.log('Customer:', customerName || 'Unknown');
-    console.log('Email:', customerEmail || 'N/A');
-    console.log('Phone:', customerPhone || 'N/A');
+    console.log('Order:', order.order_number);
     console.log('Title:', title);
-    console.log('Message:', message);
+    console.log('Status:', newStatus);
     if (deliveryCode) {
       console.log('Delivery Code:', deliveryCode);
     }
     console.log('==========================');
-
-    // You would implement actual SMS/Email sending here
-    // Example with a hypothetical SMS service:
-    /*
-    if (customerPhone) {
-      await sendSMS(customerPhone, message);
-    }
-    
-    if (customerEmail) {
-      await sendEmail(customerEmail, title, message);
-    }
-    */
 
     return new Response(
       JSON.stringify({ 
