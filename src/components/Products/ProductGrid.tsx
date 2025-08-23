@@ -8,7 +8,7 @@ import { useCart } from '@/context/CartContext';
 import { toast } from '@/hooks/use-toast';
 import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
 import { convertDatabaseProductToProduct } from '@/utils/productUtils';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, useParams, Link } from 'react-router-dom';
 import ProductFilters from './ProductFilters';
 import ProductFiltersDrawer from './ProductFiltersDrawer';
 import DigitalDenProductCard from './DigitalDenProductCard';
@@ -22,6 +22,7 @@ const ProductGrid = () => {
     [dbProducts]
   );
   const [searchParams] = useSearchParams();
+  const { categoryName } = useParams();
   const [sortBy, setSortBy] = React.useState('featured');
   const [viewMode, setViewMode] = React.useState('grid');
   const [gridCols, setGridCols] = React.useState(2); // Mobile grid columns: 2, 3, or 4
@@ -39,16 +40,25 @@ const ProductGrid = () => {
   const searchQuery = searchParams.get('search') || '';
   const categoryParam = searchParams.get('category') || '';
   const subcategoryParam = searchParams.get('subcategory') || '';
+  
+  // Convert URL category name back to readable format
+  const decodedCategoryName = categoryName ? 
+    decodeURIComponent(categoryName).replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : '';
 
   // Update filters when URL parameters change
   React.useEffect(() => {
-    if (categoryParam) {
+    if (decodedCategoryName) {
+      setFilters(prev => ({
+        ...prev,
+        selectedCategories: [decodedCategoryName]
+      }));
+    } else if (categoryParam) {
       setFilters(prev => ({
         ...prev,
         selectedCategories: [categoryParam]
       }));
     }
-  }, [categoryParam]);
+  }, [decodedCategoryName, categoryParam]);
 
   const handleAddToCart = (product: any) => {
     addItem(product);
@@ -66,9 +76,10 @@ const ProductGrid = () => {
       totalProducts: allProducts.length,
       searchQuery,
       categoryParam,
+      decodedCategoryName,
       subcategoryParam,
       filters,
-      products: allProducts.slice(0, 3) // First 3 products for debugging
+      filteredCount: products.length
     });
     
     // Apply search filter
@@ -82,7 +93,9 @@ const ProductGrid = () => {
     }
     
     // Apply category filter from URL or filters
-    const activeCategories = categoryParam ? [categoryParam] : filters.selectedCategories;
+    const activeCategories = decodedCategoryName ? [decodedCategoryName] : 
+                            categoryParam ? [categoryParam] : 
+                            filters.selectedCategories;
     if (activeCategories.length > 0) {
       products = products.filter(product => 
         activeCategories.some(cat => 
@@ -138,7 +151,7 @@ const ProductGrid = () => {
       default:
         return products;
     }
-  }, [sortBy, allProducts, filters, searchQuery, categoryParam, subcategoryParam]);
+  }, [sortBy, allProducts, filters, searchQuery, categoryParam, decodedCategoryName, subcategoryParam]);
 
   if (loading) {
     return (
@@ -183,12 +196,13 @@ const ProductGrid = () => {
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div className="flex-1">
                   <h1 className="text-3xl font-bold text-foreground mb-2 font-heading">
-                    {categoryParam ? `${categoryParam} Products` : 'All Products'}
+                    {decodedCategoryName ? `${decodedCategoryName} Products` : 
+                     categoryParam ? `${categoryParam} Products` : 'All Products'}
                   </h1>
                   <p className="text-muted-foreground text-lg">
                     Showing <span className="font-semibold text-primary">{filteredAndSortedProducts.length}</span> products
                     {searchQuery && <span> for "<span className="font-semibold">{searchQuery}</span>"</span>}
-                    {categoryParam && <span> in <span className="font-semibold">{categoryParam}</span></span>}
+                    {(decodedCategoryName || categoryParam) && <span> in <span className="font-semibold">{decodedCategoryName || categoryParam}</span></span>}
                   </p>
                 </div>
                 

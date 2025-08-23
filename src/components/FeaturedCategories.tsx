@@ -66,7 +66,7 @@ const FeaturedCategories: React.FC<FeaturedCategoriesProps> = ({
           {displayedCategories.map((category, index) => (
             <Link 
               key={category.id} 
-              to={`/products?category=${encodeURIComponent(category.name)}`}
+              to={`/products/category/${encodeURIComponent(category.name.toLowerCase().replace(/\s+/g, '-'))}`}
               className="block group"
             >
               <Card className="overflow-hidden group-hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 border-0">
