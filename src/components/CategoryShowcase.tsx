@@ -65,7 +65,7 @@ const CategoryShowcase = () => {
                       <div className="text-7xl mb-6 group-hover:animate-bounce transition-all duration-300">{category.image}</div>
                       <h3 className="text-3xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors">{category.title}</h3>
                       <p className="text-gray-600 mb-8 text-lg leading-relaxed">{category.description}</p>
-                      <Link to={`/products?category=${category.title}`}>
+                      <Link to={`/products/category/${category.title.toLowerCase().replace(/\s+/g, '-')}`}>
                         <Button className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 transition-all duration-300 transform hover:scale-110 shadow-lg hover:shadow-xl text-lg px-8 py-3">
                           Shop {category.title} <ArrowRight className="w-5 h-5 ml-2" />
                         </Button>
