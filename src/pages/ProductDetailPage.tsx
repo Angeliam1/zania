@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -32,6 +32,11 @@ const ProductDetailPage = () => {
 
   const dbProduct = dbProducts.find(p => p.id === id);
   const product = dbProduct ? convertDatabaseProductToProduct(dbProduct) : null;
+
+  // Scroll to top when component mounts or product changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [id, product]);
 
   if (!product) {
     return (
