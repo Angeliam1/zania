@@ -13,6 +13,7 @@ import UserAccountButton from './Auth/UserAccountButton';
 import LanguageSwitcher from './LanguageSwitcher';
 import ThemeSwitcher from './ThemeSwitcher';
 import { useLanguage } from '@/context/LanguageContext';
+import digitalDenLogo from '@/assets/digital-den-logo.png';
 
 const DigitalDenHeader = () => {
   const { user } = useAuth();
@@ -56,9 +57,9 @@ const DigitalDenHeader = () => {
             {/* Logo - Digital Den Logo */}
             <Link to="/" className="flex items-center hover:opacity-80 transition-opacity">
               <img 
-                src="/lovable-uploads/ad51392e-67d7-4cbd-a3b7-50f6a293a7ab.png" 
+                src={digitalDenLogo} 
                 alt="Digital Den - Electronics Store" 
-                className="h-12 w-auto object-contain"
+                className="h-14 w-auto object-contain"
               />
             </Link>
 
