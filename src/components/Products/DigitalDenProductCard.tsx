@@ -44,9 +44,12 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;
 
+  // Generate random discount percentage for visual variety (5% to 25%)
+  const randomDiscountPercent = Math.floor(Math.random() * 21) + 5; // 5-25%
+  
   // Add some realistic discount for demo purposes if price is high
   const simulatedOriginalPrice = !product.originalPrice && product.price > 8000 
-    ? product.price + Math.floor(product.price * 0.1) 
+    ? Math.round(product.price / (1 - randomDiscountPercent / 100)) // Calculate original price based on random discount
     : product.originalPrice;
   const showDiscount = simulatedOriginalPrice && simulatedOriginalPrice > product.price;
 
@@ -79,7 +82,7 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
         <div className="absolute top-2 left-2 flex flex-col gap-1">
           {(hasDiscount || showDiscount) && (
             <Badge className="bg-red-500 text-white text-xs font-bold px-2 py-1 shadow-md border-0">
-              -{discountPercent || Math.round(((simulatedOriginalPrice! - product.price) / simulatedOriginalPrice!) * 100)}%
+              -{discountPercent || randomDiscountPercent}%
             </Badge>
           )}
           {product.isNew && (
