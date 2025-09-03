@@ -13,6 +13,13 @@ export const useAuditLog = () => {
     if (!user) return;
 
     try {
+      const enhancedMetadata = {
+        ...metadata,
+        user_agent: navigator.userAgent,
+        timestamp: new Date().toISOString(),
+        url: window.location.href,
+      };
+
       await supabase
         .from('security_audit_logs')
         .insert({
@@ -20,7 +27,8 @@ export const useAuditLog = () => {
           action,
           resource_type: resourceType,
           resource_id: resourceId,
-          metadata: metadata || {},
+          metadata: enhancedMetadata,
+          user_agent: navigator.userAgent,
         });
     } catch (error) {
       console.error('Failed to log security event:', error);

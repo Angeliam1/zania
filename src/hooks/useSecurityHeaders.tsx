@@ -15,31 +15,24 @@ export const useSecurityHeaders = () => {
       }
     };
 
-    // Content Security Policy (stricter)
+    // Content Security Policy (production-ready)
     addMetaTag('Content-Security-Policy', 
       "default-src 'self'; " +
-      "script-src 'self' 'strict-dynamic' https://xssrdsymtqxzynnjsyhz.supabase.co https://cdn.jsdelivr.net https://unpkg.com; " +
+      "script-src 'self' https://xssrdsymtqxzynnjsyhz.supabase.co; " +
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
       "img-src 'self' data: https: blob:; " +
       "font-src 'self' https://fonts.gstatic.com; " +
       "connect-src 'self' https://xssrdsymtqxzynnjsyhz.supabase.co wss://xssrdsymtqxzynnjsyhz.supabase.co; " +
       "frame-ancestors 'self'; " +
-      "object-src 'none';"
+      "object-src 'none'; " +
+      "base-uri 'self';"
     );
-
-    // X-Frame-Options
-    addMetaTag('X-Frame-Options', 'DENY');
 
     // X-Content-Type-Options
     addMetaTag('X-Content-Type-Options', 'nosniff');
 
     // Referrer Policy
     addMetaTag('referrer', 'strict-origin-when-cross-origin');
-
-    // Permissions Policy
-    addMetaTag('Permissions-Policy', 
-      'camera=(), microphone=(), geolocation=(), interest-cohort=()'
-    );
 
     // Clear-Site-Data on logout
     const handleLogout = () => {
