@@ -21,6 +21,20 @@ export interface Product {
   unit?: string;
 }
 
+export interface ProductVariant {
+  id: string;
+  product_id: string;
+  sku: string;
+  price: number;
+  cost: number;
+  stock_quantity: number;
+  attributes: Record<string, string>; // e.g., { "RAM": "4GB", "Storage": "128GB", "Color": "Black" }
+  is_default: boolean;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface DatabaseProduct {
   id: string;
   name: string;
@@ -49,6 +63,7 @@ export interface DatabaseProduct {
     is_primary: boolean;
     alt_text?: string;
   }>;
+  product_variants?: ProductVariant[];
 }
 
 export interface CartItem {

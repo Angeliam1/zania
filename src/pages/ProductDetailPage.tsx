@@ -19,6 +19,9 @@ import Footer from '@/components/Footer';
 import { ReviewsList } from '@/components/Reviews/ReviewsList';
 import EnhancedReviewsList from '@/components/Reviews/EnhancedReviewsList';
 import ProductRecommendations from '@/components/ProductRecommendations';
+import { useProductVariants } from '@/hooks/useProductVariants';
+import VariantSelector from '@/components/Products/VariantSelector';
+import { ProductVariant } from '@/types';
 
 const ProductDetailPage = () => {
   const { id } = useParams();
@@ -27,16 +30,31 @@ const ProductDetailPage = () => {
   const { user } = useAuth();
   const { products: dbProducts } = useDatabaseProducts();
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
+  const { variants } = useProductVariants(id);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
 
   const dbProduct = dbProducts.find(p => p.id === id);
   const product = dbProduct ? convertDatabaseProductToProduct(dbProduct) : null;
+
+  // Set default variant when variants are loaded
+  useEffect(() => {
+    if (variants.length > 0 && !selectedVariant) {
+      const defaultVariant = variants.find(v => v.is_default) || variants[0];
+      setSelectedVariant(defaultVariant);
+    }
+  }, [variants, selectedVariant]);
 
   // Scroll to top when component mounts or product changes
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [id, product]);
+
+  // Get current price and stock from selected variant
+  const currentPrice = selectedVariant?.price || product?.price || 0;
+  const currentStock = selectedVariant?.stock_quantity || product?.stockLevel || 0;
+  const isInStock = currentStock > 0;
 
   if (!product) {
     return (
@@ -249,11 +267,16 @@ const ProductDetailPage = () => {
 
                 <div className="flex items-center gap-3 mb-6">
                   <span className="text-3xl font-bold">
-                    KSh {product.price.toLocaleString()}
+                    KSh {currentPrice.toLocaleString()}
                   </span>
                   {product.originalPrice && (
                     <span className="text-xl text-muted-foreground line-through">
                       KSh {product.originalPrice.toLocaleString()}
+                    </span>
+                  )}
+                  {variants.length > 1 && (
+                    <span className="text-sm text-muted-foreground">
+                      (Price varies by option)
                     </span>
                   )}
                 </div>
@@ -263,15 +286,26 @@ const ProductDetailPage = () => {
                 </p>
               </div>
 
+              {/* Variant Selector */}
+              {variants.length > 0 && selectedVariant && (
+                <div className="border-t border-b py-4">
+                  <VariantSelector
+                    variants={variants}
+                    selectedVariant={selectedVariant}
+                    onVariantChange={setSelectedVariant}
+                  />
+                </div>
+              )}
+
               {/* Stock Status */}
               <div className="flex items-center gap-2">
-                {product.inStock ? (
+                {isInStock ? (
                   <>
                     <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                     <span className="text-green-600 font-medium">In Stock</span>
-                    {product.stockLevel && product.stockLevel < 10 && (
+                    {currentStock < 10 && (
                       <span className="text-orange-600 text-sm">
-                        Only {product.stockLevel} left!
+                        Only {currentStock} left!
                       </span>
                     )}
                   </>
@@ -311,7 +345,7 @@ const ProductDetailPage = () => {
                 <div className="flex gap-3">
                   <Button
                     onClick={handleAddToCart}
-                    disabled={!product.inStock}
+                    disabled={!isInStock}
                     className="flex-1"
                   >
                     <ShoppingCart className="w-4 h-4 mr-2" />
