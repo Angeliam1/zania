@@ -41,17 +41,18 @@ export const useDatabaseProducts = () => {
             updated_at
           )
         `)
-        .eq('is_active', true)
-        .order('created_at', { ascending: false });
+        .eq('is_active', true);
 
       if (fetchError) {
         throw fetchError;
       }
 
       // Return the data directly - let productUtils handle image processing
+      // Randomize the order of products
       const processedProducts = (data as unknown as DatabaseProduct[]) || [];
+      const randomizedProducts = processedProducts.sort(() => Math.random() - 0.5);
       
-      setProducts(processedProducts);
+      setProducts(randomizedProducts);
       setError('');
     } catch (error: any) {
       setError(error.message || 'Failed to fetch products');
