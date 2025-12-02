@@ -12,7 +12,7 @@ const DigitalDenHero = () => {
     {
       id: 1,
       title: "Next-Gen Technology",
-      subtitle: "Premium Electronics Collection",
+      subtitle: "The Home of Electronics",
       description: "Discover cutting-edge smartphones, laptops, and accessories with industry-leading warranties.",
       badge: "New Arrivals",
       ctaText: "Explore Collection",

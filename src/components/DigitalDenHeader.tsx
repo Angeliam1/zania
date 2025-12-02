@@ -28,11 +28,14 @@ const DigitalDenHeader = () => {
   return (
     <>
       {/* Mobile-Only Sticky Brand Header */}
-      <div className="lg:hidden sticky top-0 z-[60] bg-background border-b border-border shadow-sm">
-        <div className="py-4 px-4">
-          <h1 className="text-2xl font-bold text-center text-foreground tracking-tight">
+      <div className="lg:hidden sticky top-0 z-[60] bg-gradient-to-r from-primary via-primary/90 to-primary shadow-lg">
+        <div className="py-6 px-4">
+          <h1 className="text-3xl font-bold text-center text-primary-foreground tracking-tight">
             Digital Den
           </h1>
+          <p className="text-center text-primary-foreground/90 text-sm mt-1 font-medium">
+            The Home of Electronics
+          </p>
         </div>
       </div>
 
