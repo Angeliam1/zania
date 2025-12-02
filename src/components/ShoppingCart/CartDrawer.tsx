@@ -8,7 +8,11 @@ import { useCart } from '@/context/CartContext';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import CheckoutDialog from '@/components/Checkout/CheckoutDialog';
 
-const CartDrawer = () => {
+interface CartDrawerProps {
+  mobileView?: boolean;
+}
+
+const CartDrawer = ({ mobileView = false }: CartDrawerProps) => {
   const { state, updateQuantity, removeItem } = useCart();
 
   const deliveryFee = 200;
@@ -19,18 +23,35 @@ const CartDrawer = () => {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative">
-          <ShoppingCart className="h-5 w-5" />
-          {state.itemCount > 0 && (
-            <Badge 
-              variant="destructive" 
-              className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs"
-            >
-              {state.itemCount}
-            </Badge>
-          )}
-          <span className="sr-only">Shopping cart</span>
-        </Button>
+        {mobileView ? (
+          <button className="flex flex-col items-center space-y-1 text-muted-foreground hover:text-primary transition-colors relative">
+            <div className="relative">
+              <ShoppingCart className="w-6 h-6" />
+              {state.itemCount > 0 && (
+                <Badge 
+                  variant="destructive" 
+                  className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs"
+                >
+                  {state.itemCount}
+                </Badge>
+              )}
+            </div>
+            <span className="text-xs font-medium">Cart</span>
+          </button>
+        ) : (
+          <Button variant="ghost" size="icon" className="relative">
+            <ShoppingCart className="h-5 w-5" />
+            {state.itemCount > 0 && (
+              <Badge 
+                variant="destructive" 
+                className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs"
+              >
+                {state.itemCount}
+              </Badge>
+            )}
+            <span className="sr-only">Shopping cart</span>
+          </Button>
+        )}
       </SheetTrigger>
       <SheetContent className="w-full sm:max-w-lg">
         <SheetHeader>

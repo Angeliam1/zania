@@ -459,7 +459,7 @@ const ProductDetailPage = () => {
             <ProductRecommendations 
               productId={product.id} 
               category={product.category}
-              title="You Might Also Like" 
+              title="Customers Also Viewed" 
               showTitle={true} 
             />
           </div>

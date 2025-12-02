@@ -199,11 +199,6 @@ const ProductGrid = () => {
                     {decodedCategoryName ? `${decodedCategoryName} Products` : 
                      categoryParam ? `${categoryParam} Products` : 'All Products'}
                   </h1>
-                  <p className="text-muted-foreground text-lg">
-                    Showing <span className="font-semibold text-primary">{filteredAndSortedProducts.length}</span> products
-                    {searchQuery && <span> for "<span className="font-semibold">{searchQuery}</span>"</span>}
-                    {(decodedCategoryName || categoryParam) && <span> in <span className="font-semibold">{decodedCategoryName || categoryParam}</span></span>}
-                  </p>
                 </div>
                 
                 <div className="flex items-center gap-3 w-full sm:w-auto">

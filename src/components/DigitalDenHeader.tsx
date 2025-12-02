@@ -84,7 +84,7 @@ const DigitalDenHeader = () => {
 
             {/* Right Actions - Enhanced */}
             <div className="flex items-center space-x-3">
-              {/* Account - Enhanced with Balance and Dropdown */}
+              {/* Account - Enhanced with Balance and Dropdown - Desktop Only */}
               <div className="hidden md:block">
                 <UserAccountButton />
               </div>
@@ -95,13 +95,10 @@ const DigitalDenHeader = () => {
                 <span>{t('nav.wishlist')}</span>
               </Button>
 
-              {/* Mobile Account Button */}
-              <div className="md:hidden">
-                <UserAccountButton />
+              {/* Cart - Desktop Only */}
+              <div className="hidden md:block">
+                <CartDrawer />
               </div>
-
-              {/* Cart */}
-              <CartDrawer />
             </div>
           </div>
 
@@ -160,6 +157,9 @@ const DigitalDenHeader = () => {
               <MicrolessMobileMenu onClose={() => setIsOpen(false)} />
             </SheetContent>
           </Sheet>
+
+          {/* Cart - Mobile */}
+          <CartDrawer mobileView={true} />
 
           <Link to="/profile" className="flex flex-col items-center space-y-1 text-muted-foreground hover:text-primary transition-colors">
             <User className="w-6 h-6" />
