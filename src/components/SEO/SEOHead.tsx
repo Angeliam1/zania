@@ -11,7 +11,7 @@ interface SEOHeadProps {
 }
 
 const SEOHead: React.FC<SEOHeadProps> = ({
-  title = 'Digital Den - Premium Electronics Store in Kenya',
+  title = 'Digital Den - The Home of Electronics in Kenya',
   description = 'Shop authentic electronics, home appliances, and bedding at Digital Den. Fast delivery across Kenya with 100% genuine products and competitive prices.',
   keywords = 'electronics, home appliances, bedding, Kenya, smartphones, laptops, authentic products, free delivery',
   image = '/logo.png',

@@ -102,7 +102,7 @@ const SimpleProductGrid = () => {
           </div>
           
           <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent leading-tight">
-            {searchQuery ? `Found ${filteredProducts.length} Products` : 'Premium Electronics Collection'}
+            {searchQuery ? `Found ${filteredProducts.length} Products` : 'The Home of Electronics'}
           </h1>
           
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">

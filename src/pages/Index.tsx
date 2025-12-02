@@ -17,7 +17,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead 
-        title="Digital Den - Premium Electronics Store in Kenya"
+        title="Digital Den - The Home of Electronics in Kenya"
         description="Shop authentic electronics, home appliances, and bedding at Digital Den. Fast delivery across Kenya with 100% genuine products and competitive prices."
         keywords="electronics store Kenya, smartphones, laptops, home appliances, bedding, authentic products, free delivery Kenya"
         url="https://digitalden.co.ke"
@@ -30,7 +30,7 @@ const Index = () => {
           <div className="max-w-4xl mx-auto text-center space-y-8">
             <div className="space-y-4">
               <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight">
-                Premium Electronics at 
+                The Home of Electronics at 
                 <span className="text-primary block md:inline"> Best Prices</span>
               </h1>
               
