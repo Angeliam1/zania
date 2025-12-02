@@ -28,7 +28,7 @@ const DigitalDenHeader = () => {
   return (
     <>
       {/* Mobile-Only Sticky Brand Header */}
-      <div className="lg:hidden sticky top-0 z-[60] bg-gradient-to-r from-primary via-primary/90 to-primary shadow-lg">
+      <Link to="/" className="lg:hidden sticky top-0 z-[60] bg-gradient-to-r from-primary via-primary/90 to-primary shadow-lg block">
         <div className="py-6 px-4">
           <h1 className="text-3xl font-bold text-center text-primary-foreground tracking-tight">
             Digital Den
@@ -37,7 +37,7 @@ const DigitalDenHeader = () => {
             The Home of Electronics
           </p>
         </div>
-      </div>
+      </Link>
 
       {/* Top Bar - Microless Style */}
       <div className="bg-gray-50 border-b border-gray-200 py-2 text-sm hidden lg:block">
@@ -66,8 +66,8 @@ const DigitalDenHeader = () => {
       <header className="bg-white shadow-sm lg:sticky lg:top-0 z-50 border-b border-gray-200">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between py-4">
-            {/* Logo - Digital Den Logo */}
-            <Link to="/" className="flex items-center hover:opacity-80 transition-opacity">
+            {/* Logo - Digital Den Logo - Desktop Only */}
+            <Link to="/" className="hidden lg:flex items-center hover:opacity-80 transition-opacity">
               <img 
                 src={digitalDenLogo} 
                 alt="Digital Den - Electronics Store" 
@@ -102,18 +102,6 @@ const DigitalDenHeader = () => {
 
               {/* Cart */}
               <CartDrawer />
-
-              {/* Mobile Menu */}
-              <Sheet open={isOpen} onOpenChange={setIsOpen}>
-                <SheetTrigger asChild>
-                  <Button variant="ghost" size="sm" className="md:hidden">
-                    <Menu className="w-5 h-5" />
-                  </Button>
-                </SheetTrigger>
-                <SheetContent side="left" className="w-80 p-0">
-                  <MicrolessMobileMenu onClose={() => setIsOpen(false)} />
-                </SheetContent>
-              </Sheet>
             </div>
           </div>
 
@@ -143,6 +131,42 @@ const DigitalDenHeader = () => {
           <SearchWithSuggestions />
         </div>
       </header>
+
+      {/* Mobile Sticky Bottom Navigation */}
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-[60] bg-background border-t border-border shadow-lg">
+        <div className="flex justify-around items-center py-3">
+          <Link to="/" className="flex flex-col items-center space-y-1 text-muted-foreground hover:text-primary transition-colors">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            <span className="text-xs font-medium">Home</span>
+          </Link>
+          
+          <Link to="/products" className="flex flex-col items-center space-y-1 text-muted-foreground hover:text-primary transition-colors">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+            <span className="text-xs font-medium">{t('nav.products')}</span>
+          </Link>
+
+          <Sheet open={isOpen} onOpenChange={setIsOpen}>
+            <SheetTrigger asChild>
+              <button className="flex flex-col items-center space-y-1 text-muted-foreground hover:text-primary transition-colors">
+                <Menu className="w-6 h-6" />
+                <span className="text-xs font-medium">{t('nav.categories')}</span>
+              </button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-80 p-0">
+              <MicrolessMobileMenu onClose={() => setIsOpen(false)} />
+            </SheetContent>
+          </Sheet>
+
+          <Link to="/profile" className="flex flex-col items-center space-y-1 text-muted-foreground hover:text-primary transition-colors">
+            <User className="w-6 h-6" />
+            <span className="text-xs font-medium">{t('nav.account')}</span>
+          </Link>
+        </div>
+      </nav>
     </>
   );
 };
