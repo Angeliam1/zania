@@ -92,7 +92,7 @@ const SimpleProductGrid = () => {
   }
 
   return (
-    <div className="py-8 bg-gradient-to-br from-background via-background to-muted/20 min-h-screen">
+    <div className="py-4 pb-24 md:pb-8 bg-gradient-to-br from-background via-background to-muted/20 min-h-screen">
       <div className="container mx-auto px-4">
         {/* Enhanced Header with Animations */}
         <div className="mb-12 text-center space-y-6 animate-fade-in">
