@@ -29,12 +29,12 @@ const DigitalDenHeader = () => {
     <>
       {/* Mobile-Only Sticky Brand Header */}
       <Link to="/" className="lg:hidden sticky top-0 z-[60] bg-gradient-to-r from-primary via-primary/90 to-primary shadow-lg block">
-        <div className="py-6 px-4">
-          <h1 className="text-3xl font-bold text-center text-primary-foreground tracking-tight">
+        <div className="py-4 px-4">
+          <h1 className="text-2xl font-bold text-center text-primary-foreground tracking-tight">
             Digital Den
           </h1>
-          <p className="text-center text-primary-foreground/90 text-sm mt-1 font-medium">
-            The Home of Electronics
+          <p className="text-center text-primary-foreground/80 text-xs mt-0.5">
+            Your Tech Sanctuary
           </p>
         </div>
       </Link>
@@ -123,9 +123,11 @@ const DigitalDenHeader = () => {
           </nav>
         </div>
 
-        {/* Mobile Search */}
-        <div className="md:hidden px-4 pb-4">
-          <SearchWithSuggestions />
+        {/* Mobile Search - Modernized */}
+        <div className="md:hidden px-4 pb-3">
+          <div className="relative">
+            <SearchWithSuggestions />
+          </div>
         </div>
       </header>
 
@@ -150,7 +152,7 @@ const DigitalDenHeader = () => {
             <SheetTrigger asChild>
               <button className="flex flex-col items-center space-y-1 text-muted-foreground hover:text-primary transition-colors">
                 <Menu className="w-6 h-6" />
-                <span className="text-xs font-medium">{t('nav.categories')}</span>
+                <span className="text-xs font-medium">Categories</span>
               </button>
             </SheetTrigger>
             <SheetContent side="left" className="w-80 p-0">
