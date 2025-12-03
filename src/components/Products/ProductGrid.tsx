@@ -179,7 +179,7 @@ const ProductGrid = () => {
   }
 
   return (
-    <div className="py-8 bg-background min-h-screen">
+    <div className="py-4 pb-24 md:pb-8 bg-background min-h-screen">
       <div className="container mx-auto px-4">
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Desktop Filters Sidebar */}
@@ -191,15 +191,9 @@ const ProductGrid = () => {
 
           {/* Products Section */}
           <div className="lg:w-3/4 w-full">
-            {/* Enhanced Header */}
-            <div className="bg-card border border-border rounded-lg p-6 mb-8 shadow-sm">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div className="flex-1">
-                  <h1 className="text-3xl font-bold text-foreground mb-2 font-heading">
-                    {decodedCategoryName ? `${decodedCategoryName} Products` : 
-                     categoryParam ? `${categoryParam} Products` : 'All Products'}
-                  </h1>
-                </div>
+            {/* Filters and Sort Header */}
+            <div className="bg-card border border-border rounded-lg p-4 mb-6 shadow-sm">
+              <div className="flex flex-row justify-between items-center gap-3">
                 
                 <div className="flex items-center gap-3 w-full sm:w-auto">
                   {/* Mobile Filter Button */}
