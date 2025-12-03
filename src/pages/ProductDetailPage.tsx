@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
-import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ArrowLeft, ChevronLeft, ChevronRight, Package, Cpu, Battery, Ruler, MessageCircle } from 'lucide-react';
 import ShareButton from '@/components/ShareButton';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
@@ -342,15 +342,32 @@ const ProductDetailPage = () => {
                   </div>
                 </div>
 
-                <div className="flex gap-3">
+                <div className="flex gap-3 flex-wrap">
                   <Button
                     onClick={handleAddToCart}
                     disabled={!isInStock}
-                    className="flex-1"
+                    className="flex-1 min-w-[140px]"
                   >
                     <ShoppingCart className="w-4 h-4 mr-2" />
                     Add to Cart
                   </Button>
+                  
+                  {/* WhatsApp Order Button */}
+                  <a
+                    href={`https://wa.me/254725333337?text=${encodeURIComponent(`Hi Digital Den, I am interested in ${product.name} (KSh ${currentPrice.toLocaleString()}). Is it available?`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 min-w-[140px]"
+                  >
+                    <Button
+                      variant="outline"
+                      className="w-full bg-green-600 hover:bg-green-700 text-white border-green-600 hover:border-green-700"
+                    >
+                      <MessageCircle className="w-4 h-4 mr-2" />
+                      Order via WhatsApp
+                    </Button>
+                  </a>
+                  
                   <Button
                     variant="outline"
                     onClick={handleAddToWishlist}
@@ -367,21 +384,38 @@ const ProductDetailPage = () => {
                 </div>
               </div>
 
-              {/* Features */}
+              {/* Quick Specs */}
               <Card>
                 <CardContent className="p-4">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                    <div className="flex items-center gap-2">
-                      <Truck className="w-4 h-4 text-primary" />
-                      <span>Free delivery in Nairobi</span>
+                  <h4 className="font-semibold mb-4 text-sm">Quick Specs</h4>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
+                      <Package className="w-5 h-5 text-primary" />
+                      <div>
+                        <p className="text-xs text-muted-foreground">Brand</p>
+                        <p className="text-sm font-medium">{product.brand}</p>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Shield className="w-4 h-4 text-primary" />
-                      <span>1 year warranty</span>
+                    <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
+                      <Truck className="w-5 h-5 text-primary" />
+                      <div>
+                        <p className="text-xs text-muted-foreground">Delivery</p>
+                        <p className="text-sm font-medium">Free in Nairobi</p>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <RotateCcw className="w-4 h-4 text-primary" />
-                      <span>30-day returns</span>
+                    <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
+                      <Shield className="w-5 h-5 text-primary" />
+                      <div>
+                        <p className="text-xs text-muted-foreground">Warranty</p>
+                        <p className="text-sm font-medium">1 Year</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
+                      <RotateCcw className="w-5 h-5 text-primary" />
+                      <div>
+                        <p className="text-xs text-muted-foreground">Returns</p>
+                        <p className="text-sm font-medium">30 Days</p>
+                      </div>
                     </div>
                   </div>
                 </CardContent>
@@ -418,23 +452,39 @@ const ProductDetailPage = () => {
                 <Card>
                   <CardContent className="p-6">
                     <h3 className="text-lg font-semibold mb-4">Specifications</h3>
-                    <div className="space-y-2">
-                      <div className="flex justify-between py-2 border-b">
-                        <span className="font-medium">Brand</span>
-                        <span>{product.brand}</span>
-                      </div>
-                      <div className="flex justify-between py-2 border-b">
-                        <span className="font-medium">Category</span>
-                        <span>{product.category}</span>
-                      </div>
-                      <div className="flex justify-between py-2 border-b">
-                        <span className="font-medium">Warranty</span>
-                        <span>1 Year Manufacturer Warranty</span>
-                      </div>
-                      <div className="flex justify-between py-2">
-                        <span className="font-medium">Origin</span>
-                        <span>Imported</span>
-                      </div>
+                    <div className="rounded-lg overflow-hidden border">
+                      <table className="w-full">
+                        <tbody>
+                          <tr className="bg-muted/50">
+                            <td className="px-4 py-3 font-medium text-sm">Brand</td>
+                            <td className="px-4 py-3 text-sm">{product.brand}</td>
+                          </tr>
+                          <tr>
+                            <td className="px-4 py-3 font-medium text-sm">Category</td>
+                            <td className="px-4 py-3 text-sm">{product.category}</td>
+                          </tr>
+                          <tr className="bg-muted/50">
+                            <td className="px-4 py-3 font-medium text-sm">Model</td>
+                            <td className="px-4 py-3 text-sm">{product.name}</td>
+                          </tr>
+                          <tr>
+                            <td className="px-4 py-3 font-medium text-sm">Warranty</td>
+                            <td className="px-4 py-3 text-sm">1 Year Manufacturer Warranty</td>
+                          </tr>
+                          <tr className="bg-muted/50">
+                            <td className="px-4 py-3 font-medium text-sm">Condition</td>
+                            <td className="px-4 py-3 text-sm">Brand New</td>
+                          </tr>
+                          <tr>
+                            <td className="px-4 py-3 font-medium text-sm">Origin</td>
+                            <td className="px-4 py-3 text-sm">Imported (Authentic)</td>
+                          </tr>
+                          <tr className="bg-muted/50">
+                            <td className="px-4 py-3 font-medium text-sm">Availability</td>
+                            <td className="px-4 py-3 text-sm">{isInStock ? 'In Stock' : 'Out of Stock'}</td>
+                          </tr>
+                        </tbody>
+                      </table>
                     </div>
                   </CardContent>
                 </Card>
