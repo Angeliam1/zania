@@ -21,7 +21,7 @@ const AboutPage = lazy(() => import("./pages/AboutPage"));
 const OrderTrackingPage = lazy(() => import("./pages/OrderTrackingPage"));
 const OrdersPage = lazy(() => import("./pages/OrdersPage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
-const AdminBackend = lazy(() => import("./pages/AdminBackend"));
+const AdminBackend = lazy(() => import("./pages/KilimallAdmin"));
 const AuthPage = lazy(() => import("./components/Auth/AuthPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const ShippingPage = lazy(() => import("./pages/ShippingPage"));
