@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      banners: {
+        Row: {
+          created_at: string | null
+          display_order: number | null
+          id: string
+          image_url: string
+          is_active: boolean | null
+          link_url: string | null
+          subtitle: string | null
+          title: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          display_order?: number | null
+          id?: string
+          image_url: string
+          is_active?: boolean | null
+          link_url?: string | null
+          subtitle?: string | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          display_order?: number | null
+          id?: string
+          image_url?: string
+          is_active?: boolean | null
+          link_url?: string | null
+          subtitle?: string | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       businesses: {
         Row: {
           business_address: string | null
@@ -379,6 +415,72 @@ export type Database = {
         }
         Relationships: []
       }
+      flash_sales: {
+        Row: {
+          created_at: string | null
+          end_time: string
+          id: string
+          is_active: boolean | null
+          title: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          end_time: string
+          id?: string
+          is_active?: boolean | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          end_time?: string
+          id?: string
+          is_active?: boolean | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      icon_grid: {
+        Row: {
+          bg_color: string | null
+          created_at: string | null
+          display_order: number | null
+          icon_color: string | null
+          icon_name: string | null
+          id: string
+          is_active: boolean | null
+          label: string
+          link_url: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          bg_color?: string | null
+          created_at?: string | null
+          display_order?: number | null
+          icon_color?: string | null
+          icon_name?: string | null
+          id?: string
+          is_active?: boolean | null
+          label: string
+          link_url?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          bg_color?: string | null
+          created_at?: string | null
+          display_order?: number | null
+          icon_color?: string | null
+          icon_name?: string | null
+          id?: string
+          is_active?: boolean | null
+          label?: string
+          link_url?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       locations: {
         Row: {
           address: string | null
@@ -704,14 +806,17 @@ export type Database = {
           category_id: string | null
           cost: number
           created_at: string
+          delivery_badge_text: string | null
           description: string | null
           features: Json | null
           id: string
           image_url: string | null
           images: Json | null
           is_active: boolean
+          is_flash_sale: boolean | null
           min_stock_level: number
           name: string
+          old_price: number | null
           price: number
           sku: string
           stock_quantity: number
@@ -723,14 +828,17 @@ export type Database = {
           category_id?: string | null
           cost?: number
           created_at?: string
+          delivery_badge_text?: string | null
           description?: string | null
           features?: Json | null
           id?: string
           image_url?: string | null
           images?: Json | null
           is_active?: boolean
+          is_flash_sale?: boolean | null
           min_stock_level?: number
           name: string
+          old_price?: number | null
           price: number
           sku: string
           stock_quantity?: number
@@ -742,14 +850,17 @@ export type Database = {
           category_id?: string | null
           cost?: number
           created_at?: string
+          delivery_badge_text?: string | null
           description?: string | null
           features?: Json | null
           id?: string
           image_url?: string | null
           images?: Json | null
           is_active?: boolean
+          is_flash_sale?: boolean | null
           min_stock_level?: number
           name?: string
+          old_price?: number | null
           price?: number
           sku?: string
           stock_quantity?: number

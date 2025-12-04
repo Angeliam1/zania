@@ -1,0 +1,138 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Star, Truck, ShoppingCart } from 'lucide-react';
+import { useCart } from '@/context/CartContext';
+import { toast } from '@/hooks/use-toast';
+import { Product } from '@/types';
+import { Button } from '@/components/ui/button';
+
+interface KilimallProductCardProps {
+  product: Product;
+  compact?: boolean;
+}
+
+const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, compact = false }) => {
+  const { addItem } = useCart();
+
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addItem(product);
+    toast({
+      title: "Added to cart",
+      description: `${product.name} added to your cart.`,
+    });
+  };
+
+  // Calculate discount percentage
+  const discountPercent = product.originalPrice && product.originalPrice > product.price
+    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+    : 0;
+
+  // Simulate stock level
+  const stockLevel = product.stockLevel || Math.floor(Math.random() * 50) + 5;
+  const maxStock = 100;
+  const stockPercent = Math.min((stockLevel / maxStock) * 100, 100);
+
+  return (
+    <Link to={`/product/${product.id}`} className="block">
+      <div className="kilimall-product-card h-full flex flex-col">
+        {/* Image Container */}
+        <div className="relative">
+          <div className={`${compact ? 'aspect-square' : 'aspect-[4/3]'} bg-muted/30 flex items-center justify-center p-2`}>
+            {product.image && product.image !== '/placeholder.svg' ? (
+              <img
+                src={product.image}
+                alt={product.name}
+                className="w-full h-full object-contain"
+                loading="lazy"
+              />
+            ) : (
+              <div className="text-4xl">📦</div>
+            )}
+          </div>
+
+          {/* Discount Badge */}
+          {discountPercent > 0 && (
+            <div className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs font-bold px-2 py-1 rounded">
+              -{discountPercent}%
+            </div>
+          )}
+
+          {/* Yellow Delivery Badge */}
+          <div className="absolute bottom-0 left-0 right-0 delivery-badge flex items-center justify-center gap-1 py-1">
+            <Truck className="w-3 h-3" />
+            <span>Fast 1-3 Day Delivery</span>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="p-3 flex-1 flex flex-col">
+          {/* Product Name */}
+          <h3 className={`font-medium text-foreground ${compact ? 'text-xs line-clamp-2' : 'text-sm line-clamp-2'} mb-2`}>
+            {product.name}
+          </h3>
+
+          {/* Price */}
+          <div className="mb-2">
+            <p className={`font-bold text-primary ${compact ? 'text-sm' : 'text-lg'}`}>
+              KSh {product.price.toLocaleString()}
+            </p>
+            {product.originalPrice && product.originalPrice > product.price && (
+              <p className="text-xs text-muted-foreground line-through">
+                KSh {product.originalPrice.toLocaleString()}
+              </p>
+            )}
+          </div>
+
+          {/* Rating */}
+          {!compact && (
+            <div className="flex items-center gap-1 mb-2">
+              <div className="flex">
+                {[...Array(5)].map((_, i) => (
+                  <Star
+                    key={i}
+                    className={`w-3 h-3 ${
+                      i < Math.floor(product.rating)
+                        ? 'fill-yellow-400 text-yellow-400'
+                        : 'text-muted-foreground/30'
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="text-xs text-muted-foreground">({product.reviews})</span>
+            </div>
+          )}
+
+          {/* Stock Bar */}
+          <div className="mt-auto">
+            <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+              <span>{stockLevel} items left</span>
+            </div>
+            <div className="stock-bar">
+              <div 
+                className="stock-bar-fill" 
+                style={{ width: `${stockPercent}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Add to Cart Button - Only on non-compact */}
+          {!compact && (
+            <Button
+              className="w-full mt-3 bg-primary hover:bg-primary/90 text-primary-foreground"
+              size="sm"
+              onClick={handleAddToCart}
+              disabled={!product.inStock}
+            >
+              <ShoppingCart className="w-4 h-4 mr-2" />
+              Add to Cart
+            </Button>
+          )}
+        </div>
+      </div>
+    </Link>
+  );
+};
+
+export default KilimallProductCard;
