@@ -10,15 +10,14 @@ import {
   Package, 
   Settings,
   LogOut,
-  Menu,
-  X
+  Menu
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 
 // Admin Components
-import AdminDashboardOverview from '@/components/KilimallAdmin/DashboardOverview';
+import DashboardOverview from '@/components/KilimallAdmin/DashboardOverview';
 import BannerManager from '@/components/KilimallAdmin/BannerManager';
 import FlashSaleManager from '@/components/KilimallAdmin/FlashSaleManager';
 import IconGridManager from '@/components/KilimallAdmin/IconGridManager';
@@ -34,7 +33,7 @@ const navItems = [
   { path: '/admin/settings', icon: Settings, label: 'Settings' },
 ];
 
-const AdminLayout = () => {
+const KilimallAdmin = () => {
   const { isAdmin, loading } = useAdminAuth();
   const { user, logout } = useAuth();
   const location = useLocation();
@@ -70,7 +69,7 @@ const AdminLayout = () => {
   }
 
   const Sidebar = ({ mobile = false }: { mobile?: boolean }) => (
-    <div className={`${mobile ? '' : 'hidden md:flex'} flex-col w-64 bg-card border-r border-border`}>
+    <div className={`${mobile ? '' : 'hidden md:flex'} flex-col w-64 bg-card border-r border-border h-full`}>
       <div className="p-4 border-b border-border">
         <Link to="/" className="flex items-center gap-2">
           <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
@@ -144,7 +143,7 @@ const AdminLayout = () => {
         {/* Content */}
         <main className="flex-1 p-4 md:p-6 overflow-auto">
           <Routes>
-            <Route index element={<AdminDashboardOverview />} />
+            <Route index element={<DashboardOverview />} />
             <Route path="banners" element={<BannerManager />} />
             <Route path="flash-sales" element={<FlashSaleManager />} />
             <Route path="icon-grid" element={<IconGridManager />} />
@@ -157,4 +156,4 @@ const AdminLayout = () => {
   );
 };
 
-export default AdminLayout;
+export default KilimallAdmin;
