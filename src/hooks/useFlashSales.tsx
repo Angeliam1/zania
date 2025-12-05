@@ -58,6 +58,7 @@ export const useAdminFlashSales = () => {
 
   const fetchFlashSales = async () => {
     try {
+      setLoading(true);
       const { data, error } = await supabase
         .from('flash_sales')
         .select('*')
@@ -84,9 +85,15 @@ export const useAdminFlashSales = () => {
     await fetchFlashSales();
   };
 
+  const deleteFlashSale = async (id: string) => {
+    const { error } = await supabase.from('flash_sales').delete().eq('id', id);
+    if (error) throw error;
+    await fetchFlashSales();
+  };
+
   useEffect(() => {
     fetchFlashSales();
   }, []);
 
-  return { flashSales, loading, updateFlashSale, createFlashSale, refetch: fetchFlashSales };
+  return { flashSales, loading, updateFlashSale, createFlashSale, deleteFlashSale, refetch: fetchFlashSales };
 };
