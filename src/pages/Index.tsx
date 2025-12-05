@@ -1,38 +1,47 @@
 import React from 'react';
-import Header from '@/components/Header';
+import KilimallHeader from '@/components/Kilimall/KilimallHeader';
+import HeroSlider from '@/components/Kilimall/HeroSlider';
+import IconGrid from '@/components/Kilimall/IconGrid';
+import FlashSaleSection from '@/components/Kilimall/FlashSaleSection';
+import KilimallProductGrid from '@/components/Kilimall/KilimallProductGrid';
+import KilimallBottomNav from '@/components/Kilimall/KilimallBottomNav';
 import Footer from '@/components/Footer';
-import SimpleProductGrid from '@/components/Products/SimpleProductGrid';
 import WhatsAppButton from '@/components/LiveChat/WhatsAppButton';
 import SEOHead from '@/components/SEO/SEOHead';
-import BannerCarousel from '@/components/BannerCarousel';
-import CategoryScrollRow from '@/components/CategoryScrollRow';
-import TrustStrip from '@/components/TrustStrip';
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0">
+    <div className="min-h-screen bg-[#F5F5F5] pb-20 md:pb-0">
       <SEOHead 
-        title="Digital Den - Your Tech Sanctuary in Kenya"
-        description="Shop authentic electronics, home appliances, and bedding at Digital Den. Fast delivery across Kenya with 100% genuine products and competitive prices."
-        keywords="electronics store Kenya, smartphones, laptops, home appliances, bedding, authentic products, free delivery Kenya"
+        title="Digital Den - The Home of Electronics in Kenya"
+        description="Shop authentic electronics, home appliances, and bedding at Digital Den. Fast 1-3 day delivery across Kenya with 100% genuine products and competitive prices."
+        keywords="electronics store Kenya, smartphones, laptops, home appliances, bedding, authentic products, fast delivery Kenya"
         url="https://digitalden.co.ke"
       />
-      <Header />
       
-      {/* Banner Carousel */}
-      <BannerCarousel />
+      {/* Kilimall-style Header */}
+      <KilimallHeader />
       
-      {/* Category Scroll Row */}
-      <CategoryScrollRow />
+      {/* Hero Banner Slider */}
+      <HeroSlider />
       
-      {/* Trust Strip */}
-      <TrustStrip />
+      {/* Category Icon Grid */}
+      <IconGrid />
       
-      {/* Products Feed - No heading, immediate display */}
-      <SimpleProductGrid />
+      {/* Flash Sale Section */}
+      <FlashSaleSection />
+      
+      {/* Product Grid */}
+      <KilimallProductGrid />
 
+      {/* Footer */}
       <Footer />
+      
+      {/* WhatsApp Button */}
       <WhatsAppButton />
+      
+      {/* Mobile Bottom Navigation */}
+      <KilimallBottomNav />
     </div>
   );
 };
