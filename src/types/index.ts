@@ -47,6 +47,9 @@ export interface DatabaseProduct {
   barcode?: string;
   sku: string;
   is_active: boolean;
+  is_flash_sale?: boolean;
+  old_price?: number;
+  delivery_badge_text?: string;
   created_at: string;
   updated_at: string;
   image_url?: string;

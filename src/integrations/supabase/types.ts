@@ -104,6 +104,7 @@ export type Database = {
           image_path: string | null
           image_url: string | null
           name: string
+          parent_id: string | null
           updated_at: string
         }
         Insert: {
@@ -114,6 +115,7 @@ export type Database = {
           image_path?: string | null
           image_url?: string | null
           name: string
+          parent_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -124,6 +126,7 @@ export type Database = {
           image_path?: string | null
           image_url?: string | null
           name?: string
+          parent_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -132,6 +135,13 @@ export type Database = {
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "categories_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
             referencedColumns: ["id"]
           },
         ]
