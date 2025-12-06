@@ -10,6 +10,7 @@ export interface Category {
   created_at?: string;
   updated_at?: string;
   business_id?: string;
+  parent_id?: string | null;
 }
 
 export function useCategories() {

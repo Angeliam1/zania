@@ -10,7 +10,9 @@ import {
   Package, 
   Settings,
   LogOut,
-  Menu
+  Menu,
+  FolderTree,
+  FolderInput
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
@@ -22,6 +24,8 @@ import BannerManager from '@/components/KilimallAdmin/BannerManager';
 import FlashSaleManager from '@/components/KilimallAdmin/FlashSaleManager';
 import IconGridManager from '@/components/KilimallAdmin/IconGridManager';
 import ProductManager from '@/components/KilimallAdmin/ProductManager';
+import CategoryManager from '@/components/KilimallAdmin/CategoryManager';
+import BulkProductManager from '@/components/KilimallAdmin/BulkProductManager';
 import AdminSettings from '@/components/KilimallAdmin/AdminSettings';
 
 const navItems = [
@@ -29,7 +33,9 @@ const navItems = [
   { path: '/admin/banners', icon: Image, label: 'Banners' },
   { path: '/admin/flash-sales', icon: Zap, label: 'Flash Sales' },
   { path: '/admin/icon-grid', icon: Grid3X3, label: 'Icon Grid' },
+  { path: '/admin/categories', icon: FolderTree, label: 'Categories' },
   { path: '/admin/products', icon: Package, label: 'Products' },
+  { path: '/admin/bulk-products', icon: FolderInput, label: 'Bulk Operations' },
   { path: '/admin/settings', icon: Settings, label: 'Settings' },
 ];
 
@@ -147,7 +153,9 @@ const KilimallAdmin = () => {
             <Route path="banners" element={<BannerManager />} />
             <Route path="flash-sales" element={<FlashSaleManager />} />
             <Route path="icon-grid" element={<IconGridManager />} />
+            <Route path="categories" element={<CategoryManager />} />
             <Route path="products" element={<ProductManager />} />
+            <Route path="bulk-products" element={<BulkProductManager />} />
             <Route path="settings" element={<AdminSettings />} />
           </Routes>
         </main>
