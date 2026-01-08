@@ -16,19 +16,28 @@ export const useAdminAuth = () => {
       }
 
       try {
-        // Check if user has admin role
+        // Check if user has admin role using the dedicated user_roles table
+        // This uses the is_admin() database function which is a SECURITY DEFINER function
         const { data, error } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', user.id)
-          .single();
+          .from('user_roles')
+          .select(`
+            id,
+            is_active,
+            roles!inner (
+              role_name
+            )
+          `)
+          .eq('user_id', user.id)
+          .eq('is_active', true)
+          .eq('roles.role_name', 'admin')
+          .maybeSingle();
 
         if (error) {
           console.error('Error checking admin role:', error);
           setIsAdmin(false);
         } else {
-          // Only allow admin access if role is explicitly admin (removed fallback for null roles)
-          setIsAdmin(data?.role === 'admin');
+          // User is admin if we found an active admin role entry
+          setIsAdmin(!!data);
         }
       } catch (error) {
         console.error('Error checking admin role:', error);
