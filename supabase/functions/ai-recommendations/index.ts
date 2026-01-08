@@ -3,7 +3,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': 'https://adecb1b3-335c-4159-a75c-4034a9639d5e.lovableproject.com',
+  'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
@@ -16,20 +16,19 @@ serve(async (req) => {
   try {
     console.log('AI Recommendations function called');
     
-    // Verify authentication
+    const { productId, category, userPreferences, limit = 5 } = await req.json();
+    
+    // Check for authentication (optional - we support both authenticated and anonymous users)
     const authHeader = req.headers.get('authorization');
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'Authorization required' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      });
-    }
+    let userId: string | null = null;
+    let userOrderHistory: any[] = [];
+    let userWishlist: string[] = [];
 
-    // Create client with user token for RLS
+    // Create supabase client
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_ANON_KEY')!,
-      {
+      authHeader ? {
         auth: {
           autoRefreshToken: false,
           persistSession: false
@@ -39,46 +38,59 @@ serve(async (req) => {
             authorization: authHeader
           }
         }
-      }
+      } : undefined
     );
 
-    // Get authenticated user
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
-    if (userError || !user) {
-      return new Response(JSON.stringify({ error: 'Invalid authentication' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      });
-    }
+    // Try to get authenticated user for personalized recommendations
+    if (authHeader) {
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (!userError && user) {
+        userId = user.id;
+        console.log('Authenticated user found, fetching personalized data...');
+        
+        // Fetch user's order history
+        const { data: orders } = await supabase
+          .from('orders')
+          .select('items')
+          .eq('user_id', userId)
+          .limit(10);
+        
+        userOrderHistory = orders?.flatMap(order => order.items) || [];
 
-    const { productId, category, userPreferences, limit = 5 } = await req.json();
-    const userId = user.id; // Use authenticated user ID
+        // Fetch user's wishlist
+        const { data: wishlist } = await supabase
+          .from('wishlist')
+          .select('product_id')
+          .eq('user_id', userId);
+        
+        userWishlist = wishlist?.map(w => w.product_id) || [];
+      }
+    }
     
     const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
     if (!openAIApiKey) {
-      throw new Error('OPENAI_API_KEY is not set');
+      console.log('OPENAI_API_KEY not set, using fallback recommendations');
+      // Fallback to random recommendations without AI
+      const { data: fallbackProducts } = await supabase
+        .from('products')
+        .select('*')
+        .eq('is_active', true)
+        .neq('id', productId || '')
+        .limit(limit);
+
+      return new Response(
+        JSON.stringify({ 
+          recommendations: fallbackProducts || [],
+          strategy: 'fallback-no-ai-key'
+        }), 
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 200,
+        }
+      );
     }
 
-    console.log('Fetching user data and product catalog...');
-
-    // Fetch user's order history and preferences using RLS-protected client
-    let userOrderHistory = [];
-    let userWishlist = [];
-    
-    const { data: orders } = await supabase
-      .from('orders')
-      .select('items')
-      .eq('user_id', userId)
-      .limit(10);
-    
-    userOrderHistory = orders?.flatMap(order => order.items) || [];
-
-    const { data: wishlist } = await supabase
-      .from('wishlist')
-      .select('product_id')
-      .eq('user_id', userId);
-    
-    userWishlist = wishlist?.map(w => w.product_id) || [];
+    console.log('Fetching product catalog...');
 
     // Fetch all active products (public read access)
     const { data: products, error: productsError } = await supabase
@@ -100,7 +112,7 @@ serve(async (req) => {
       .select('product_id, rating');
 
     // Calculate average ratings
-    const productRatings = {};
+    const productRatings: Record<string, { total: number; count: number }> = {};
     if (reviews) {
       reviews.forEach(review => {
         if (!productRatings[review.product_id]) {
@@ -111,9 +123,10 @@ serve(async (req) => {
       });
     }
 
-    // Prepare context for AI (without sensitive user data)
+    // Prepare context for AI
     const userContext = {
-      orderHistory: userOrderHistory.slice(0, 10), // Last 10 purchased items
+      isAuthenticated: !!userId,
+      orderHistory: userOrderHistory.slice(0, 10),
       wishlist: userWishlist,
       preferences: userPreferences || {},
       currentProduct: productId,
@@ -149,17 +162,19 @@ serve(async (req) => {
             content: `You are an AI product recommendation system for Digital Den, a Kenyan electronics store. 
             Analyze user behavior and preferences to recommend the most relevant products.
             
+            ${userId ? `The user is authenticated. Consider their order history and wishlist.` : `This is an anonymous visitor. Focus on popular items and the current product context.`}
+            
             Consider these factors:
-            1. User's purchase history and patterns
-            2. Current product they're viewing (if any)
-            3. Products in their wishlist
-            4. Category preferences
-            5. Price range based on purchase history
-            6. Product ratings and popularity
-            7. Stock availability
+            1. Current product they're viewing (if any) - recommend similar or complementary items
+            2. Category preferences
+            3. Product ratings and popularity
+            4. Stock availability
+            ${userId ? `5. User's purchase history and patterns
+            6. Products in their wishlist
+            7. Price range based on purchase history` : ''}
             
             Return ONLY a JSON array of recommended product IDs in order of relevance (most relevant first).
-            Limit to ${limit} recommendations.
+            Limit to ${limit} recommendations. Exclude the current product if provided.
             Format: ["product-id-1", "product-id-2", ...]`
           },
           {
@@ -168,7 +183,7 @@ serve(async (req) => {
             
             Available Products: ${JSON.stringify(productCatalog, null, 2)}
             
-            Please recommend ${limit} products for this user.`
+            Please recommend ${limit} products${productId ? ` (excluding current product ${productId})` : ''}.`
           }
         ],
         temperature: 0.3,
@@ -192,7 +207,7 @@ serve(async (req) => {
       console.error('Error parsing AI response:', parseError);
       // Fallback to random recommendations
       recommendedProductIds = products
-        ?.filter(p => p.stock_quantity > 0)
+        ?.filter(p => p.stock_quantity > 0 && p.id !== productId)
         ?.sort(() => Math.random() - 0.5)
         ?.slice(0, limit)
         ?.map(p => p.id) || [];
@@ -214,7 +229,7 @@ serve(async (req) => {
 
     // Sort products according to AI recommendation order
     const sortedRecommendations = recommendedProductIds
-      .map(id => recommendedProducts?.find(p => p.id === id))
+      .map((id: string) => recommendedProducts?.find(p => p.id === id))
       .filter(Boolean);
 
     console.log(`Returning ${sortedRecommendations.length} recommendations`);
@@ -222,7 +237,7 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({ 
         recommendations: sortedRecommendations,
-        strategy: 'AI-powered collaborative filtering with product catalog matching'
+        strategy: userId ? 'AI-powered personalized' : 'AI-powered general'
       }), 
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -233,21 +248,11 @@ serve(async (req) => {
   } catch (error) {
     console.error('Error in ai-recommendations function:', error);
     
-    // Fallback to simple recommendations (still requires auth)
+    // Fallback to simple recommendations
     try {
-      const authHeader = req.headers.get('authorization');
-      if (!authHeader) {
-        throw new Error('No auth for fallback');
-      }
-
       const supabase = createClient(
         Deno.env.get('SUPABASE_URL')!,
-        Deno.env.get('SUPABASE_ANON_KEY')!,
-        {
-          global: {
-            headers: { authorization: authHeader }
-          }
-        }
+        Deno.env.get('SUPABASE_ANON_KEY')!
       );
       
       const { data: fallbackProducts } = await supabase
@@ -269,12 +274,12 @@ serve(async (req) => {
     } catch (fallbackError) {
       return new Response(
         JSON.stringify({ 
-          error: 'Authentication required',
+          error: 'Failed to fetch recommendations',
           recommendations: []
         }), 
         {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 401,
+          status: 500,
         }
       );
     }
