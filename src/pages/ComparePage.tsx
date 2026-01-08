@@ -4,157 +4,260 @@ import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { X, Plus, Star } from 'lucide-react';
+import { X, Plus, Star, ShoppingCart, Scale, Check, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useProducts } from '@/hooks/useProducts';
+import { useCompare } from '@/context/CompareContext';
+import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
+import { useCart } from '@/context/CartContext';
+import { convertDatabaseProductToProduct } from '@/utils/productUtils';
+import { toast } from '@/hooks/use-toast';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 const ComparePage = () => {
-  const { products } = useProducts();
-  const [selectedProducts, setSelectedProducts] = useState<any[]>([]);
-  const [showProductSelector, setShowProductSelector] = useState(false);
+  const { compareIds, removeFromCompare, addToCompare, clearCompare } = useCompare();
+  const { products: dbProducts } = useDatabaseProducts();
+  const { addItem } = useCart();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const addProduct = (product: any) => {
-    if (selectedProducts.length < 3 && !selectedProducts.find(p => p.id === product.id)) {
-      setSelectedProducts([...selectedProducts, product]);
-      setShowProductSelector(false);
+  // Get product details for compare items
+  const selectedProducts = compareIds
+    .map(id => {
+      const dbProduct = dbProducts.find(p => p.id === id);
+      if (!dbProduct) return null;
+      const product = convertDatabaseProductToProduct(dbProduct);
+      return { ...product, stockLevel: dbProduct.stock_quantity };
+    })
+    .filter(Boolean) as Array<ReturnType<typeof convertDatabaseProductToProduct> & { stockLevel: number }>;
+
+  const availableProducts = dbProducts.filter(p => !compareIds.includes(p.id));
+
+  const handleAddToCart = (product: any) => {
+    addItem(product);
+    toast({
+      title: "Added to cart",
+      description: `${product.name} added to your cart.`,
+    });
+  };
+
+  const handleAddProduct = (productId: string) => {
+    addToCompare(productId);
+    setIsDialogOpen(false);
+  };
+
+  const features = [
+    { key: 'price', label: 'Price' },
+    { key: 'category', label: 'Category' },
+    { key: 'brand', label: 'Brand' },
+    { key: 'stock', label: 'Stock Status' },
+    { key: 'rating', label: 'Rating' },
+  ];
+
+  const getFeatureValue = (product: typeof selectedProducts[0], featureKey: string) => {
+    switch (featureKey) {
+      case 'price':
+        return (
+          <div className="font-bold text-lg text-primary">
+            KSh {product.price?.toLocaleString()}
+            {product.originalPrice && (
+              <span className="text-sm text-muted-foreground line-through ml-2">
+                KSh {product.originalPrice.toLocaleString()}
+              </span>
+            )}
+          </div>
+        );
+      case 'category':
+        return <Badge variant="secondary">{product.category || 'Uncategorized'}</Badge>;
+      case 'brand':
+        return <span className="font-medium">{product.brand || 'Unknown'}</span>;
+      case 'stock':
+        return product.stockLevel > 0 ? (
+          <Badge className="bg-green-100 text-green-800 hover:bg-green-100">
+            <Check className="w-3 h-3 mr-1" />
+            In Stock ({product.stockLevel})
+          </Badge>
+        ) : (
+          <Badge variant="destructive">Out of Stock</Badge>
+        );
+      case 'rating':
+        return (
+          <div className="flex items-center gap-1">
+            <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+            <span className="font-medium">{product.rating?.toFixed(1) || 'N/A'}</span>
+            <span className="text-muted-foreground text-sm">({product.reviews || 0})</span>
+          </div>
+        );
+      default:
+        return 'N/A';
     }
   };
 
-  const removeProduct = (productId: string) => {
-    setSelectedProducts(selectedProducts.filter(p => p.id !== productId));
-  };
-
-  const features = ['Price', 'Category', 'Rating', 'Stock Status'];
-
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen flex flex-col">
       <Header />
       
-      <div className="container mx-auto px-4 py-8">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold mb-4">Compare Products</h1>
-          <p className="text-muted-foreground">Compare up to 3 products side by side</p>
-        </div>
-
-        <div className="grid gap-6">
-          {selectedProducts.length === 0 ? (
-            <Card className="text-center py-12">
-              <CardContent>
-                <h3 className="text-xl font-semibold mb-4">No products selected</h3>
-                <p className="text-muted-foreground mb-6">Add products to start comparing</p>
-                <Button onClick={() => setShowProductSelector(true)}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Product
-                </Button>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="overflow-x-auto">
-              <div className="min-w-full">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {selectedProducts.map((product) => (
-                    <Card key={product.id} className="relative">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="absolute top-2 right-2 z-10"
-                        onClick={() => removeProduct(product.id)}
-                      >
-                        <X className="w-4 h-4" />
-                      </Button>
-                      
-                      <CardHeader>
-                        <div className="aspect-square bg-gray-100 rounded-lg mb-4 overflow-hidden">
-                          <img
-                            src={product.image || '/placeholder.svg'}
-                            alt={product.name}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <CardTitle className="text-lg">{product.name}</CardTitle>
-                      </CardHeader>
-                      
-                      <CardContent className="space-y-4">
-                        {features.map((feature) => (
-                          <div key={feature} className="flex justify-between items-center py-2 border-b border-gray-100 last:border-0">
-                            <span className="text-sm font-medium">{feature}:</span>
-                            <span className="text-sm">
-                              {feature === 'Price' && `KES ${product.price?.toLocaleString() || 'N/A'}`}
-                              {feature === 'Category' && (
-                                <Badge variant="secondary">{product.categories?.name || 'Uncategorized'}</Badge>
-                              )}
-                              {feature === 'Rating' && (
-                                <div className="flex items-center gap-1">
-                                  <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                                  <span>4.5</span>
-                                </div>
-                              )}
-                              {feature === 'Stock Status' && (
-                                <Badge variant={product.stock_quantity > 0 ? "default" : "destructive"}>
-                                  {product.stock_quantity > 0 ? 'In Stock' : 'Out of Stock'}
-                                </Badge>
-                              )}
-                            </span>
-                          </div>
-                        ))}
-                        
-                        <Link to={`/product/${product.id}`}>
-                          <Button className="w-full mt-4">View Details</Button>
-                        </Link>
-                      </CardContent>
-                    </Card>
-                  ))}
-                  
-                  {selectedProducts.length < 3 && (
-                    <Card className="border-dashed border-2 border-gray-300">
-                      <CardContent className="flex items-center justify-center h-full min-h-[400px]">
-                        <Button 
-                          variant="outline" 
-                          onClick={() => setShowProductSelector(true)}
-                          className="flex flex-col items-center gap-2 h-auto py-6"
-                        >
-                          <Plus className="w-8 h-8" />
-                          <span>Add Product</span>
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  )}
-                </div>
-              </div>
-            </div>
+      <div className="flex-1 container mx-auto px-4 py-8">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold flex items-center gap-3">
+              <Scale className="w-8 h-8 text-primary" />
+              Compare Products
+            </h1>
+            <p className="text-muted-foreground mt-1">
+              Compare up to 4 products side by side
+            </p>
+          </div>
+          {selectedProducts.length > 0 && (
+            <Button variant="outline" onClick={clearCompare} className="gap-2">
+              <Trash2 className="w-4 h-4" />
+              Clear All
+            </Button>
           )}
         </div>
 
-        {/* Product Selector Modal */}
-        {showProductSelector && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <Card className="w-full max-w-4xl max-h-[80vh] overflow-hidden">
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle>Select a Product</CardTitle>
-                <Button variant="ghost" onClick={() => setShowProductSelector(false)}>
-                  <X className="w-4 h-4" />
+        {selectedProducts.length === 0 ? (
+          <Card className="text-center py-16">
+            <CardContent>
+              <Scale className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+              <h3 className="text-xl font-semibold mb-2">No products to compare</h3>
+              <p className="text-muted-foreground mb-6">
+                Add products from the product pages using the compare button
+              </p>
+              <Link to="/products">
+                <Button>
+                  <ShoppingCart className="w-4 h-4 mr-2" />
+                  Browse Products
                 </Button>
-              </CardHeader>
-              <CardContent className="overflow-y-auto">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {products.filter(product => !selectedProducts.find(p => p.id === product.id)).map((product) => (
-                    <Card key={product.id} className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => addProduct(product)}>
-                      <CardContent className="p-4">
-                        <div className="aspect-square bg-gray-100 rounded-lg mb-3 overflow-hidden">
-                          <img
-                            src={product.image || '/placeholder.svg'}
-                            alt={product.name}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <h3 className="font-medium text-sm mb-1">{product.name}</h3>
-                        <p className="text-sm text-muted-foreground">KES {product.price?.toLocaleString()}</p>
-                      </CardContent>
-                    </Card>
+              </Link>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr>
+                  <th className="p-4 text-left bg-muted/50 font-semibold min-w-[150px]">
+                    Product
+                  </th>
+                  {selectedProducts.map((product) => (
+                    <th key={product.id} className="p-4 text-center bg-muted/50 min-w-[250px]">
+                      <div className="relative">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full hover:bg-destructive hover:text-destructive-foreground"
+                          onClick={() => removeFromCompare(product.id)}
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                        <Link to={`/product/${product.id}`}>
+                          <div className="aspect-square w-32 mx-auto bg-gray-100 rounded-lg mb-3 overflow-hidden hover:opacity-80 transition-opacity">
+                            <img
+                              src={product.image || '/placeholder.svg'}
+                              alt={product.name}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <h3 className="font-medium text-sm line-clamp-2 hover:text-primary transition-colors">
+                            {product.name}
+                          </h3>
+                        </Link>
+                      </div>
+                    </th>
                   ))}
-                </div>
-              </CardContent>
-            </Card>
+                  {selectedProducts.length < 4 && (
+                    <th className="p-4 text-center bg-muted/50 min-w-[200px]">
+                      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                        <DialogTrigger asChild>
+                          <Button variant="outline" className="border-dashed border-2">
+                            <Plus className="w-4 h-4 mr-2" />
+                            Add Product
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-3xl max-h-[80vh]">
+                          <DialogHeader>
+                            <DialogTitle>Select a Product to Compare</DialogTitle>
+                          </DialogHeader>
+                          <ScrollArea className="h-[60vh] pr-4">
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                              {availableProducts.map((product) => (
+                                <Card 
+                                  key={product.id} 
+                                  className="cursor-pointer hover:shadow-md transition-shadow"
+                                  onClick={() => handleAddProduct(product.id)}
+                                >
+                                  <CardContent className="p-3">
+                                    <div className="aspect-square bg-gray-100 rounded-lg mb-2 overflow-hidden">
+                                      <img
+                                        src={product.image_url || '/placeholder.svg'}
+                                        alt={product.name}
+                                        className="w-full h-full object-cover"
+                                      />
+                                    </div>
+                                    <h4 className="font-medium text-xs line-clamp-2 mb-1">
+                                      {product.name}
+                                    </h4>
+                                    <p className="text-sm font-bold text-primary">
+                                      KSh {product.price?.toLocaleString()}
+                                    </p>
+                                  </CardContent>
+                                </Card>
+                              ))}
+                            </div>
+                          </ScrollArea>
+                        </DialogContent>
+                      </Dialog>
+                    </th>
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {features.map((feature, index) => (
+                  <tr key={feature.key} className={index % 2 === 0 ? 'bg-background' : 'bg-muted/30'}>
+                    <td className="p-4 font-medium border-t">{feature.label}</td>
+                    {selectedProducts.map((product) => (
+                      <td key={product.id} className="p-4 text-center border-t">
+                        {getFeatureValue(product, feature.key)}
+                      </td>
+                    ))}
+                    {selectedProducts.length < 4 && (
+                      <td className="p-4 text-center border-t text-muted-foreground">-</td>
+                    )}
+                  </tr>
+                ))}
+                <tr className="bg-background">
+                  <td className="p-4 font-medium border-t">Actions</td>
+                  {selectedProducts.map((product) => (
+                    <td key={product.id} className="p-4 text-center border-t">
+                      <div className="flex flex-col gap-2">
+                        <Button
+                          onClick={() => handleAddToCart(product)}
+                          disabled={product.stockLevel <= 0}
+                          className="w-full"
+                        >
+                          <ShoppingCart className="w-4 h-4 mr-2" />
+                          Add to Cart
+                        </Button>
+                        <Link to={`/product/${product.id}`} className="w-full">
+                          <Button variant="outline" className="w-full">
+                            View Details
+                          </Button>
+                        </Link>
+                      </div>
+                    </td>
+                  ))}
+                  {selectedProducts.length < 4 && (
+                    <td className="p-4 text-center border-t">-</td>
+                  )}
+                </tr>
+              </tbody>
+            </table>
           </div>
         )}
       </div>

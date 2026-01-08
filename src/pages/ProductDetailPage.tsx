@@ -6,13 +6,15 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
-import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ArrowLeft, ChevronLeft, ChevronRight, Package, Cpu, Battery, Ruler, MessageCircle } from 'lucide-react';
+import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ArrowLeft, ChevronLeft, ChevronRight, Package, Cpu, Battery, Ruler, MessageCircle, Scale } from 'lucide-react';
 import ShareButton from '@/components/ShareButton';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { useCompare } from '@/context/CompareContext';
 import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
 import { convertDatabaseProductToProduct } from '@/utils/productUtils';
 import { useWishlist } from '@/hooks/useWishlist';
+import { useRecentlyViewed } from '@/hooks/useRecentlyViewed';
 import { toast } from '@/hooks/use-toast';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -28,8 +30,10 @@ const ProductDetailPage = () => {
   const navigate = useNavigate();
   const { addItem } = useCart();
   const { user } = useAuth();
+  const { addToCompare, isInCompare } = useCompare();
   const { products: dbProducts } = useDatabaseProducts();
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
+  const { addToRecentlyViewed } = useRecentlyViewed();
   const { variants } = useProductVariants(id);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -46,10 +50,13 @@ const ProductDetailPage = () => {
     }
   }, [variants, selectedVariant]);
 
-  // Scroll to top when component mounts or product changes
+  // Scroll to top and track recently viewed when component mounts or product changes
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [id, product]);
+    if (id) {
+      addToRecentlyViewed(id);
+    }
+  }, [id, addToRecentlyViewed]);
 
   // Get current price and stock from selected variant
   const currentPrice = selectedVariant?.price || product?.price || 0;
@@ -373,6 +380,13 @@ const ProductDetailPage = () => {
                     onClick={handleAddToWishlist}
                   >
                     <Heart className={`w-4 h-4 ${isInWishlist(product.id) ? 'fill-red-500 text-red-500' : ''}`} />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => addToCompare(product.id)}
+                    className={isInCompare(product.id) ? 'border-primary text-primary' : ''}
+                  >
+                    <Scale className={`w-4 h-4 ${isInCompare(product.id) ? 'text-primary' : ''}`} />
                   </Button>
                   <ShareButton
                     title={product.name}

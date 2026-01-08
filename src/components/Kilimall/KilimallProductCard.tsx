@@ -1,10 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Star, Truck, ShoppingCart } from 'lucide-react';
+import { Star, Truck, ShoppingCart, Scale } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { useCompare } from '@/context/CompareContext';
 import { toast } from '@/hooks/use-toast';
 import { Product } from '@/types';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface KilimallProductCardProps {
   product: Product;
@@ -13,6 +15,7 @@ interface KilimallProductCardProps {
 
 const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, compact = false }) => {
   const { addItem } = useCart();
+  const { addToCompare, isInCompare } = useCompare();
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -22,6 +25,11 @@ const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, comp
       title: "Added to cart",
       description: `${product.name} added to your cart.`,
     });
+  };
+  const handleAddToCompare = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addToCompare(product.id);
   };
 
   // Calculate discount percentage
@@ -58,6 +66,20 @@ const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, comp
               -{discountPercent}%
             </div>
           )}
+
+          {/* Compare Button */}
+          <button
+            onClick={handleAddToCompare}
+            className={cn(
+              'absolute top-2 right-2 w-8 h-8 rounded-full flex items-center justify-center transition-colors',
+              isInCompare(product.id)
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-white/90 text-muted-foreground hover:bg-primary hover:text-primary-foreground'
+            )}
+            title={isInCompare(product.id) ? 'In compare list' : 'Add to compare'}
+          >
+            <Scale className="w-4 h-4" />
+          </button>
 
           {/* Yellow Delivery Badge */}
           <div className="absolute bottom-0 left-0 right-0 delivery-badge flex items-center justify-center gap-1 py-1">

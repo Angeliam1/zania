@@ -8,7 +8,7 @@ import KilimallBottomNav from '@/components/Kilimall/KilimallBottomNav';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/LiveChat/WhatsAppButton';
 import SEOHead from '@/components/SEO/SEOHead';
-
+import RecentlyViewed from '@/components/RecentlyViewed';
 const Index = () => {
   return (
     <div className="min-h-screen bg-[#F5F5F5] pb-20 md:pb-0">
@@ -30,6 +30,9 @@ const Index = () => {
       
       {/* Flash Sale Section */}
       <FlashSaleSection />
+      
+      {/* Recently Viewed Products */}
+      <RecentlyViewed />
       
       {/* Product Grid */}
       <KilimallProductGrid />
