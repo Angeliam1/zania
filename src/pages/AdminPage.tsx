@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Plus, Package, Tags, BarChart3, TrendingUp, Upload } from 'lucide-react';
+import { Plus, Package, Tags, BarChart3, TrendingUp, Upload, Tag } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ProductsAdmin from '@/components/Admin/ProductsAdmin';
@@ -10,6 +10,7 @@ import CategoriesAdmin from '@/components/Admin/CategoriesAdmin';
 import InventoryAdmin from '@/components/Admin/InventoryAdmin';
 import SalesAnalytics from '@/components/Admin/SalesAnalytics';
 import BulkOperations from '@/components/Admin/BulkOperations';
+import { CouponsAdmin } from '@/components/Admin/CouponsAdmin';
 import AdminProtectedRoute from '@/components/Security/AdminProtectedRoute';
 
 const AdminPage = () => {
@@ -25,7 +26,7 @@ const AdminPage = () => {
           </div>
 
           <Tabs defaultValue="products" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="grid w-full grid-cols-6">
               <TabsTrigger value="products" className="flex items-center gap-2">
                 <Package className="h-4 w-4" />
                 Products
@@ -37,6 +38,10 @@ const AdminPage = () => {
               <TabsTrigger value="inventory" className="flex items-center gap-2">
                 <BarChart3 className="h-4 w-4" />
                 Inventory
+              </TabsTrigger>
+              <TabsTrigger value="coupons" className="flex items-center gap-2">
+                <Tag className="h-4 w-4" />
+                Coupons
               </TabsTrigger>
               <TabsTrigger value="analytics" className="flex items-center gap-2">
                 <TrendingUp className="h-4 w-4" />
@@ -58,6 +63,10 @@ const AdminPage = () => {
 
             <TabsContent value="inventory">
               <InventoryAdmin />
+            </TabsContent>
+
+            <TabsContent value="coupons">
+              <CouponsAdmin />
             </TabsContent>
 
             <TabsContent value="analytics">

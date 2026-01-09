@@ -2,6 +2,7 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { Skeleton } from '@/components/ui/skeleton';
 import { 
   ShoppingBag, 
   DollarSign, 
@@ -10,41 +11,45 @@ import {
   TrendingUp, 
   TrendingDown,
   AlertTriangle,
-  CheckCircle
+  CheckCircle,
+  Clock
 } from 'lucide-react';
 import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
+import { useDashboardStats } from '@/hooks/useDashboardStats';
 import AdminNotifications from '@/components/Admin/AdminNotifications';
 
 const DashboardOverview = () => {
-  const { products, loading } = useDatabaseProducts();
+  const { products, loading: productsLoading } = useDatabaseProducts();
+  const { data: stats, isLoading: statsLoading } = useDashboardStats();
 
-  // Calculate metrics
+  const loading = productsLoading || statsLoading;
+
+  // Calculate product metrics
   const totalProducts = products?.length || 0;
   const lowStockProducts = products?.filter(p => p.stock_quantity <= p.min_stock_level).length || 0;
   const outOfStockProducts = products?.filter(p => p.stock_quantity === 0).length || 0;
-  const totalValue = products?.reduce((sum, p) => sum + (p.price * p.stock_quantity), 0) || 0;
 
-  const stats = [
+  const statCards = [
     {
-      title: 'Total Sales',
-      value: 'KSh 245,670',
-      change: '+12.5%',
-      trend: 'up',
+      title: 'Total Revenue',
+      value: stats ? `KSh ${stats.totalRevenue.toLocaleString()}` : 'KSh 0',
+      change: stats?.todayRevenue ? `+KSh ${stats.todayRevenue.toLocaleString()} today` : 'No sales today',
+      trend: stats?.todayRevenue && stats.todayRevenue > 0 ? 'up' : 'neutral',
       icon: DollarSign,
       color: 'text-green-600',
     },
     {
       title: 'Total Orders',
-      value: '1,234',
-      change: '+3.2%',
-      trend: 'up',
+      value: stats?.totalOrders?.toString() || '0',
+      change: stats?.pendingOrders ? `${stats.pendingOrders} pending` : 'No pending',
+      trend: stats?.todayOrders && stats.todayOrders > 0 ? 'up' : 'neutral',
       icon: ShoppingBag,
       color: 'text-blue-600',
     },
     {
-      title: 'Total Customers',
-      value: '567',
-      change: '+8.1%',
+      title: 'Customers',
+      value: stats?.totalCustomers?.toString() || '0',
+      change: 'Registered users',
       trend: 'up',
       icon: Users,
       color: 'text-purple-600',
@@ -125,7 +130,7 @@ const DashboardOverview = () => {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat, index) => (
+        {statCards.map((stat, index) => (
           <Card key={index} className="hover:shadow-md transition-shadow">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
@@ -135,11 +140,13 @@ const DashboardOverview = () => {
                   <div className="flex items-center mt-1">
                     {stat.trend === 'up' ? (
                       <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
-                    ) : (
+                    ) : stat.trend === 'down' ? (
                       <TrendingDown className="h-4 w-4 text-red-500 mr-1" />
+                    ) : (
+                      <Clock className="h-4 w-4 text-gray-400 mr-1" />
                     )}
                     <span className={`text-sm ${
-                      stat.trend === 'up' ? 'text-green-600' : 'text-red-600'
+                      stat.trend === 'up' ? 'text-green-600' : stat.trend === 'down' ? 'text-red-600' : 'text-gray-500'
                     }`}>
                       {stat.change}
                     </span>

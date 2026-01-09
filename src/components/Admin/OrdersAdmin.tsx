@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Package, Search, Filter, Eye, Edit, Truck } from 'lucide-react';
 import OrderStatusUpdater from './OrderStatusUpdater';
+import { ExportButton } from './ExportButton';
 import { useOrders } from '@/hooks/useOrders';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
@@ -271,6 +272,18 @@ const OrdersAdmin = () => {
                 <SelectItem value="cancelled">Cancelled</SelectItem>
               </SelectContent>
             </Select>
+            <ExportButton
+              data={filteredOrders}
+              filename="orders"
+              title="Orders Report"
+              columns={[
+                { key: 'order_number', label: 'Order #' },
+                { key: 'status', label: 'Status' },
+                { key: 'total_amount', label: 'Total' },
+                { key: 'payment_method', label: 'Payment' },
+                { key: 'created_at', label: 'Date' },
+              ]}
+            />
           </div>
         </CardContent>
       </Card>
