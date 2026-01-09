@@ -14,6 +14,7 @@ import { useAuditLog } from '@/hooks/useAuditLog';
 import { kenyaCounties } from '@/data/counties';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { CouponInput } from './CouponInput';
 
 const CheckoutDialog = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -35,12 +36,14 @@ const CheckoutDialog = () => {
   });
   
   const [paymentMethod, setPaymentMethod] = useState('mpesa');
+  const [appliedCoupon, setAppliedCoupon] = useState<{ id: string; code: string; discount: number } | null>(null);
 
   const selectedCounty = kenyaCounties.find(c => c.name === shippingInfo.county);
   const deliveryFee = selectedCounty?.deliveryCost || 0;
   const freeDeliveryThreshold = 5000;
   const finalDeliveryFee = cartState.total >= freeDeliveryThreshold ? 0 : deliveryFee;
-  const totalAmount = cartState.total + finalDeliveryFee;
+  const discountAmount = appliedCoupon?.discount || 0;
+  const totalAmount = cartState.total + finalDeliveryFee - discountAmount;
 
   const handlePlaceOrder = async () => {
     // Validate shipping information
@@ -253,6 +256,17 @@ const CheckoutDialog = () => {
           </div>
         </div>
       </div>
+
+      {/* Coupon Code Input */}
+      <div className="border-t pt-4">
+        <h4 className="font-medium mb-3">Promo Code</h4>
+        <CouponInput
+          orderTotal={cartState.total}
+          appliedCoupon={appliedCoupon}
+          onApply={(discount, couponId) => setAppliedCoupon({ id: couponId, code: 'APPLIED', discount })}
+          onRemove={() => setAppliedCoupon(null)}
+        />
+      </div>
       
       <div className="border-t pt-4">
         <h4 className="font-medium mb-3">Order Summary</h4>
@@ -265,6 +279,12 @@ const CheckoutDialog = () => {
             <span>Delivery</span>
             <span>{finalDeliveryFee === 0 ? 'FREE' : `KSh ${finalDeliveryFee}`}</span>
           </div>
+          {discountAmount > 0 && (
+            <div className="flex justify-between text-green-600">
+              <span>Discount</span>
+              <span>-KSh {discountAmount.toLocaleString()}</span>
+            </div>
+          )}
           <Separator />
           <div className="flex justify-between font-semibold">
             <span>Total</span>
