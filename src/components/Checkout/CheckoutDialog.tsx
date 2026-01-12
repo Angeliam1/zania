@@ -245,13 +245,46 @@ const CheckoutDialog = () => {
     <div className="space-y-4">
       <h3 className="font-semibold">Payment Method & Order Summary</h3>
       <div className="space-y-3">
-        <div className={`p-4 border rounded-lg cursor-pointer ${paymentMethod === 'mpesa' ? 'border-primary bg-primary/5' : ''}`}
+        <div className={`p-4 border rounded-lg cursor-pointer transition-colors ${paymentMethod === 'mpesa' ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground'}`}
              onClick={() => setPaymentMethod('mpesa')}>
           <div className="flex items-center gap-3">
             <Smartphone className="h-5 w-5 text-green-600" />
             <div>
               <h4 className="font-medium">M-Pesa</h4>
-              <p className="text-sm text-muted-foreground">Pay with your M-Pesa account</p>
+              <p className="text-sm text-muted-foreground">Pay with your M-Pesa mobile money</p>
+            </div>
+          </div>
+        </div>
+        
+        <div className={`p-4 border rounded-lg cursor-pointer transition-colors ${paymentMethod === 'card' ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground'}`}
+             onClick={() => setPaymentMethod('card')}>
+          <div className="flex items-center gap-3">
+            <CreditCard className="h-5 w-5 text-blue-600" />
+            <div>
+              <h4 className="font-medium">Credit/Debit Card</h4>
+              <p className="text-sm text-muted-foreground">Visa, Mastercard, American Express</p>
+            </div>
+          </div>
+        </div>
+        
+        <div className={`p-4 border rounded-lg cursor-pointer transition-colors ${paymentMethod === 'bank' ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground'}`}
+             onClick={() => setPaymentMethod('bank')}>
+          <div className="flex items-center gap-3">
+            <Building className="h-5 w-5 text-purple-600" />
+            <div>
+              <h4 className="font-medium">Bank Transfer</h4>
+              <p className="text-sm text-muted-foreground">Direct bank payment</p>
+            </div>
+          </div>
+        </div>
+        
+        <div className={`p-4 border rounded-lg cursor-pointer transition-colors ${paymentMethod === 'cod' ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground'}`}
+             onClick={() => setPaymentMethod('cod')}>
+          <div className="flex items-center gap-3">
+            <Truck className="h-5 w-5 text-orange-600" />
+            <div>
+              <h4 className="font-medium">Cash on Delivery</h4>
+              <p className="text-sm text-muted-foreground">Pay when you receive your order</p>
             </div>
           </div>
         </div>
