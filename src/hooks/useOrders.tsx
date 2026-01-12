@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/context/AuthContext';
 import { useEmailNotifications } from './useEmailNotifications';
+import { useStockSync } from './useStockSync';
 
 export interface Order {
   id: string;
@@ -24,6 +25,7 @@ export const useOrders = () => {
   const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
   const { sendOrderNotification } = useEmailNotifications();
+  const { updateStockForOrder, checkStockAvailability } = useStockSync();
 
   const fetchOrders = async () => {
     if (!user) return;
@@ -74,6 +76,20 @@ export const useOrders = () => {
     const orderNumber = `DD-${Date.now()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
 
     try {
+      // Check stock availability before creating order
+      const stockItems = orderData.items.map((item: any) => ({
+        id: item.id,
+        quantity: item.quantity
+      }));
+      
+      const stockCheck = await checkStockAvailability(stockItems);
+      if (!stockCheck.allAvailable) {
+        const unavailableNames = stockCheck.unavailableItems
+          .map((item: any) => `${item.name || 'Product'}: ${item.reason}`)
+          .join(', ');
+        throw new Error(`Some items are out of stock: ${unavailableNames}`);
+      }
+
       const { data, error } = await supabase
         .from('orders')
         .insert({
@@ -96,6 +112,15 @@ export const useOrders = () => {
       }
       
       console.log('Order created successfully:', data);
+
+      // Update stock quantities after successful order creation
+      try {
+        await updateStockForOrder(stockItems);
+        console.log('Stock updated successfully');
+      } catch (stockError) {
+        console.error('Failed to update stock:', stockError);
+        // Don't throw - order succeeded, stock update is secondary
+      }
       
       // Send email notification to customer
       try {

@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { kenyaCounties } from '@/data/counties';
+import ForgotPasswordDialog from './ForgotPasswordDialog';
 
 const LoginDialog = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -182,6 +183,9 @@ const LoginDialog = () => {
                       placeholder="Enter your password"
                       required
                     />
+                  </div>
+                  <div className="flex justify-end">
+                    <ForgotPasswordDialog />
                   </div>
                   <Button type="submit" className="w-full" disabled={isLoading}>
                     {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
