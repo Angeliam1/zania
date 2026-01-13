@@ -24,6 +24,7 @@ interface AuthContextType {
   logout: () => Promise<void>;
   orders: Order[];
   fetchOrders: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
   loading: boolean;
 }
 
@@ -131,6 +132,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const refreshProfile = async (): Promise<void> => {
+    if (!user) return;
+    
+    const { data: profileData } = await supabase
+      .from('profiles')
+      .select('id, first_name, last_name, phone, balance, county, city, address, landmarks')
+      .eq('id', user.id)
+      .single();
+    
+    setProfile(profileData);
+  };
+
   return (
     <AuthContext.Provider value={{ 
       user, 
@@ -141,6 +154,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       logout, 
       orders, 
       fetchOrders,
+      refreshProfile,
       loading 
     }}>
       {children}

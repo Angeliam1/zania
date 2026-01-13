@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,22 +21,37 @@ const CheckoutDialog = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const { state: cartState, clearCart } = useCart();
-  const { user, profile, register } = useAuth();
+  const { user, profile, refreshProfile } = useAuth();
   const { createOrder } = useOrders();
   const { logSecurityEvent } = useAuditLog();
   
   const [shippingInfo, setShippingInfo] = useState({
-    name: profile?.first_name && profile?.last_name ? `${profile.first_name} ${profile.last_name}` : '',
-    email: user?.email || '',
-    phone: profile?.phone || '',
-    county: profile?.county || '',
-    city: profile?.city || '',
-    address: profile?.address || '',
-    landmarks: profile?.landmarks || '',
+    name: '',
+    email: '',
+    phone: '',
+    county: '',
+    city: '',
+    address: '',
+    landmarks: '',
   });
   
   const [paymentMethod, setPaymentMethod] = useState('mpesa');
   const [appliedCoupon, setAppliedCoupon] = useState<{ id: string; code: string; discount: number } | null>(null);
+
+  // Sync shipping info when dialog opens or profile changes
+  useEffect(() => {
+    if (isOpen) {
+      setShippingInfo({
+        name: profile?.first_name && profile?.last_name ? `${profile.first_name} ${profile.last_name}` : '',
+        email: user?.email || '',
+        phone: profile?.phone || '',
+        county: profile?.county || '',
+        city: profile?.city || '',
+        address: profile?.address || '',
+        landmarks: profile?.landmarks || '',
+      });
+    }
+  }, [isOpen, profile, user]);
 
   const selectedCounty = kenyaCounties.find(c => c.name === shippingInfo.county);
   const deliveryFee = selectedCounty?.deliveryCost || 0;
@@ -44,6 +59,36 @@ const CheckoutDialog = () => {
   const finalDeliveryFee = cartState.total >= freeDeliveryThreshold ? 0 : deliveryFee;
   const discountAmount = appliedCoupon?.discount || 0;
   const totalAmount = cartState.total + finalDeliveryFee - discountAmount;
+
+  // Function to update user profile with new shipping info
+  const updateUserProfile = async () => {
+    if (!user) return;
+
+    try {
+      const nameParts = shippingInfo.name.split(' ');
+      const firstName = nameParts[0] || '';
+      const lastName = nameParts.slice(1).join(' ') || '';
+
+      const { error } = await supabase
+        .from('profiles')
+        .update({
+          first_name: firstName,
+          last_name: lastName,
+          phone: shippingInfo.phone,
+          county: shippingInfo.county,
+          city: shippingInfo.city,
+          address: shippingInfo.address,
+          landmarks: shippingInfo.landmarks,
+        })
+        .eq('id', user.id);
+
+      if (error) {
+        console.error('Error updating profile:', error);
+      }
+    } catch (error) {
+      console.error('Error updating profile:', error);
+    }
+  };
 
   const handlePlaceOrder = async () => {
     // Validate shipping information
@@ -82,7 +127,11 @@ const CheckoutDialog = () => {
     setIsProcessing(true);
 
     try {
-      // Support true guest checkout - no forced account creation
+      // Update user profile with any changes made during checkout
+      if (user) {
+        await updateUserProfile();
+        await refreshProfile(); // Refresh the profile in context
+      }
 
       const orderData = {
         subtotal: cartState.total,
