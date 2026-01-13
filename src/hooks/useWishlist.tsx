@@ -50,7 +50,7 @@ export const useWishlist = () => {
     }
   };
 
-  const addToWishlist = async (productId: string) => {
+  const addToWishlist = async (productId: string, currentPrice?: number) => {
     if (!user) throw new Error('User not authenticated');
 
     const { data, error } = await supabase
@@ -58,6 +58,9 @@ export const useWishlist = () => {
       .insert({
         user_id: user.id,
         product_id: productId,
+        price_at_add: currentPrice || null,
+        notify_price_drop: true,
+        notify_back_in_stock: true,
       })
       .select()
       .single();

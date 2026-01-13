@@ -1682,22 +1682,86 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          notify_back_in_stock: boolean | null
+          notify_price_drop: boolean | null
+          price_at_add: number | null
           product_id: string
           user_id: string
         }
         Insert: {
           created_at?: string
           id?: string
+          notify_back_in_stock?: boolean | null
+          notify_price_drop?: boolean | null
+          price_at_add?: number | null
           product_id: string
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
+          notify_back_in_stock?: boolean | null
+          notify_price_drop?: boolean | null
+          price_at_add?: number | null
           product_id?: string
           user_id?: string
         }
         Relationships: []
+      }
+      wishlist_notifications: {
+        Row: {
+          created_at: string
+          id: string
+          is_read: boolean | null
+          new_price: number | null
+          notification_type: string
+          original_price: number | null
+          product_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          new_price?: number | null
+          notification_type: string
+          original_price?: number | null
+          product_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          new_price?: number | null
+          notification_type?: string
+          original_price?: number | null
+          product_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wishlist_notifications_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wishlist_notifications_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wishlist_notifications_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_products_with_variants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
