@@ -12,6 +12,7 @@ import CartDrawer from './ShoppingCart/CartDrawer';
 import UserAccountButton from './Auth/UserAccountButton';
 import LanguageSwitcher from './LanguageSwitcher';
 import ThemeSwitcher from './ThemeSwitcher';
+import WishlistNotificationsDropdown from './Wishlist/WishlistNotificationsDropdown';
 import { useLanguage } from '@/context/LanguageContext';
 import digitalDenLogo from '@/assets/digital-den-logo.png';
 
@@ -90,10 +91,17 @@ const DigitalDenHeader = () => {
               </div>
 
               {/* Wishlist */}
-              <Button variant="ghost" size="sm" className="hidden md:flex flex-col text-xs text-gray-600 hover:text-primary h-12 w-12">
-                <Heart className="w-5 h-5 mb-1" />
-                <span>{t('nav.wishlist')}</span>
-              </Button>
+              <Link to="/profile?tab=wishlist">
+                <Button variant="ghost" size="sm" className="hidden md:flex flex-col text-xs text-gray-600 hover:text-primary h-12 w-12">
+                  <Heart className="w-5 h-5 mb-1" />
+                  <span>{t('nav.wishlist')}</span>
+                </Button>
+              </Link>
+
+              {/* Wishlist Notifications */}
+              <div className="hidden md:block">
+                <WishlistNotificationsDropdown />
+              </div>
 
               {/* Cart - Desktop Only */}
               <div className="hidden md:block">
