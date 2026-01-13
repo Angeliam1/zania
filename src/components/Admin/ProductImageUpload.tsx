@@ -275,12 +275,50 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
     updateImages(newImages);
   };
 
-  const setPrimaryImage = (index: number) => {
+  const setPrimaryImage = async (index: number) => {
+    const image = images[index];
+    
+    // Update local state immediately
     const newImages = images.map((img, i) => ({
       ...img,
       isPrimary: i === index
     }));
     updateImages(newImages);
+    
+    // If image is saved in database, update is_primary flag
+    if (image.id && productId && productId !== 'temp' && productId !== 'new') {
+      try {
+        // First, set all images for this product to non-primary
+        await supabase
+          .from('product_images')
+          .update({ is_primary: false })
+          .eq('product_id', productId);
+        
+        // Then set the selected image as primary
+        await supabase
+          .from('product_images')
+          .update({ is_primary: true })
+          .eq('id', image.id);
+        
+        // Update the main product image_url
+        await supabase
+          .from('products')
+          .update({ image_url: image.url })
+          .eq('id', productId);
+          
+        toast({
+          title: "Primary image updated",
+          description: "The primary image has been set successfully."
+        });
+      } catch (error) {
+        console.error('Error setting primary image:', error);
+        toast({
+          title: "Error",
+          description: "Failed to update primary image in database.",
+          variant: "destructive"
+        });
+      }
+    }
   };
 
   const moveImage = (fromIndex: number, toIndex: number) => {
