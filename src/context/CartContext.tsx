@@ -64,9 +64,11 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
 };
 
 const calculateTotals = (state: Omit<CartState, 'total' | 'itemCount'>): CartState => {
-  const total = state.items.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
-  const itemCount = state.items.reduce((sum, item) => sum + item.quantity, 0);
-  return { ...state, total, itemCount };
+  // Filter out invalid items and calculate totals safely
+  const validItems = state.items.filter(item => item?.product?.id && typeof item?.product?.price === 'number');
+  const total = validItems.reduce((sum, item) => sum + ((item.product.price || 0) * (item.quantity || 0)), 0);
+  const itemCount = validItems.reduce((sum, item) => sum + (item.quantity || 0), 0);
+  return { ...state, items: validItems, total, itemCount };
 };
 
 interface CartContextType {

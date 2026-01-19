@@ -41,15 +41,19 @@ const CheckoutDialog = () => {
   // Sync shipping info when dialog opens or profile changes
   useEffect(() => {
     if (isOpen) {
-      setShippingInfo({
-        name: profile?.first_name && profile?.last_name ? `${profile.first_name} ${profile.last_name}` : '',
-        email: user?.email || '',
-        phone: profile?.phone || '',
-        county: profile?.county || '',
-        city: profile?.city || '',
-        address: profile?.address || '',
-        landmarks: profile?.landmarks || '',
-      });
+      const firstName = profile?.first_name || '';
+      const lastName = profile?.last_name || '';
+      const fullName = firstName && lastName ? `${firstName} ${lastName}`.trim() : firstName || lastName || '';
+      
+      setShippingInfo(prev => ({
+        name: fullName || prev.name,
+        email: user?.email || prev.email,
+        phone: profile?.phone || prev.phone,
+        county: profile?.county || prev.county,
+        city: profile?.city || prev.city,
+        address: profile?.address || prev.address,
+        landmarks: profile?.landmarks || prev.landmarks,
+      }));
     }
   }, [isOpen, profile, user]);
 

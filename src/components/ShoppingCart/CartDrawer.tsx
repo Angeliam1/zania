@@ -85,19 +85,19 @@ const CartDrawer = ({ mobileView = false, open, onOpenChange }: CartDrawerProps)
           <div className="flex flex-col h-full">
             <ScrollArea className="flex-1 pr-4">
               <div className="space-y-4 py-4">
-                {state.items.map((item) => (
+                {state.items.filter(item => item?.product?.id).map((item) => (
                   <div key={item.product.id} className="flex gap-4">
                     <img
-                      src={item.product.image}
-                      alt={item.product.name}
+                      src={item.product.image || '/placeholder.svg'}
+                      alt={item.product.name || 'Product'}
                       className="w-16 h-16 object-cover rounded-md"
                     />
                     <div className="flex-1 min-w-0">
                       <h4 className="font-semibold text-sm leading-tight mb-1">
-                        {item.product.name}
+                        {item.product.name || 'Unknown Product'}
                       </h4>
                       <p className="text-xs text-muted-foreground mb-2">
-                        {item.product.brand}
+                        {item.product.brand || ''}
                       </p>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
@@ -133,11 +133,11 @@ const CartDrawer = ({ mobileView = false, open, onOpenChange }: CartDrawerProps)
                     </div>
                     <div className="text-right">
                       <p className="font-semibold text-sm">
-                        KSh {(item.product.price * item.quantity).toLocaleString()}
+                        KSh {((item.product.price || 0) * item.quantity).toLocaleString()}
                       </p>
                       {item.quantity > 1 && (
                         <p className="text-xs text-muted-foreground">
-                          KSh {item.product.price.toLocaleString()} each
+                          KSh {(item.product.price || 0).toLocaleString()} each
                         </p>
                       )}
                     </div>
