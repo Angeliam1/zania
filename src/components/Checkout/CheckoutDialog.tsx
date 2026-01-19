@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
-import { CreditCard, Smartphone, Building, Truck, Loader2, CheckCircle } from 'lucide-react';
+import { CreditCard, Smartphone, Building, Truck, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useOrders } from '@/hooks/useOrders';
@@ -15,13 +15,16 @@ import { kenyaCounties } from '@/data/counties';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { CouponInput } from './CouponInput';
+import { cn } from '@/lib/utils';
 
 const CheckoutDialog = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isLoadingProfile, setIsLoadingProfile] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
+  const [validationErrors, setValidationErrors] = useState<Record<string, boolean>>({});
   const { state: cartState, clearCart } = useCart();
-  const { user, profile, refreshProfile } = useAuth();
+  const { user, profile, refreshProfile, loading: authLoading } = useAuth();
   const { createOrder } = useOrders();
   const { logSecurityEvent } = useAuditLog();
   
@@ -40,6 +43,14 @@ const CheckoutDialog = () => {
 
   // Sync shipping info when dialog opens or profile changes
   useEffect(() => {
+    if (isOpen && user && !profile && !authLoading) {
+      // Profile not loaded yet, fetch it
+      setIsLoadingProfile(true);
+      refreshProfile().finally(() => setIsLoadingProfile(false));
+    }
+  }, [isOpen, user, profile, authLoading, refreshProfile]);
+
+  useEffect(() => {
     if (isOpen) {
       const firstName = profile?.first_name || '';
       const lastName = profile?.last_name || '';
@@ -54,6 +65,9 @@ const CheckoutDialog = () => {
         address: profile?.address || prev.address,
         landmarks: profile?.landmarks || prev.landmarks,
       }));
+      
+      // Clear validation errors when dialog opens
+      setValidationErrors({});
     }
   }, [isOpen, profile, user]);
 
@@ -94,35 +108,57 @@ const CheckoutDialog = () => {
     }
   };
 
+  // Validate form and return errors
+  const validateForm = (): Record<string, boolean> => {
+    const errors: Record<string, boolean> = {};
+    
+    if (!shippingInfo.name.trim()) errors.name = true;
+    if (!shippingInfo.phone.trim()) errors.phone = true;
+    if (!shippingInfo.email.trim()) errors.email = true;
+    if (!shippingInfo.county) errors.county = true;
+    if (!shippingInfo.city.trim()) errors.city = true;
+    if (!shippingInfo.address.trim()) errors.address = true;
+    
+    // Validate phone format
+    const phoneRegex = /^(\+254|0)[17]\d{8}$/;
+    if (shippingInfo.phone && !phoneRegex.test(shippingInfo.phone)) {
+      errors.phone = true;
+    }
+    
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (shippingInfo.email && !emailRegex.test(shippingInfo.email)) {
+      errors.email = true;
+    }
+    
+    return errors;
+  };
+
+  const handleContinueToPayment = () => {
+    const errors = validateForm();
+    setValidationErrors(errors);
+    
+    if (Object.keys(errors).length > 0) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields correctly.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    setCurrentStep(2);
+  };
+
   const handlePlaceOrder = async () => {
-    // Validate shipping information
-    if (!shippingInfo.name || !shippingInfo.phone || !shippingInfo.email || 
-        !shippingInfo.county || !shippingInfo.city || !shippingInfo.address) {
+    // Final validation
+    const errors = validateForm();
+    if (Object.keys(errors).length > 0) {
+      setValidationErrors(errors);
+      setCurrentStep(1);
       toast({
         title: "Missing Information",
         description: "Please fill in all required shipping information.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    // Validate phone number format (basic Kenya format)
-    const phoneRegex = /^(\+254|0)[17]\d{8}$/;
-    if (!phoneRegex.test(shippingInfo.phone)) {
-      toast({
-        title: "Invalid Phone Number",
-        description: "Please enter a valid Kenyan phone number.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    // Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(shippingInfo.email)) {
-      toast({
-        title: "Invalid Email",
-        description: "Please enter a valid email address.",
         variant: "destructive",
       });
       return;
@@ -189,6 +225,12 @@ const CheckoutDialog = () => {
     }
   };
 
+  const getInputClassName = (field: string) => {
+    return cn(
+      validationErrors[field] && "border-destructive ring-1 ring-destructive focus-visible:ring-destructive"
+    );
+  };
+
   const renderStep1 = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -199,57 +241,110 @@ const CheckoutDialog = () => {
           </Badge>
         )}
       </div>
-      {user && profile && (
-        <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-          <p className="text-sm text-green-700">
+      
+      {/* Loading indicator for profile */}
+      {(isLoadingProfile || (user && authLoading)) && (
+        <div className="bg-muted/50 border border-border rounded-lg p-3 flex items-center gap-2">
+          <Loader2 className="h-4 w-4 animate-spin text-primary" />
+          <p className="text-sm text-muted-foreground">
+            Loading your saved details...
+          </p>
+        </div>
+      )}
+      
+      {user && profile && !isLoadingProfile && !authLoading && (
+        <div className="bg-accent/30 border border-accent rounded-lg p-3">
+          <p className="text-sm text-accent-foreground">
             ✓ Your delivery details have been pre-filled from your profile
           </p>
         </div>
       )}
+      
       {!user && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-          <p className="text-sm text-blue-700">
+        <div className="bg-muted/50 border border-border rounded-lg p-3">
+          <p className="text-sm text-muted-foreground">
             💡 Checkout as guest - no account required! Track your order via SMS.
           </p>
         </div>
       )}
+      
+      {/* Validation error summary */}
+      {Object.keys(validationErrors).length > 0 && (
+        <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-3 flex items-start gap-2">
+          <AlertCircle className="h-4 w-4 text-destructive mt-0.5 flex-shrink-0" />
+          <p className="text-sm text-destructive">
+            Please fill in all highlighted required fields correctly.
+          </p>
+        </div>
+      )}
+      
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="name">Full Name</Label>
+          <Label htmlFor="name" className={cn(validationErrors.name && "text-destructive")}>
+            Full Name *
+          </Label>
           <Input
             id="name"
             value={shippingInfo.name}
-            onChange={(e) => setShippingInfo(prev => ({ ...prev, name: e.target.value }))}
+            onChange={(e) => {
+              setShippingInfo(prev => ({ ...prev, name: e.target.value }));
+              if (validationErrors.name) setValidationErrors(prev => ({ ...prev, name: false }));
+            }}
             placeholder="John Doe"
+            className={getInputClassName('name')}
           />
         </div>
         <div>
-          <Label htmlFor="phone">Phone Number</Label>
+          <Label htmlFor="phone" className={cn(validationErrors.phone && "text-destructive")}>
+            Phone Number *
+          </Label>
           <Input
             id="phone"
             value={shippingInfo.phone}
-            onChange={(e) => setShippingInfo(prev => ({ ...prev, phone: e.target.value }))}
+            onChange={(e) => {
+              setShippingInfo(prev => ({ ...prev, phone: e.target.value }));
+              if (validationErrors.phone) setValidationErrors(prev => ({ ...prev, phone: false }));
+            }}
             placeholder="+254712345678"
+            className={getInputClassName('phone')}
           />
+          {validationErrors.phone && shippingInfo.phone && (
+            <p className="text-xs text-destructive mt-1">Enter a valid Kenyan phone number</p>
+          )}
         </div>
       </div>
       
       <div>
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email" className={cn(validationErrors.email && "text-destructive")}>
+          Email *
+        </Label>
         <Input
           id="email"
           type="email"
           value={shippingInfo.email}
-          onChange={(e) => setShippingInfo(prev => ({ ...prev, email: e.target.value }))}
+          onChange={(e) => {
+            setShippingInfo(prev => ({ ...prev, email: e.target.value }));
+            if (validationErrors.email) setValidationErrors(prev => ({ ...prev, email: false }));
+          }}
           placeholder="your@email.com"
+          className={getInputClassName('email')}
         />
+        {validationErrors.email && shippingInfo.email && (
+          <p className="text-xs text-destructive mt-1">Enter a valid email address</p>
+        )}
       </div>
       
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>County</Label>
-          <Select value={shippingInfo.county} onValueChange={(value) => setShippingInfo(prev => ({ ...prev, county: value }))}>
-            <SelectTrigger>
+          <Label className={cn(validationErrors.county && "text-destructive")}>County *</Label>
+          <Select 
+            value={shippingInfo.county} 
+            onValueChange={(value) => {
+              setShippingInfo(prev => ({ ...prev, county: value }));
+              if (validationErrors.county) setValidationErrors(prev => ({ ...prev, county: false }));
+            }}
+          >
+            <SelectTrigger className={getInputClassName('county')}>
               <SelectValue placeholder="Select county" />
             </SelectTrigger>
             <SelectContent>
@@ -262,23 +357,35 @@ const CheckoutDialog = () => {
           </Select>
         </div>
         <div>
-          <Label htmlFor="city">City/Town</Label>
+          <Label htmlFor="city" className={cn(validationErrors.city && "text-destructive")}>
+            City/Town *
+          </Label>
           <Input
             id="city"
             value={shippingInfo.city}
-            onChange={(e) => setShippingInfo(prev => ({ ...prev, city: e.target.value }))}
+            onChange={(e) => {
+              setShippingInfo(prev => ({ ...prev, city: e.target.value }));
+              if (validationErrors.city) setValidationErrors(prev => ({ ...prev, city: false }));
+            }}
             placeholder="Nairobi"
+            className={getInputClassName('city')}
           />
         </div>
       </div>
       
       <div>
-        <Label htmlFor="address">Street Address</Label>
+        <Label htmlFor="address" className={cn(validationErrors.address && "text-destructive")}>
+          Street Address *
+        </Label>
         <Input
           id="address"
           value={shippingInfo.address}
-          onChange={(e) => setShippingInfo(prev => ({ ...prev, address: e.target.value }))}
+          onChange={(e) => {
+            setShippingInfo(prev => ({ ...prev, address: e.target.value }));
+            if (validationErrors.address) setValidationErrors(prev => ({ ...prev, address: false }));
+          }}
           placeholder="123 Main Street, Apt 4B"
+          className={getInputClassName('address')}
         />
       </div>
       
@@ -301,7 +408,7 @@ const CheckoutDialog = () => {
         <div className={`p-4 border rounded-lg cursor-pointer transition-colors ${paymentMethod === 'mpesa' ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground'}`}
              onClick={() => setPaymentMethod('mpesa')}>
           <div className="flex items-center gap-3">
-            <Smartphone className="h-5 w-5 text-green-600" />
+            <Smartphone className="h-5 w-5 text-primary" />
             <div>
               <h4 className="font-medium">M-Pesa</h4>
               <p className="text-sm text-muted-foreground">Pay with your M-Pesa mobile money</p>
@@ -312,7 +419,7 @@ const CheckoutDialog = () => {
         <div className={`p-4 border rounded-lg cursor-pointer transition-colors ${paymentMethod === 'card' ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground'}`}
              onClick={() => setPaymentMethod('card')}>
           <div className="flex items-center gap-3">
-            <CreditCard className="h-5 w-5 text-blue-600" />
+            <CreditCard className="h-5 w-5 text-primary" />
             <div>
               <h4 className="font-medium">Credit/Debit Card</h4>
               <p className="text-sm text-muted-foreground">Visa, Mastercard, American Express</p>
@@ -323,7 +430,7 @@ const CheckoutDialog = () => {
         <div className={`p-4 border rounded-lg cursor-pointer transition-colors ${paymentMethod === 'bank' ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground'}`}
              onClick={() => setPaymentMethod('bank')}>
           <div className="flex items-center gap-3">
-            <Building className="h-5 w-5 text-purple-600" />
+            <Building className="h-5 w-5 text-primary" />
             <div>
               <h4 className="font-medium">Bank Transfer</h4>
               <p className="text-sm text-muted-foreground">Direct bank payment</p>
@@ -334,7 +441,7 @@ const CheckoutDialog = () => {
         <div className={`p-4 border rounded-lg cursor-pointer transition-colors ${paymentMethod === 'cod' ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground'}`}
              onClick={() => setPaymentMethod('cod')}>
           <div className="flex items-center gap-3">
-            <Truck className="h-5 w-5 text-orange-600" />
+            <Truck className="h-5 w-5 text-primary" />
             <div>
               <h4 className="font-medium">Cash on Delivery</h4>
               <p className="text-sm text-muted-foreground">Pay when you receive your order</p>
@@ -366,7 +473,7 @@ const CheckoutDialog = () => {
             <span>{finalDeliveryFee === 0 ? 'FREE' : `KSh ${finalDeliveryFee}`}</span>
           </div>
           {discountAmount > 0 && (
-            <div className="flex justify-between text-green-600">
+            <div className="flex justify-between text-primary">
               <span>Discount</span>
               <span>-KSh {discountAmount.toLocaleString()}</span>
             </div>
@@ -383,7 +490,7 @@ const CheckoutDialog = () => {
 
   const renderStep3 = () => (
     <div className="text-center space-y-4">
-      <CheckCircle className="h-16 w-16 text-green-600 mx-auto" />
+      <CheckCircle className="h-16 w-16 text-primary mx-auto" />
       <h3 className="text-xl font-semibold">Order Confirmed!</h3>
       <p className="text-muted-foreground">
         Thank you for your order. You'll receive SMS updates about your delivery.
@@ -416,7 +523,7 @@ const CheckoutDialog = () => {
             )}
             <div className="ml-auto">
               {currentStep === 1 && (
-                <Button onClick={() => setCurrentStep(2)}>
+                <Button onClick={handleContinueToPayment}>
                   Continue to Payment
                 </Button>
               )}

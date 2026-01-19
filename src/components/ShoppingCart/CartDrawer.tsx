@@ -7,6 +7,17 @@ import { ShoppingCart, Plus, Minus, Trash2 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import CheckoutDialog from '@/components/Checkout/CheckoutDialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface CartDrawerProps {
   mobileView?: boolean;
@@ -15,7 +26,7 @@ interface CartDrawerProps {
 }
 
 const CartDrawer = ({ mobileView = false, open, onOpenChange }: CartDrawerProps) => {
-  const { state, updateQuantity, removeItem } = useCart();
+  const { state, updateQuantity, removeItem, clearCart } = useCart();
 
   const deliveryFee = 200;
   const freeDeliveryThreshold = 5000;
@@ -147,6 +158,33 @@ const CartDrawer = ({ mobileView = false, open, onOpenChange }: CartDrawerProps)
             </ScrollArea>
 
             <div className="border-t pt-4 space-y-4">
+              {/* Clear Cart Button */}
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive hover:bg-destructive/10 w-full">
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Clear Cart
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Clear Shopping Cart?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will remove all {state.itemCount} item{state.itemCount !== 1 ? 's' : ''} from your cart. This action cannot be undone.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction 
+                      onClick={clearCart}
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    >
+                      Clear Cart
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+
               {/* Delivery Info */}
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
@@ -157,7 +195,7 @@ const CartDrawer = ({ mobileView = false, open, onOpenChange }: CartDrawerProps)
                   <span>Delivery</span>
                   <span>
                     {subtotal >= freeDeliveryThreshold ? (
-                      <span className="text-green-600 font-medium">FREE</span>
+                      <span className="text-primary font-medium">FREE</span>
                     ) : (
                       `KSh ${deliveryFee}`
                     )}
@@ -190,9 +228,9 @@ const CartDrawer = ({ mobileView = false, open, onOpenChange }: CartDrawerProps)
               <div className="text-center">
                 <p className="text-xs text-muted-foreground mb-2">We accept</p>
                 <div className="flex justify-center gap-2 text-xs">
-                  <span className="px-2 py-1 bg-green-100 text-green-800 rounded">M-Pesa</span>
-                  <span className="px-2 py-1 bg-red-100 text-red-800 rounded">Airtel Money</span>
-                  <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded">Bank Transfer</span>
+                  <span className="px-2 py-1 bg-primary/10 text-primary rounded">M-Pesa</span>
+                  <span className="px-2 py-1 bg-destructive/10 text-destructive rounded">Airtel Money</span>
+                  <span className="px-2 py-1 bg-accent text-accent-foreground rounded">Bank Transfer</span>
                 </div>
               </div>
             </div>
