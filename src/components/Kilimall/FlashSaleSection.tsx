@@ -10,7 +10,7 @@ import { convertDatabaseProductToProduct } from '@/utils/productUtils';
 const FlashSaleSection = () => {
   const { flashSale, loading: flashLoading } = useFlashSales();
   const { products, loading: productsLoading } = useDatabaseProducts();
-  const [timeLeft, setTimeLeft] = useState({ hours: 0, minutes: 0, seconds: 0 });
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0 });
 
   useEffect(() => {
     if (!flashSale?.end_time) return;
@@ -21,13 +21,13 @@ const FlashSaleSection = () => {
       const difference = endTime - now;
 
       if (difference <= 0) {
-        return { hours: 0, minutes: 0, seconds: 0 };
+        return { days: 0, hours: 0, minutes: 0 };
       }
 
       return {
-        hours: Math.floor(difference / (1000 * 60 * 60)),
+        days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
         minutes: Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60)),
-        seconds: Math.floor((difference % (1000 * 60)) / 1000),
       };
     };
 
@@ -74,11 +74,11 @@ const FlashSaleSection = () => {
           
           {/* Countdown Timer */}
           <div className="flex items-center gap-1">
+            <div className="countdown-box">{formatTime(timeLeft.days)}</div>
+            <span className="text-primary font-bold">:</span>
             <div className="countdown-box">{formatTime(timeLeft.hours)}</div>
             <span className="text-primary font-bold">:</span>
             <div className="countdown-box">{formatTime(timeLeft.minutes)}</div>
-            <span className="text-primary font-bold">:</span>
-            <div className="countdown-box">{formatTime(timeLeft.seconds)}</div>
           </div>
         </div>
 
