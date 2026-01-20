@@ -2,11 +2,13 @@ import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Star, ShoppingCart, Heart, CheckCircle } from 'lucide-react';
+import { Star, ShoppingCart, Heart, CheckCircle, Scale } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { useCompare } from '@/context/CompareContext';
 import { toast } from '@/hooks/use-toast';
 import { Link } from 'react-router-dom';
 import { Product } from '@/types';
+import { cn } from '@/lib/utils';
 
 interface DigitalDenProductCardProps {
   product: Product;
@@ -14,6 +16,7 @@ interface DigitalDenProductCardProps {
 
 const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }) => {
   const { addItem } = useCart();
+  const { addToCompare, isInCompare } = useCompare();
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -23,6 +26,12 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
       title: "Added to cart",
       description: `${product.name} added to your cart.`,
     });
+  };
+
+  const handleAddToCompare = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addToCompare(product.id);
   };
 
   // Calculate delivery date (next day or 2 days)
@@ -91,17 +100,32 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
           )}
         </div>
 
-        {/* Wishlist Button */}
-        <Button 
-          size="icon" 
-          className="absolute top-2 right-2 h-7 w-7 rounded-full bg-white/80 hover:bg-white border-0 text-gray-500 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-sm"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-          }}
-        >
-          <Heart className="h-3.5 w-3.5" />
-        </Button>
+        {/* Action Buttons */}
+        <div className="absolute top-2 right-2 flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <Button 
+            size="icon" 
+            className="h-7 w-7 rounded-full bg-background/80 hover:bg-background border-0 text-muted-foreground hover:text-destructive shadow-sm"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+          >
+            <Heart className="h-3.5 w-3.5" />
+          </Button>
+          <Button 
+            size="icon" 
+            className={cn(
+              "h-7 w-7 rounded-full shadow-sm border-0",
+              isInCompare(product.id)
+                ? "bg-primary text-primary-foreground"
+                : "bg-background/80 hover:bg-background text-muted-foreground hover:text-primary"
+            )}
+            onClick={handleAddToCompare}
+            title={isInCompare(product.id) ? 'In compare list' : 'Add to compare'}
+          >
+            <Scale className="h-3.5 w-3.5" />
+          </Button>
+        </div>
 
         {/* Content Section */}
         <div className="p-3 space-y-2">
