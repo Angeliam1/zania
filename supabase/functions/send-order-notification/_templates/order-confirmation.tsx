@@ -9,7 +9,7 @@ import {
   Text,
   Row,
   Column,
-  Img,
+  Hr,
 } from 'npm:@react-email/components@0.0.22'
 import * as React from 'npm:react@18.3.1'
 
@@ -27,7 +27,61 @@ interface OrderConfirmationEmailProps {
   totalAmount: number;
   shippingAddress: string;
   estimatedDelivery?: string;
+  deliveryCode?: string;
+  trackingUrl?: string;
 }
+
+const getStatusMessage = (status: string, orderNumber: string): { heading: string; message: string } => {
+  switch (status) {
+    case 'confirmed':
+      return {
+        heading: '✓ Order Confirmed!',
+        message: `Great news! Your order #${orderNumber} has been confirmed and our team is now preparing it for shipment.`
+      };
+    case 'processing':
+      return {
+        heading: '📦 Order Being Processed',
+        message: `Your order #${orderNumber} is currently being processed and packaged with care.`
+      };
+    case 'shipped':
+      return {
+        heading: '🚚 Order Shipped!',
+        message: `Exciting news! Your order #${orderNumber} has been shipped and is on its way to you.`
+      };
+    case 'out_for_delivery':
+      return {
+        heading: '🏃 Out for Delivery!',
+        message: `Your order #${orderNumber} is out for delivery today! Please be available to receive your package.`
+      };
+    case 'delivered':
+      return {
+        heading: '🎉 Order Delivered!',
+        message: `Your order #${orderNumber} has been successfully delivered. Thank you for shopping with us!`
+      };
+    case 'cancelled':
+      return {
+        heading: '❌ Order Cancelled',
+        message: `Your order #${orderNumber} has been cancelled. If you have any questions, please contact our support team.`
+      };
+    default:
+      return {
+        heading: `Order Update - ${status.charAt(0).toUpperCase() + status.slice(1)}`,
+        message: `Your order #${orderNumber} status has been updated to: ${status}`
+      };
+  }
+};
+
+const getStatusColor = (status: string): string => {
+  switch (status) {
+    case 'confirmed': return '#2563eb';
+    case 'processing': return '#7c3aed';
+    case 'shipped': return '#059669';
+    case 'out_for_delivery': return '#ea580c';
+    case 'delivered': return '#16a34a';
+    case 'cancelled': return '#dc2626';
+    default: return '#6b7280';
+  }
+};
 
 export const OrderConfirmationEmail = ({
   customerName,
@@ -37,180 +91,331 @@ export const OrderConfirmationEmail = ({
   totalAmount,
   shippingAddress,
   estimatedDelivery,
-}: OrderConfirmationEmailProps) => (
-  <Html>
-    <Head />
-    <Preview>Your order #{orderNumber} has been {orderStatus}</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Heading style={h1}>Order {orderStatus.charAt(0).toUpperCase() + orderStatus.slice(1)}</Heading>
-        
-        <Text style={greeting}>Hello {customerName},</Text>
-        
-        <Text style={text}>
-          {orderStatus === 'confirmed' ? 
-            `Thank you for your order! Your order #${orderNumber} has been confirmed and is being processed.` :
-            `Your order #${orderNumber} status has been updated to: ${orderStatus}`
-          }
-        </Text>
+  deliveryCode,
+  trackingUrl,
+}: OrderConfirmationEmailProps) => {
+  const { heading, message } = getStatusMessage(orderStatus, orderNumber);
+  const statusColor = getStatusColor(orderStatus);
+  
+  return (
+    <Html>
+      <Head />
+      <Preview>{heading} - Order #{orderNumber}</Preview>
+      <Body style={main}>
+        <Container style={container}>
+          {/* Header with Logo */}
+          <Section style={headerSection}>
+            <Text style={logoText}>Digital Den</Text>
+            <Text style={tagline}>The Home of Electronics</Text>
+          </Section>
 
-        <Section style={orderSection}>
-          <Heading style={h2}>Order Details</Heading>
-          <Text style={orderNumber}>Order #{orderNumber}</Text>
+          {/* Status Banner */}
+          <Section style={{ ...statusBanner, backgroundColor: statusColor }}>
+            <Heading style={h1White}>{heading}</Heading>
+          </Section>
           
-          {orderItems.map((item, index) => (
-            <Row key={index} style={itemRow}>
-              <Column>
-                <Text style={itemName}>{item.name}</Text>
+          <Text style={greeting}>Hello {customerName},</Text>
+          
+          <Text style={text}>{message}</Text>
+
+          {/* Delivery Code Section */}
+          {deliveryCode && orderStatus === 'out_for_delivery' && (
+            <Section style={codeSection}>
+              <Text style={codeLabel}>Your Delivery Verification Code:</Text>
+              <Text style={codeValue}>{deliveryCode}</Text>
+              <Text style={codeHint}>
+                Share this code with the delivery person to confirm receipt of your order.
+              </Text>
+            </Section>
+          )}
+
+          {/* Estimated Delivery */}
+          {estimatedDelivery && orderStatus !== 'delivered' && orderStatus !== 'cancelled' && (
+            <Section style={deliverySection}>
+              <Text style={deliveryLabel}>📅 Estimated Delivery</Text>
+              <Text style={deliveryDate}>{estimatedDelivery}</Text>
+            </Section>
+          )}
+
+          <Section style={orderSection}>
+            <Heading style={h2}>Order Details</Heading>
+            <Text style={orderNumberStyle}>Order #{orderNumber}</Text>
+            
+            <Hr style={divider} />
+            
+            {orderItems.map((item, index) => (
+              <Row key={index} style={itemRow}>
+                <Column style={{ width: '60%' }}>
+                  <Text style={itemName}>{item.name}</Text>
+                </Column>
+                <Column style={{ width: '20%', textAlign: 'center' as const }}>
+                  <Text style={text}>×{item.quantity}</Text>
+                </Column>
+                <Column style={{ width: '20%', textAlign: 'right' as const }}>
+                  <Text style={text}>KES {(item.price * item.quantity).toLocaleString()}</Text>
+                </Column>
+              </Row>
+            ))}
+            
+            <Hr style={divider} />
+            
+            <Row style={totalRow}>
+              <Column style={{ width: '70%' }}>
+                <Text style={totalLabel}>Total Amount</Text>
               </Column>
-              <Column style={itemQuantity}>
-                <Text style={text}>Qty: {item.quantity}</Text>
-              </Column>
-              <Column style={itemPrice}>
-                <Text style={text}>KES {item.price.toLocaleString()}</Text>
+              <Column style={{ width: '30%', textAlign: 'right' as const }}>
+                <Text style={totalAmount_style}>KES {totalAmount.toLocaleString()}</Text>
               </Column>
             </Row>
-          ))}
-          
-          <Row style={totalRow}>
-            <Column>
-              <Text style={totalText}>Total: KES {totalAmount.toLocaleString()}</Text>
-            </Column>
-          </Row>
-        </Section>
+          </Section>
 
-        <Section style={shippingSection}>
-          <Heading style={h2}>Shipping Information</Heading>
-          <Text style={text}>{shippingAddress}</Text>
-          {estimatedDelivery && (
-            <Text style={text}>
-              <strong>Estimated Delivery:</strong> {estimatedDelivery}
-            </Text>
+          <Section style={shippingSection}>
+            <Heading style={h2}>📍 Shipping Address</Heading>
+            <Text style={text}>{shippingAddress}</Text>
+          </Section>
+
+          {/* Track Order CTA */}
+          {trackingUrl && orderStatus !== 'delivered' && orderStatus !== 'cancelled' && (
+            <Section style={ctaSection}>
+              <Text style={ctaText}>
+                Track your order status anytime at:<br/>
+                <a href={trackingUrl} style={ctaLink}>{trackingUrl}</a>
+              </Text>
+            </Section>
           )}
-        </Section>
 
-        <Text style={text}>
-          You can track your order status anytime by visiting our website or contacting our support team.
-        </Text>
+          {/* Support Section */}
+          <Section style={supportSection}>
+            <Text style={supportText}>
+              Need help? Contact our support team via WhatsApp: <strong>+254 725 333 337</strong>
+            </Text>
+          </Section>
 
-        <Text style={footer}>
-          Thank you for shopping with Digital Den!<br/>
-          <strong>Digital Den</strong><br/>
-          Your trusted electronics partner
-        </Text>
-      </Container>
-    </Body>
-  </Html>
-)
+          <Hr style={footerDivider} />
+
+          <Text style={footer}>
+            Thank you for shopping with Digital Den!<br/>
+            <strong style={{ color: '#D32F2F' }}>Digital Den</strong><br/>
+            The Home of Electronics
+          </Text>
+        </Container>
+      </Body>
+    </Html>
+  );
+};
 
 export default OrderConfirmationEmail
 
 const main = {
-  backgroundColor: '#ffffff',
+  backgroundColor: '#f5f5f5',
+  fontFamily: 'Arial, sans-serif',
 }
 
 const container = {
-  paddingLeft: '20px',
-  paddingRight: '20px',
+  backgroundColor: '#ffffff',
   margin: '0 auto',
-  paddingTop: '20px',
-  paddingBottom: '20px',
+  maxWidth: '600px',
+  borderRadius: '8px',
+  overflow: 'hidden',
 }
 
-const h1 = {
-  color: '#333',
-  fontFamily: 'Arial, sans-serif',
+const headerSection = {
+  backgroundColor: '#D32F2F',
+  padding: '20px',
+  textAlign: 'center' as const,
+}
+
+const logoText = {
+  color: '#ffffff',
   fontSize: '28px',
   fontWeight: 'bold',
-  margin: '30px 0',
-  padding: '0',
+  margin: '0',
+}
+
+const tagline = {
+  color: 'rgba(255,255,255,0.9)',
+  fontSize: '14px',
+  margin: '5px 0 0 0',
+}
+
+const statusBanner = {
+  padding: '30px 20px',
   textAlign: 'center' as const,
+}
+
+const h1White = {
+  color: '#ffffff',
+  fontSize: '24px',
+  fontWeight: 'bold',
+  margin: '0',
 }
 
 const h2 = {
   color: '#333',
-  fontFamily: 'Arial, sans-serif',
-  fontSize: '20px',
+  fontSize: '18px',
   fontWeight: 'bold',
-  margin: '20px 0 10px 0',
-  padding: '0',
+  margin: '0 0 15px 0',
 }
 
 const greeting = {
   color: '#333',
-  fontFamily: 'Arial, sans-serif',
   fontSize: '16px',
-  margin: '20px 0',
+  margin: '25px 20px 15px 20px',
 }
 
 const text = {
-  color: '#333',
-  fontFamily: 'Arial, sans-serif',
+  color: '#555',
   fontSize: '14px',
-  margin: '10px 0',
-  lineHeight: '1.4',
+  margin: '10px 20px',
+  lineHeight: '1.5',
+}
+
+const codeSection = {
+  backgroundColor: '#fef3c7',
+  border: '2px dashed #f59e0b',
+  borderRadius: '8px',
+  padding: '20px',
+  margin: '20px',
+  textAlign: 'center' as const,
+}
+
+const codeLabel = {
+  color: '#92400e',
+  fontSize: '14px',
+  margin: '0 0 10px 0',
+}
+
+const codeValue = {
+  color: '#92400e',
+  fontSize: '32px',
+  fontWeight: 'bold',
+  fontFamily: 'monospace',
+  letterSpacing: '4px',
+  margin: '0',
+}
+
+const codeHint = {
+  color: '#92400e',
+  fontSize: '12px',
+  margin: '10px 0 0 0',
+}
+
+const deliverySection = {
+  backgroundColor: '#ecfdf5',
+  borderLeft: '4px solid #059669',
+  padding: '15px 20px',
+  margin: '20px',
+}
+
+const deliveryLabel = {
+  color: '#065f46',
+  fontSize: '14px',
+  fontWeight: 'bold',
+  margin: '0',
+}
+
+const deliveryDate = {
+  color: '#059669',
+  fontSize: '18px',
+  fontWeight: 'bold',
+  margin: '5px 0 0 0',
 }
 
 const orderSection = {
-  backgroundColor: '#f8f9fa',
+  backgroundColor: '#f9fafb',
   padding: '20px',
+  margin: '20px',
   borderRadius: '8px',
-  margin: '20px 0',
 }
 
-const orderNumber = {
-  ...text,
-  fontSize: '18px',
+const orderNumberStyle = {
+  color: '#D32F2F',
+  fontSize: '16px',
   fontWeight: 'bold',
-  color: '#2563eb',
+  margin: '0 0 15px 0',
+}
+
+const divider = {
+  borderColor: '#e5e7eb',
+  margin: '15px 0',
 }
 
 const itemRow = {
-  borderBottom: '1px solid #e5e7eb',
-  paddingBottom: '10px',
   marginBottom: '10px',
 }
 
 const itemName = {
-  ...text,
-  fontWeight: 'bold',
-}
-
-const itemQuantity = {
-  textAlign: 'center' as const,
-}
-
-const itemPrice = {
-  textAlign: 'right' as const,
+  color: '#333',
+  fontSize: '14px',
+  fontWeight: '500',
+  margin: '0',
 }
 
 const totalRow = {
-  borderTop: '2px solid #333',
-  paddingTop: '10px',
   marginTop: '10px',
 }
 
-const totalText = {
-  ...text,
+const totalLabel = {
+  color: '#333',
+  fontSize: '16px',
+  fontWeight: 'bold',
+  margin: '0',
+}
+
+const totalAmount_style = {
+  color: '#D32F2F',
   fontSize: '18px',
   fontWeight: 'bold',
-  textAlign: 'right' as const,
+  margin: '0',
 }
 
 const shippingSection = {
-  backgroundColor: '#f0f9ff',
+  backgroundColor: '#eff6ff',
   padding: '20px',
+  margin: '20px',
   borderRadius: '8px',
-  margin: '20px 0',
+}
+
+const ctaSection = {
+  textAlign: 'center' as const,
+  padding: '20px',
+  margin: '0 20px',
+}
+
+const ctaText = {
+  color: '#555',
+  fontSize: '14px',
+  margin: '0',
+}
+
+const ctaLink = {
+  color: '#D32F2F',
+  fontWeight: 'bold',
+}
+
+const supportSection = {
+  backgroundColor: '#fef2f2',
+  padding: '15px 20px',
+  margin: '20px',
+  borderRadius: '8px',
+  textAlign: 'center' as const,
+}
+
+const supportText = {
+  color: '#991b1b',
+  fontSize: '13px',
+  margin: '0',
+}
+
+const footerDivider = {
+  borderColor: '#e5e7eb',
+  margin: '20px',
 }
 
 const footer = {
-  color: '#666',
-  fontFamily: 'Arial, sans-serif',
+  color: '#6b7280',
   fontSize: '12px',
-  lineHeight: '1.4',
-  marginTop: '30px',
+  lineHeight: '1.5',
+  margin: '20px',
   textAlign: 'center' as const,
-  borderTop: '1px solid #e5e7eb',
-  paddingTop: '20px',
 }

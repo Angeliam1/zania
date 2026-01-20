@@ -18,7 +18,7 @@ const OrderStatusUpdater: React.FC<OrderStatusUpdaterProps> = ({ order, onUpdate
   const [isOpen, setIsOpen] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [newStatus, setNewStatus] = useState(order.status);
-  const { sendOrderNotification } = useEmailNotifications();
+  const { sendStatusChangeNotification } = useEmailNotifications();
 
   const statusOptions = [
     { value: 'pending', label: 'Pending', color: 'bg-yellow-100 text-yellow-800', icon: Clock },
@@ -41,58 +41,39 @@ const OrderStatusUpdater: React.FC<OrderStatusUpdaterProps> = ({ order, onUpdate
 
     setIsUpdating(true);
     try {
+      // Generate delivery code if status is out_for_delivery
+      let deliveryCode: string | undefined;
+      if (newStatus === 'out_for_delivery') {
+        deliveryCode = Math.random().toString(36).substring(2, 10).toUpperCase();
+      }
+
+      const updateData: any = { 
+        status: newStatus,
+        updated_at: new Date().toISOString()
+      };
+      
+      if (deliveryCode) {
+        updateData.delivery_code = deliveryCode;
+      }
+
       const { error } = await supabase
         .from('orders')
-        .update({ 
-          status: newStatus,
-          updated_at: new Date().toISOString()
-        })
+        .update(updateData)
         .eq('id', order.id);
 
       if (error) throw error;
 
       // Send email notification to customer
       try {
-        await sendOrderNotification({
-          customerEmail: order.shipping_info?.email || '',
-          customerName: order.shipping_info?.name || 'Customer',
-          orderNumber: order.order_number,
-          orderStatus: newStatus,
-          orderItems: Array.isArray(order.items) ? order.items.map((item: any) => ({
-            name: item.name,
-            quantity: item.quantity,
-            price: item.price
-          })) : [],
-          totalAmount: order.total_amount,
-          shippingAddress: `${order.shipping_info?.address}, ${order.shipping_info?.city}, ${order.shipping_info?.county}`,
-          estimatedDelivery: newStatus === 'shipped' ? 'Within 1-2 business days' : undefined
-        });
+        await sendStatusChangeNotification(order, newStatus, deliveryCode);
       } catch (emailError) {
         console.error('Failed to send email notification:', emailError);
-      }
-
-      // Send legacy notification for internal tracking
-      try {
-        const { error: notificationError } = await supabase.functions.invoke('send-order-notification', {
-          body: {
-            orderId: order.id,
-            newStatus,
-            customerEmail: order.shipping_info?.email,
-            customerPhone: order.shipping_info?.phone,
-            customerName: order.shipping_info?.name
-          }
-        });
-
-        if (notificationError) {
-          console.error('Error sending legacy notification:', notificationError);
-        }
-      } catch (notifError) {
-        console.error('Failed to send legacy notification:', notifError);
+        // Don't fail the status update if email fails
       }
 
       toast({
         title: "Status Updated",
-        description: `Order status changed to ${newStatus} and customer notified`,
+        description: `Order status changed to ${newStatus}${order.shipping_info?.email ? ' and customer notified' : ''}`,
       });
 
       onUpdate();
