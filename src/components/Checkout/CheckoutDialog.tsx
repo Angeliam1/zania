@@ -15,6 +15,7 @@ import { kenyaCounties } from '@/data/counties';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { CouponInput } from './CouponInput';
+import { GuestAccountCreate } from './GuestAccountCreate';
 import { cn } from '@/lib/utils';
 
 const CheckoutDialog = () => {
@@ -489,12 +490,27 @@ const CheckoutDialog = () => {
   );
 
   const renderStep3 = () => (
-    <div className="text-center space-y-4">
-      <CheckCircle className="h-16 w-16 text-primary mx-auto" />
-      <h3 className="text-xl font-semibold">Order Confirmed!</h3>
-      <p className="text-muted-foreground">
-        Thank you for your order. You'll receive SMS updates about your delivery.
-      </p>
+    <div className="space-y-6">
+      <div className="text-center space-y-4">
+        <CheckCircle className="h-16 w-16 text-primary mx-auto" />
+        <h3 className="text-xl font-semibold">Order Confirmed!</h3>
+        <p className="text-muted-foreground">
+          Thank you for your order. You'll receive SMS updates about your delivery.
+        </p>
+      </div>
+      
+      {/* Guest Account Creation Option */}
+      {!user && shippingInfo.email && (
+        <GuestAccountCreate
+          email={shippingInfo.email}
+          name={shippingInfo.name}
+          phone={shippingInfo.phone}
+          address={shippingInfo.address}
+          county={shippingInfo.county}
+          city={shippingInfo.city}
+          landmarks={shippingInfo.landmarks}
+        />
+      )}
     </div>
   );
 

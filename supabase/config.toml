@@ -1,1 +1,10 @@
 project_id = "xssrdsymtqxzynnjsyhz"
+
+[functions.send-order-notification]
+verify_jwt = false
+
+[functions.ai-recommendations]
+verify_jwt = false
+
+[functions.abandoned-cart-recovery]
+verify_jwt = false
