@@ -10,7 +10,7 @@ import { convertDatabaseProductToProduct } from '@/utils/productUtils';
 const FlashSaleSection = () => {
   const { flashSale, loading: flashLoading } = useFlashSales();
   const { products, loading: productsLoading } = useDatabaseProducts();
-  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0 });
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
   useEffect(() => {
     if (!flashSale?.end_time) return;
@@ -21,13 +21,14 @@ const FlashSaleSection = () => {
       const difference = endTime - now;
 
       if (difference <= 0) {
-        return { days: 0, hours: 0, minutes: 0 };
+        return { days: 0, hours: 0, minutes: 0, seconds: 0 };
       }
 
       return {
         days: Math.floor(difference / (1000 * 60 * 60 * 24)),
         hours: Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
         minutes: Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60)),
+        seconds: Math.floor((difference % (1000 * 60)) / 1000),
       };
     };
 
@@ -72,13 +73,22 @@ const FlashSaleSection = () => {
             </span>
           </div>
           
-          {/* Countdown Timer */}
+          {/* Countdown Timer - Days : Hours : Minutes */}
           <div className="flex items-center gap-1">
-            <div className="countdown-box">{formatTime(timeLeft.days)}</div>
+            <div className="countdown-box flex flex-col items-center px-2 py-1 bg-primary text-primary-foreground rounded text-xs font-bold">
+              <span>{formatTime(timeLeft.days)}</span>
+              <span className="text-[8px] font-normal opacity-80">DAYS</span>
+            </div>
             <span className="text-primary font-bold">:</span>
-            <div className="countdown-box">{formatTime(timeLeft.hours)}</div>
+            <div className="countdown-box flex flex-col items-center px-2 py-1 bg-primary text-primary-foreground rounded text-xs font-bold">
+              <span>{formatTime(timeLeft.hours)}</span>
+              <span className="text-[8px] font-normal opacity-80">HRS</span>
+            </div>
             <span className="text-primary font-bold">:</span>
-            <div className="countdown-box">{formatTime(timeLeft.minutes)}</div>
+            <div className="countdown-box flex flex-col items-center px-2 py-1 bg-primary text-primary-foreground rounded text-xs font-bold">
+              <span>{formatTime(timeLeft.minutes)}</span>
+              <span className="text-[8px] font-normal opacity-80">MIN</span>
+            </div>
           </div>
         </div>
 

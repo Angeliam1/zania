@@ -14,7 +14,10 @@ import {
   Store,
   MessageCircle,
   Menu,
-  X
+  X,
+  Tag,
+  Star,
+  Edit3
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -41,6 +44,11 @@ const sidebarItems = [
     icon: BarChart3,
   },
   {
+    title: 'Bulk Inventory',
+    href: '/admin/bulk-inventory',
+    icon: Edit3,
+  },
+  {
     title: 'Orders',
     href: '/admin/orders',
     icon: ShoppingCart,
@@ -59,6 +67,16 @@ const sidebarItems = [
     title: 'Users',
     href: '/admin/users',
     icon: UserCheck,
+  },
+  {
+    title: 'Coupons',
+    href: '/admin/coupons',
+    icon: Tag,
+  },
+  {
+    title: 'Reviews',
+    href: '/admin/reviews',
+    icon: Star,
   },
   {
     title: 'Analytics',
