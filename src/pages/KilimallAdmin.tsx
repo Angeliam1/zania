@@ -12,7 +12,11 @@ import {
   LogOut,
   Menu,
   FolderTree,
-  FolderInput
+  FolderInput,
+  ShoppingCart,
+  BarChart3,
+  Ticket,
+  Star
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
@@ -27,15 +31,25 @@ import ProductManager from '@/components/KilimallAdmin/ProductManager';
 import CategoryManager from '@/components/KilimallAdmin/CategoryManager';
 import BulkProductManager from '@/components/KilimallAdmin/BulkProductManager';
 import AdminSettings from '@/components/KilimallAdmin/AdminSettings';
+import OrdersAdmin from '@/components/Admin/OrdersAdmin';
+import SalesAnalytics from '@/components/Admin/SalesAnalytics';
+import { CouponsAdmin } from '@/components/Admin/CouponsAdmin';
+import ReviewModeration from '@/components/Admin/ReviewModeration';
+import BulkInventoryEditor from '@/components/Admin/BulkInventoryEditor';
 
 const navItems = [
   { path: '/admin', icon: LayoutDashboard, label: 'Dashboard', exact: true },
+  { path: '/admin/orders', icon: ShoppingCart, label: 'Orders' },
+  { path: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
   { path: '/admin/banners', icon: Image, label: 'Banners' },
   { path: '/admin/flash-sales', icon: Zap, label: 'Flash Sales' },
   { path: '/admin/icon-grid', icon: Grid3X3, label: 'Icon Grid' },
   { path: '/admin/categories', icon: FolderTree, label: 'Categories' },
   { path: '/admin/products', icon: Package, label: 'Products' },
   { path: '/admin/bulk-products', icon: FolderInput, label: 'Bulk Operations' },
+  { path: '/admin/inventory', icon: Package, label: 'Bulk Inventory' },
+  { path: '/admin/coupons', icon: Ticket, label: 'Coupons' },
+  { path: '/admin/reviews', icon: Star, label: 'Reviews' },
   { path: '/admin/settings', icon: Settings, label: 'Settings' },
 ];
 
@@ -150,12 +164,17 @@ const KilimallAdmin = () => {
         <main className="flex-1 p-4 md:p-6 overflow-auto">
           <Routes>
             <Route index element={<DashboardOverview />} />
+            <Route path="orders" element={<OrdersAdmin />} />
+            <Route path="analytics" element={<SalesAnalytics />} />
             <Route path="banners" element={<BannerManager />} />
             <Route path="flash-sales" element={<FlashSaleManager />} />
             <Route path="icon-grid" element={<IconGridManager />} />
             <Route path="categories" element={<CategoryManager />} />
             <Route path="products" element={<ProductManager />} />
             <Route path="bulk-products" element={<BulkProductManager />} />
+            <Route path="inventory" element={<BulkInventoryEditor />} />
+            <Route path="coupons" element={<CouponsAdmin />} />
+            <Route path="reviews" element={<ReviewModeration />} />
             <Route path="settings" element={<AdminSettings />} />
           </Routes>
         </main>
