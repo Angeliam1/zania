@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,7 +16,8 @@ import {
   ShoppingBag,
   AlertCircle,
   Calendar,
-  CreditCard
+  CreditCard,
+  RefreshCw
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -54,6 +55,7 @@ const PublicOrderTracker = () => {
   const [order, setOrder] = useState<Order | null>(null);
   const [trackingSteps, setTrackingSteps] = useState<TrackingStep[]>([]);
   const [error, setError] = useState('');
+  const [isLiveUpdating, setIsLiveUpdating] = useState(false);
 
   const statusFlow = [
     { status: 'pending', label: 'Order Placed', description: 'Your order has been received' },
@@ -202,6 +204,9 @@ const PublicOrderTracker = () => {
         description: `Tracking order #${data.order_number}`,
       });
 
+      // Set up real-time subscription for this order
+      setIsLiveUpdating(true);
+
     } catch (err) {
       console.error('Error tracking order:', err);
       setError('Failed to track order. Please try again.');
@@ -209,6 +214,45 @@ const PublicOrderTracker = () => {
       setLoading(false);
     }
   };
+
+  // Real-time subscription for order updates
+  useEffect(() => {
+    if (!order?.id) return;
+
+    const channel = supabase
+      .channel(`order-${order.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'orders',
+          filter: `id=eq.${order.id}`,
+        },
+        (payload) => {
+          console.log('Order update received:', payload);
+          const updatedOrder = {
+            ...payload.new,
+            items: Array.isArray(payload.new.items) ? payload.new.items : [],
+            shipping_info: payload.new.shipping_info || {}
+          } as Order;
+          
+          setOrder(updatedOrder);
+          setTrackingSteps(generateTrackingSteps(updatedOrder));
+          
+          toast({
+            title: "Order Updated",
+            description: `Status changed to: ${updatedOrder.status.replace(/_/g, ' ')}`,
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+      setIsLiveUpdating(false);
+    };
+  }, [order?.id]);
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
@@ -301,9 +345,17 @@ const PublicOrderTracker = () => {
                     Placed on {format(new Date(order.created_at), 'MMMM dd, yyyy')}
                   </CardDescription>
                 </div>
-                <Badge variant={getStatusBadgeVariant(order.status)} className="capitalize text-sm">
-                  {order.status.replace(/_/g, ' ')}
-                </Badge>
+                <div className="flex items-center gap-2">
+                  {isLiveUpdating && (
+                    <Badge variant="outline" className="text-xs flex items-center gap-1">
+                      <RefreshCw className="w-3 h-3 animate-spin" />
+                      Live
+                    </Badge>
+                  )}
+                  <Badge variant={getStatusBadgeVariant(order.status)} className="capitalize text-sm">
+                    {order.status.replace(/_/g, ' ')}
+                  </Badge>
+                </div>
               </div>
             </CardHeader>
             <CardContent>
