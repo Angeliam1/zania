@@ -41,6 +41,30 @@ export const useReviews = (productId?: string) => {
     }
   };
 
+  // Check if user has purchased this product
+  const checkVerifiedPurchase = async (): Promise<boolean> => {
+    if (!user || !productId) return false;
+
+    try {
+      const { data: orders } = await supabase
+        .from('orders')
+        .select('items')
+        .eq('user_id', user.id)
+        .in('status', ['delivered', 'shipped', 'processing', 'confirmed']);
+
+      if (!orders || orders.length === 0) return false;
+
+      // Check if any order contains this product
+      return orders.some((order) => {
+        const items = order.items as any[];
+        return items?.some((item) => item.id === productId);
+      });
+    } catch (error) {
+      console.error('Error checking verified purchase:', error);
+      return false;
+    }
+  };
+
   const addReview = async (reviewData: {
     rating: number;
     title?: string;
@@ -49,11 +73,15 @@ export const useReviews = (productId?: string) => {
     if (!user) throw new Error('User must be logged in to add review');
     if (!productId) throw new Error('Product ID is required');
 
+    // Check if this is a verified purchase
+    const isVerifiedPurchase = await checkVerifiedPurchase();
+
     const { data, error } = await supabase
       .from('reviews')
       .insert({
         user_id: user.id,
         product_id: productId,
+        verified_purchase: isVerifiedPurchase,
         ...reviewData,
       })
       .select()
