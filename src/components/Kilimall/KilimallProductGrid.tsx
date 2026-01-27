@@ -41,8 +41,12 @@ const KilimallProductGrid = () => {
   const displayProducts = products.map(convertDatabaseProductToProduct);
 
   return (
-    <div className="px-4 py-4 pb-24">
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+    <div className="px-3 md:px-4 py-4 pb-28 md:pb-8">
+      <h2 className="text-lg font-bold text-foreground mb-3 flex items-center gap-2">
+        <span className="w-1 h-5 bg-primary rounded-full"></span>
+        Recommended For You
+      </h2>
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 md:gap-3">
         {displayProducts.map((product) => (
           <KilimallProductCard key={product.id} product={product} />
         ))}
