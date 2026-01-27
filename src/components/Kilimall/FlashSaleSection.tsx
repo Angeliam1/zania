@@ -62,31 +62,33 @@ const FlashSaleSection = () => {
   const formatTime = (num: number) => num.toString().padStart(2, '0');
 
   return (
-    <div className="bg-card mx-4 mt-4 rounded-xl p-4">
+    <div className="bg-gradient-to-br from-primary/5 to-orange-500/5 mx-3 md:mx-4 mt-4 rounded-2xl p-3 md:p-4 border border-primary/10">
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <Zap className="w-5 h-5 text-primary fill-primary" />
-            <span className="font-bold text-lg text-foreground">
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2 md:gap-3 flex-wrap">
+          <div className="flex items-center gap-1.5">
+            <div className="w-7 h-7 bg-primary rounded-lg flex items-center justify-center animate-bounce-subtle">
+              <Zap className="w-4 h-4 text-primary-foreground fill-primary-foreground" />
+            </div>
+            <span className="font-bold text-base md:text-lg text-foreground">
               {flashSale?.title || 'Flash Sale'}
             </span>
           </div>
           
           {/* Countdown Timer - Days : Hours : Minutes */}
           <div className="flex items-center gap-1">
-            <div className="countdown-box flex flex-col items-center px-2 py-1 bg-primary text-primary-foreground rounded text-xs font-bold">
-              <span>{formatTime(timeLeft.days)}</span>
+            <div className="flex flex-col items-center px-2 py-1 bg-primary text-primary-foreground rounded-lg text-xs font-bold min-w-[36px]">
+              <span className="text-sm">{formatTime(timeLeft.days)}</span>
               <span className="text-[8px] font-normal opacity-80">DAYS</span>
             </div>
-            <span className="text-primary font-bold">:</span>
-            <div className="countdown-box flex flex-col items-center px-2 py-1 bg-primary text-primary-foreground rounded text-xs font-bold">
-              <span>{formatTime(timeLeft.hours)}</span>
+            <span className="text-primary font-bold text-sm">:</span>
+            <div className="flex flex-col items-center px-2 py-1 bg-primary text-primary-foreground rounded-lg text-xs font-bold min-w-[36px]">
+              <span className="text-sm">{formatTime(timeLeft.hours)}</span>
               <span className="text-[8px] font-normal opacity-80">HRS</span>
             </div>
-            <span className="text-primary font-bold">:</span>
-            <div className="countdown-box flex flex-col items-center px-2 py-1 bg-primary text-primary-foreground rounded text-xs font-bold">
-              <span>{formatTime(timeLeft.minutes)}</span>
+            <span className="text-primary font-bold text-sm">:</span>
+            <div className="flex flex-col items-center px-2 py-1 bg-primary text-primary-foreground rounded-lg text-xs font-bold min-w-[36px]">
+              <span className="text-sm">{formatTime(timeLeft.minutes)}</span>
               <span className="text-[8px] font-normal opacity-80">MIN</span>
             </div>
           </div>
@@ -94,7 +96,7 @@ const FlashSaleSection = () => {
 
         <Link 
           to="/deals" 
-          className="flex items-center text-primary text-sm font-medium hover:underline"
+          className="flex items-center text-primary text-xs md:text-sm font-semibold hover:underline whitespace-nowrap"
         >
           See All
           <ChevronRight className="w-4 h-4" />
@@ -102,9 +104,9 @@ const FlashSaleSection = () => {
       </div>
 
       {/* Products Scroll */}
-      <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+      <div className="flex gap-2 md:gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-1 px-1">
         {flashProducts.map((product) => (
-          <div key={product.id} className="w-36 flex-shrink-0">
+          <div key={product.id} className="w-32 sm:w-36 flex-shrink-0">
             <KilimallProductCard product={product} compact />
           </div>
         ))}

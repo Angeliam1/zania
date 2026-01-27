@@ -33,7 +33,7 @@ const HeroSlider = () => {
   const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + banners.length) % banners.length);
 
   return (
-    <div className="relative overflow-hidden rounded-xl mx-4 mt-4">
+    <div className="relative overflow-hidden rounded-2xl mx-3 md:mx-4 mt-3 md:mt-4 shadow-lg">
       <div 
         className="flex transition-transform duration-500 ease-out"
         style={{ transform: `translateX(-${currentSlide * 100}%)` }}
@@ -42,21 +42,21 @@ const HeroSlider = () => {
           <Link 
             key={banner.id} 
             to={banner.link_url || '/'}
-            className="min-w-full relative"
+            className="min-w-full relative hero-slider-item"
           >
-            <div className="relative h-48 md:h-64 rounded-xl overflow-hidden">
+            <div className="relative h-40 sm:h-48 md:h-64 lg:h-72 overflow-hidden">
               <img 
                 src={banner.image_url} 
                 alt={banner.title || 'Banner'}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-              <div className="absolute bottom-4 left-4 text-white">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+              <div className="absolute bottom-4 left-4 right-4 text-white">
                 {banner.title && (
-                  <h2 className="text-2xl md:text-3xl font-bold">{banner.title}</h2>
+                  <h2 className="text-xl sm:text-2xl md:text-3xl font-bold drop-shadow-lg">{banner.title}</h2>
                 )}
                 {banner.subtitle && (
-                  <p className="text-sm md:text-base opacity-90">{banner.subtitle}</p>
+                  <p className="text-xs sm:text-sm md:text-base opacity-90 mt-1 drop-shadow">{banner.subtitle}</p>
                 )}
               </div>
             </div>
@@ -64,30 +64,30 @@ const HeroSlider = () => {
         ))}
       </div>
 
-      {/* Navigation Arrows */}
+      {/* Navigation Arrows - Hidden on very small screens */}
       <button 
         onClick={prevSlide}
-        className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/80 rounded-full flex items-center justify-center shadow-md hover:bg-white transition-colors"
+        className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 bg-white/90 rounded-full flex items-center justify-center shadow-lg hover:bg-white transition-colors touch-target hidden sm:flex"
       >
         <ChevronLeft className="w-5 h-5 text-foreground" />
       </button>
       <button 
         onClick={nextSlide}
-        className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/80 rounded-full flex items-center justify-center shadow-md hover:bg-white transition-colors"
+        className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 bg-white/90 rounded-full flex items-center justify-center shadow-lg hover:bg-white transition-colors touch-target hidden sm:flex"
       >
         <ChevronRight className="w-5 h-5 text-foreground" />
       </button>
 
       {/* Dots Indicator */}
-      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-2">
+      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5">
         {banners.map((_, index) => (
           <button
             key={index}
             onClick={() => setCurrentSlide(index)}
-            className={`h-2 rounded-full transition-all ${
+            className={`h-1.5 rounded-full transition-all ${
               index === currentSlide 
                 ? 'w-6 bg-white' 
-                : 'w-2 bg-white/50'
+                : 'w-1.5 bg-white/50 hover:bg-white/70'
             }`}
           />
         ))}

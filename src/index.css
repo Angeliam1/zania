@@ -280,6 +280,11 @@
   display: none;
 }
 
+/* Mobile bottom nav safe area */
+.pb-safe-bottom {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
+
 /* Animations */
 @keyframes fadeInUp {
   from {
@@ -301,12 +306,25 @@
   }
 }
 
+@keyframes bounce-subtle {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
 .animate-fade-in-up {
   animation: fadeInUp 0.5s ease-out;
 }
 
 .animate-pulse-slow {
   animation: pulse 2s ease-in-out infinite;
+}
+
+.animate-bounce-subtle {
+  animation: bounce-subtle 2s ease-in-out infinite;
 }
 
 /* Loading skeleton */
@@ -327,4 +345,52 @@
   );
   background-size: 200px 100%;
   animation: shimmer 1.5s infinite;
+}
+
+/* Enhanced mobile touch targets */
+@media (max-width: 767px) {
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Glass morphism effect */
+.glass {
+  background: hsl(var(--card) / 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Improved product card hover */
+.kilimall-product-card {
+  background: hsl(var(--card));
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px hsl(var(--foreground) / 0.06);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.kilimall-product-card:hover {
+  box-shadow: 0 8px 24px hsl(var(--foreground) / 0.12);
+  transform: translateY(-2px);
+}
+
+/* Flash sale gradient */
+.flash-sale-gradient {
+  background: linear-gradient(135deg, hsl(var(--kilimall-red)) 0%, hsl(var(--kilimall-orange)) 100%);
+}
+
+/* Hero slider improvements */
+.hero-slider-item {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-slider-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, hsl(var(--foreground) / 0.6) 0%, transparent 50%);
+  pointer-events: none;
 }
