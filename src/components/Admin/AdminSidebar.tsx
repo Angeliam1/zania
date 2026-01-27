@@ -17,7 +17,12 @@ import {
   X,
   Tag,
   Star,
-  Edit3
+  Edit3,
+  Shield,
+  CreditCard,
+  FileText,
+  Clock,
+  Activity
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -27,6 +32,11 @@ const sidebarItems = [
     title: 'Dashboard',
     href: '/admin',
     icon: LayoutDashboard,
+  },
+  {
+    title: 'Orders Lifecycle',
+    href: '/admin/orders-lifecycle',
+    icon: Clock,
   },
   {
     title: 'Products',
@@ -69,6 +79,16 @@ const sidebarItems = [
     icon: UserCheck,
   },
   {
+    title: 'Staff & Roles',
+    href: '/admin/staff',
+    icon: Shield,
+  },
+  {
+    title: 'Payments',
+    href: '/admin/payments',
+    icon: CreditCard,
+  },
+  {
     title: 'Coupons',
     href: '/admin/coupons',
     icon: Tag,
@@ -79,9 +99,19 @@ const sidebarItems = [
     icon: Star,
   },
   {
+    title: 'Reports',
+    href: '/admin/reports',
+    icon: FileText,
+  },
+  {
     title: 'Analytics',
     href: '/admin/analytics',
     icon: TrendingUp,
+  },
+  {
+    title: 'Audit Logs',
+    href: '/admin/audit-logs',
+    icon: Activity,
   },
   {
     title: 'Live Chat',
