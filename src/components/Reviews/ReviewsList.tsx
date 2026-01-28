@@ -80,8 +80,19 @@ export const ReviewsList: React.FC<ReviewsListProps> = ({ productId }) => {
         </CardHeader>
         <CardContent>
           {reviews.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              <p>No reviews yet. Be the first to review this product!</p>
+            <div className="text-center py-8">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
+                <Star className="w-8 h-8 text-muted-foreground" />
+              </div>
+              <p className="text-muted-foreground mb-2">No reviews yet</p>
+              <p className="text-sm text-muted-foreground/70 mb-4">
+                Share your experience and help others make informed decisions!
+              </p>
+              {user && !userHasReviewed && (
+                <Button onClick={() => setShowReviewForm(true)} size="sm">
+                  Be the first to review
+                </Button>
+              )}
             </div>
           ) : (
             <div className="space-y-4">
