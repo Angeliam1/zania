@@ -6,7 +6,7 @@ import Footer from '@/components/Footer';
 
 const ProductsPage = () => {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen pb-safe-bottom">
       <Header />
       <ProductGrid />
       <Footer />

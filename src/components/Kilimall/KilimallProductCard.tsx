@@ -54,10 +54,24 @@ const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, comp
                 alt={product.name}
                 className="w-full h-full object-contain"
                 loading="lazy"
+                onError={(e) => {
+                  // Replace broken image with placeholder
+                  e.currentTarget.style.display = 'none';
+                  const placeholder = e.currentTarget.nextElementSibling as HTMLElement;
+                  if (placeholder) placeholder.style.display = 'flex';
+                }}
               />
-            ) : (
-              <div className="text-4xl">📦</div>
-            )}
+            ) : null}
+            {/* Placeholder fallback - shown when no image or on error */}
+            <div 
+              className={`absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-muted to-muted/50 ${product.image && product.image !== '/placeholder.svg' ? 'hidden' : 'flex'}`}
+              style={{ display: product.image && product.image !== '/placeholder.svg' ? 'none' : 'flex' }}
+            >
+              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-1">
+                <span className="text-2xl">📦</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">No image</span>
+            </div>
           </div>
 
           {/* Discount Badge */}

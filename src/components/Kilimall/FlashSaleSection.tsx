@@ -40,9 +40,22 @@ const FlashSaleSection = () => {
     return () => clearInterval(timer);
   }, [flashSale?.end_time]);
 
-  // Get flash sale products (products with is_flash_sale = true, or first 8 products)
-  const flashProducts = products
-    .filter(p => (p as any).is_flash_sale || products.indexOf(p) < 8)
+  // Get flash sale products - prioritize products marked as flash sale
+  const markedFlashProducts = products.filter(p => (p as any).is_flash_sale);
+  
+  // If no products are marked as flash sale, use products with discounts (old_price > price)
+  const discountedProducts = products.filter(p => p.old_price && p.old_price > p.price);
+  
+  // Fallback to random high-stock products if neither exist
+  const fallbackProducts = [...products]
+    .sort((a, b) => b.stock_quantity - a.stock_quantity)
+    .slice(0, 8);
+  
+  const flashProducts = (
+    markedFlashProducts.length > 0 ? markedFlashProducts :
+    discountedProducts.length > 0 ? discountedProducts :
+    fallbackProducts
+  )
     .slice(0, 8)
     .map(convertDatabaseProductToProduct);
 

@@ -128,7 +128,8 @@ const ProductDetailPage = () => {
     <div className="min-h-screen flex flex-col">
       <Header />
       
-      <div className="flex-1 py-8">
+      {/* Add bottom padding on mobile for sticky nav */}
+      <div className="flex-1 py-8 pb-safe-bottom">
         <div className="container mx-auto px-4">
           {/* Breadcrumb */}
           <div className="flex items-center space-x-2 text-sm text-muted-foreground mb-6">
