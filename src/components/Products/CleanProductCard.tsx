@@ -3,7 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { QuantitySelector } from '@/components/ui/quantity-selector';
-import { Star, ShoppingCart, Heart } from 'lucide-react';
+import { Star, ShoppingCart, Heart, Package } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Product } from '@/types';
 import { useCart } from '@/context/CartContext';
@@ -17,6 +17,13 @@ interface CleanProductCardProps {
 const CleanProductCard: React.FC<CleanProductCardProps> = ({ product, className = '' }) => {
   const { addItem } = useCart();
   const [quantity, setQuantity] = useState(1);
+  const [imageError, setImageError] = useState(false);
+
+  // Check if product has a valid image
+  const hasValidImage = product.image && 
+    product.image !== '/placeholder.svg' && 
+    product.image.trim() !== '' &&
+    !imageError;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -37,6 +44,10 @@ const CleanProductCard: React.FC<CleanProductCardProps> = ({ product, className 
       title: "Added to wishlist",
       description: `${product.name} has been added to your wishlist.`,
     });
+  };
+
+  const handleImageError = () => {
+    setImageError(true);
   };
 
   const renderStars = (rating: number) => {
@@ -61,10 +72,23 @@ const CleanProductCard: React.FC<CleanProductCardProps> = ({ product, className 
       <Card className="card-product hover-lift h-full">
         <CardContent className="p-0">
           {/* Product Image */}
-          <div className="relative aspect-square bg-gray-50 overflow-hidden rounded-t-xl">
-            <div className="absolute inset-0 bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
-              <div className="text-6xl opacity-30">📦</div>
-            </div>
+          <div className="relative aspect-square bg-muted overflow-hidden rounded-t-xl">
+            {hasValidImage ? (
+              <img
+                src={product.image}
+                alt={product.name}
+                className="w-full h-full object-contain"
+                loading="lazy"
+                onError={handleImageError}
+              />
+            ) : (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-muted to-muted/50">
+                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+                  <Package className="w-8 h-8 text-muted-foreground" />
+                </div>
+                <span className="text-xs text-muted-foreground">No image available</span>
+              </div>
+            )}
             
             {/* Badges */}
             <div className="absolute top-3 left-3 flex flex-col gap-2">
@@ -89,7 +113,7 @@ const CleanProductCard: React.FC<CleanProductCardProps> = ({ product, className 
             <Button
               size="sm"
               variant="ghost"
-              className="absolute top-3 right-3 p-2 h-auto bg-white/80 hover:bg-white shadow-sm"
+              className="absolute top-3 right-3 p-2 h-auto bg-background/80 hover:bg-background shadow-sm"
               onClick={handleAddToWishlist}
             >
               <Heart className="w-4 h-4" />

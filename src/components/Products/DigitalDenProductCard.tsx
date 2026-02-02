@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Star, ShoppingCart, Heart, CheckCircle, Scale } from 'lucide-react';
+import { Star, ShoppingCart, Heart, CheckCircle, Scale, Package } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useCompare } from '@/context/CompareContext';
 import { toast } from '@/hooks/use-toast';
@@ -17,6 +17,13 @@ interface DigitalDenProductCardProps {
 const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }) => {
   const { addItem } = useCart();
   const { addToCompare, isInCompare } = useCompare();
+  const [imageError, setImageError] = useState(false);
+
+  // Check if product has a valid image
+  const hasValidImage = product.image && 
+    product.image !== '/placeholder.svg' && 
+    product.image.trim() !== '' &&
+    !imageError;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -32,6 +39,10 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
     e.preventDefault();
     e.stopPropagation();
     addToCompare(product.id);
+  };
+
+  const handleImageError = () => {
+    setImageError(true);
   };
 
   // Calculate delivery date (next day or 2 days)
@@ -63,18 +74,20 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
         <Link to={`/product/${product.id}`} className="block">
           <div className="relative overflow-hidden">
             <div className="aspect-square flex items-center justify-center p-3 bg-muted/20">
-              {product.image && product.image !== '/placeholder.svg' ? (
+              {hasValidImage ? (
                 <img
                   src={product.image}
                   alt={product.name}
                   className="w-full h-full object-contain hover:scale-105 transition-transform duration-300"
-                  onError={(e) => {
-                    e.currentTarget.src = '/placeholder.svg';
-                  }}
+                  loading="lazy"
+                  onError={handleImageError}
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-muted rounded-lg">
-                  <div className="text-2xl opacity-50">📦</div>
+                <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-muted to-muted/50 rounded-lg">
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-1">
+                    <Package className="w-6 h-6 text-muted-foreground" />
+                  </div>
+                  <span className="text-[10px] text-muted-foreground">No image</span>
                 </div>
               )}
             </div>
