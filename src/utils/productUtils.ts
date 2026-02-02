@@ -1,22 +1,59 @@
 import { DatabaseProduct, Product } from '@/types';
 
 /**
+ * Gets the best available image URL for a product
+ * Priority: 1. products.image_url 2. primary product_image 3. first product_image 4. placeholder
+ */
+const getProductImageUrl = (dbProduct: DatabaseProduct): string => {
+  // 1. Check products.image_url first (should be synced with primary image)
+  if (dbProduct.image_url && dbProduct.image_url.trim() !== '') {
+    return dbProduct.image_url;
+  }
+
+  // 2. Check for primary image in product_images
+  const sortedImages = dbProduct.product_images
+    ?.sort((a, b) => a.display_order - b.display_order) || [];
+  
+  const primaryImage = sortedImages.find(img => img.is_primary);
+  if (primaryImage?.image_url) {
+    return primaryImage.image_url;
+  }
+
+  // 3. Fallback to first available image
+  if (sortedImages.length > 0 && sortedImages[0]?.image_url) {
+    return sortedImages[0].image_url;
+  }
+
+  // 4. Return placeholder
+  return '/placeholder.svg';
+};
+
+/**
+ * Gets all image URLs for a product, sorted by display order
+ */
+const getProductImages = (dbProduct: DatabaseProduct): string[] => {
+  const primaryUrl = getProductImageUrl(dbProduct);
+  
+  const sortedImages = dbProduct.product_images
+    ?.sort((a, b) => a.display_order - b.display_order)
+    .map(img => img.image_url)
+    .filter(url => url && url.trim() !== '') || [];
+  
+  // If we have product_images, use them
+  if (sortedImages.length > 0) {
+    return sortedImages;
+  }
+  
+  // Fallback to the primary URL
+  return [primaryUrl];
+};
+
+/**
  * Converts a DatabaseProduct to a Product for compatibility with existing components
  */
 export const convertDatabaseProductToProduct = (dbProduct: DatabaseProduct): Product => {
-  // Get primary image from database or first image
-  const primaryImage = dbProduct.product_images?.find(img => img.is_primary);
-  const firstImage = dbProduct.product_images?.[0];
-  
-  // Use image_url from products table if available, then product_images, then default
-  let imageUrl = '/placeholder.svg';
-  if (dbProduct.image_url && dbProduct.image_url.trim() !== '') {
-    imageUrl = dbProduct.image_url;
-  } else if (primaryImage?.image_url) {
-    imageUrl = primaryImage.image_url;
-  } else if (firstImage?.image_url) {
-    imageUrl = firstImage.image_url;
-  }
+  const imageUrl = getProductImageUrl(dbProduct);
+  const allImages = getProductImages(dbProduct);
   
   // Calculate if product is new (created within last 30 days)
   const isNew = dbProduct.created_at ? 
@@ -48,9 +85,7 @@ export const convertDatabaseProductToProduct = (dbProduct: DatabaseProduct): Pro
     name: dbProduct.name,
     price: dbProduct.price,
     image: imageUrl,
-    images: dbProduct.product_images
-      ?.sort((a, b) => a.display_order - b.display_order)
-      .map(img => img.image_url) || [imageUrl],
+    images: allImages,
     rating: Math.round(baseRating * 10) / 10,
     reviews: baseReviews,
     category: dbProduct.categories?.name || 'General',

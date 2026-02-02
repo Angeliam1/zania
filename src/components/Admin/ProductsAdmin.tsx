@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Plus, Edit, Trash2, Upload, Eye, Package, X } from 'lucide-react';
 import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
 import { useCategories } from '@/hooks/useCategories';
+import { useProductImageSync } from '@/hooks/useProductImageSync';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { DatabaseProduct } from '@/types';
@@ -26,6 +27,7 @@ const ProductsAdmin = () => {
   
   const { products, loading: productsLoading, refetch } = useDatabaseProducts();
   const { categories } = useCategories();
+  const { syncPrimaryImage, ensurePrimaryImage } = useProductImageSync();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -156,7 +158,11 @@ const ProductsAdmin = () => {
 
   const uploadPendingImages = async (productId: string) => {
     const imagesToUpload = productImages.filter(img => img.file && !img.id);
-    if (imagesToUpload.length === 0) return;
+    if (imagesToUpload.length === 0) {
+      // No new images to upload, but still sync existing primary image
+      await ensurePrimaryImage(productId);
+      return;
+    }
 
     try {
       const uploadPromises = imagesToUpload.map(async (image) => {
@@ -197,24 +203,21 @@ const ProductsAdmin = () => {
 
         if (dbError) throw dbError;
 
-        // Update main product with primary image URL if this is the primary image
-        if (image.isPrimary) {
-          await supabase
-            .from('products')
-            .update({ image_url: urlData.publicUrl })
-            .eq('id', productId);
-        }
-
         return { ...image, id: dbData.id, url: urlData.publicUrl, path: uploadData.path };
       });
 
       await Promise.all(uploadPromises);
       
+      // CRITICAL: Sync primary image to products table after all uploads
+      await syncPrimaryImage(productId);
+      
       // Clear the productImages state to remove pending images
       setProductImages([]);
       
-      // Refetch products to get updated data
-      refetch();
+      // Refetch products to get updated data immediately
+      await refetch();
+      
+      console.log(`Product ${productId} images uploaded and synced successfully`);
       
     } catch (error) {
       console.error('Error uploading images:', error);

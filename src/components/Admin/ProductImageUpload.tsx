@@ -1,8 +1,9 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from '@/hooks/use-toast';
 import { 
   Upload, 
@@ -12,10 +13,11 @@ import {
   CheckCircle, 
   AlertCircle,
   RotateCcw,
-  Move
+  Move,
+  Star
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-// Removed image compression for faster uploads
+import { useProductImageSync } from '@/hooks/useProductImageSync';
 
 interface ProductImage {
   id?: string;
@@ -51,12 +53,44 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
   const [compressing, setCompressing] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ [key: string]: number }>({});
   const [dragActive, setDragActive] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { setPrimaryAndSync, syncPrimaryImage } = useProductImageSync();
+
+  // Validate that at least one image is marked as primary
+  const validatePrimaryImage = useCallback((imageList: ProductImage[]): boolean => {
+    if (imageList.length === 0) {
+      setValidationError(null);
+      return true;
+    }
+    const hasPrimary = imageList.some(img => img.isPrimary);
+    if (!hasPrimary) {
+      setValidationError('Please select a primary image for this product');
+      return false;
+    }
+    setValidationError(null);
+    return true;
+  }, []);
+
+  // Auto-assign first image as primary if none selected
+  const ensureOnePrimary = useCallback((imageList: ProductImage[]): ProductImage[] => {
+    if (imageList.length === 0) return imageList;
+    const hasPrimary = imageList.some(img => img.isPrimary);
+    if (!hasPrimary) {
+      return imageList.map((img, index) => ({
+        ...img,
+        isPrimary: index === 0
+      }));
+    }
+    return imageList;
+  }, []);
 
   const updateImages = useCallback((newImages: ProductImage[]) => {
-    setImages(newImages);
-    onImagesChange(newImages);
-  }, [onImagesChange]);
+    const imagesWithPrimary = ensureOnePrimary(newImages);
+    setImages(imagesWithPrimary);
+    validatePrimaryImage(imagesWithPrimary);
+    onImagesChange(imagesWithPrimary);
+  }, [onImagesChange, ensureOnePrimary, validatePrimaryImage]);
 
   const handleFiles = async (files: FileList | File[]) => {
     const fileArray = Array.from(files);
@@ -284,42 +318,32 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
       isPrimary: i === index
     }));
     updateImages(newImages);
+    setValidationError(null);
     
-    // If image is saved in database, update is_primary flag
+    // If image is saved in database, update is_primary flag and sync
     if (image.id && productId && productId !== 'temp' && productId !== 'new') {
-      try {
-        // First, set all images for this product to non-primary
-        await supabase
-          .from('product_images')
-          .update({ is_primary: false })
-          .eq('product_id', productId);
-        
-        // Then set the selected image as primary
-        await supabase
-          .from('product_images')
-          .update({ is_primary: true })
-          .eq('id', image.id);
-        
-        // Update the main product image_url
-        await supabase
-          .from('products')
-          .update({ image_url: image.url })
-          .eq('id', productId);
-          
+      const success = await setPrimaryAndSync(productId, image.id, image.url);
+      
+      if (success) {
         toast({
           title: "Primary image updated",
-          description: "The primary image has been set successfully."
-        });
-      } catch (error) {
-        console.error('Error setting primary image:', error);
-        toast({
-          title: "Error",
-          description: "Failed to update primary image in database.",
-          variant: "destructive"
+          description: "The primary image has been synced across all product listings."
         });
       }
     }
   };
+
+  // Check if we can save (has primary image)
+  const canSave = useCallback((): boolean => {
+    if (images.length === 0) return true; // No images is valid
+    return images.some(img => img.isPrimary);
+  }, [images]);
+
+  // Get the current primary image URL
+  const getPrimaryImageUrl = useCallback((): string | null => {
+    const primary = images.find(img => img.isPrimary);
+    return primary?.url || images[0]?.url || null;
+  }, [images]);
 
   const moveImage = (fromIndex: number, toIndex: number) => {
     const newImages = [...images];
@@ -355,10 +379,29 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
 
   return (
     <div className="space-y-6">
+      {/* Validation Warning */}
+      {validationError && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>{validationError}</AlertDescription>
+        </Alert>
+      )}
+
+      {/* Primary Image Info */}
+      {images.length > 0 && (
+        <Alert className="border-primary/20 bg-primary/5">
+          <Star className="h-4 w-4 text-primary" />
+          <AlertDescription>
+            <strong>Tip:</strong> Click the star icon on any image to set it as the primary image. 
+            The primary image will appear on all product listings and cards.
+          </AlertDescription>
+        </Alert>
+      )}
+
       {/* Upload Area */}
       <Card 
         className={`border-2 border-dashed transition-colors ${
-          dragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300'
+          dragActive ? 'border-primary bg-primary/5' : 'border-muted-foreground/30'
         }`}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
@@ -376,19 +419,19 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
           
           {compressing ? (
             <div className="space-y-4">
-              <Loader2 className="w-12 h-12 mx-auto animate-spin text-blue-500" />
+              <Loader2 className="w-12 h-12 mx-auto animate-spin text-primary" />
               <p className="text-lg font-medium">Compressing images...</p>
-              <p className="text-sm text-gray-600">This may take a moment for large files</p>
+              <p className="text-sm text-muted-foreground">This may take a moment for large files</p>
             </div>
           ) : (
             <div className="space-y-4">
-              <ImageIcon className="w-16 h-16 mx-auto text-gray-400" />
+              <ImageIcon className="w-16 h-16 mx-auto text-muted-foreground" />
               <div>
                 <h3 className="text-lg font-medium">Upload Product Images</h3>
-                <p className="text-sm text-gray-600 mt-1">
+                <p className="text-sm text-muted-foreground mt-1">
                   Drag and drop images here, or click to select files
                 </p>
-                <p className="text-xs text-gray-500 mt-2">
+                <p className="text-xs text-muted-foreground/70 mt-2">
                   Supports: JPEG, PNG, WebP • Max: {maxFileSizeMB}MB per file • Up to {maxImages} images
                 </p>
               </div>
@@ -431,7 +474,7 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {images.map((image, index) => (
-              <Card key={`image-${index}`} className="relative group">
+              <Card key={`image-${index}`} className={`relative group ${image.isPrimary ? 'ring-2 ring-primary' : ''}`}>
                 <CardContent className="p-2">
                   <div className="relative aspect-square">
                     <img
@@ -443,7 +486,7 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
                     {/* Image Status */}
                     <div className="absolute top-2 left-2">
                       {image.id ? (
-                        <Badge variant="default" className="bg-green-500">
+                        <Badge variant="default" className="bg-success text-success-foreground">
                           <CheckCircle className="w-3 h-3 mr-1" />
                           Saved
                         </Badge>
@@ -457,25 +500,29 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
 
                     {/* Primary Badge */}
                     {image.isPrimary && (
-                      <Badge className="absolute top-2 right-2 bg-blue-500">
+                      <Badge className="absolute top-2 right-2 bg-primary text-primary-foreground">
+                        <Star className="w-3 h-3 mr-1 fill-current" />
                         Primary
                       </Badge>
                     )}
 
                     {/* Controls */}
-                    <div className="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center space-x-2">
+                    <div className="absolute inset-0 bg-background/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center space-x-2">
                       <Button
                         size="sm"
-                        variant="secondary"
+                        variant={image.isPrimary ? "secondary" : "default"}
                         onClick={() => setPrimaryImage(index)}
                         disabled={image.isPrimary}
+                        title="Set as primary image"
                       >
-                        <RotateCcw className="w-3 h-3" />
+                        <Star className={`w-3 h-3 ${image.isPrimary ? '' : 'mr-1'}`} />
+                        {!image.isPrimary && 'Set Primary'}
                       </Button>
                       <Button
                         size="sm"
                         variant="destructive"
                         onClick={() => removeImage(index)}
+                        title="Remove image"
                       >
                         <X className="w-3 h-3" />
                       </Button>
@@ -494,11 +541,11 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
 
                   {/* Image Info */}
                   <div className="mt-2 space-y-1">
-                     <p className="text-xs text-gray-600">
+                     <p className="text-xs text-muted-foreground">
                        {image.fileSize ? `${(image.fileSize / (1024 * 1024)).toFixed(2)} MB` : 'Unknown size'}
                     </p>
                     {image.width && image.height && (
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted-foreground/70">
                         {image.width} × {image.height}
                       </p>
                     )}
