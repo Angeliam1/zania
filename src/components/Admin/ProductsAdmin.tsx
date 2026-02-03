@@ -17,8 +17,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { DatabaseProduct } from '@/types';
 import ImageUpload from './ImageUpload';
 import ProductImageUpload from './ProductImageUpload';
+import { useQueryClient } from '@tanstack/react-query';
 
 const ProductsAdmin = () => {
+  const queryClient = useQueryClient();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<DatabaseProduct | null>(null);
@@ -86,6 +88,20 @@ const ProductsAdmin = () => {
     setIsLoading(true);
 
     try {
+      // Prevent saving when images exist but none is marked primary
+      if (productImages.length > 0) {
+        const hasPrimary = productImages.some((img: any) => img.isPrimary || img.is_primary);
+        if (!hasPrimary) {
+          toast({
+            title: 'Primary image required',
+            description: 'Please select a primary image (star) before saving this product.',
+            variant: 'destructive',
+          });
+          setIsLoading(false);
+          return;
+        }
+      }
+
       const productData = {
         name: formData.name,
         description: formData.description,
@@ -143,7 +159,8 @@ const ProductsAdmin = () => {
 
       resetForm();
       setEditingProduct(null);
-      refetch();
+      await refetch();
+      queryClient.invalidateQueries({ queryKey: ['products'] });
     } catch (error) {
       console.error('Product save error:', error);
       toast({
@@ -154,7 +171,7 @@ const ProductsAdmin = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [formData, editingProduct, resetForm, refetch, productImages]);
+  }, [formData, editingProduct, resetForm, refetch, productImages, queryClient]);
 
   const uploadPendingImages = async (productId: string) => {
     const imagesToUpload = productImages.filter(img => img.file && !img.id);
@@ -216,6 +233,7 @@ const ProductsAdmin = () => {
       
       // Refetch products to get updated data immediately
       await refetch();
+      queryClient.invalidateQueries({ queryKey: ['products'] });
       
       console.log(`Product ${productId} images uploaded and synced successfully`);
       
@@ -272,7 +290,8 @@ const ProductsAdmin = () => {
         title: "Success!",
         description: "Product deleted successfully",
       });
-      refetch();
+      await refetch();
+      queryClient.invalidateQueries({ queryKey: ['products'] });
     } catch (error) {
       toast({
         title: "Error",

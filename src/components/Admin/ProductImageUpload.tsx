@@ -264,6 +264,9 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
       updateImages(updatedImages);
       setUploadProgress({});
 
+       // CRITICAL: ensure products.image_url matches the chosen primary
+       await syncPrimaryImage(productId);
+
       toast({
         title: "Images uploaded successfully",
         description: `${uploadedImages.length} image(s) uploaded and saved to product.`
@@ -307,6 +310,11 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({
 
     const newImages = images.filter((_, i) => i !== index);
     updateImages(newImages);
+
+    // Keep products.image_url consistent after deletes
+    if (productId && productId !== 'temp' && productId !== 'new') {
+      await syncPrimaryImage(productId);
+    }
   };
 
   const setPrimaryImage = async (index: number) => {
