@@ -1,12 +1,15 @@
 import { useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
+import { useQueryClient } from '@tanstack/react-query';
 
 /**
  * Hook to handle product image synchronization
  * Ensures primary image is always synced to products.image_url
  */
 export const useProductImageSync = () => {
+  const queryClient = useQueryClient();
+
   /**
    * Syncs the primary image from product_images to products.image_url
    * Should be called after any image update operation
@@ -60,12 +63,15 @@ export const useProductImageSync = () => {
         return null;
       }
 
+      // Ensure all product listings refetch immediately
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+
       return primaryImage.image_url;
     } catch (error) {
       console.error('Error syncing primary image:', error);
       return null;
     }
-  }, []);
+  }, [queryClient]);
 
   /**
    * Sets a specific image as primary and syncs to products table
@@ -100,6 +106,9 @@ export const useProductImageSync = () => {
 
       if (updateProductError) throw updateProductError;
 
+      // Ensure all product listings refetch immediately
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+
       return true;
     } catch (error) {
       console.error('Error setting primary image:', error);
@@ -110,7 +119,7 @@ export const useProductImageSync = () => {
       });
       return false;
     }
-  }, []);
+  }, [queryClient]);
 
   /**
    * Validates that a product has at least one image with one marked as primary

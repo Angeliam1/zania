@@ -1,17 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { DatabaseProduct } from '@/types';
 
 export const useDatabaseProducts = () => {
-  const [products, setProducts] = useState<DatabaseProduct[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  const fetchProducts = async () => {
-    try {
-      setLoading(true);
-      setError('');
-      
+  const query = useQuery({
+    queryKey: ['products'],
+    queryFn: async () => {
       const { data, error: fetchError } = await supabase
         .from('products')
         .select(`
@@ -43,35 +37,18 @@ export const useDatabaseProducts = () => {
         `)
         .eq('is_active', true);
 
-      if (fetchError) {
-        throw fetchError;
-      }
+      if (fetchError) throw fetchError;
 
-      // Return the data directly - let productUtils handle image processing
-      // Randomize the order of products
+      // Keep behavior: randomized product order
       const processedProducts = (data as unknown as DatabaseProduct[]) || [];
-      const randomizedProducts = processedProducts.sort(() => Math.random() - 0.5);
-      
-      setProducts(randomizedProducts);
-      setError('');
-    } catch (error: any) {
-      setError(error.message || 'Failed to fetch products');
-      setProducts([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchProducts();
-  }, []);
-
-  const refetch = () => fetchProducts();
+      return processedProducts.sort(() => Math.random() - 0.5);
+    },
+  });
 
   return {
-    products,
-    loading,
-    error,
-    refetch
+    products: query.data ?? [],
+    loading: query.isLoading,
+    error: query.error ? (query.error as any).message || 'Failed to fetch products' : '',
+    refetch: query.refetch,
   };
 };

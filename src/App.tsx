@@ -14,6 +14,7 @@ import { Suspense, lazy } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import BackToTop from "@/components/BackToTop";
 import CompareFloatingBar from "@/components/CompareFloatingBar";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 // Lazy load pages for better performance
 const Index = lazy(() => import("./pages/Index"));
 const ProductsPage = lazy(() => import("./pages/ProductsPage"));
@@ -36,6 +37,16 @@ const CareersPage = lazy(() => import("./pages/CareersPage"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: true,
+      staleTime: 10_000,
+    },
+  },
+});
+
 // Loading component for Suspense
 const PageLoader = () => (
   <div className="min-h-screen bg-background p-8">
@@ -55,53 +66,55 @@ const App = () => {
   useSecurityHeaders();
   
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-      <LanguageProvider>
-        <AuthProvider>
-          <SecurityProvider>
-            <SecurityEnhancer>
-              <CompareProvider>
-                <CartProvider>
-                  <TooltipProvider>
-                    <Toaster />
-                    <Sonner />
-                    <BrowserRouter>
-                      <Suspense fallback={<PageLoader />}>
-                        <Routes>
-                          <Route path="/" element={<Index />} />
-                          <Route path="/products" element={<ProductsPage />} />
-                          <Route path="/products/category/:categoryName" element={<ProductsPage />} />
-                          <Route path="/product/:id" element={<ProductDetailPage />} />
-                          <Route path="/profile" element={<ProfilePage />} />
-                          <Route path="/about" element={<AboutPage />} />
-                          <Route path="/track-order" element={<OrderTrackingPage />} />
-                          <Route path="/orders" element={<OrdersPage />} />
-                          <Route path="/admin-old" element={<AdminPage />} />
-                          <Route path="/admin/*" element={<AdminBackend />} />
-                          <Route path="/auth" element={<AuthPage />} />
-                          <Route path="/contact" element={<ContactPage />} />
-                          <Route path="/shipping" element={<ShippingPage />} />
-                          <Route path="/returns" element={<ReturnsPage />} />
-                          <Route path="/warranty" element={<WarrantyPage />} />
-                          <Route path="/faq" element={<FAQPage />} />
-                          <Route path="/compare" element={<ComparePage />} />
-                          <Route path="/deals" element={<DealsPage />} />
-                          <Route path="/careers" element={<CareersPage />} />
-                          <Route path="/reset-password" element={<ResetPasswordPage />} />
-                          <Route path="*" element={<NotFound />} />
-                        </Routes>
-                      </Suspense>
-                      <BackToTop />
-                      <CompareFloatingBar />
-                    </BrowserRouter>
-                  </TooltipProvider>
-                </CartProvider>
-              </CompareProvider>
-            </SecurityEnhancer>
-          </SecurityProvider>
-        </AuthProvider>
-      </LanguageProvider>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <LanguageProvider>
+          <AuthProvider>
+            <SecurityProvider>
+              <SecurityEnhancer>
+                <CompareProvider>
+                  <CartProvider>
+                    <TooltipProvider>
+                      <Toaster />
+                      <Sonner />
+                      <BrowserRouter>
+                        <Suspense fallback={<PageLoader />}>
+                          <Routes>
+                            <Route path="/" element={<Index />} />
+                            <Route path="/products" element={<ProductsPage />} />
+                            <Route path="/products/category/:categoryName" element={<ProductsPage />} />
+                            <Route path="/product/:id" element={<ProductDetailPage />} />
+                            <Route path="/profile" element={<ProfilePage />} />
+                            <Route path="/about" element={<AboutPage />} />
+                            <Route path="/track-order" element={<OrderTrackingPage />} />
+                            <Route path="/orders" element={<OrdersPage />} />
+                            <Route path="/admin-old" element={<AdminPage />} />
+                            <Route path="/admin/*" element={<AdminBackend />} />
+                            <Route path="/auth" element={<AuthPage />} />
+                            <Route path="/contact" element={<ContactPage />} />
+                            <Route path="/shipping" element={<ShippingPage />} />
+                            <Route path="/returns" element={<ReturnsPage />} />
+                            <Route path="/warranty" element={<WarrantyPage />} />
+                            <Route path="/faq" element={<FAQPage />} />
+                            <Route path="/compare" element={<ComparePage />} />
+                            <Route path="/deals" element={<DealsPage />} />
+                            <Route path="/careers" element={<CareersPage />} />
+                            <Route path="/reset-password" element={<ResetPasswordPage />} />
+                            <Route path="*" element={<NotFound />} />
+                          </Routes>
+                        </Suspense>
+                        <BackToTop />
+                        <CompareFloatingBar />
+                      </BrowserRouter>
+                    </TooltipProvider>
+                  </CartProvider>
+                </CompareProvider>
+              </SecurityEnhancer>
+            </SecurityProvider>
+          </AuthProvider>
+        </LanguageProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 };
 
