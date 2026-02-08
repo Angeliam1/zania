@@ -6,11 +6,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
-import { CreditCard, Smartphone, Building, Truck, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { CreditCard, Smartphone, Building, Truck, Loader2, CheckCircle, AlertCircle, Bell, XCircle } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useOrders } from '@/hooks/useOrders';
 import { useAuditLog } from '@/hooks/useAuditLog';
+import { useCartStockValidation, StockValidationResult } from '@/hooks/useCartStockValidation';
+import { useStockNotifications } from '@/hooks/useStockNotifications';
 import { kenyaCounties } from '@/data/counties';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
@@ -24,10 +26,14 @@ const CheckoutDialog = () => {
   const [isLoadingProfile, setIsLoadingProfile] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [validationErrors, setValidationErrors] = useState<Record<string, boolean>>({});
-  const { state: cartState, clearCart } = useCart();
+  const { state: cartState, clearCart, removeItem } = useCart();
   const { user, profile, refreshProfile, loading: authLoading } = useAuth();
   const { createOrder } = useOrders();
   const { logSecurityEvent } = useAuditLog();
+  const { validateCartStock } = useCartStockValidation();
+  const { subscribeToBackInStock } = useStockNotifications();
+  const [stockValidation, setStockValidation] = useState<StockValidationResult | null>(null);
+  const [isValidatingStock, setIsValidatingStock] = useState(false);
   
   const [shippingInfo, setShippingInfo] = useState({
     name: '',
@@ -166,8 +172,39 @@ const CheckoutDialog = () => {
     }
 
     setIsProcessing(true);
+    setIsValidatingStock(true);
 
     try {
+      // CRITICAL: Validate stock before placing order
+      const validation = await validateCartStock(cartState.items);
+      setStockValidation(validation);
+      setIsValidatingStock(false);
+
+      if (!validation.isValid) {
+        const outOfStockNames = validation.outOfStockItems.map(i => i.item.product.name);
+        const insufficientNames = validation.insufficientStockItems.map(
+          i => `${i.item.product.name} (only ${i.currentStock} available)`
+        );
+        
+        const problemItems = [...outOfStockNames, ...insufficientNames];
+        
+        toast({
+          title: "Stock Issue Detected",
+          description: `Some items are no longer available: ${problemItems.join(', ')}. Please update your cart.`,
+          variant: "destructive",
+        });
+
+        // Log failed order attempt due to stock
+        await logSecurityEvent('order_blocked_stock', 'order', undefined, {
+          out_of_stock: outOfStockNames,
+          insufficient_stock: insufficientNames,
+          total_amount: totalAmount
+        });
+
+        setIsProcessing(false);
+        return;
+      }
+
       // Update user profile with any changes made during checkout
       if (user) {
         await updateUserProfile();
@@ -197,6 +234,7 @@ const CheckoutDialog = () => {
       });
 
       clearCart();
+      setStockValidation(null);
       
       toast({
         title: "Order placed successfully! 🎉",
@@ -223,6 +261,22 @@ const CheckoutDialog = () => {
       });
     } finally {
       setIsProcessing(false);
+      setIsValidatingStock(false);
+    }
+  };
+
+  // Handle removing out-of-stock item and subscribing to notifications
+  const handleRemoveAndNotify = async (productId: string, productName: string) => {
+    removeItem(productId);
+    await subscribeToBackInStock(productId, productName);
+    
+    // Revalidate remaining items
+    if (cartState.items.length > 1) {
+      const remaining = cartState.items.filter(i => i.product.id !== productId);
+      const validation = await validateCartStock(remaining);
+      setStockValidation(validation.isValid ? null : validation);
+    } else {
+      setStockValidation(null);
     }
   };
 
@@ -405,6 +459,56 @@ const CheckoutDialog = () => {
   const renderStep2 = () => (
     <div className="space-y-4">
       <h3 className="font-semibold">Payment Method & Order Summary</h3>
+      
+      {/* Stock validation warning */}
+      {stockValidation && !stockValidation.isValid && (
+        <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-4 space-y-3">
+          <div className="flex items-start gap-2">
+            <XCircle className="h-5 w-5 text-destructive mt-0.5 flex-shrink-0" />
+            <div>
+              <p className="font-medium text-destructive">Stock Issues Detected</p>
+              <p className="text-sm text-destructive/80">
+                Some items in your cart are no longer available. Remove them to continue.
+              </p>
+            </div>
+          </div>
+          
+          {stockValidation.outOfStockItems.map(({ item }) => (
+            <div key={item.product.id} className="flex items-center justify-between bg-background/50 rounded-md p-2">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium">{item.product.name}</span>
+                <Badge variant="destructive" className="text-xs">Out of Stock</Badge>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => handleRemoveAndNotify(item.product.id, item.product.name)}
+                className="text-xs h-7"
+              >
+                <Bell className="h-3 w-3 mr-1" />
+                Remove & Notify Me
+              </Button>
+            </div>
+          ))}
+          
+          {stockValidation.insufficientStockItems.map(({ item, currentStock }) => (
+            <div key={item.product.id} className="flex items-center justify-between bg-background/50 rounded-md p-2">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium">{item.product.name}</span>
+                <Badge variant="secondary" className="text-xs">Only {currentStock} left</Badge>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => removeItem(item.product.id)}
+                className="text-xs h-7"
+              >
+                Remove
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="space-y-3">
         <div className={`p-4 border rounded-lg cursor-pointer transition-colors ${paymentMethod === 'mpesa' ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground'}`}
              onClick={() => setPaymentMethod('mpesa')}>

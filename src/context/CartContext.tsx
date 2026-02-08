@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useReducer, useEffect } from 'react';
 import { CartItem, Product } from '@/types';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { toast } from '@/hooks/use-toast';
 
 interface CartState {
   items: CartItem[];
@@ -76,10 +77,11 @@ interface CartContextType {
   items: CartItem[];
   total: number;
   itemCount: number;
-  addItem: (product: Product) => void;
+  addItem: (product: Product) => boolean;
   removeItem: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
+  getOutOfStockItems: () => CartItem[];
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -106,8 +108,19 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [state.items]); // Only depend on state.items
 
-  const addItem = (product: Product) => {
+  const addItem = (product: Product): boolean => {
+    // Block adding out-of-stock items
+    if (!product.inStock) {
+      toast({
+        title: "Out of Stock",
+        description: `${product.name} is currently out of stock. Add it to your wishlist to get notified when it's back!`,
+        variant: "destructive",
+      });
+      return false;
+    }
+    
     dispatch({ type: 'ADD_ITEM', payload: product });
+    return true;
   };
 
   const removeItem = (productId: string) => {
@@ -122,6 +135,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     dispatch({ type: 'CLEAR_CART' });
   };
 
+  // Check for out-of-stock items in cart
+  const getOutOfStockItems = (): CartItem[] => {
+    return state.items.filter(item => !item.product.inStock);
+  };
+
   return (
     <CartContext.Provider value={{ 
       state, 
@@ -131,7 +149,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       addItem, 
       removeItem, 
       updateQuantity, 
-      clearCart 
+      clearCart,
+      getOutOfStockItems
     }}>
       {children}
     </CartContext.Provider>

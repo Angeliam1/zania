@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Star, ShoppingCart, Heart, CheckCircle, Scale, Package } from 'lucide-react';
+import { Star, ShoppingCart, Heart, CheckCircle, Scale, Package, Bell } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useCompare } from '@/context/CompareContext';
+import { useStockNotifications } from '@/hooks/useStockNotifications';
 import { toast } from '@/hooks/use-toast';
 import { Link } from 'react-router-dom';
 import { Product } from '@/types';
@@ -17,7 +18,9 @@ interface DigitalDenProductCardProps {
 const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }) => {
   const { addItem } = useCart();
   const { addToCompare, isInCompare } = useCompare();
+  const { subscribeToBackInStock } = useStockNotifications();
   const [imageError, setImageError] = useState(false);
+  const [isSubscribing, setIsSubscribing] = useState(false);
 
   // Check if product has a valid image
   const hasValidImage = product.image && 
@@ -28,11 +31,27 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addItem(product);
-    toast({
-      title: "Added to cart",
-      description: `${product.name} added to your cart.`,
-    });
+    
+    // Block out-of-stock - CartContext will show toast
+    const success = addItem(product);
+    if (success) {
+      toast({
+        title: "Added to cart",
+        description: `${product.name} added to your cart.`,
+      });
+    }
+  };
+
+  const handleNotifyMe = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    setIsSubscribing(true);
+    try {
+      await subscribeToBackInStock(product.id, product.name);
+    } finally {
+      setIsSubscribing(false);
+    }
   };
 
   const handleAddToCompare = (e: React.MouseEvent) => {
@@ -194,15 +213,26 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
             </div>
           </div>
 
-          {/* Simple Add to Cart Button */}
-          <Button
-            className="w-full py-2 h-9 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-lg transition-all duration-200 disabled:opacity-50"
-            onClick={handleAddToCart}
-            disabled={!product.inStock}
-          >
-            <ShoppingCart className="h-3.5 w-3.5 mr-1.5" />
-            {product.inStock ? 'Add to Cart' : 'Out of Stock'}
-          </Button>
+          {/* Add to Cart / Notify Me Button */}
+          {product.inStock ? (
+            <Button
+              className="w-full py-2 h-9 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-lg transition-all duration-200"
+              onClick={handleAddToCart}
+            >
+              <ShoppingCart className="h-3.5 w-3.5 mr-1.5" />
+              Add to Cart
+            </Button>
+          ) : (
+            <Button
+              variant="secondary"
+              className="w-full py-2 h-9 text-xs font-medium rounded-lg transition-all duration-200"
+              onClick={handleNotifyMe}
+              disabled={isSubscribing}
+            >
+              <Bell className="h-3.5 w-3.5 mr-1.5" />
+              {isSubscribing ? 'Setting up...' : 'Notify When In Stock'}
+            </Button>
+          )}
         </div>
       </CardContent>
     </Card>

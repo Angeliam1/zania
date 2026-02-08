@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
-import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ArrowLeft, ChevronLeft, ChevronRight, Package, Cpu, Battery, Ruler, MessageCircle, Scale } from 'lucide-react';
+import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ArrowLeft, ChevronLeft, ChevronRight, Package, Cpu, Battery, Ruler, MessageCircle, Scale, Bell } from 'lucide-react';
 import ShareButton from '@/components/ShareButton';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
@@ -15,6 +15,7 @@ import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
 import { convertDatabaseProductToProduct } from '@/utils/productUtils';
 import { useWishlist } from '@/hooks/useWishlist';
 import { useRecentlyViewed } from '@/hooks/useRecentlyViewed';
+import { useStockNotifications } from '@/hooks/useStockNotifications';
 import { toast } from '@/hooks/use-toast';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -34,10 +35,12 @@ const ProductDetailPage = () => {
   const { products: dbProducts } = useDatabaseProducts();
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
   const { addToRecentlyViewed } = useRecentlyViewed();
+  const { subscribeToBackInStock } = useStockNotifications();
   const { variants } = useProductVariants(id);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
+  const [isSubscribingNotify, setIsSubscribingNotify] = useState(false);
 
   const dbProduct = dbProducts.find(p => p.id === id);
   const product = dbProduct ? convertDatabaseProductToProduct(dbProduct) : null;
@@ -83,13 +86,34 @@ const ProductDetailPage = () => {
   }
 
   const handleAddToCart = () => {
+    if (!isInStock) {
+      toast({
+        title: "Out of Stock",
+        description: "This item is currently unavailable. Get notified when it's back!",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     for (let i = 0; i < quantity; i++) {
-      addItem(product);
+      const success = addItem(product);
+      if (!success) return; // Stop if blocked
     }
     toast({
       title: "Added to cart",
       description: `${quantity}x ${product.name} added to your cart.`,
     });
+  };
+
+  const handleNotifyWhenInStock = async () => {
+    if (!product) return;
+    
+    setIsSubscribingNotify(true);
+    try {
+      await subscribeToBackInStock(product.id, product.name);
+    } finally {
+      setIsSubscribingNotify(false);
+    }
   };
 
   const handleAddToWishlist = async () => {
@@ -352,14 +376,25 @@ const ProductDetailPage = () => {
                 </div>
 
                 <div className="flex gap-3 flex-wrap">
-                  <Button
-                    onClick={handleAddToCart}
-                    disabled={!isInStock}
-                    className="flex-1 min-w-[140px]"
-                  >
-                    <ShoppingCart className="w-4 h-4 mr-2" />
-                    Add to Cart
-                  </Button>
+                  {isInStock ? (
+                    <Button
+                      onClick={handleAddToCart}
+                      className="flex-1 min-w-[140px]"
+                    >
+                      <ShoppingCart className="w-4 h-4 mr-2" />
+                      Add to Cart
+                    </Button>
+                  ) : (
+                    <Button
+                      onClick={handleNotifyWhenInStock}
+                      disabled={isSubscribingNotify}
+                      variant="secondary"
+                      className="flex-1 min-w-[140px]"
+                    >
+                      <Bell className="w-4 h-4 mr-2" />
+                      {isSubscribingNotify ? 'Setting up...' : 'Notify When In Stock'}
+                    </Button>
+                  )}
                   
                   {/* WhatsApp Order Button */}
                   <a

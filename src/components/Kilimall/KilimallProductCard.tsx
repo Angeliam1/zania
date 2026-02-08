@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, Truck, ShoppingCart, Scale } from 'lucide-react';
+import { Star, Truck, ShoppingCart, Scale, Bell } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useCompare } from '@/context/CompareContext';
+import { useStockNotifications } from '@/hooks/useStockNotifications';
 import { toast } from '@/hooks/use-toast';
 import { Product } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -16,15 +17,32 @@ interface KilimallProductCardProps {
 const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, compact = false }) => {
   const { addItem } = useCart();
   const { addToCompare, isInCompare } = useCompare();
+  const { subscribeToBackInStock } = useStockNotifications();
+  const [isSubscribing, setIsSubscribing] = useState(false);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addItem(product);
-    toast({
-      title: "Added to cart",
-      description: `${product.name} added to your cart.`,
-    });
+    
+    const success = addItem(product);
+    if (success) {
+      toast({
+        title: "Added to cart",
+        description: `${product.name} added to your cart.`,
+      });
+    }
+  };
+
+  const handleNotifyMe = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    setIsSubscribing(true);
+    try {
+      await subscribeToBackInStock(product.id, product.name);
+    } finally {
+      setIsSubscribing(false);
+    }
   };
   const handleAddToCompare = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -154,17 +172,29 @@ const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, comp
             </div>
           </div>
 
-          {/* Add to Cart Button - Only on non-compact */}
+          {/* Add to Cart / Notify Me Button - Only on non-compact */}
           {!compact && (
-            <Button
-              className="w-full mt-3 bg-primary hover:bg-primary/90 text-primary-foreground"
-              size="sm"
-              onClick={handleAddToCart}
-              disabled={!product.inStock}
-            >
-              <ShoppingCart className="w-4 h-4 mr-2" />
-              Add to Cart
-            </Button>
+            product.inStock ? (
+              <Button
+                className="w-full mt-3 bg-primary hover:bg-primary/90 text-primary-foreground"
+                size="sm"
+                onClick={handleAddToCart}
+              >
+                <ShoppingCart className="w-4 h-4 mr-2" />
+                Add to Cart
+              </Button>
+            ) : (
+              <Button
+                variant="secondary"
+                className="w-full mt-3"
+                size="sm"
+                onClick={handleNotifyMe}
+                disabled={isSubscribing}
+              >
+                <Bell className="w-4 h-4 mr-2" />
+                {isSubscribing ? 'Setting up...' : 'Notify Me'}
+              </Button>
+            )
           )}
         </div>
       </div>
