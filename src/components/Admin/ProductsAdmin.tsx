@@ -35,12 +35,15 @@ const ProductsAdmin = () => {
     name: '',
     description: '',
     price: '',
+    old_price: '',
     cost: '',
     stock_quantity: '',
     min_stock_level: '',
     barcode: '',
     category_id: '',
     image_url: '',
+    delivery_badge_text: '',
+    is_flash_sale: false,
     features: [] as string[],
   });
 
@@ -72,12 +75,15 @@ const ProductsAdmin = () => {
       name: '',
       description: '',
       price: '',
+      old_price: '',
       cost: '',
       stock_quantity: '',
       min_stock_level: '',
       barcode: '',
       category_id: '',
       image_url: '',
+      delivery_badge_text: '',
+      is_flash_sale: false,
       features: [],
     });
     setProductImages([]);
@@ -106,12 +112,15 @@ const ProductsAdmin = () => {
         name: formData.name,
         description: formData.description,
         price: parseFloat(formData.price),
-        cost: parseFloat(formData.cost),
+        old_price: formData.old_price ? parseFloat(formData.old_price) : null,
+        cost: parseFloat(formData.cost) || 0,
         stock_quantity: parseInt(formData.stock_quantity),
-        min_stock_level: parseInt(formData.min_stock_level),
+        min_stock_level: parseInt(formData.min_stock_level) || 5,
         category_id: formData.category_id || null,
         barcode: formData.barcode && formData.barcode.trim() !== '' ? formData.barcode.trim() : null,
         image_url: formData.image_url || null,
+        delivery_badge_text: formData.delivery_badge_text || null,
+        is_flash_sale: formData.is_flash_sale || false,
         features: formData.features.filter(f => f.trim() !== ''),
       };
 
@@ -249,12 +258,15 @@ const ProductsAdmin = () => {
       name: product.name,
       description: product.description || '',
       price: product.price.toString(),
+      old_price: product.old_price?.toString() || '',
       cost: product.cost.toString(),
       stock_quantity: product.stock_quantity.toString(),
       min_stock_level: product.min_stock_level.toString(),
       barcode: product.barcode || '',
       category_id: product.category_id || '',
       image_url: product.image_url || '',
+      delivery_badge_text: product.delivery_badge_text || '',
+      is_flash_sale: product.is_flash_sale || false,
       features: Array.isArray(product.features) ? product.features : [],
     });
 
@@ -308,18 +320,19 @@ const ProductsAdmin = () => {
     setEditingProduct(null);
   }, [resetForm]);
 
-  // Memoized form component to prevent re-rendering
-  const ProductForm = useMemo(() => (
+  // Render inline form - useMemo was causing keyboard focus loss
+  const renderProductForm = () => (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="name">Product Name</Label>
+          <Label htmlFor="name">Product Name *</Label>
           <Input
             id="name"
             value={formData.name}
             onChange={(e) => handleInputChange('name', e.target.value)}
             placeholder="iPhone 15 Pro"
             required
+            autoComplete="off"
           />
         </div>
         <div>
@@ -344,18 +357,19 @@ const ProductsAdmin = () => {
 
       <div>
         <Label htmlFor="description">Description</Label>
-          <Textarea
-            id="description"
-            value={formData.description}
-            onChange={(e) => handleInputChange('description', e.target.value)}
-            placeholder="Product description..."
-            rows={3}
-          />
+        <Textarea
+          id="description"
+          value={formData.description}
+          onChange={(e) => handleInputChange('description', e.target.value)}
+          placeholder="Product description..."
+          rows={3}
+          autoComplete="off"
+        />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
-          <Label htmlFor="price">Price (KSh)</Label>
+          <Label htmlFor="price">Price (KSh) *</Label>
           <Input
             id="price"
             type="number"
@@ -363,6 +377,18 @@ const ProductsAdmin = () => {
             onChange={(e) => handleInputChange('price', e.target.value)}
             placeholder="29999"
             required
+            autoComplete="off"
+          />
+        </div>
+        <div>
+          <Label htmlFor="old_price">Old Price (Optional)</Label>
+          <Input
+            id="old_price"
+            type="number"
+            value={formData.old_price || ''}
+            onChange={(e) => handleInputChange('old_price', e.target.value)}
+            placeholder="34999"
+            autoComplete="off"
           />
         </div>
         <div>
@@ -374,13 +400,14 @@ const ProductsAdmin = () => {
             onChange={(e) => handleInputChange('cost', e.target.value)}
             placeholder="25000"
             required
+            autoComplete="off"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="stock_quantity">Stock Quantity</Label>
+          <Label htmlFor="stock_quantity">Stock Quantity *</Label>
           <Input
             id="stock_quantity"
             type="number"
@@ -388,6 +415,7 @@ const ProductsAdmin = () => {
             onChange={(e) => handleInputChange('stock_quantity', e.target.value)}
             placeholder="100"
             required
+            autoComplete="off"
           />
         </div>
         <div>
@@ -399,8 +427,20 @@ const ProductsAdmin = () => {
             onChange={(e) => handleInputChange('min_stock_level', e.target.value)}
             placeholder="10"
             required
+            autoComplete="off"
           />
         </div>
+      </div>
+
+      <div>
+        <Label htmlFor="delivery_badge">Delivery Badge Text</Label>
+        <Input
+          id="delivery_badge"
+          value={formData.delivery_badge_text || ''}
+          onChange={(e) => handleInputChange('delivery_badge_text', e.target.value)}
+          placeholder="Fast 1 Day Delivery"
+          autoComplete="off"
+        />
       </div>
 
       <div>
@@ -410,6 +450,7 @@ const ProductsAdmin = () => {
           value={formData.barcode}
           onChange={(e) => handleInputChange('barcode', e.target.value)}
           placeholder="123456789012"
+          autoComplete="off"
         />
       </div>
 
@@ -417,12 +458,13 @@ const ProductsAdmin = () => {
         <Label>Product Features</Label>
         <div className="space-y-2">
           {formData.features.map((feature, index) => (
-            <div key={index} className="flex gap-2">
+            <div key={`feature-${index}`} className="flex gap-2">
               <Input
                 value={feature}
                 onChange={(e) => updateFeature(index, e.target.value)}
                 placeholder="Enter product feature..."
                 className="flex-1"
+                autoComplete="off"
               />
               <Button
                 type="button"
@@ -446,14 +488,25 @@ const ProductsAdmin = () => {
         </div>
       </div>
 
+      <div className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          id="is_flash_sale"
+          checked={formData.is_flash_sale || false}
+          onChange={(e) => handleInputChange('is_flash_sale', e.target.checked ? 'true' : '')}
+          className="w-4 h-4"
+        />
+        <Label htmlFor="is_flash_sale" className="cursor-pointer">Include in Flash Sale</Label>
+      </div>
+
       <ProductImageUpload
-        productId={editingProduct?.id || 'new'}
+        productId={editingProduct?.id || 'temp'}
         existingImages={productImages.map(img => ({
           id: img.id,
           url: img.image_url || img.url,
           path: img.image_path,
-          displayOrder: img.display_order || img.displayOrder,
-          isPrimary: img.is_primary || img.isPrimary,
+          displayOrder: img.display_order ?? img.displayOrder ?? 0,
+          isPrimary: img.is_primary ?? img.isPrimary ?? false,
           altText: img.alt_text || img.altText,
           fileSize: img.file_size || img.fileSize,
           mimeType: img.mime_type || img.mimeType,
@@ -466,7 +519,7 @@ const ProductsAdmin = () => {
         maxFileSizeMB={200}
       />
 
-      <div className="flex flex-col-reverse sm:flex-row justify-end gap-2">
+      <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-4">
         <Button 
           type="button" 
           variant="outline" 
@@ -484,7 +537,7 @@ const ProductsAdmin = () => {
         </Button>
       </div>
     </form>
-  ), [formData, categories, productImages, editingProduct, isLoading, handleInputChange, handleSubmit, handleCloseDialog]);
+  );
 
   if (productsLoading) {
     return <div>Loading products...</div>;
@@ -510,7 +563,7 @@ const ProductsAdmin = () => {
               <DialogTitle>Add New Product</DialogTitle>
             </DialogHeader>
             <div className="pr-2">
-              {ProductForm}
+              {renderProductForm()}
             </div>
           </DialogContent>
         </Dialog>
@@ -521,7 +574,7 @@ const ProductsAdmin = () => {
               <DialogTitle>Edit Product</DialogTitle>
             </DialogHeader>
             <div className="pr-2">
-              {ProductForm}
+              {renderProductForm()}
             </div>
           </DialogContent>
         </Dialog>
