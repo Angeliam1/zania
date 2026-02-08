@@ -37,8 +37,9 @@ const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, comp
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;
 
-  // Simulate stock level
-  const stockLevel = product.stockLevel || Math.floor(Math.random() * 50) + 5;
+  // Stock level (IMPORTANT: 0 is a valid value — don't fallback to random)
+  const rawStockLevel = product.stockLevel ?? Math.floor(Math.random() * 50) + 5;
+  const stockLevel = product.inStock ? rawStockLevel : 0;
   const maxStock = 100;
   const stockPercent = Math.min((stockLevel / maxStock) * 100, 100);
 
@@ -143,7 +144,7 @@ const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, comp
           {/* Stock Bar */}
           <div className="mt-auto">
             <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-              <span>{stockLevel} items left</span>
+              <span>{product.inStock ? `${stockLevel} items left` : 'Out of stock'}</span>
             </div>
             <div className="stock-bar">
               <div 

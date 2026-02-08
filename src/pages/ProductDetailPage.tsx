@@ -59,8 +59,9 @@ const ProductDetailPage = () => {
   }, [id, addToRecentlyViewed]);
 
   // Get current price and stock from selected variant
-  const currentPrice = selectedVariant?.price || product?.price || 0;
-  const currentStock = selectedVariant?.stock_quantity || product?.stockLevel || 0;
+  const currentPrice = selectedVariant?.price ?? product?.price ?? 0;
+  // IMPORTANT: 0 stock is valid — don't use `||` fallbacks
+  const currentStock = selectedVariant?.stock_quantity ?? product?.stockLevel ?? 0;
   const isInStock = currentStock > 0;
 
   if (!product) {
@@ -343,7 +344,7 @@ const ProductDetailPage = () => {
                       variant="ghost"
                       size="sm"
                       onClick={() => setQuantity(quantity + 1)}
-                      disabled={!product.inStock}
+                      disabled={!isInStock}
                     >
                       +
                     </Button>
