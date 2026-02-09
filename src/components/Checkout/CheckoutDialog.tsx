@@ -1,12 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
-import { CreditCard, Smartphone, Building, Truck, Loader2, CheckCircle, AlertCircle, Bell, XCircle } from 'lucide-react';
+import { CreditCard, Smartphone, Building, Truck, Loader2, CheckCircle, AlertCircle, Bell, XCircle, ShoppingBag } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useOrders } from '@/hooks/useOrders';
@@ -14,11 +11,24 @@ import { useAuditLog } from '@/hooks/useAuditLog';
 import { useCartStockValidation, StockValidationResult } from '@/hooks/useCartStockValidation';
 import { useStockNotifications } from '@/hooks/useStockNotifications';
 import { kenyaCounties } from '@/data/counties';
+import { pickupLocations, PickupLocation } from '@/data/pickupLocations';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { CouponInput } from './CouponInput';
 import { GuestAccountCreate } from './GuestAccountCreate';
+import { DeliveryMethodSelector, DeliveryMethod } from './DeliveryMethodSelector';
+import { PickupLocationSelector } from './PickupLocationSelector';
+import { HomeDeliveryForm } from './HomeDeliveryForm';
+import { GuestContactForm } from './GuestContactForm';
+import { OrderSummaryCard } from './OrderSummaryCard';
 import { cn } from '@/lib/utils';
+
+// Step indicators
+const steps = [
+  { id: 1, name: 'Contact', shortName: 'Contact' },
+  { id: 2, name: 'Delivery', shortName: 'Delivery' },
+  { id: 3, name: 'Payment', shortName: 'Pay' },
+];
 
 const CheckoutDialog = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -34,11 +44,22 @@ const CheckoutDialog = () => {
   const { subscribeToBackInStock } = useStockNotifications();
   const [stockValidation, setStockValidation] = useState<StockValidationResult | null>(null);
   const [isValidatingStock, setIsValidatingStock] = useState(false);
+  const [orderConfirmed, setOrderConfirmed] = useState(false);
+  const [confirmedOrderNumber, setConfirmedOrderNumber] = useState('');
   
-  const [shippingInfo, setShippingInfo] = useState({
+  // Delivery method state
+  const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('home_delivery');
+  const [selectedPickupLocation, setSelectedPickupLocation] = useState<PickupLocation | null>(null);
+  
+  // Contact info (minimal - just phone/email required)
+  const [contactInfo, setContactInfo] = useState({
     name: '',
-    email: '',
     phone: '',
+    email: '',
+  });
+  
+  // Home delivery address (only collected if home delivery selected)
+  const [addressInfo, setAddressInfo] = useState({
     county: '',
     city: '',
     address: '',
@@ -48,10 +69,18 @@ const CheckoutDialog = () => {
   const [paymentMethod, setPaymentMethod] = useState('mpesa');
   const [appliedCoupon, setAppliedCoupon] = useState<{ id: string; code: string; discount: number } | null>(null);
 
-  // Sync shipping info when dialog opens or profile changes
+  // Calculate delivery fee
+  const selectedCounty = kenyaCounties.find(c => c.name === addressInfo.county);
+  const baseDeliveryFee = deliveryMethod === 'pickup' ? 0 : (selectedCounty?.deliveryCost || 0);
+  const freeDeliveryThreshold = 5000;
+  const isFreeDelivery = cartState.total >= freeDeliveryThreshold || deliveryMethod === 'pickup';
+  const finalDeliveryFee = isFreeDelivery ? 0 : baseDeliveryFee;
+  const discountAmount = appliedCoupon?.discount || 0;
+  const totalAmount = cartState.total + finalDeliveryFee - discountAmount;
+
+  // Pre-fill from profile when dialog opens
   useEffect(() => {
     if (isOpen && user && !profile && !authLoading) {
-      // Profile not loaded yet, fetch it
       setIsLoadingProfile(true);
       refreshProfile().finally(() => setIsLoadingProfile(false));
     }
@@ -63,92 +92,72 @@ const CheckoutDialog = () => {
       const lastName = profile?.last_name || '';
       const fullName = firstName && lastName ? `${firstName} ${lastName}`.trim() : firstName || lastName || '';
       
-      setShippingInfo(prev => ({
+      setContactInfo(prev => ({
         name: fullName || prev.name,
-        email: user?.email || prev.email,
         phone: profile?.phone || prev.phone,
+        email: user?.email || prev.email,
+      }));
+      
+      setAddressInfo(prev => ({
         county: profile?.county || prev.county,
         city: profile?.city || prev.city,
         address: profile?.address || prev.address,
         landmarks: profile?.landmarks || prev.landmarks,
       }));
       
-      // Clear validation errors when dialog opens
       setValidationErrors({});
+      setOrderConfirmed(false);
+      setCurrentStep(1);
     }
   }, [isOpen, profile, user]);
 
-  const selectedCounty = kenyaCounties.find(c => c.name === shippingInfo.county);
-  const deliveryFee = selectedCounty?.deliveryCost || 0;
-  const freeDeliveryThreshold = 5000;
-  const finalDeliveryFee = cartState.total >= freeDeliveryThreshold ? 0 : deliveryFee;
-  const discountAmount = appliedCoupon?.discount || 0;
-  const totalAmount = cartState.total + finalDeliveryFee - discountAmount;
-
-  // Function to update user profile with new shipping info
-  const updateUserProfile = async () => {
-    if (!user) return;
-
-    try {
-      const nameParts = shippingInfo.name.split(' ');
-      const firstName = nameParts[0] || '';
-      const lastName = nameParts.slice(1).join(' ') || '';
-
-      const { error } = await supabase
-        .from('profiles')
-        .update({
-          first_name: firstName,
-          last_name: lastName,
-          phone: shippingInfo.phone,
-          county: shippingInfo.county,
-          city: shippingInfo.city,
-          address: shippingInfo.address,
-          landmarks: shippingInfo.landmarks,
-        })
-        .eq('id', user.id);
-
-      if (error) {
-        console.error('Error updating profile:', error);
-      }
-    } catch (error) {
-      console.error('Error updating profile:', error);
-    }
-  };
-
-  // Validate form and return errors
-  const validateForm = (): Record<string, boolean> => {
+  // Validate contact info (Step 1)
+  const validateContactInfo = (): Record<string, boolean> => {
     const errors: Record<string, boolean> = {};
     
-    if (!shippingInfo.name.trim()) errors.name = true;
-    if (!shippingInfo.phone.trim()) errors.phone = true;
-    if (!shippingInfo.email.trim()) errors.email = true;
-    if (!shippingInfo.county) errors.county = true;
-    if (!shippingInfo.city.trim()) errors.city = true;
-    if (!shippingInfo.address.trim()) errors.address = true;
+    if (!contactInfo.name.trim()) errors.name = true;
+    if (!contactInfo.phone.trim()) errors.phone = true;
     
-    // Validate phone format
+    // Validate phone format (Kenya)
     const phoneRegex = /^(\+254|0)[17]\d{8}$/;
-    if (shippingInfo.phone && !phoneRegex.test(shippingInfo.phone)) {
+    if (contactInfo.phone && !phoneRegex.test(contactInfo.phone.replace(/\s/g, ''))) {
       errors.phone = true;
     }
     
-    // Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (shippingInfo.email && !emailRegex.test(shippingInfo.email)) {
-      errors.email = true;
+    // Email is optional, but if provided must be valid
+    if (contactInfo.email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(contactInfo.email)) {
+        errors.email = true;
+      }
     }
     
     return errors;
   };
 
-  const handleContinueToPayment = () => {
-    const errors = validateForm();
+  // Validate delivery info (Step 2)
+  const validateDeliveryInfo = (): Record<string, boolean> => {
+    const errors: Record<string, boolean> = {};
+    
+    if (deliveryMethod === 'home_delivery') {
+      if (!addressInfo.county) errors.county = true;
+      if (!addressInfo.city.trim()) errors.city = true;
+      if (!addressInfo.address.trim()) errors.address = true;
+    } else {
+      if (!selectedPickupLocation) errors.pickupLocation = true;
+    }
+    
+    return errors;
+  };
+
+  const handleContinueToDelivery = () => {
+    const errors = validateContactInfo();
     setValidationErrors(errors);
     
     if (Object.keys(errors).length > 0) {
       toast({
-        title: "Missing Information",
-        description: "Please fill in all required fields correctly.",
+        title: "Please check your details",
+        description: "Fill in all required contact information.",
         variant: "destructive",
       });
       return;
@@ -157,15 +166,66 @@ const CheckoutDialog = () => {
     setCurrentStep(2);
   };
 
-  const handlePlaceOrder = async () => {
-    // Final validation
-    const errors = validateForm();
+  const handleContinueToPayment = () => {
+    const errors = validateDeliveryInfo();
+    setValidationErrors(errors);
+    
     if (Object.keys(errors).length > 0) {
-      setValidationErrors(errors);
-      setCurrentStep(1);
+      toast({
+        title: "Please check your details",
+        description: deliveryMethod === 'home_delivery' 
+          ? "Fill in all required delivery address fields."
+          : "Please select a pickup location.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    setCurrentStep(3);
+  };
+
+  // Update user profile with shipping info
+  const updateUserProfile = async () => {
+    if (!user) return;
+
+    try {
+      const nameParts = contactInfo.name.split(' ');
+      const firstName = nameParts[0] || '';
+      const lastName = nameParts.slice(1).join(' ') || '';
+
+      await supabase
+        .from('profiles')
+        .update({
+          first_name: firstName,
+          last_name: lastName,
+          phone: contactInfo.phone,
+          county: addressInfo.county,
+          city: addressInfo.city,
+          address: addressInfo.address,
+          landmarks: addressInfo.landmarks,
+        })
+        .eq('id', user.id);
+    } catch (error) {
+      console.error('Error updating profile:', error);
+    }
+  };
+
+  const handlePlaceOrder = async () => {
+    // Validate all steps
+    const contactErrors = validateContactInfo();
+    const deliveryErrors = validateDeliveryInfo();
+    const allErrors = { ...contactErrors, ...deliveryErrors };
+    
+    if (Object.keys(allErrors).length > 0) {
+      setValidationErrors(allErrors);
+      if (Object.keys(contactErrors).length > 0) {
+        setCurrentStep(1);
+      } else {
+        setCurrentStep(2);
+      }
       toast({
         title: "Missing Information",
-        description: "Please fill in all required shipping information.",
+        description: "Please fill in all required fields.",
         variant: "destructive",
       });
       return;
@@ -175,7 +235,7 @@ const CheckoutDialog = () => {
     setIsValidatingStock(true);
 
     try {
-      // CRITICAL: Validate stock before placing order
+      // Validate stock before placing order
       const validation = await validateCartStock(cartState.items);
       setStockValidation(validation);
       setIsValidatingStock(false);
@@ -190,11 +250,10 @@ const CheckoutDialog = () => {
         
         toast({
           title: "Stock Issue Detected",
-          description: `Some items are no longer available: ${problemItems.join(', ')}. Please update your cart.`,
+          description: `Some items are no longer available: ${problemItems.join(', ')}`,
           variant: "destructive",
         });
 
-        // Log failed order attempt due to stock
         await logSecurityEvent('order_blocked_stock', 'order', undefined, {
           out_of_stock: outOfStockNames,
           insufficient_stock: insufficientNames,
@@ -205,47 +264,71 @@ const CheckoutDialog = () => {
         return;
       }
 
-      // Update user profile with any changes made during checkout
+      // Update profile if logged in
       if (user) {
         await updateUserProfile();
-        await refreshProfile(); // Refresh the profile in context
+        await refreshProfile();
       }
+
+      // Build shipping info based on delivery method
+      const shippingInfo = deliveryMethod === 'home_delivery'
+        ? {
+            name: contactInfo.name,
+            phone: contactInfo.phone,
+            email: contactInfo.email,
+            delivery_method: 'home_delivery',
+            county: addressInfo.county,
+            city: addressInfo.city,
+            address: addressInfo.address,
+            landmarks: addressInfo.landmarks,
+            // Location is now LOCKED - cannot be changed after order
+            location_locked: true,
+            location_locked_at: new Date().toISOString(),
+          }
+        : {
+            name: contactInfo.name,
+            phone: contactInfo.phone,
+            email: contactInfo.email,
+            delivery_method: 'pickup',
+            pickup_location_id: selectedPickupLocation?.id,
+            pickup_location_name: selectedPickupLocation?.name,
+            pickup_location_address: selectedPickupLocation?.address,
+            pickup_location_city: selectedPickupLocation?.city,
+            pickup_location_county: selectedPickupLocation?.county,
+            pickup_operating_hours: selectedPickupLocation?.operatingHours,
+            // Location is now LOCKED
+            location_locked: true,
+            location_locked_at: new Date().toISOString(),
+          };
 
       const orderData = {
         subtotal: cartState.total,
         delivery_fee: finalDeliveryFee,
         total_amount: totalAmount,
         payment_method: paymentMethod,
-        shipping_info: {
-          ...shippingInfo,
-          phone: shippingInfo.phone
-        },
+        shipping_info: shippingInfo,
         items: cartState.items,
       };
 
       const newOrder = await createOrder(orderData);
       
-      // Log security event
       await logSecurityEvent('order_created', 'order', newOrder.id, {
         order_number: newOrder.order_number,
         total_amount: totalAmount,
         item_count: cartState.items.length,
-        guest_checkout: !user
+        guest_checkout: !user,
+        delivery_method: deliveryMethod,
       });
 
       clearCart();
       setStockValidation(null);
+      setConfirmedOrderNumber(newOrder.order_number);
+      setOrderConfirmed(true);
       
       toast({
         title: "Order placed successfully! 🎉",
-        description: `Your order #${newOrder.order_number} has been confirmed.`,
+        description: `Order #${newOrder.order_number} confirmed. ${deliveryMethod === 'pickup' ? 'We\'ll SMS you when ready for pickup.' : 'Track via SMS updates.'}`,
       });
-      
-      setCurrentStep(3);
-      setTimeout(() => {
-        setIsOpen(false);
-        setCurrentStep(1);
-      }, 3000);
       
     } catch (error) {
       toast({
@@ -254,7 +337,6 @@ const CheckoutDialog = () => {
         variant: "destructive",
       });
 
-      // Log failed order attempt
       await logSecurityEvent('order_creation_failed', 'order', undefined, {
         error: error instanceof Error ? error.message : 'Unknown error',
         total_amount: totalAmount
@@ -265,12 +347,10 @@ const CheckoutDialog = () => {
     }
   };
 
-  // Handle removing out-of-stock item and subscribing to notifications
   const handleRemoveAndNotify = async (productId: string, productName: string) => {
     removeItem(productId);
     await subscribeToBackInStock(productId, productName);
     
-    // Revalidate remaining items
     if (cartState.items.length > 1) {
       const remaining = cartState.items.filter(i => i.product.id !== productId);
       const validation = await validateCartStock(remaining);
@@ -280,186 +360,94 @@ const CheckoutDialog = () => {
     }
   };
 
-  const getInputClassName = (field: string) => {
-    return cn(
-      validationErrors[field] && "border-destructive ring-1 ring-destructive focus-visible:ring-destructive"
-    );
+  const clearError = (field: string) => {
+    setValidationErrors(prev => ({ ...prev, [field]: false }));
   };
 
+  // Step 1: Contact Details
   const renderStep1 = () => (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="font-semibold">Shipping Information</h3>
-        {!user && (
-          <Badge variant="secondary" className="text-xs">
-            Guest Checkout
-          </Badge>
-        )}
-      </div>
-      
-      {/* Loading indicator for profile */}
-      {(isLoadingProfile || (user && authLoading)) && (
-        <div className="bg-muted/50 border border-border rounded-lg p-3 flex items-center gap-2">
-          <Loader2 className="h-4 w-4 animate-spin text-primary" />
-          <p className="text-sm text-muted-foreground">
-            Loading your saved details...
-          </p>
-        </div>
-      )}
-      
-      {user && profile && !isLoadingProfile && !authLoading && (
-        <div className="bg-accent/30 border border-accent rounded-lg p-3">
-          <p className="text-sm text-accent-foreground">
-            ✓ Your delivery details have been pre-filled from your profile
-          </p>
-        </div>
-      )}
-      
+    <div className="space-y-6">
+      {/* Guest checkout notice */}
       {!user && (
-        <div className="bg-muted/50 border border-border rounded-lg p-3">
-          <p className="text-sm text-muted-foreground">
-            💡 Checkout as guest - no account required! Track your order via SMS.
-          </p>
+        <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 flex items-start gap-3">
+          <ShoppingBag className="h-5 w-5 text-primary mt-0.5" />
+          <div>
+            <p className="font-medium text-sm">Quick Guest Checkout</p>
+            <p className="text-sm text-muted-foreground">
+              No account needed! Just your phone number to receive order updates.
+            </p>
+          </div>
+        </div>
+      )}
+      
+      {/* Profile loading */}
+      {(isLoadingProfile || (user && authLoading)) && (
+        <div className="bg-muted/50 border rounded-lg p-3 flex items-center gap-2">
+          <Loader2 className="h-4 w-4 animate-spin text-primary" />
+          <p className="text-sm text-muted-foreground">Loading your saved details...</p>
+        </div>
+      )}
+      
+      {user && profile && !isLoadingProfile && (
+        <div className="bg-accent/30 border border-accent rounded-lg p-3">
+          <p className="text-sm">✓ Details pre-filled from your profile</p>
         </div>
       )}
       
       {/* Validation error summary */}
-      {Object.keys(validationErrors).length > 0 && (
+      {Object.keys(validationErrors).length > 0 && currentStep === 1 && (
         <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-3 flex items-start gap-2">
           <AlertCircle className="h-4 w-4 text-destructive mt-0.5 flex-shrink-0" />
-          <p className="text-sm text-destructive">
-            Please fill in all highlighted required fields correctly.
-          </p>
+          <p className="text-sm text-destructive">Please fill in all required fields correctly.</p>
         </div>
       )}
       
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="name" className={cn(validationErrors.name && "text-destructive")}>
-            Full Name *
-          </Label>
-          <Input
-            id="name"
-            value={shippingInfo.name}
-            onChange={(e) => {
-              setShippingInfo(prev => ({ ...prev, name: e.target.value }));
-              if (validationErrors.name) setValidationErrors(prev => ({ ...prev, name: false }));
-            }}
-            placeholder="John Doe"
-            className={getInputClassName('name')}
-          />
-        </div>
-        <div>
-          <Label htmlFor="phone" className={cn(validationErrors.phone && "text-destructive")}>
-            Phone Number *
-          </Label>
-          <Input
-            id="phone"
-            value={shippingInfo.phone}
-            onChange={(e) => {
-              setShippingInfo(prev => ({ ...prev, phone: e.target.value }));
-              if (validationErrors.phone) setValidationErrors(prev => ({ ...prev, phone: false }));
-            }}
-            placeholder="+254712345678"
-            className={getInputClassName('phone')}
-          />
-          {validationErrors.phone && shippingInfo.phone && (
-            <p className="text-xs text-destructive mt-1">Enter a valid Kenyan phone number</p>
-          )}
-        </div>
-      </div>
-      
-      <div>
-        <Label htmlFor="email" className={cn(validationErrors.email && "text-destructive")}>
-          Email *
-        </Label>
-        <Input
-          id="email"
-          type="email"
-          value={shippingInfo.email}
-          onChange={(e) => {
-            setShippingInfo(prev => ({ ...prev, email: e.target.value }));
-            if (validationErrors.email) setValidationErrors(prev => ({ ...prev, email: false }));
-          }}
-          placeholder="your@email.com"
-          className={getInputClassName('email')}
-        />
-        {validationErrors.email && shippingInfo.email && (
-          <p className="text-xs text-destructive mt-1">Enter a valid email address</p>
-        )}
-      </div>
-      
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <Label className={cn(validationErrors.county && "text-destructive")}>County *</Label>
-          <Select 
-            value={shippingInfo.county} 
-            onValueChange={(value) => {
-              setShippingInfo(prev => ({ ...prev, county: value }));
-              if (validationErrors.county) setValidationErrors(prev => ({ ...prev, county: false }));
-            }}
-          >
-            <SelectTrigger className={getInputClassName('county')}>
-              <SelectValue placeholder="Select county" />
-            </SelectTrigger>
-            <SelectContent>
-              {kenyaCounties.map((county) => (
-                <SelectItem key={county.name} value={county.name}>
-                  {county.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="city" className={cn(validationErrors.city && "text-destructive")}>
-            City/Town *
-          </Label>
-          <Input
-            id="city"
-            value={shippingInfo.city}
-            onChange={(e) => {
-              setShippingInfo(prev => ({ ...prev, city: e.target.value }));
-              if (validationErrors.city) setValidationErrors(prev => ({ ...prev, city: false }));
-            }}
-            placeholder="Nairobi"
-            className={getInputClassName('city')}
-          />
-        </div>
-      </div>
-      
-      <div>
-        <Label htmlFor="address" className={cn(validationErrors.address && "text-destructive")}>
-          Street Address *
-        </Label>
-        <Input
-          id="address"
-          value={shippingInfo.address}
-          onChange={(e) => {
-            setShippingInfo(prev => ({ ...prev, address: e.target.value }));
-            if (validationErrors.address) setValidationErrors(prev => ({ ...prev, address: false }));
-          }}
-          placeholder="123 Main Street, Apt 4B"
-          className={getInputClassName('address')}
-        />
-      </div>
-      
-      <div>
-        <Label htmlFor="landmarks">Nearest Landmarks (Optional)</Label>
-        <Input
-          id="landmarks"
-          value={shippingInfo.landmarks}
-          onChange={(e) => setShippingInfo(prev => ({ ...prev, landmarks: e.target.value }))}
-          placeholder="Near Naivas Supermarket, opposite KCB Bank"
-        />
-      </div>
+      <GuestContactForm
+        name={contactInfo.name}
+        phone={contactInfo.phone}
+        email={contactInfo.email}
+        onChange={(field, value) => setContactInfo(prev => ({ ...prev, [field]: value }))}
+        errors={validationErrors}
+        clearError={clearError}
+      />
     </div>
   );
 
+  // Step 2: Delivery Method & Location
   const renderStep2 = () => (
-    <div className="space-y-4">
-      <h3 className="font-semibold">Payment Method & Order Summary</h3>
+    <div className="space-y-6">
+      <DeliveryMethodSelector
+        value={deliveryMethod}
+        onChange={setDeliveryMethod}
+        deliveryFee={baseDeliveryFee}
+        isFreeDelivery={isFreeDelivery && deliveryMethod === 'home_delivery'}
+      />
       
+      <Separator />
+      
+      {deliveryMethod === 'home_delivery' ? (
+        <HomeDeliveryForm
+          county={addressInfo.county}
+          city={addressInfo.city}
+          address={addressInfo.address}
+          landmarks={addressInfo.landmarks}
+          onChange={(field, value) => setAddressInfo(prev => ({ ...prev, [field]: value }))}
+          errors={validationErrors}
+          clearError={clearError}
+        />
+      ) : (
+        <PickupLocationSelector
+          selectedLocationId={selectedPickupLocation?.id || ''}
+          onSelect={setSelectedPickupLocation}
+          hasError={validationErrors.pickupLocation}
+        />
+      )}
+    </div>
+  );
+
+  // Step 3: Payment & Confirmation
+  const renderStep3 = () => (
+    <div className="space-y-6">
       {/* Stock validation warning */}
       {stockValidation && !stockValidation.isValid && (
         <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-4 space-y-3">
@@ -468,7 +456,7 @@ const CheckoutDialog = () => {
             <div>
               <p className="font-medium text-destructive">Stock Issues Detected</p>
               <p className="text-sm text-destructive/80">
-                Some items in your cart are no longer available. Remove them to continue.
+                Some items are no longer available. Remove them to continue.
               </p>
             </div>
           </div>
@@ -486,7 +474,7 @@ const CheckoutDialog = () => {
                 className="text-xs h-7"
               >
                 <Bell className="h-3 w-3 mr-1" />
-                Remove & Notify Me
+                Notify Me
               </Button>
             </div>
           ))}
@@ -509,55 +497,68 @@ const CheckoutDialog = () => {
           ))}
         </div>
       )}
+      
+      {/* Order Summary with locked location */}
+      <OrderSummaryCard
+        items={cartState.items}
+        subtotal={cartState.total}
+        deliveryFee={finalDeliveryFee}
+        isFreeDelivery={isFreeDelivery}
+        discountAmount={discountAmount}
+        total={totalAmount}
+        deliveryMethod={deliveryMethod}
+        shippingInfo={deliveryMethod === 'home_delivery' ? {
+          name: contactInfo.name,
+          phone: contactInfo.phone,
+          county: addressInfo.county,
+          city: addressInfo.city,
+          address: addressInfo.address,
+          landmarks: addressInfo.landmarks,
+        } : undefined}
+        pickupLocation={selectedPickupLocation}
+        isLocationLocked={false}
+        onEditLocation={() => setCurrentStep(2)}
+      />
+      
+      <Separator />
+      
+      {/* Payment Methods */}
       <div className="space-y-3">
-        <div className={`p-4 border rounded-lg cursor-pointer transition-colors ${paymentMethod === 'mpesa' ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground'}`}
-             onClick={() => setPaymentMethod('mpesa')}>
-          <div className="flex items-center gap-3">
-            <Smartphone className="h-5 w-5 text-primary" />
-            <div>
-              <h4 className="font-medium">M-Pesa</h4>
-              <p className="text-sm text-muted-foreground">Pay with your M-Pesa mobile money</p>
-            </div>
-          </div>
-        </div>
+        <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wide">
+          Payment Method
+        </h4>
         
-        <div className={`p-4 border rounded-lg cursor-pointer transition-colors ${paymentMethod === 'card' ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground'}`}
-             onClick={() => setPaymentMethod('card')}>
-          <div className="flex items-center gap-3">
-            <CreditCard className="h-5 w-5 text-primary" />
-            <div>
-              <h4 className="font-medium">Credit/Debit Card</h4>
-              <p className="text-sm text-muted-foreground">Visa, Mastercard, American Express</p>
-            </div>
-          </div>
-        </div>
-        
-        <div className={`p-4 border rounded-lg cursor-pointer transition-colors ${paymentMethod === 'bank' ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground'}`}
-             onClick={() => setPaymentMethod('bank')}>
-          <div className="flex items-center gap-3">
-            <Building className="h-5 w-5 text-primary" />
-            <div>
-              <h4 className="font-medium">Bank Transfer</h4>
-              <p className="text-sm text-muted-foreground">Direct bank payment</p>
-            </div>
-          </div>
-        </div>
-        
-        <div className={`p-4 border rounded-lg cursor-pointer transition-colors ${paymentMethod === 'cod' ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground'}`}
-             onClick={() => setPaymentMethod('cod')}>
-          <div className="flex items-center gap-3">
-            <Truck className="h-5 w-5 text-primary" />
-            <div>
-              <h4 className="font-medium">Cash on Delivery</h4>
-              <p className="text-sm text-muted-foreground">Pay when you receive your order</p>
-            </div>
-          </div>
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            { id: 'mpesa', icon: Smartphone, name: 'M-Pesa', desc: 'Mobile Money' },
+            { id: 'card', icon: CreditCard, name: 'Card', desc: 'Visa/Mastercard' },
+            { id: 'bank', icon: Building, name: 'Bank', desc: 'Bank Transfer' },
+            { id: 'cod', icon: Truck, name: 'Cash', desc: 'Pay on Delivery' },
+          ].map(({ id, icon: Icon, name, desc }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setPaymentMethod(id)}
+              className={cn(
+                "flex items-center gap-3 p-3 border rounded-lg transition-all text-left",
+                paymentMethod === id 
+                  ? "border-primary bg-primary/5" 
+                  : "hover:border-muted-foreground"
+              )}
+            >
+              <Icon className="h-5 w-5 text-primary" />
+              <div>
+                <p className="font-medium text-sm">{name}</p>
+                <p className="text-xs text-muted-foreground">{desc}</p>
+              </div>
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Coupon Code Input */}
+      {/* Coupon */}
       <div className="border-t pt-4">
-        <h4 className="font-medium mb-3">Promo Code</h4>
+        <h4 className="font-medium text-sm mb-3">Promo Code</h4>
         <CouponInput
           orderTotal={cartState.total}
           appliedCoupon={appliedCoupon}
@@ -565,56 +566,63 @@ const CheckoutDialog = () => {
           onRemove={() => setAppliedCoupon(null)}
         />
       </div>
-      
-      <div className="border-t pt-4">
-        <h4 className="font-medium mb-3">Order Summary</h4>
-        <div className="space-y-2">
-          <div className="flex justify-between">
-            <span>Subtotal ({cartState.itemCount} items)</span>
-            <span>KSh {cartState.total.toLocaleString()}</span>
-          </div>
-          <div className="flex justify-between">
-            <span>Delivery</span>
-            <span>{finalDeliveryFee === 0 ? 'FREE' : `KSh ${finalDeliveryFee}`}</span>
-          </div>
-          {discountAmount > 0 && (
-            <div className="flex justify-between text-primary">
-              <span>Discount</span>
-              <span>-KSh {discountAmount.toLocaleString()}</span>
-            </div>
-          )}
-          <Separator />
-          <div className="flex justify-between font-semibold">
-            <span>Total</span>
-            <span>KSh {totalAmount.toLocaleString()}</span>
-          </div>
-        </div>
-      </div>
     </div>
   );
 
-  const renderStep3 = () => (
+  // Order Success
+  const renderSuccess = () => (
     <div className="space-y-6">
       <div className="text-center space-y-4">
-        <CheckCircle className="h-16 w-16 text-primary mx-auto" />
+        <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
+          <CheckCircle className="h-10 w-10 text-primary" />
+        </div>
         <h3 className="text-xl font-semibold">Order Confirmed!</h3>
         <p className="text-muted-foreground">
-          Thank you for your order. You'll receive SMS updates about your delivery.
+          Order <span className="font-mono font-medium">#{confirmedOrderNumber}</span>
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {deliveryMethod === 'pickup' 
+            ? "We'll SMS you when your order is ready for pickup."
+            : "You'll receive SMS updates about your delivery."
+          }
         </p>
       </div>
       
-      {/* Guest Account Creation Option */}
-      {!user && shippingInfo.email && (
+      {/* Location is now LOCKED notice */}
+      <div className="bg-muted/50 border rounded-lg p-4 text-center">
+        <p className="text-sm font-medium flex items-center justify-center gap-2">
+          <Badge variant="secondary">
+            <span className="mr-1">🔒</span> Location Locked
+          </Badge>
+        </p>
+        <p className="text-xs text-muted-foreground mt-1">
+          Delivery location is now locked for logistics processing.
+        </p>
+      </div>
+      
+      {/* Guest Account Creation */}
+      {!user && contactInfo.email && (
         <GuestAccountCreate
-          email={shippingInfo.email}
-          name={shippingInfo.name}
-          phone={shippingInfo.phone}
-          address={shippingInfo.address}
-          county={shippingInfo.county}
-          city={shippingInfo.city}
-          landmarks={shippingInfo.landmarks}
+          email={contactInfo.email}
+          name={contactInfo.name}
+          phone={contactInfo.phone}
+          address={addressInfo.address}
+          county={addressInfo.county}
+          city={addressInfo.city}
+          landmarks={addressInfo.landmarks}
         />
       )}
+      
+      <Button 
+        className="w-full" 
+        onClick={() => {
+          setIsOpen(false);
+          setOrderConfirmed(false);
+          setCurrentStep(1);
+        }}
+      >
+        Continue Shopping
+      </Button>
     </div>
   );
 
@@ -625,36 +633,93 @@ const CheckoutDialog = () => {
           Checkout
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Checkout</DialogTitle>
+          <DialogTitle>
+            {orderConfirmed ? 'Order Complete' : 'Checkout'}
+          </DialogTitle>
         </DialogHeader>
         
-        {currentStep === 1 && renderStep1()}
-        {currentStep === 2 && renderStep2()}
-        {currentStep === 3 && renderStep3()}
-        
-        {currentStep < 3 && (
-          <div className="flex justify-between pt-6">
-            {currentStep > 1 && (
-              <Button variant="outline" onClick={() => setCurrentStep(currentStep - 1)}>
-                Back
-              </Button>
-            )}
-            <div className="ml-auto">
-              {currentStep === 1 && (
-                <Button onClick={handleContinueToPayment}>
-                  Continue to Payment
-                </Button>
-              )}
-              {currentStep === 2 && (
-                <Button onClick={handlePlaceOrder} disabled={isProcessing}>
-                  {isProcessing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Place Order - KSh {totalAmount.toLocaleString()}
-                </Button>
-              )}
-            </div>
+        {/* Step indicator */}
+        {!orderConfirmed && (
+          <div className="flex items-center justify-between mb-4">
+            {steps.map((step, index) => (
+              <React.Fragment key={step.id}>
+                <button
+                  onClick={() => step.id < currentStep && setCurrentStep(step.id)}
+                  disabled={step.id > currentStep}
+                  className={cn(
+                    "flex items-center gap-2 text-sm transition-colors",
+                    step.id === currentStep && "text-primary font-medium",
+                    step.id < currentStep && "text-primary/70 hover:text-primary cursor-pointer",
+                    step.id > currentStep && "text-muted-foreground cursor-not-allowed"
+                  )}
+                >
+                  <span className={cn(
+                    "w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium",
+                    step.id === currentStep && "bg-primary text-primary-foreground",
+                    step.id < currentStep && "bg-primary/20 text-primary",
+                    step.id > currentStep && "bg-muted text-muted-foreground"
+                  )}>
+                    {step.id < currentStep ? '✓' : step.id}
+                  </span>
+                  <span className="hidden sm:inline">{step.name}</span>
+                  <span className="sm:hidden">{step.shortName}</span>
+                </button>
+                {index < steps.length - 1 && (
+                  <div className={cn(
+                    "flex-1 h-0.5 mx-2",
+                    step.id < currentStep ? "bg-primary/50" : "bg-muted"
+                  )} />
+                )}
+              </React.Fragment>
+            ))}
           </div>
+        )}
+        
+        {orderConfirmed ? renderSuccess() : (
+          <>
+            {currentStep === 1 && renderStep1()}
+            {currentStep === 2 && renderStep2()}
+            {currentStep === 3 && renderStep3()}
+            
+            {/* Navigation buttons */}
+            <div className="flex justify-between pt-6 border-t">
+              {currentStep > 1 && (
+                <Button variant="outline" onClick={() => setCurrentStep(currentStep - 1)}>
+                  Back
+                </Button>
+              )}
+              <div className="ml-auto">
+                {currentStep === 1 && (
+                  <Button onClick={handleContinueToDelivery}>
+                    Continue
+                  </Button>
+                )}
+                {currentStep === 2 && (
+                  <Button onClick={handleContinueToPayment}>
+                    Continue to Payment
+                  </Button>
+                )}
+                {currentStep === 3 && (
+                  <Button 
+                    onClick={handlePlaceOrder} 
+                    disabled={isProcessing || (stockValidation && !stockValidation.isValid)}
+                    className="min-w-[180px]"
+                  >
+                    {isProcessing ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Processing...
+                      </>
+                    ) : (
+                      `Pay KSh ${totalAmount.toLocaleString()}`
+                    )}
+                  </Button>
+                )}
+              </div>
+            </div>
+          </>
         )}
       </DialogContent>
     </Dialog>
