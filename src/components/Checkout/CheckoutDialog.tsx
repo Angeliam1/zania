@@ -366,14 +366,14 @@ const CheckoutDialog = () => {
   // Step 1: Contact Details
   const renderStep1 = () => (
     <div className="space-y-6">
-      {/* Guest checkout notice */}
+      {/* Login prompt for guests */}
       {!user && (
         <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 flex items-start gap-3">
           <ShoppingBag className="h-5 w-5 text-primary mt-0.5" />
           <div>
-            <p className="font-medium text-sm">Quick Guest Checkout</p>
+            <p className="font-medium text-sm">Sign in to checkout</p>
             <p className="text-sm text-muted-foreground">
-              No account needed! Just your phone number to receive order updates.
+              Please log in or create a free account to place your order. It only takes a moment!
             </p>
           </div>
         </div>

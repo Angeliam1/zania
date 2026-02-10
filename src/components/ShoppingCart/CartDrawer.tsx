@@ -28,10 +28,7 @@ interface CartDrawerProps {
 const CartDrawer = ({ mobileView = false, open, onOpenChange }: CartDrawerProps) => {
   const { state, updateQuantity, removeItem, clearCart } = useCart();
 
-  const deliveryFee = 200;
-  const freeDeliveryThreshold = 5000;
   const subtotal = state.total;
-  const totalWithDelivery = subtotal >= freeDeliveryThreshold ? subtotal : subtotal + deliveryFee;
 
   // Controlled mode if open/onOpenChange are provided
   const isControlled = open !== undefined;
@@ -193,26 +190,15 @@ const CartDrawer = ({ mobileView = false, open, onOpenChange }: CartDrawerProps)
                 </div>
                 <div className="flex justify-between text-sm">
                   <span>Delivery</span>
-                  <span>
-                    {subtotal >= freeDeliveryThreshold ? (
-                      <span className="text-primary font-medium">FREE</span>
-                    ) : (
-                      `KSh ${deliveryFee}`
-                    )}
-                  </span>
+                  <span className="text-primary font-medium">FREE</span>
                 </div>
-                {subtotal < freeDeliveryThreshold && (
-                  <p className="text-xs text-muted-foreground">
-                    Add KSh {(freeDeliveryThreshold - subtotal).toLocaleString()} more for free delivery
-                  </p>
-                )}
               </div>
 
               <Separator />
 
               <div className="flex justify-between font-semibold">
                 <span>Total</span>
-                <span>KSh {totalWithDelivery.toLocaleString()}</span>
+                <span>KSh {subtotal.toLocaleString()}</span>
               </div>
 
               <div className="space-y-2">
