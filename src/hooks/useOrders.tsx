@@ -78,7 +78,7 @@ export const useOrders = () => {
     try {
       // Check stock availability before creating order
       const stockItems = orderData.items.map((item: any) => ({
-        id: item.id,
+        id: item.product?.id || item.id,
         quantity: item.quantity
       }));
       

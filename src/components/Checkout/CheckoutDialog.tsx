@@ -69,14 +69,12 @@ const CheckoutDialog = () => {
   const [paymentMethod, setPaymentMethod] = useState('mpesa');
   const [appliedCoupon, setAppliedCoupon] = useState<{ id: string; code: string; discount: number } | null>(null);
 
-  // Calculate delivery fee
-  const selectedCounty = kenyaCounties.find(c => c.name === addressInfo.county);
-  const baseDeliveryFee = deliveryMethod === 'pickup' ? 0 : (selectedCounty?.deliveryCost || 0);
-  const freeDeliveryThreshold = 5000;
-  const isFreeDelivery = cartState.total >= freeDeliveryThreshold || deliveryMethod === 'pickup';
-  const finalDeliveryFee = isFreeDelivery ? 0 : baseDeliveryFee;
+  // Delivery is always FREE
+  const baseDeliveryFee = 0;
+  const isFreeDelivery = true;
+  const finalDeliveryFee = 0;
   const discountAmount = appliedCoupon?.discount || 0;
-  const totalAmount = cartState.total + finalDeliveryFee - discountAmount;
+  const totalAmount = cartState.total - discountAmount;
 
   // Pre-fill from profile when dialog opens
   useEffect(() => {
