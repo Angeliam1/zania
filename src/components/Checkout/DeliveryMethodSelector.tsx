@@ -53,12 +53,7 @@ export const DeliveryMethodSelector = ({
           <div className="mt-3 flex items-center gap-2 text-sm">
             <Clock className="h-4 w-4 text-muted-foreground" />
             <span className="text-muted-foreground">Same day delivery</span>
-            <span className={cn(
-              "ml-auto font-medium",
-              isFreeDelivery ? "text-primary" : "text-foreground"
-            )}>
-              {isFreeDelivery ? 'FREE' : `KSh ${deliveryFee}`}
-            </span>
+            <span className="ml-auto font-medium text-primary">FREE</span>
           </div>
         </button>
 
