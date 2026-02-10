@@ -59,19 +59,14 @@ export const HomeDeliveryForm = ({
             <SelectContent>
               {kenyaCounties.map((c) => (
                 <SelectItem key={c.name} value={c.name}>
-                  <div className="flex justify-between items-center w-full">
-                    <span>{c.name}</span>
-                    <span className="text-xs text-muted-foreground ml-2">
-                      {c.deliveryCost === 0 ? 'Free' : `KSh ${c.deliveryCost}`}
-                    </span>
-                  </div>
+                  {c.name}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
           {selectedCounty && (
             <p className="text-xs text-muted-foreground mt-1">
-              Delivery: {selectedCounty.deliveryDays === 1 ? 'Same day' : `${selectedCounty.deliveryDays} days`}
+              Delivery: Same day · FREE
             </p>
           )}
         </div>

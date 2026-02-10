@@ -329,9 +329,10 @@ const CheckoutDialog = () => {
       });
       
     } catch (error) {
+      console.error('Checkout order error:', error);
       toast({
         title: "Order failed",
-        description: "Something went wrong. Please try again.",
+        description: error instanceof Error ? error.message : "Something went wrong. Please try again.",
         variant: "destructive",
       });
 
