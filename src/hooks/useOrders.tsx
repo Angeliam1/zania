@@ -70,7 +70,7 @@ export const useOrders = () => {
     payment_method: string;
     shipping_info: any;
   }) => {
-    if (!user) throw new Error('User must be logged in to create order');
+    if (!user) throw new Error('Please log in or create an account to place your order');
 
     // Generate order number
     const orderNumber = `DD-${Date.now()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
