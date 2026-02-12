@@ -76,11 +76,8 @@ export const useEmailNotifications = () => {
     } catch (error) {
       console.error('Failed to send email notification:', error);
       
-      toast({
-        title: "Email Failed",
-        description: "Failed to send order notification email. The order was still updated.",
-        variant: "destructive",
-      });
+      // Silently log - don't show error to user since order succeeded
+      console.warn('Email notification failed silently:', error);
       
       throw error;
     }
