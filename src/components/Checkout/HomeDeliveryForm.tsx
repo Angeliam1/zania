@@ -65,8 +65,8 @@ export const HomeDeliveryForm = ({
             </SelectContent>
           </Select>
           {selectedCounty && (
-            <p className="text-xs text-muted-foreground mt-1">
-              Delivery: Same day · FREE
+            <p className="text-xs text-primary font-medium mt-1">
+              ✓ Same day delivery · FREE
             </p>
           )}
         </div>
