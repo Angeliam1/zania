@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, ChevronRight, User, Heart, ShoppingCart, Phone, Truck } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Link } from 'react-router-dom';
@@ -18,6 +20,7 @@ import digitalDenLogo from '@/assets/digital-den-logo.png';
 
 const DigitalDenHeader = () => {
   const { user } = useAuth();
+  const location = useLocation();
   const { items } = useCart();
   const { t } = useLanguage();
   const { categories } = useCategories();
@@ -28,17 +31,26 @@ const DigitalDenHeader = () => {
 
   return (
     <>
-      {/* Mobile-Only Sticky Brand Header */}
-      <Link to="/" className="lg:hidden sticky top-0 z-[60] bg-gradient-to-r from-primary via-primary/90 to-primary shadow-lg block">
-        <div className="py-4 px-4">
-          <h1 className="text-2xl font-bold text-center text-primary-foreground tracking-tight">
-            Digital Den
-          </h1>
-          <p className="text-center text-primary-foreground/80 text-xs mt-0.5">
-            Your Tech Sanctuary
-          </p>
+      {/* Mobile-Only Sticky Brand Header - App-like status bar style */}
+      <div className="lg:hidden sticky top-0 z-[60]">
+        <Link to="/" className="bg-primary block">
+          <div className="py-3 px-4 flex items-center justify-center">
+            <h1 className="text-lg font-bold text-primary-foreground tracking-tight">
+              Digital Den
+            </h1>
+            <span className="text-primary-foreground/60 text-xs ml-2">|</span>
+            <p className="text-primary-foreground/70 text-xs ml-2">
+              Your Tech Sanctuary
+            </p>
+          </div>
+        </Link>
+        {/* Mobile Search - App style */}
+        <div className="bg-primary/95 px-3 pb-3">
+          <div className="relative">
+            <SearchWithSuggestions />
+          </div>
         </div>
-      </Link>
+      </div>
 
       {/* Top Bar - Microless Style */}
       <div className="bg-gray-50 border-b border-gray-200 py-2 text-sm hidden lg:block">
@@ -131,39 +143,51 @@ const DigitalDenHeader = () => {
           </nav>
         </div>
 
-        {/* Mobile Search - Modernized */}
-        <div className="md:hidden px-4 pb-3">
-          <div className="relative">
-            <SearchWithSuggestions />
-          </div>
-        </div>
       </header>
 
-      {/* Mobile Sticky Bottom Navigation */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-[60] bg-background border-t border-border shadow-lg">
-        <div className="flex justify-around items-center py-3">
-          <Link to="/" className="flex flex-col items-center space-y-1 text-muted-foreground hover:text-primary transition-colors">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-            </svg>
-            <span className="text-xs font-medium">Home</span>
+      {/* Mobile Sticky Bottom Navigation - App-like with active indicators */}
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-[60] bg-card/98 backdrop-blur-xl border-t border-border/50 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+        <div className="flex justify-around items-center py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+          <Link to="/" className={cn(
+            "flex flex-col items-center py-2 px-3 min-w-[56px] transition-all duration-200",
+            location.pathname === '/' ? "text-primary" : "text-muted-foreground"
+          )}>
+            <div className={cn(
+              "p-1 rounded-2xl transition-all duration-200",
+              location.pathname === '/' && "bg-primary/10"
+            )}>
+              <svg className="w-5 h-5" fill={location.pathname === '/' ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={location.pathname === '/' ? 0 : 2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+              </svg>
+            </div>
+            <span className="text-[10px] font-semibold mt-0.5">Home</span>
           </Link>
           
-          <Link to="/products" className="flex flex-col items-center space-y-1 text-muted-foreground hover:text-primary transition-colors">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-            </svg>
-            <span className="text-xs font-medium">{t('nav.products')}</span>
+          <Link to="/products" className={cn(
+            "flex flex-col items-center py-2 px-3 min-w-[56px] transition-all duration-200",
+            location.pathname === '/products' ? "text-primary" : "text-muted-foreground"
+          )}>
+            <div className={cn(
+              "p-1 rounded-2xl transition-all duration-200",
+              location.pathname === '/products' && "bg-primary/10"
+            )}>
+              <svg className="w-5 h-5" fill={location.pathname === '/products' ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={location.pathname === '/products' ? 0 : 2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+            </div>
+            <span className="text-[10px] font-semibold mt-0.5">{t('nav.products')}</span>
           </Link>
 
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
-              <button className="flex flex-col items-center space-y-1 text-muted-foreground hover:text-primary transition-colors">
-                <Menu className="w-6 h-6" />
-                <span className="text-xs font-medium">Categories</span>
+              <button className="flex flex-col items-center py-2 px-3 min-w-[56px] text-muted-foreground transition-all duration-200">
+                <div className="p-1 rounded-2xl">
+                  <Menu className="w-5 h-5" />
+                </div>
+                <span className="text-[10px] font-semibold mt-0.5">Categories</span>
               </button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-80 p-0">
+            <SheetContent side="bottom" className="h-[70vh] rounded-t-3xl p-0">
               <MicrolessMobileMenu onClose={() => setIsOpen(false)} />
             </SheetContent>
           </Sheet>
@@ -171,9 +195,17 @@ const DigitalDenHeader = () => {
           {/* Cart - Mobile */}
           <CartDrawer mobileView={true} />
 
-          <Link to="/profile" className="flex flex-col items-center space-y-1 text-muted-foreground hover:text-primary transition-colors">
-            <User className="w-6 h-6" />
-            <span className="text-xs font-medium">{t('nav.account')}</span>
+          <Link to={user ? "/profile" : "/auth"} className={cn(
+            "flex flex-col items-center py-2 px-3 min-w-[56px] transition-all duration-200",
+            (location.pathname === '/profile' || location.pathname === '/auth') ? "text-primary" : "text-muted-foreground"
+          )}>
+            <div className={cn(
+              "p-1 rounded-2xl transition-all duration-200",
+              (location.pathname === '/profile' || location.pathname === '/auth') && "bg-primary/10"
+            )}>
+              <User className="w-5 h-5" />
+            </div>
+            <span className="text-[10px] font-semibold mt-0.5">{t('nav.account')}</span>
           </Link>
         </div>
       </nav>
