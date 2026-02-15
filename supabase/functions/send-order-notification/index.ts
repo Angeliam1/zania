@@ -135,7 +135,7 @@ serve(async (req) => {
 
       // Send email using Resend
       const { data, error } = await resend.emails.send({
-        from: 'Digital Den <orders@digitalden.com>',
+        from: 'Digital Den <orders@digitalden.co.ke>',
         to: [customerEmail],
         subject: `Order ${orderStatus.charAt(0).toUpperCase() + orderStatus.slice(1)} - #${orderNumber}`,
         html,
