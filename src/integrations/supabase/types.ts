@@ -1322,6 +1322,101 @@ export type Database = {
         }
         Relationships: []
       }
+      security_fix_tickets: {
+        Row: {
+          assigned_to: string | null
+          created_at: string
+          finding_description: string | null
+          finding_id: string
+          finding_level: string
+          finding_name: string
+          id: string
+          notes: string | null
+          resolved_at: string | null
+          scan_report_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          created_at?: string
+          finding_description?: string | null
+          finding_id: string
+          finding_level?: string
+          finding_name: string
+          id?: string
+          notes?: string | null
+          resolved_at?: string | null
+          scan_report_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          created_at?: string
+          finding_description?: string | null
+          finding_id?: string
+          finding_level?: string
+          finding_name?: string
+          id?: string
+          notes?: string | null
+          resolved_at?: string | null
+          scan_report_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "security_fix_tickets_scan_report_id_fkey"
+            columns: ["scan_report_id"]
+            isOneToOne: false
+            referencedRelation: "security_scan_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      security_scan_reports: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          error_count: number
+          findings: Json
+          id: string
+          info_count: number
+          resolved_count: number
+          scan_type: string
+          status: string
+          triggered_by: string | null
+          warn_count: number
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          error_count?: number
+          findings?: Json
+          id?: string
+          info_count?: number
+          resolved_count?: number
+          scan_type?: string
+          status?: string
+          triggered_by?: string | null
+          warn_count?: number
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          error_count?: number
+          findings?: Json
+          id?: string
+          info_count?: number
+          resolved_count?: number
+          scan_type?: string
+          status?: string
+          triggered_by?: string | null
+          warn_count?: number
+        }
+        Relationships: []
+      }
       shopping_cart: {
         Row: {
           created_at: string | null
