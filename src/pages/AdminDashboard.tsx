@@ -23,6 +23,7 @@ import PaymentsManagement from '@/components/Admin/Enterprise/PaymentsManagement
 import OrdersLifecycle from '@/components/Admin/Enterprise/OrdersLifecycle';
 import ReportsAnalytics from '@/components/Admin/Enterprise/ReportsAnalytics';
 import AuditLogs from '@/components/Admin/Enterprise/AuditLogs';
+import SecurityDashboard from '@/components/Admin/SecurityDashboard';
 
 const AdminDashboard = () => {
   return (
@@ -55,6 +56,7 @@ const AdminDashboard = () => {
               <Route path="live-chat" element={<LiveChatAdmin />} />
               <Route path="bulk" element={<BulkOperations />} />
               <Route path="settings" element={<SettingsAdmin />} />
+              <Route path="security" element={<SecurityDashboard />} />
             </Routes>
           </main>
         </div>

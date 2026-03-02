@@ -124,6 +124,11 @@ const sidebarItems = [
     icon: Upload,
   },
   {
+    title: 'Security',
+    href: '/admin/security',
+    icon: Shield,
+  },
+  {
     title: 'Settings',
     href: '/admin/settings',
     icon: Settings,
