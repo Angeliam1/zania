@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
-import { CreditCard, Smartphone, Building, Truck, Loader2, CheckCircle, AlertCircle, Bell, XCircle, ShoppingBag } from 'lucide-react';
+import { CreditCard, Smartphone, Building, Truck, Loader2, CheckCircle, AlertCircle, Bell, XCircle, ShoppingBag, Lock } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useOrders } from '@/hooks/useOrders';
@@ -23,11 +23,10 @@ import { GuestContactForm } from './GuestContactForm';
 import { OrderSummaryCard } from './OrderSummaryCard';
 import { cn } from '@/lib/utils';
 
-// Step indicators
 const steps = [
-  { id: 1, name: 'Contact', shortName: 'Contact' },
-  { id: 2, name: 'Delivery', shortName: 'Delivery' },
-  { id: 3, name: 'Payment', shortName: 'Pay' },
+  { id: 1, name: 'Contact', shortName: 'Contact', icon: '👤' },
+  { id: 2, name: 'Delivery', shortName: 'Delivery', icon: '📦' },
+  { id: 3, name: 'Payment', shortName: 'Pay', icon: '💳' },
 ];
 
 const CheckoutDialog = () => {
@@ -47,18 +46,15 @@ const CheckoutDialog = () => {
   const [orderConfirmed, setOrderConfirmed] = useState(false);
   const [confirmedOrderNumber, setConfirmedOrderNumber] = useState('');
   
-  // Delivery method state
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('home_delivery');
   const [selectedPickupLocation, setSelectedPickupLocation] = useState<PickupLocation | null>(null);
   
-  // Contact info (minimal - just phone/email required)
   const [contactInfo, setContactInfo] = useState({
     name: '',
     phone: '',
     email: '',
   });
   
-  // Home delivery address (only collected if home delivery selected)
   const [addressInfo, setAddressInfo] = useState({
     county: '',
     city: '',
@@ -69,14 +65,12 @@ const CheckoutDialog = () => {
   const [paymentMethod, setPaymentMethod] = useState('mpesa');
   const [appliedCoupon, setAppliedCoupon] = useState<{ id: string; code: string; discount: number } | null>(null);
 
-  // Delivery is always FREE
   const baseDeliveryFee = 0;
   const isFreeDelivery = true;
   const finalDeliveryFee = 0;
   const discountAmount = appliedCoupon?.discount || 0;
   const totalAmount = cartState.total - discountAmount;
 
-  // Pre-fill from profile when dialog opens
   useEffect(() => {
     if (isOpen && user && !profile && !authLoading) {
       setIsLoadingProfile(true);
@@ -109,34 +103,23 @@ const CheckoutDialog = () => {
     }
   }, [isOpen, profile, user]);
 
-  // Validate contact info (Step 1)
   const validateContactInfo = (): Record<string, boolean> => {
     const errors: Record<string, boolean> = {};
-    
     if (!contactInfo.name.trim()) errors.name = true;
     if (!contactInfo.phone.trim()) errors.phone = true;
-    
-    // Validate phone format (Kenya)
     const phoneRegex = /^(\+254|0)[17]\d{8}$/;
     if (contactInfo.phone && !phoneRegex.test(contactInfo.phone.replace(/\s/g, ''))) {
       errors.phone = true;
     }
-    
-    // Email is optional, but if provided must be valid
     if (contactInfo.email) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(contactInfo.email)) {
-        errors.email = true;
-      }
+      if (!emailRegex.test(contactInfo.email)) errors.email = true;
     }
-    
     return errors;
   };
 
-  // Validate delivery info (Step 2)
   const validateDeliveryInfo = (): Record<string, boolean> => {
     const errors: Record<string, boolean> = {};
-    
     if (deliveryMethod === 'home_delivery') {
       if (!addressInfo.county) errors.county = true;
       if (!addressInfo.city.trim()) errors.city = true;
@@ -144,88 +127,58 @@ const CheckoutDialog = () => {
     } else {
       if (!selectedPickupLocation) errors.pickupLocation = true;
     }
-    
     return errors;
   };
 
   const handleContinueToDelivery = () => {
     const errors = validateContactInfo();
     setValidationErrors(errors);
-    
     if (Object.keys(errors).length > 0) {
-      toast({
-        title: "Please check your details",
-        description: "Fill in all required contact information.",
-        variant: "destructive",
-      });
+      toast({ title: "Please check your details", description: "Fill in all required contact information.", variant: "destructive" });
       return;
     }
-    
     setCurrentStep(2);
   };
 
   const handleContinueToPayment = () => {
     const errors = validateDeliveryInfo();
     setValidationErrors(errors);
-    
     if (Object.keys(errors).length > 0) {
       toast({
         title: "Please check your details",
-        description: deliveryMethod === 'home_delivery' 
-          ? "Fill in all required delivery address fields."
-          : "Please select a pickup location.",
+        description: deliveryMethod === 'home_delivery' ? "Fill in all required delivery address fields." : "Please select a pickup location.",
         variant: "destructive",
       });
       return;
     }
-    
     setCurrentStep(3);
   };
 
-  // Update user profile with shipping info
   const updateUserProfile = async () => {
     if (!user) return;
-
     try {
       const nameParts = contactInfo.name.split(' ');
       const firstName = nameParts[0] || '';
       const lastName = nameParts.slice(1).join(' ') || '';
-
-      await supabase
-        .from('profiles')
-        .update({
-          first_name: firstName,
-          last_name: lastName,
-          phone: contactInfo.phone,
-          county: addressInfo.county,
-          city: addressInfo.city,
-          address: addressInfo.address,
-          landmarks: addressInfo.landmarks,
-        })
-        .eq('id', user.id);
+      await supabase.from('profiles').update({
+        first_name: firstName, last_name: lastName, phone: contactInfo.phone,
+        county: addressInfo.county, city: addressInfo.city, address: addressInfo.address, landmarks: addressInfo.landmarks,
+      }).eq('id', user.id);
     } catch (error) {
       console.error('Error updating profile:', error);
     }
   };
 
   const handlePlaceOrder = async () => {
-    // Validate all steps
     const contactErrors = validateContactInfo();
     const deliveryErrors = validateDeliveryInfo();
     const allErrors = { ...contactErrors, ...deliveryErrors };
     
     if (Object.keys(allErrors).length > 0) {
       setValidationErrors(allErrors);
-      if (Object.keys(contactErrors).length > 0) {
-        setCurrentStep(1);
-      } else {
-        setCurrentStep(2);
-      }
-      toast({
-        title: "Missing Information",
-        description: "Please fill in all required fields.",
-        variant: "destructive",
-      });
+      if (Object.keys(contactErrors).length > 0) setCurrentStep(1);
+      else setCurrentStep(2);
+      toast({ title: "Missing Information", description: "Please fill in all required fields.", variant: "destructive" });
       return;
     }
 
@@ -233,113 +186,45 @@ const CheckoutDialog = () => {
     setIsValidatingStock(true);
 
     try {
-      // Validate stock before placing order
       const validation = await validateCartStock(cartState.items);
       setStockValidation(validation);
       setIsValidatingStock(false);
 
       if (!validation.isValid) {
         const outOfStockNames = validation.outOfStockItems.map(i => i.item.product.name);
-        const insufficientNames = validation.insufficientStockItems.map(
-          i => `${i.item.product.name} (only ${i.currentStock} available)`
-        );
-        
+        const insufficientNames = validation.insufficientStockItems.map(i => `${i.item.product.name} (only ${i.currentStock} available)`);
         const problemItems = [...outOfStockNames, ...insufficientNames];
-        
-        toast({
-          title: "Stock Issue Detected",
-          description: `Some items are no longer available: ${problemItems.join(', ')}`,
-          variant: "destructive",
-        });
-
-        await logSecurityEvent('order_blocked_stock', 'order', undefined, {
-          out_of_stock: outOfStockNames,
-          insufficient_stock: insufficientNames,
-          total_amount: totalAmount
-        });
-
+        toast({ title: "Stock Issue Detected", description: `Some items are no longer available: ${problemItems.join(', ')}`, variant: "destructive" });
+        await logSecurityEvent('order_blocked_stock', 'order', undefined, { out_of_stock: outOfStockNames, insufficient_stock: insufficientNames, total_amount: totalAmount });
         setIsProcessing(false);
         return;
       }
 
-      // Update profile if logged in
       if (user) {
         await updateUserProfile();
         await refreshProfile();
       }
 
-      // Build shipping info based on delivery method
       const shippingInfo = deliveryMethod === 'home_delivery'
-        ? {
-            name: contactInfo.name,
-            phone: contactInfo.phone,
-            email: contactInfo.email,
-            delivery_method: 'home_delivery',
-            county: addressInfo.county,
-            city: addressInfo.city,
-            address: addressInfo.address,
-            landmarks: addressInfo.landmarks,
-            // Location is now LOCKED - cannot be changed after order
-            location_locked: true,
-            location_locked_at: new Date().toISOString(),
-          }
-        : {
-            name: contactInfo.name,
-            phone: contactInfo.phone,
-            email: contactInfo.email,
-            delivery_method: 'pickup',
-            pickup_location_id: selectedPickupLocation?.id,
-            pickup_location_name: selectedPickupLocation?.name,
-            pickup_location_address: selectedPickupLocation?.address,
-            pickup_location_city: selectedPickupLocation?.city,
-            pickup_location_county: selectedPickupLocation?.county,
-            pickup_operating_hours: selectedPickupLocation?.operatingHours,
-            // Location is now LOCKED
-            location_locked: true,
-            location_locked_at: new Date().toISOString(),
-          };
+        ? { name: contactInfo.name, phone: contactInfo.phone, email: contactInfo.email, delivery_method: 'home_delivery', county: addressInfo.county, city: addressInfo.city, address: addressInfo.address, landmarks: addressInfo.landmarks, location_locked: true, location_locked_at: new Date().toISOString() }
+        : { name: contactInfo.name, phone: contactInfo.phone, email: contactInfo.email, delivery_method: 'pickup', pickup_location_id: selectedPickupLocation?.id, pickup_location_name: selectedPickupLocation?.name, pickup_location_address: selectedPickupLocation?.address, pickup_location_city: selectedPickupLocation?.city, pickup_location_county: selectedPickupLocation?.county, pickup_operating_hours: selectedPickupLocation?.operatingHours, location_locked: true, location_locked_at: new Date().toISOString() };
 
-      const orderData = {
-        subtotal: cartState.total,
-        delivery_fee: finalDeliveryFee,
-        total_amount: totalAmount,
-        payment_method: paymentMethod,
-        shipping_info: shippingInfo,
-        items: cartState.items,
-      };
-
+      const orderData = { subtotal: cartState.total, delivery_fee: finalDeliveryFee, total_amount: totalAmount, payment_method: paymentMethod, shipping_info: shippingInfo, items: cartState.items };
       const newOrder = await createOrder(orderData);
       
-      await logSecurityEvent('order_created', 'order', newOrder.id, {
-        order_number: newOrder.order_number,
-        total_amount: totalAmount,
-        item_count: cartState.items.length,
-        guest_checkout: !user,
-        delivery_method: deliveryMethod,
-      });
+      await logSecurityEvent('order_created', 'order', newOrder.id, { order_number: newOrder.order_number, total_amount: totalAmount, item_count: cartState.items.length, guest_checkout: !user, delivery_method: deliveryMethod });
 
       clearCart();
       setStockValidation(null);
       setConfirmedOrderNumber(newOrder.order_number);
       setOrderConfirmed(true);
       
-      toast({
-        title: "Order placed successfully! 🎉",
-        description: `Order #${newOrder.order_number} confirmed. ${deliveryMethod === 'pickup' ? 'We\'ll SMS you when ready for pickup.' : 'Track via SMS updates.'}`,
-      });
+      toast({ title: "Order placed successfully! 🎉", description: `Order #${newOrder.order_number} confirmed.` });
       
     } catch (error) {
       console.error('Checkout order error:', error);
-      toast({
-        title: "Order failed",
-        description: error instanceof Error ? error.message : "Something went wrong. Please try again.",
-        variant: "destructive",
-      });
-
-      await logSecurityEvent('order_creation_failed', 'order', undefined, {
-        error: error instanceof Error ? error.message : 'Unknown error',
-        total_amount: totalAmount
-      });
+      toast({ title: "Order failed", description: error instanceof Error ? error.message : "Something went wrong.", variant: "destructive" });
+      await logSecurityEvent('order_creation_failed', 'order', undefined, { error: error instanceof Error ? error.message : 'Unknown error', total_amount: totalAmount });
     } finally {
       setIsProcessing(false);
       setIsValidatingStock(false);
@@ -349,7 +234,6 @@ const CheckoutDialog = () => {
   const handleRemoveAndNotify = async (productId: string, productName: string) => {
     removeItem(productId);
     await subscribeToBackInStock(productId, productName);
-    
     if (cartState.items.length > 1) {
       const remaining = cartState.items.filter(i => i.product.id !== productId);
       const validation = await validateCartStock(remaining);
@@ -363,41 +247,40 @@ const CheckoutDialog = () => {
     setValidationErrors(prev => ({ ...prev, [field]: false }));
   };
 
-  // Step 1: Contact Details
   const renderStep1 = () => (
-    <div className="space-y-6">
-      {/* Login prompt for guests */}
+    <div className="space-y-5">
       {!user && (
-        <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 flex items-start gap-3">
-          <ShoppingBag className="h-5 w-5 text-primary mt-0.5" />
+        <div className="bg-primary/5 border border-primary/10 rounded-2xl p-4 flex items-start gap-3">
+          <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
+            <ShoppingBag className="h-4 w-4 text-primary" />
+          </div>
           <div>
-            <p className="font-medium text-sm">Sign in to checkout</p>
-            <p className="text-sm text-muted-foreground">
-              Please log in or create a free account to place your order. It only takes a moment!
-            </p>
+            <p className="font-bold text-sm">Sign in to checkout</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Log in or create a free account to place your order.</p>
           </div>
         </div>
       )}
       
-      {/* Profile loading */}
       {(isLoadingProfile || (user && authLoading)) && (
-        <div className="bg-muted/50 border rounded-lg p-3 flex items-center gap-2">
+        <div className="bg-muted/30 rounded-xl p-3 flex items-center gap-2">
           <Loader2 className="h-4 w-4 animate-spin text-primary" />
-          <p className="text-sm text-muted-foreground">Loading your saved details...</p>
+          <p className="text-xs text-muted-foreground">Loading your saved details...</p>
         </div>
       )}
       
       {user && profile && !isLoadingProfile && (
-        <div className="bg-accent/30 border border-accent rounded-lg p-3">
-          <p className="text-sm">✓ Details pre-filled from your profile</p>
+        <div className="bg-emerald-500/5 border border-emerald-500/10 rounded-xl p-3">
+          <p className="text-xs font-medium text-emerald-600 flex items-center gap-1.5">
+            <CheckCircle className="w-3.5 h-3.5" />
+            Details pre-filled from your profile
+          </p>
         </div>
       )}
       
-      {/* Validation error summary */}
       {Object.keys(validationErrors).length > 0 && currentStep === 1 && (
-        <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-3 flex items-start gap-2">
+        <div className="bg-destructive/5 border border-destructive/10 rounded-xl p-3 flex items-start gap-2">
           <AlertCircle className="h-4 w-4 text-destructive mt-0.5 flex-shrink-0" />
-          <p className="text-sm text-destructive">Please fill in all required fields correctly.</p>
+          <p className="text-xs text-destructive font-medium">Please fill in all required fields correctly.</p>
         </div>
       )}
       
@@ -412,9 +295,8 @@ const CheckoutDialog = () => {
     </div>
   );
 
-  // Step 2: Delivery Method & Location
   const renderStep2 = () => (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <DeliveryMethodSelector
         value={deliveryMethod}
         onChange={setDeliveryMethod}
@@ -422,7 +304,7 @@ const CheckoutDialog = () => {
         isFreeDelivery={isFreeDelivery && deliveryMethod === 'home_delivery'}
       />
       
-      <Separator />
+      <Separator className="bg-border/30" />
       
       {deliveryMethod === 'home_delivery' ? (
         <HomeDeliveryForm
@@ -444,34 +326,25 @@ const CheckoutDialog = () => {
     </div>
   );
 
-  // Step 3: Payment & Confirmation
   const renderStep3 = () => (
-    <div className="space-y-6">
-      {/* Stock validation warning */}
+    <div className="space-y-5">
       {stockValidation && !stockValidation.isValid && (
-        <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-4 space-y-3">
+        <div className="bg-destructive/5 border border-destructive/10 rounded-2xl p-4 space-y-3">
           <div className="flex items-start gap-2">
             <XCircle className="h-5 w-5 text-destructive mt-0.5 flex-shrink-0" />
             <div>
-              <p className="font-medium text-destructive">Stock Issues Detected</p>
-              <p className="text-sm text-destructive/80">
-                Some items are no longer available. Remove them to continue.
-              </p>
+              <p className="font-bold text-sm text-destructive">Stock Issues Detected</p>
+              <p className="text-xs text-destructive/70 mt-0.5">Some items are no longer available.</p>
             </div>
           </div>
           
           {stockValidation.outOfStockItems.map(({ item }) => (
-            <div key={item.product.id} className="flex items-center justify-between bg-background/50 rounded-md p-2">
+            <div key={item.product.id} className="flex items-center justify-between bg-card rounded-xl p-3">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium">{item.product.name}</span>
-                <Badge variant="destructive" className="text-xs">Out of Stock</Badge>
+                <span className="text-xs font-semibold">{item.product.name}</span>
+                <Badge variant="destructive" className="text-[10px] rounded-md">Out of Stock</Badge>
               </div>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => handleRemoveAndNotify(item.product.id, item.product.name)}
-                className="text-xs h-7"
-              >
+              <Button size="sm" variant="outline" onClick={() => handleRemoveAndNotify(item.product.id, item.product.name)} className="text-[10px] h-7 rounded-lg">
                 <Bell className="h-3 w-3 mr-1" />
                 Notify Me
               </Button>
@@ -479,17 +352,12 @@ const CheckoutDialog = () => {
           ))}
           
           {stockValidation.insufficientStockItems.map(({ item, currentStock }) => (
-            <div key={item.product.id} className="flex items-center justify-between bg-background/50 rounded-md p-2">
+            <div key={item.product.id} className="flex items-center justify-between bg-card rounded-xl p-3">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium">{item.product.name}</span>
-                <Badge variant="secondary" className="text-xs">Only {currentStock} left</Badge>
+                <span className="text-xs font-semibold">{item.product.name}</span>
+                <Badge variant="secondary" className="text-[10px] rounded-md">Only {currentStock} left</Badge>
               </div>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => removeItem(item.product.id)}
-                className="text-xs h-7"
-              >
+              <Button size="sm" variant="outline" onClick={() => removeItem(item.product.id)} className="text-[10px] h-7 rounded-lg">
                 Remove
               </Button>
             </div>
@@ -497,7 +365,6 @@ const CheckoutDialog = () => {
         </div>
       )}
       
-      {/* Order Summary with locked location */}
       <OrderSummaryCard
         items={cartState.items}
         subtotal={cartState.total}
@@ -506,27 +373,17 @@ const CheckoutDialog = () => {
         discountAmount={discountAmount}
         total={totalAmount}
         deliveryMethod={deliveryMethod}
-        shippingInfo={deliveryMethod === 'home_delivery' ? {
-          name: contactInfo.name,
-          phone: contactInfo.phone,
-          county: addressInfo.county,
-          city: addressInfo.city,
-          address: addressInfo.address,
-          landmarks: addressInfo.landmarks,
-        } : undefined}
+        shippingInfo={deliveryMethod === 'home_delivery' ? { name: contactInfo.name, phone: contactInfo.phone, county: addressInfo.county, city: addressInfo.city, address: addressInfo.address, landmarks: addressInfo.landmarks } : undefined}
         pickupLocation={selectedPickupLocation}
         isLocationLocked={false}
         onEditLocation={() => setCurrentStep(2)}
       />
       
-      <Separator />
+      <Separator className="bg-border/30" />
       
       {/* Payment Methods */}
       <div className="space-y-3">
-        <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wide">
-          Payment Method
-        </h4>
-        
+        <h4 className="font-bold text-xs text-muted-foreground uppercase tracking-widest">Payment Method</h4>
         <div className="grid grid-cols-2 gap-2">
           {[
             { id: 'mpesa', icon: Smartphone, name: 'M-Pesa', desc: 'Mobile Money' },
@@ -539,25 +396,29 @@ const CheckoutDialog = () => {
               type="button"
               onClick={() => setPaymentMethod(id)}
               className={cn(
-                "flex items-center gap-3 p-3 border rounded-lg transition-all text-left",
+                "flex items-center gap-3 p-3.5 border rounded-2xl transition-all text-left",
                 paymentMethod === id 
-                  ? "border-primary bg-primary/5" 
-                  : "hover:border-muted-foreground"
+                  ? "border-primary bg-primary/5 shadow-md shadow-primary/10" 
+                  : "border-border/30 hover:border-primary/30 hover:bg-muted/20"
               )}
             >
-              <Icon className="h-5 w-5 text-primary" />
+              <div className={cn(
+                "w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0",
+                paymentMethod === id ? "bg-primary/10" : "bg-muted/50"
+              )}>
+                <Icon className={cn("h-4 w-4", paymentMethod === id ? "text-primary" : "text-muted-foreground")} />
+              </div>
               <div>
-                <p className="font-medium text-sm">{name}</p>
-                <p className="text-xs text-muted-foreground">{desc}</p>
+                <p className="font-bold text-xs">{name}</p>
+                <p className="text-[10px] text-muted-foreground">{desc}</p>
               </div>
             </button>
           ))}
         </div>
       </div>
 
-      {/* Coupon */}
-      <div className="border-t pt-4">
-        <h4 className="font-medium text-sm mb-3">Promo Code</h4>
+      <div className="border-t border-border/30 pt-4">
+        <h4 className="font-bold text-xs mb-3 text-muted-foreground uppercase tracking-widest">Promo Code</h4>
         <CouponInput
           orderTotal={cartState.total}
           appliedCoupon={appliedCoupon}
@@ -568,18 +429,17 @@ const CheckoutDialog = () => {
     </div>
   );
 
-  // Order Success
   const renderSuccess = () => (
-    <div className="space-y-6">
+    <div className="space-y-6 py-4">
       <div className="text-center space-y-4">
-        <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
-          <CheckCircle className="h-10 w-10 text-primary" />
+        <div className="mx-auto w-20 h-20 bg-emerald-500/10 rounded-3xl flex items-center justify-center">
+          <CheckCircle className="h-10 w-10 text-emerald-500" />
         </div>
-        <h3 className="text-xl font-semibold">Order Confirmed!</h3>
-        <p className="text-muted-foreground">
-          Order <span className="font-mono font-medium">#{confirmedOrderNumber}</span>
+        <h3 className="text-xl font-black">Order Confirmed!</h3>
+        <p className="text-muted-foreground text-sm">
+          Order <span className="font-mono font-bold text-foreground">#{confirmedOrderNumber}</span>
         </p>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {deliveryMethod === 'pickup' 
             ? "We'll SMS you when your order is ready for pickup."
             : "You'll receive SMS updates about your delivery."
@@ -587,19 +447,13 @@ const CheckoutDialog = () => {
         </p>
       </div>
       
-      {/* Location is now LOCKED notice */}
-      <div className="bg-muted/50 border rounded-lg p-4 text-center">
-        <p className="text-sm font-medium flex items-center justify-center gap-2">
-          <Badge variant="secondary">
-            <span className="mr-1">🔒</span> Location Locked
-          </Badge>
-        </p>
-        <p className="text-xs text-muted-foreground mt-1">
-          Delivery location is now locked for logistics processing.
+      <div className="bg-muted/30 border border-border/30 rounded-2xl p-4 text-center">
+        <p className="text-xs font-bold flex items-center justify-center gap-2">
+          <Lock className="w-3.5 h-3.5 text-muted-foreground" />
+          Delivery location locked for logistics processing
         </p>
       </div>
       
-      {/* Guest Account Creation */}
       {!user && contactInfo.email && (
         <GuestAccountCreate
           email={contactInfo.email}
@@ -613,12 +467,8 @@ const CheckoutDialog = () => {
       )}
       
       <Button 
-        className="w-full" 
-        onClick={() => {
-          setIsOpen(false);
-          setOrderConfirmed(false);
-          setCurrentStep(1);
-        }}
+        className="w-full h-12 rounded-xl font-bold" 
+        onClick={() => { setIsOpen(false); setOrderConfirmed(false); setCurrentStep(1); }}
       >
         Continue Shopping
       </Button>
@@ -628,49 +478,44 @@ const CheckoutDialog = () => {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button className="w-full" size="lg" disabled={cartState.items.length === 0}>
-          Checkout
+        <Button className="w-full h-12 rounded-xl font-bold text-sm shadow-lg shadow-primary/20" size="lg" disabled={cartState.items.length === 0}>
+          <Lock className="w-4 h-4 mr-2" />
+          Secure Checkout
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border-border/30">
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle className="text-lg font-black">
             {orderConfirmed ? 'Order Complete' : 'Checkout'}
           </DialogTitle>
         </DialogHeader>
         
         {/* Step indicator */}
         {!orderConfirmed && (
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-1 mb-2 bg-muted/30 rounded-2xl p-2">
             {steps.map((step, index) => (
               <React.Fragment key={step.id}>
                 <button
                   onClick={() => step.id < currentStep && setCurrentStep(step.id)}
                   disabled={step.id > currentStep}
                   className={cn(
-                    "flex items-center gap-2 text-sm transition-colors",
-                    step.id === currentStep && "text-primary font-medium",
+                    "flex items-center gap-1.5 text-xs transition-all flex-1 justify-center py-2.5 rounded-xl font-semibold",
+                    step.id === currentStep && "bg-card text-foreground shadow-md",
                     step.id < currentStep && "text-primary/70 hover:text-primary cursor-pointer",
-                    step.id > currentStep && "text-muted-foreground cursor-not-allowed"
+                    step.id > currentStep && "text-muted-foreground/40 cursor-not-allowed"
                   )}
                 >
                   <span className={cn(
-                    "w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium",
+                    "w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black",
                     step.id === currentStep && "bg-primary text-primary-foreground",
                     step.id < currentStep && "bg-primary/20 text-primary",
-                    step.id > currentStep && "bg-muted text-muted-foreground"
+                    step.id > currentStep && "bg-muted text-muted-foreground/40"
                   )}>
                     {step.id < currentStep ? '✓' : step.id}
                   </span>
                   <span className="hidden sm:inline">{step.name}</span>
                   <span className="sm:hidden">{step.shortName}</span>
                 </button>
-                {index < steps.length - 1 && (
-                  <div className={cn(
-                    "flex-1 h-0.5 mx-2",
-                    step.id < currentStep ? "bg-primary/50" : "bg-muted"
-                  )} />
-                )}
               </React.Fragment>
             ))}
           </div>
@@ -682,21 +527,20 @@ const CheckoutDialog = () => {
             {currentStep === 2 && renderStep2()}
             {currentStep === 3 && renderStep3()}
             
-            {/* Navigation buttons */}
-            <div className="flex justify-between pt-6 border-t">
+            <div className="flex justify-between pt-5 border-t border-border/30">
               {currentStep > 1 && (
-                <Button variant="outline" onClick={() => setCurrentStep(currentStep - 1)}>
+                <Button variant="outline" onClick={() => setCurrentStep(currentStep - 1)} className="rounded-xl h-11 font-semibold">
                   Back
                 </Button>
               )}
               <div className="ml-auto">
                 {currentStep === 1 && (
-                  <Button onClick={handleContinueToDelivery}>
+                  <Button onClick={handleContinueToDelivery} className="rounded-xl h-11 font-bold px-8">
                     Continue
                   </Button>
                 )}
                 {currentStep === 2 && (
-                  <Button onClick={handleContinueToPayment}>
+                  <Button onClick={handleContinueToPayment} className="rounded-xl h-11 font-bold px-6">
                     Continue to Payment
                   </Button>
                 )}
@@ -704,7 +548,7 @@ const CheckoutDialog = () => {
                   <Button 
                     onClick={handlePlaceOrder} 
                     disabled={isProcessing || (stockValidation && !stockValidation.isValid)}
-                    className="min-w-[180px]"
+                    className="min-w-[180px] rounded-xl h-11 font-bold shadow-lg shadow-primary/20"
                   >
                     {isProcessing ? (
                       <>
@@ -712,7 +556,10 @@ const CheckoutDialog = () => {
                         Processing...
                       </>
                     ) : (
-                      `Pay KSh ${totalAmount.toLocaleString()}`
+                      <>
+                        <Lock className="w-3.5 h-3.5 mr-2" />
+                        Pay KSh {totalAmount.toLocaleString()}
+                      </>
                     )}
                   </Button>
                 )}

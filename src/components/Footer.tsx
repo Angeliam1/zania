@@ -1,120 +1,137 @@
 import React from 'react';
-import { Phone, MapPin, Mail, Facebook, Instagram, MessageCircle } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Phone, MapPin, Mail, Facebook, MessageCircle, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Footer = () => {
   return (
-    <footer className="bg-gray-900 text-white mt-8">
+    <footer className="bg-foreground text-background mt-8">
       <div className="container mx-auto px-4">
-        {/* Main footer content */}
-        <div className="py-8 md:py-12 grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
-          {/* Company info */}
+        {/* Main footer */}
+        <div className="py-10 md:py-14 grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-10">
+          {/* Brand */}
           <div className="space-y-4 col-span-2 md:col-span-1">
-            <div className="flex items-center space-x-2">
-              <div className="w-10 h-10 bg-gradient-to-r from-primary to-primary/80 rounded-lg flex items-center justify-center">
-                <span className="text-primary-foreground font-bold text-xl">DD</span>
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
+                <span className="text-primary-foreground font-black text-base">DD</span>
               </div>
               <div>
-                <h3 className="text-xl font-bold text-primary">Digital Den</h3>
-                <p className="text-xs text-gray-400">Your Tech Sanctuary</p>
+                <h3 className="text-lg font-black tracking-tight">Digital Den</h3>
+                <p className="text-[10px] text-background/40 font-medium tracking-widest uppercase">Your Tech Sanctuary</p>
               </div>
             </div>
-            <p className="text-sm text-gray-400 leading-relaxed">
+            <p className="text-sm text-background/50 leading-relaxed">
               Kenya's trusted destination for quality electronics, appliances, and beddings. 
-              Serving customers nationwide with authentic products.
+              Authentic products, fast delivery nationwide.
             </p>
           </div>
 
           {/* Quick links */}
           <div>
-            <h4 className="font-semibold text-sm md:text-base mb-3 md:mb-4 text-white">Quick Links</h4>
-            <ul className="space-y-2">
-              <li><Link to="/products?category=Electronics" className="text-xs md:text-sm text-gray-400 hover:text-primary transition-colors">Electronics</Link></li>
-              <li><Link to="/products?category=Appliances" className="text-xs md:text-sm text-gray-400 hover:text-primary transition-colors">Appliances</Link></li>
-              <li><Link to="/products?category=Beddings" className="text-xs md:text-sm text-gray-400 hover:text-primary transition-colors">Beddings</Link></li>
-              <li><Link to="/deals" className="text-xs md:text-sm text-gray-400 hover:text-primary transition-colors">Deals & Offers</Link></li>
-              <li><Link to="/track-order" className="text-xs md:text-sm text-gray-400 hover:text-primary transition-colors">Track Order</Link></li>
+            <h4 className="font-bold text-sm mb-4 text-background/90">Shop</h4>
+            <ul className="space-y-2.5">
+              {[
+                { to: '/products?category=Electronics', label: 'Electronics' },
+                { to: '/products?category=Appliances', label: 'Appliances' },
+                { to: '/products?category=Beddings', label: 'Beddings' },
+                { to: '/deals', label: 'Deals & Offers' },
+                { to: '/track-order', label: 'Track Order' },
+              ].map(link => (
+                <li key={link.to}>
+                  <Link to={link.to} className="text-xs text-background/40 hover:text-primary transition-colors flex items-center gap-1 group">
+                    {link.label}
+                    <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Customer service */}
+          {/* Support */}
           <div>
-            <h4 className="font-semibold text-sm md:text-base mb-3 md:mb-4 text-white">Customer Service</h4>
-            <ul className="space-y-2">
-              <li><Link to="/contact" className="text-xs md:text-sm text-gray-400 hover:text-primary transition-colors">Contact Us</Link></li>
-              <li><Link to="/shipping" className="text-xs md:text-sm text-gray-400 hover:text-primary transition-colors">Shipping Info</Link></li>
-              <li><Link to="/returns" className="text-xs md:text-sm text-gray-400 hover:text-primary transition-colors">Returns & Refunds</Link></li>
-              <li><Link to="/warranty" className="text-xs md:text-sm text-gray-400 hover:text-primary transition-colors">Warranty</Link></li>
-              <li><Link to="/faq" className="text-xs md:text-sm text-gray-400 hover:text-primary transition-colors">FAQs</Link></li>
+            <h4 className="font-bold text-sm mb-4 text-background/90">Support</h4>
+            <ul className="space-y-2.5">
+              {[
+                { to: '/contact', label: 'Contact Us' },
+                { to: '/shipping', label: 'Shipping Info' },
+                { to: '/returns', label: 'Returns & Refunds' },
+                { to: '/warranty', label: 'Warranty' },
+                { to: '/faq', label: 'FAQs' },
+              ].map(link => (
+                <li key={link.to}>
+                  <Link to={link.to} className="text-xs text-background/40 hover:text-primary transition-colors flex items-center gap-1 group">
+                    {link.label}
+                    <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Contact info */}
+          {/* Contact */}
           <div>
-            <h4 className="font-semibold text-sm md:text-base mb-3 md:mb-4 text-white">Get in Touch</h4>
+            <h4 className="font-bold text-sm mb-4 text-background/90">Contact</h4>
             <div className="space-y-3">
-              <a href="tel:+254725333337" className="flex items-center space-x-2 hover:text-primary transition-colors">
-                <Phone className="w-4 h-4 text-primary flex-shrink-0" />
-                <span className="text-xs md:text-sm text-gray-400">+254 725 333 337</span>
+              <a href="tel:+254725333337" className="flex items-center gap-2.5 hover:text-primary transition-colors group">
+                <div className="w-8 h-8 bg-background/5 rounded-lg flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                  <Phone className="w-3.5 h-3.5 text-primary" />
+                </div>
+                <span className="text-xs text-background/50">+254 725 333 337</span>
               </a>
-              <div className="flex items-start space-x-2">
-                <MapPin className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
-                <span className="text-xs md:text-sm text-gray-400">Githunguri town, Kiambu County</span>
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 bg-background/5 rounded-lg flex items-center justify-center">
+                  <MapPin className="w-3.5 h-3.5 text-primary" />
+                </div>
+                <span className="text-xs text-background/50">Githunguri, Kiambu County</span>
               </div>
-              <a href="mailto:info@digitalden.co.ke" className="flex items-center space-x-2 hover:text-primary transition-colors">
-                <Mail className="w-4 h-4 text-primary flex-shrink-0" />
-                <span className="text-xs md:text-sm text-gray-400 break-all">info@digitalden.co.ke</span>
+              <a href="mailto:info@digitalden.co.ke" className="flex items-center gap-2.5 hover:text-primary transition-colors group">
+                <div className="w-8 h-8 bg-background/5 rounded-lg flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                  <Mail className="w-3.5 h-3.5 text-primary" />
+                </div>
+                <span className="text-xs text-background/50 break-all">info@digitalden.co.ke</span>
               </a>
               
-              {/* Social links */}
-              <div className="pt-2">
-                <p className="text-xs text-gray-500 mb-2">Follow us:</p>
-                <div className="flex space-x-2">
-                  <a 
-                    href="https://www.facebook.com/profile.php?id=61583601309109" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="w-8 h-8 bg-gray-800 hover:bg-primary rounded-lg flex items-center justify-center transition-colors"
-                  >
-                    <Facebook className="w-4 h-4" />
-                  </a>
-                  <a 
-                    href="https://wa.me/254725333337" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="w-8 h-8 bg-gray-800 hover:bg-green-600 rounded-lg flex items-center justify-center transition-colors"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                  </a>
-                </div>
+              {/* Social */}
+              <div className="flex gap-2 pt-2">
+                <a 
+                  href="https://www.facebook.com/profile.php?id=61583601309109" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 bg-background/5 hover:bg-primary/20 rounded-xl flex items-center justify-center transition-all hover:scale-110"
+                >
+                  <Facebook className="w-4 h-4 text-background/60" />
+                </a>
+                <a 
+                  href="https://wa.me/254725333337" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 bg-background/5 hover:bg-green-500/20 rounded-xl flex items-center justify-center transition-all hover:scale-110"
+                >
+                  <MessageCircle className="w-4 h-4 text-background/60" />
+                </a>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Payment Methods */}
-        <div className="py-4 md:py-6 border-t border-gray-800">
+        {/* Bottom bar */}
+        <div className="py-5 border-t border-background/10">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-3">
             <div className="flex items-center gap-3 flex-wrap justify-center">
-              <span className="text-xs text-gray-500">We accept:</span>
-              <div className="flex items-center gap-2">
-                {/* M-PESA */}
-                <div className="bg-green-600 px-2 py-1 rounded">
-                  <span className="text-white text-[10px] md:text-xs font-bold">M-PESA</span>
+              <span className="text-[10px] text-background/30 uppercase tracking-wider font-medium">We accept</span>
+              <div className="flex items-center gap-1.5">
+                <div className="bg-green-600 px-2.5 py-1 rounded-md">
+                  <span className="text-white text-[10px] font-black">M-PESA</span>
                 </div>
-                {/* Visa */}
-                <div className="bg-blue-700 px-2 py-1 rounded">
-                  <span className="text-white text-[10px] md:text-xs font-bold">VISA</span>
+                <div className="bg-blue-700 px-2.5 py-1 rounded-md">
+                  <span className="text-white text-[10px] font-black">VISA</span>
                 </div>
-                {/* Mastercard */}
-                <div className="bg-gradient-to-r from-red-600 to-yellow-500 px-2 py-1 rounded">
-                  <span className="text-white text-[10px] md:text-xs font-bold">Mastercard</span>
+                <div className="bg-gradient-to-r from-red-600 to-yellow-500 px-2.5 py-1 rounded-md">
+                  <span className="text-white text-[10px] font-black">MC</span>
                 </div>
               </div>
             </div>
             
-            <p className="text-gray-500 text-xs text-center sm:text-right">
+            <p className="text-background/30 text-[10px] tracking-wider">
               © {new Date().getFullYear()} Digital Den. All rights reserved.
             </p>
           </div>
