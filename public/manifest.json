@@ -1,0 +1,38 @@
+{
+  "name": "Digital Den - Electronics Store Kenya",
+  "short_name": "Digital Den",
+  "description": "Shop authentic electronics with fast delivery across Kenya",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F5F5",
+  "theme_color": "#D32F2F",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/lovable-uploads/16291a2c-15c2-43bf-98ab-4ea5a7a47b68.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/lovable-uploads/16291a2c-15c2-43bf-98ab-4ea5a7a47b68.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["shopping", "electronics"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Deals",
+      "url": "/deals",
+      "description": "Today's best deals"
+    },
+    {
+      "name": "Track Order",
+      "url": "/track-order",
+      "description": "Track your order"
+    }
+  ]
+}
