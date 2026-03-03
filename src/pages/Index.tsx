@@ -9,6 +9,9 @@ import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/LiveChat/WhatsAppButton';
 import SEOHead from '@/components/SEO/SEOHead';
 import RecentlyViewed from '@/components/RecentlyViewed';
+import AIChatWidget from '@/components/AIChat/AIChatWidget';
+import LoyaltyWidget from '@/components/Loyalty/LoyaltyWidget';
+
 const Index = () => {
   return (
     <div className="min-h-screen bg-background pb-24 md:pb-0">
@@ -19,31 +22,24 @@ const Index = () => {
         url="https://digitalden.co.ke"
       />
       
-      {/* Kilimall-style Header */}
       <KilimallHeader />
-      
-      {/* Hero Banner Slider */}
       <HeroSlider />
-      
-      {/* Category Icon Grid */}
       <IconGrid />
       
-      {/* Flash Sale Section */}
+      {/* Loyalty Widget */}
+      <LoyaltyWidget />
+      
       <FlashSaleSection />
-      
-      {/* Recently Viewed Products */}
       <RecentlyViewed />
-      
-      {/* Product Grid */}
       <KilimallProductGrid />
-
-      {/* Footer */}
       <Footer />
+      
+      {/* AI Chat Widget */}
+      <AIChatWidget />
       
       {/* WhatsApp Button */}
       <WhatsAppButton />
       
-      {/* Mobile Bottom Navigation */}
       <KilimallBottomNav />
     </div>
   );

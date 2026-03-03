@@ -665,6 +665,72 @@ export type Database = {
           },
         ]
       }
+      loyalty_points: {
+        Row: {
+          action: string
+          created_at: string
+          description: string | null
+          id: string
+          points: number
+          reference_id: string | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          points: number
+          reference_id?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          points?: number
+          reference_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      membership_tiers: {
+        Row: {
+          benefits: Json | null
+          color: string | null
+          created_at: string
+          discount_percent: number
+          display_order: number | null
+          icon: string | null
+          id: string
+          min_points: number
+          name: string
+        }
+        Insert: {
+          benefits?: Json | null
+          color?: string | null
+          created_at?: string
+          discount_percent?: number
+          display_order?: number | null
+          icon?: string | null
+          id?: string
+          min_points?: number
+          name: string
+        }
+        Update: {
+          benefits?: Json | null
+          color?: string | null
+          created_at?: string
+          discount_percent?: number
+          display_order?: number | null
+          icon?: string | null
+          id?: string
+          min_points?: number
+          name?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           created_at: string
@@ -1155,7 +1221,9 @@ export type Database = {
           id: string
           landmarks: string | null
           last_name: string
+          loyalty_points: number
           phone: string | null
+          referral_code: string | null
           role: Database["public"]["Enums"]["user_role"]
           updated_at: string
         }
@@ -1170,7 +1238,9 @@ export type Database = {
           id: string
           landmarks?: string | null
           last_name: string
+          loyalty_points?: number
           phone?: string | null
+          referral_code?: string | null
           role?: Database["public"]["Enums"]["user_role"]
           updated_at?: string
         }
@@ -1185,7 +1255,9 @@ export type Database = {
           id?: string
           landmarks?: string | null
           last_name?: string
+          loyalty_points?: number
           phone?: string | null
+          referral_code?: string | null
           role?: Database["public"]["Enums"]["user_role"]
           updated_at?: string
         }
@@ -1223,6 +1295,42 @@ export type Database = {
           id?: string
           user_id?: string
           window_start?: string | null
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          id: string
+          referral_code: string
+          referred_email: string | null
+          referred_user_id: string | null
+          referrer_id: string
+          reward_points: number
+          status: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          referral_code: string
+          referred_email?: string | null
+          referred_user_id?: string | null
+          referrer_id: string
+          reward_points?: number
+          status?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          referral_code?: string
+          referred_email?: string | null
+          referred_user_id?: string | null
+          referrer_id?: string
+          reward_points?: number
+          status?: string
         }
         Relationships: []
       }
