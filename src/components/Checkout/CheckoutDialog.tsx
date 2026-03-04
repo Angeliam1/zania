@@ -3,13 +3,14 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
-import { CreditCard, Smartphone, Building, Truck, Loader2, CheckCircle, AlertCircle, Bell, XCircle, ShoppingBag, Lock } from 'lucide-react';
+import { CreditCard, Smartphone, Building, Truck, Loader2, CheckCircle, AlertCircle, Bell, XCircle, ShoppingBag, Lock, LogIn, MapPin } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useOrders } from '@/hooks/useOrders';
 import { useAuditLog } from '@/hooks/useAuditLog';
 import { useCartStockValidation, StockValidationResult } from '@/hooks/useCartStockValidation';
 import { useStockNotifications } from '@/hooks/useStockNotifications';
+import { useSavedAddresses } from '@/hooks/useSavedAddresses';
 import { kenyaCounties } from '@/data/counties';
 import { pickupLocations, PickupLocation } from '@/data/pickupLocations';
 import { toast } from '@/hooks/use-toast';
@@ -22,10 +23,11 @@ import { HomeDeliveryForm } from './HomeDeliveryForm';
 import { GuestContactForm } from './GuestContactForm';
 import { OrderSummaryCard } from './OrderSummaryCard';
 import { cn } from '@/lib/utils';
+import { useNavigate } from 'react-router-dom';
 
 const steps = [
-  { id: 1, name: 'Contact', shortName: 'Contact', icon: '👤' },
-  { id: 2, name: 'Delivery', shortName: 'Delivery', icon: '📦' },
+  { id: 1, name: 'Address', shortName: 'Address', icon: '📍' },
+  { id: 2, name: 'Review', shortName: 'Review', icon: '📋' },
   { id: 3, name: 'Payment', shortName: 'Pay', icon: '💳' },
 ];
 
@@ -41,10 +43,13 @@ const CheckoutDialog = () => {
   const { logSecurityEvent } = useAuditLog();
   const { validateCartStock } = useCartStockValidation();
   const { subscribeToBackInStock } = useStockNotifications();
+  const { addresses: savedAddresses, getDefaultAddress } = useSavedAddresses();
+  const navigate = useNavigate();
   const [stockValidation, setStockValidation] = useState<StockValidationResult | null>(null);
   const [isValidatingStock, setIsValidatingStock] = useState(false);
   const [orderConfirmed, setOrderConfirmed] = useState(false);
   const [confirmedOrderNumber, setConfirmedOrderNumber] = useState('');
+  const [showGuestPrompt, setShowGuestPrompt] = useState(true);
   
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('home_delivery');
   const [selectedPickupLocation, setSelectedPickupLocation] = useState<PickupLocation | null>(null);
@@ -90,16 +95,31 @@ const CheckoutDialog = () => {
         email: user?.email || prev.email,
       }));
       
-      setAddressInfo(prev => ({
-        county: profile?.county || prev.county,
-        city: profile?.city || prev.city,
-        address: profile?.address || prev.address,
-        landmarks: profile?.landmarks || prev.landmarks,
-      }));
+      // Auto-fill from default saved address or profile
+      const defaultAddr = getDefaultAddress();
+      if (defaultAddr) {
+        setAddressInfo({
+          county: defaultAddr.county,
+          city: defaultAddr.city,
+          address: defaultAddr.address,
+          landmarks: defaultAddr.landmarks || '',
+        });
+        if (!contactInfo.name && defaultAddr.full_name) {
+          setContactInfo(prev => ({ ...prev, name: defaultAddr.full_name }));
+        }
+      } else {
+        setAddressInfo(prev => ({
+          county: profile?.county || prev.county,
+          city: profile?.city || prev.city,
+          address: profile?.address || prev.address,
+          landmarks: profile?.landmarks || prev.landmarks,
+        }));
+      }
       
       setValidationErrors({});
       setOrderConfirmed(false);
       setCurrentStep(1);
+      setShowGuestPrompt(true);
     }
   }, [isOpen, profile, user]);
 
@@ -247,16 +267,34 @@ const CheckoutDialog = () => {
     setValidationErrors(prev => ({ ...prev, [field]: false }));
   };
 
+  const handleSelectSavedAddress = (addr: any) => {
+    setContactInfo(prev => ({ ...prev, name: addr.full_name || prev.name, phone: addr.phone || prev.phone }));
+    setAddressInfo({ county: addr.county, city: addr.city, address: addr.address, landmarks: addr.landmarks || '' });
+  };
+
   const renderStep1 = () => (
     <div className="space-y-5">
-      {!user && (
-        <div className="bg-primary/5 border border-primary/10 rounded-2xl p-4 flex items-start gap-3">
-          <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
-            <ShoppingBag className="h-4 w-4 text-primary" />
+      {/* Optional login prompt for guests */}
+      {!user && showGuestPrompt && (
+        <div className="bg-muted/30 border rounded-2xl p-4 space-y-3">
+          <div className="flex items-start justify-between">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                <LogIn className="h-4 w-4 text-primary" />
+              </div>
+              <div>
+                <p className="font-bold text-sm">Have an account?</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Sign in for faster checkout with saved addresses</p>
+              </div>
+            </div>
           </div>
-          <div>
-            <p className="font-bold text-sm">Sign in to checkout</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Log in or create a free account to place your order.</p>
+          <div className="flex gap-2">
+            <Button size="sm" variant="default" onClick={() => { setIsOpen(false); navigate('/auth'); }}>
+              <LogIn className="h-3.5 w-3.5 mr-1" /> Sign In
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setShowGuestPrompt(false)}>
+              Continue as Guest
+            </Button>
           </div>
         </div>
       )}
@@ -269,11 +307,39 @@ const CheckoutDialog = () => {
       )}
       
       {user && profile && !isLoadingProfile && (
-        <div className="bg-emerald-500/5 border border-emerald-500/10 rounded-xl p-3">
-          <p className="text-xs font-medium text-emerald-600 flex items-center gap-1.5">
+        <div className="bg-primary/5 border border-primary/10 rounded-xl p-3">
+          <p className="text-xs font-medium text-primary flex items-center gap-1.5">
             <CheckCircle className="w-3.5 h-3.5" />
             Details pre-filled from your profile
           </p>
+        </div>
+      )}
+
+      {/* Saved addresses selector */}
+      {user && savedAddresses.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Saved Addresses</p>
+          <div className="grid gap-2">
+            {savedAddresses.slice(0, 3).map(addr => (
+              <button
+                key={addr.id}
+                type="button"
+                onClick={() => handleSelectSavedAddress(addr)}
+                className={cn(
+                  "flex items-start gap-3 p-3 border rounded-xl text-left transition-all",
+                  addressInfo.address === addr.address && addressInfo.county === addr.county
+                    ? "border-primary bg-primary/5"
+                    : "hover:border-primary/30"
+                )}
+              >
+                <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                <div>
+                  <p className="text-xs font-semibold">{addr.label} {addr.is_default && <Badge variant="secondary" className="text-[8px] ml-1">Default</Badge>}</p>
+                  <p className="text-xs text-muted-foreground">{addr.address}, {addr.city}, {addr.county}</p>
+                </div>
+              </button>
+            ))}
+          </div>
         </div>
       )}
       
