@@ -53,29 +53,28 @@ export const GuestAccountCreate = ({
 
     setIsCreating(true);
     try {
-      // Create auth user
       const nameParts = name.split(' ');
       const firstName = nameParts[0] || '';
       const lastName = nameParts.slice(1).join(' ') || '';
 
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            first_name: firstName,
-            last_name: lastName,
-          }
-        }
-      });
+      // Check if currently anonymous — if so, link identity instead of signing up fresh
+      const { data: { session } } = await supabase.auth.getSession();
+      const isAnonymous = session?.user?.is_anonymous;
 
-      if (authError) throw authError;
+      if (isAnonymous) {
+        // Update email and password on the anonymous user to convert to a permanent account
+        const { error: updateError } = await supabase.auth.updateUser({
+          email,
+          password,
+          data: { first_name: firstName, last_name: lastName },
+        });
+        if (updateError) throw updateError;
 
-      if (authData.user) {
-        // Update profile with shipping details
+        // Update profile
         const { error: profileError } = await supabase
           .from('profiles')
-          .update({
+          .upsert({
+            id: session.user.id,
             first_name: firstName,
             last_name: lastName,
             phone,
@@ -83,11 +82,21 @@ export const GuestAccountCreate = ({
             county,
             city,
             landmarks,
-          })
-          .eq('id', authData.user.id);
+          });
+        if (profileError) console.error('Profile update error:', profileError);
+      } else {
+        // Fresh sign-up (fallback)
+        const { data: authData, error: authError } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { first_name: firstName, last_name: lastName } },
+        });
+        if (authError) throw authError;
 
-        if (profileError) {
-          console.error('Profile update error:', profileError);
+        if (authData.user) {
+          await supabase.from('profiles').update({
+            first_name: firstName, last_name: lastName, phone, address, county, city, landmarks,
+          }).eq('id', authData.user.id);
         }
       }
 
