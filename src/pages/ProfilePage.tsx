@@ -47,7 +47,7 @@ const ProfilePage = () => {
   }, [profile, user]);
 
   useEffect(() => {
-    if (!user) navigate('/auth');
+    if (!user || user.is_anonymous) navigate('/auth');
   }, [user, navigate]);
 
   const handleSaveProfile = async () => {
