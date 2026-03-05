@@ -69,8 +69,9 @@ export const useOrders = () => {
     total_amount: number;
     payment_method: string;
     shipping_info: any;
-  }) => {
-    if (!user) throw new Error('Please log in or create an account to place your order');
+  }, overrideUserId?: string) => {
+    const userId = overrideUserId || user?.id;
+    if (!userId) throw new Error('Please log in or create an account to place your order');
 
     // Generate order number
     const orderNumber = `DD-${Date.now()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
@@ -93,7 +94,7 @@ export const useOrders = () => {
       const { data, error } = await supabase
         .from('orders')
         .insert({
-          user_id: user.id,
+          user_id: userId,
           order_number: orderNumber,
           status: 'pending',
           subtotal: orderData.subtotal,

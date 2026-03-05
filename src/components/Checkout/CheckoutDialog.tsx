@@ -50,6 +50,7 @@ const CheckoutDialog = () => {
   const [orderConfirmed, setOrderConfirmed] = useState(false);
   const [confirmedOrderNumber, setConfirmedOrderNumber] = useState('');
   const [showGuestPrompt, setShowGuestPrompt] = useState(true);
+  const [isGuestCheckout, setIsGuestCheckout] = useState(false);
   
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('home_delivery');
   const [selectedPickupLocation, setSelectedPickupLocation] = useState<PickupLocation | null>(null);
@@ -220,6 +221,18 @@ const CheckoutDialog = () => {
         return;
       }
 
+      // For guest users, create anonymous session so we can insert the order
+      let orderUserId = user?.id;
+      let guestOrder = false;
+      if (!user) {
+        const { data: anonData, error: anonError } = await supabase.auth.signInAnonymously();
+        if (anonError || !anonData.user) {
+          throw new Error('Unable to process guest checkout. Please try again.');
+        }
+        orderUserId = anonData.user.id;
+        guestOrder = true;
+      }
+
       if (user) {
         await updateUserProfile();
         await refreshProfile();
@@ -230,13 +243,14 @@ const CheckoutDialog = () => {
         : { name: contactInfo.name, phone: contactInfo.phone, email: contactInfo.email, delivery_method: 'pickup', pickup_location_id: selectedPickupLocation?.id, pickup_location_name: selectedPickupLocation?.name, pickup_location_address: selectedPickupLocation?.address, pickup_location_city: selectedPickupLocation?.city, pickup_location_county: selectedPickupLocation?.county, pickup_operating_hours: selectedPickupLocation?.operatingHours, location_locked: true, location_locked_at: new Date().toISOString() };
 
       const orderData = { subtotal: cartState.total, delivery_fee: finalDeliveryFee, total_amount: totalAmount, payment_method: paymentMethod, shipping_info: shippingInfo, items: cartState.items };
-      const newOrder = await createOrder(orderData);
+      const newOrder = await createOrder(orderData, orderUserId);
       
       await logSecurityEvent('order_created', 'order', newOrder.id, { order_number: newOrder.order_number, total_amount: totalAmount, item_count: cartState.items.length, guest_checkout: !user, delivery_method: deliveryMethod });
 
       clearCart();
       setStockValidation(null);
       setConfirmedOrderNumber(newOrder.order_number);
+      setIsGuestCheckout(guestOrder);
       setOrderConfirmed(true);
       
       toast({ title: "Order placed successfully! 🎉", description: `Order #${newOrder.order_number} confirmed.` });
@@ -275,7 +289,7 @@ const CheckoutDialog = () => {
   const renderStep1 = () => (
     <div className="space-y-5">
       {/* Optional login prompt for guests */}
-      {!user && showGuestPrompt && (
+      {(!user || user?.is_anonymous) && showGuestPrompt && (
         <div className="bg-muted/30 border rounded-2xl p-4 space-y-3">
           <div className="flex items-start justify-between">
             <div className="flex items-start gap-3">
@@ -520,7 +534,7 @@ const CheckoutDialog = () => {
         </p>
       </div>
       
-      {!user && contactInfo.email && (
+      {isGuestCheckout && contactInfo.email && (
         <GuestAccountCreate
           email={contactInfo.email}
           name={contactInfo.name}
