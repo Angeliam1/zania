@@ -3,20 +3,12 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
-import { CreditCard, Smartphone, Building, Truck, Loader2, CheckCircle, AlertCircle, Bell, XCircle, ShoppingBag, Lock, LogIn, MapPin } from 'lucide-react';
+import { CreditCard, Smartphone, Building, Truck, Loader2, CheckCircle, AlertCircle, Lock, LogIn, MapPin, MessageCircle, Copy } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
-import { useOrders } from '@/hooks/useOrders';
-import { useAuditLog } from '@/hooks/useAuditLog';
-import { useCartStockValidation, StockValidationResult } from '@/hooks/useCartStockValidation';
-import { useStockNotifications } from '@/hooks/useStockNotifications';
-import { useSavedAddresses } from '@/hooks/useSavedAddresses';
-import { kenyaCounties } from '@/data/counties';
-import { pickupLocations, PickupLocation } from '@/data/pickupLocations';
+import { PickupLocation } from '@/data/pickupLocations';
 import { toast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
 import { CouponInput } from './CouponInput';
-import { GuestAccountCreate } from './GuestAccountCreate';
 import { DeliveryMethodSelector, DeliveryMethod } from './DeliveryMethodSelector';
 import { PickupLocationSelector } from './PickupLocationSelector';
 import { HomeDeliveryForm } from './HomeDeliveryForm';
@@ -31,43 +23,48 @@ const steps = [
   { id: 3, name: 'Payment', shortName: 'Pay', icon: '💳' },
 ];
 
+// WhatsApp business number – update to your actual number
+const WHATSAPP_NUMBER = '254700000000';
+
+const generateOrderNumber = () => {
+  return `DD-${Date.now()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
+};
+
+const saveOrderLocally = (order: any) => {
+  const existing = JSON.parse(localStorage.getItem('dd_orders') || '[]');
+  existing.unshift(order);
+  localStorage.setItem('dd_orders', JSON.stringify(existing));
+};
+
 const CheckoutDialog = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [isLoadingProfile, setIsLoadingProfile] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [validationErrors, setValidationErrors] = useState<Record<string, boolean>>({});
   const { state: cartState, clearCart, removeItem } = useCart();
-  const { user, profile, refreshProfile, loading: authLoading } = useAuth();
-  const { createOrder } = useOrders();
-  const { logSecurityEvent } = useAuditLog();
-  const { validateCartStock } = useCartStockValidation();
-  const { subscribeToBackInStock } = useStockNotifications();
-  const { addresses: savedAddresses, getDefaultAddress } = useSavedAddresses();
+  const { user, profile, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const [stockValidation, setStockValidation] = useState<StockValidationResult | null>(null);
-  const [isValidatingStock, setIsValidatingStock] = useState(false);
   const [orderConfirmed, setOrderConfirmed] = useState(false);
   const [confirmedOrderNumber, setConfirmedOrderNumber] = useState('');
   const [showGuestPrompt, setShowGuestPrompt] = useState(true);
-  const [isGuestCheckout, setIsGuestCheckout] = useState(false);
-  
+  const [whatsappUrl, setWhatsappUrl] = useState('');
+
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('home_delivery');
   const [selectedPickupLocation, setSelectedPickupLocation] = useState<PickupLocation | null>(null);
-  
+
   const [contactInfo, setContactInfo] = useState({
     name: '',
     phone: '',
     email: '',
   });
-  
+
   const [addressInfo, setAddressInfo] = useState({
     county: '',
     city: '',
     address: '',
     landmarks: '',
   });
-  
+
   const [paymentMethod, setPaymentMethod] = useState('mpesa');
   const [appliedCoupon, setAppliedCoupon] = useState<{ id: string; code: string; discount: number } | null>(null);
 
@@ -77,46 +74,26 @@ const CheckoutDialog = () => {
   const discountAmount = appliedCoupon?.discount || 0;
   const totalAmount = cartState.total - discountAmount;
 
-  useEffect(() => {
-    if (isOpen && user && !profile && !authLoading) {
-      setIsLoadingProfile(true);
-      refreshProfile().finally(() => setIsLoadingProfile(false));
-    }
-  }, [isOpen, user, profile, authLoading, refreshProfile]);
-
+  // Pre-fill from profile when dialog opens
   useEffect(() => {
     if (isOpen) {
       const firstName = profile?.first_name || '';
       const lastName = profile?.last_name || '';
       const fullName = firstName && lastName ? `${firstName} ${lastName}`.trim() : firstName || lastName || '';
-      
+
       setContactInfo(prev => ({
         name: fullName || prev.name,
         phone: profile?.phone || prev.phone,
         email: user?.email || prev.email,
       }));
-      
-      // Auto-fill from default saved address or profile
-      const defaultAddr = getDefaultAddress();
-      if (defaultAddr) {
-        setAddressInfo({
-          county: defaultAddr.county,
-          city: defaultAddr.city,
-          address: defaultAddr.address,
-          landmarks: defaultAddr.landmarks || '',
-        });
-        if (!contactInfo.name && defaultAddr.full_name) {
-          setContactInfo(prev => ({ ...prev, name: defaultAddr.full_name }));
-        }
-      } else {
-        setAddressInfo(prev => ({
-          county: profile?.county || prev.county,
-          city: profile?.city || prev.city,
-          address: profile?.address || prev.address,
-          landmarks: profile?.landmarks || prev.landmarks,
-        }));
-      }
-      
+
+      setAddressInfo(prev => ({
+        county: profile?.county || prev.county,
+        city: profile?.city || prev.city,
+        address: profile?.address || prev.address,
+        landmarks: profile?.landmarks || prev.landmarks,
+      }));
+
       setValidationErrors({});
       setOrderConfirmed(false);
       setCurrentStep(1);
@@ -175,26 +152,42 @@ const CheckoutDialog = () => {
     setCurrentStep(3);
   };
 
-  const updateUserProfile = async () => {
-    if (!user) return;
-    try {
-      const nameParts = contactInfo.name.split(' ');
-      const firstName = nameParts[0] || '';
-      const lastName = nameParts.slice(1).join(' ') || '';
-      await supabase.from('profiles').update({
-        first_name: firstName, last_name: lastName, phone: contactInfo.phone,
-        county: addressInfo.county, city: addressInfo.city, address: addressInfo.address, landmarks: addressInfo.landmarks,
-      }).eq('id', user.id);
-    } catch (error) {
-      console.error('Error updating profile:', error);
-    }
+  const buildWhatsAppMessage = (orderNumber: string) => {
+    const itemsList = cartState.items
+      .map(item => `• ${item.product.name} x${item.quantity} — KSh ${(item.product.price * item.quantity).toLocaleString()}`)
+      .join('\n');
+
+    const deliveryDetails = deliveryMethod === 'home_delivery'
+      ? `📍 Deliver to: ${addressInfo.address}, ${addressInfo.city}, ${addressInfo.county}${addressInfo.landmarks ? ` (Near: ${addressInfo.landmarks})` : ''}`
+      : `📍 Pickup at: ${selectedPickupLocation?.name}, ${selectedPickupLocation?.address}`;
+
+    const paymentLabels: Record<string, string> = {
+      mpesa: 'M-Pesa',
+      card: 'Card',
+      bank: 'Bank Transfer',
+      cod: 'Cash on Delivery',
+    };
+
+    return encodeURIComponent(
+      `🛒 *New Order — Digital Den*\n\n` +
+      `Order: *#${orderNumber}*\n` +
+      `Customer: ${contactInfo.name}\n` +
+      `Phone: ${contactInfo.phone}\n` +
+      `${contactInfo.email ? `Email: ${contactInfo.email}\n` : ''}` +
+      `\n*Items:*\n${itemsList}\n\n` +
+      `${discountAmount > 0 ? `Discount: -KSh ${discountAmount.toLocaleString()}\n` : ''}` +
+      `*Total: KSh ${totalAmount.toLocaleString()}*\n\n` +
+      `${deliveryDetails}\n` +
+      `💳 Payment: ${paymentLabels[paymentMethod] || paymentMethod}\n\n` +
+      `Please confirm my order. Thank you! 🙏`
+    );
   };
 
   const handlePlaceOrder = async () => {
     const contactErrors = validateContactInfo();
     const deliveryErrors = validateDeliveryInfo();
     const allErrors = { ...contactErrors, ...deliveryErrors };
-    
+
     if (Object.keys(allErrors).length > 0) {
       setValidationErrors(allErrors);
       if (Object.keys(contactErrors).length > 0) setCurrentStep(1);
@@ -204,76 +197,49 @@ const CheckoutDialog = () => {
     }
 
     setIsProcessing(true);
-    setIsValidatingStock(true);
 
     try {
-      const validation = await validateCartStock(cartState.items);
-      setStockValidation(validation);
-      setIsValidatingStock(false);
-
-      if (!validation.isValid) {
-        const outOfStockNames = validation.outOfStockItems.map(i => i.item.product.name);
-        const insufficientNames = validation.insufficientStockItems.map(i => `${i.item.product.name} (only ${i.currentStock} available)`);
-        const problemItems = [...outOfStockNames, ...insufficientNames];
-        toast({ title: "Stock Issue Detected", description: `Some items are no longer available: ${problemItems.join(', ')}`, variant: "destructive" });
-        await logSecurityEvent('order_blocked_stock', 'order', undefined, { out_of_stock: outOfStockNames, insufficient_stock: insufficientNames, total_amount: totalAmount });
-        setIsProcessing(false);
-        return;
-      }
-
-      // For guest users, create anonymous session so we can insert the order
-      let orderUserId = user?.id;
-      let guestOrder = false;
-      if (!user) {
-        const { data: anonData, error: anonError } = await supabase.auth.signInAnonymously();
-        if (anonError || !anonData.user) {
-          throw new Error('Unable to process guest checkout. Please try again.');
-        }
-        orderUserId = anonData.user.id;
-        guestOrder = true;
-      }
-
-      if (user) {
-        await updateUserProfile();
-        await refreshProfile();
-      }
+      // Generate order number & save locally
+      const orderNumber = generateOrderNumber();
 
       const shippingInfo = deliveryMethod === 'home_delivery'
-        ? { name: contactInfo.name, phone: contactInfo.phone, email: contactInfo.email, delivery_method: 'home_delivery', county: addressInfo.county, city: addressInfo.city, address: addressInfo.address, landmarks: addressInfo.landmarks, location_locked: true, location_locked_at: new Date().toISOString() }
-        : { name: contactInfo.name, phone: contactInfo.phone, email: contactInfo.email, delivery_method: 'pickup', pickup_location_id: selectedPickupLocation?.id, pickup_location_name: selectedPickupLocation?.name, pickup_location_address: selectedPickupLocation?.address, pickup_location_city: selectedPickupLocation?.city, pickup_location_county: selectedPickupLocation?.county, pickup_operating_hours: selectedPickupLocation?.operatingHours, location_locked: true, location_locked_at: new Date().toISOString() };
+        ? { name: contactInfo.name, phone: contactInfo.phone, email: contactInfo.email, delivery_method: 'home_delivery', county: addressInfo.county, city: addressInfo.city, address: addressInfo.address, landmarks: addressInfo.landmarks }
+        : { name: contactInfo.name, phone: contactInfo.phone, email: contactInfo.email, delivery_method: 'pickup', pickup_location_name: selectedPickupLocation?.name, pickup_location_address: selectedPickupLocation?.address };
 
-      const orderData = { subtotal: cartState.total, delivery_fee: finalDeliveryFee, total_amount: totalAmount, payment_method: paymentMethod, shipping_info: shippingInfo, items: cartState.items };
-      const newOrder = await createOrder(orderData, orderUserId);
-      
-      await logSecurityEvent('order_created', 'order', newOrder.id, { order_number: newOrder.order_number, total_amount: totalAmount, item_count: cartState.items.length, guest_checkout: !user, delivery_method: deliveryMethod });
+      const order = {
+        order_number: orderNumber,
+        status: 'pending',
+        items: cartState.items.map(item => ({
+          name: item.product.name,
+          price: item.product.price,
+          quantity: item.quantity,
+          image: item.product.image,
+        })),
+        subtotal: cartState.total,
+        delivery_fee: finalDeliveryFee,
+        total_amount: totalAmount,
+        payment_method: paymentMethod,
+        shipping_info: shippingInfo,
+        created_at: new Date().toISOString(),
+      };
+
+      saveOrderLocally(order);
+
+      // Build WhatsApp link
+      const message = buildWhatsAppMessage(orderNumber);
+      const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
+      setWhatsappUrl(waUrl);
 
       clearCart();
-      setStockValidation(null);
-      setConfirmedOrderNumber(newOrder.order_number);
-      setIsGuestCheckout(guestOrder);
+      setConfirmedOrderNumber(orderNumber);
       setOrderConfirmed(true);
-      
-      toast({ title: "Order placed successfully! 🎉", description: `Order #${newOrder.order_number} confirmed.` });
-      
+
+      toast({ title: "Order placed! 🎉", description: `Order #${orderNumber} — send via WhatsApp to confirm.` });
     } catch (error) {
-      console.error('Checkout order error:', error);
+      console.error('Checkout error:', error);
       toast({ title: "Order failed", description: error instanceof Error ? error.message : "Something went wrong.", variant: "destructive" });
-      await logSecurityEvent('order_creation_failed', 'order', undefined, { error: error instanceof Error ? error.message : 'Unknown error', total_amount: totalAmount });
     } finally {
       setIsProcessing(false);
-      setIsValidatingStock(false);
-    }
-  };
-
-  const handleRemoveAndNotify = async (productId: string, productName: string) => {
-    removeItem(productId);
-    await subscribeToBackInStock(productId, productName);
-    if (cartState.items.length > 1) {
-      const remaining = cartState.items.filter(i => i.product.id !== productId);
-      const validation = await validateCartStock(remaining);
-      setStockValidation(validation.isValid ? null : validation);
-    } else {
-      setStockValidation(null);
     }
   };
 
@@ -281,25 +247,24 @@ const CheckoutDialog = () => {
     setValidationErrors(prev => ({ ...prev, [field]: false }));
   };
 
-  const handleSelectSavedAddress = (addr: any) => {
-    setContactInfo(prev => ({ ...prev, name: addr.full_name || prev.name, phone: addr.phone || prev.phone }));
-    setAddressInfo({ county: addr.county, city: addr.city, address: addr.address, landmarks: addr.landmarks || '' });
+  const copyOrderNumber = () => {
+    navigator.clipboard.writeText(confirmedOrderNumber);
+    toast({ title: "Copied!", description: "Order number copied to clipboard." });
   };
+
+  // ─── RENDER STEPS ──────────────────────────────────
 
   const renderStep1 = () => (
     <div className="space-y-5">
-      {/* Optional login prompt for guests */}
       {(!user || user?.is_anonymous) && showGuestPrompt && (
         <div className="bg-muted/30 border rounded-2xl p-4 space-y-3">
-          <div className="flex items-start justify-between">
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
-                <LogIn className="h-4 w-4 text-primary" />
-              </div>
-              <div>
-                <p className="font-bold text-sm">Have an account?</p>
-                <p className="text-xs text-muted-foreground mt-0.5">Sign in for faster checkout with saved addresses</p>
-              </div>
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
+              <LogIn className="h-4 w-4 text-primary" />
+            </div>
+            <div>
+              <p className="font-bold text-sm">Have an account?</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Sign in for faster checkout with saved details</p>
             </div>
           </div>
           <div className="flex gap-2">
@@ -312,15 +277,8 @@ const CheckoutDialog = () => {
           </div>
         </div>
       )}
-      
-      {(isLoadingProfile || (user && authLoading)) && (
-        <div className="bg-muted/30 rounded-xl p-3 flex items-center gap-2">
-          <Loader2 className="h-4 w-4 animate-spin text-primary" />
-          <p className="text-xs text-muted-foreground">Loading your saved details...</p>
-        </div>
-      )}
-      
-      {user && profile && !isLoadingProfile && (
+
+      {user && profile && (
         <div className="bg-primary/5 border border-primary/10 rounded-xl p-3">
           <p className="text-xs font-medium text-primary flex items-center gap-1.5">
             <CheckCircle className="w-3.5 h-3.5" />
@@ -329,41 +287,13 @@ const CheckoutDialog = () => {
         </div>
       )}
 
-      {/* Saved addresses selector */}
-      {user && savedAddresses.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Saved Addresses</p>
-          <div className="grid gap-2">
-            {savedAddresses.slice(0, 3).map(addr => (
-              <button
-                key={addr.id}
-                type="button"
-                onClick={() => handleSelectSavedAddress(addr)}
-                className={cn(
-                  "flex items-start gap-3 p-3 border rounded-xl text-left transition-all",
-                  addressInfo.address === addr.address && addressInfo.county === addr.county
-                    ? "border-primary bg-primary/5"
-                    : "hover:border-primary/30"
-                )}
-              >
-                <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="text-xs font-semibold">{addr.label} {addr.is_default && <Badge variant="secondary" className="text-[8px] ml-1">Default</Badge>}</p>
-                  <p className="text-xs text-muted-foreground">{addr.address}, {addr.city}, {addr.county}</p>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      
       {Object.keys(validationErrors).length > 0 && currentStep === 1 && (
         <div className="bg-destructive/5 border border-destructive/10 rounded-xl p-3 flex items-start gap-2">
           <AlertCircle className="h-4 w-4 text-destructive mt-0.5 flex-shrink-0" />
           <p className="text-xs text-destructive font-medium">Please fill in all required fields correctly.</p>
         </div>
       )}
-      
+
       <GuestContactForm
         name={contactInfo.name}
         phone={contactInfo.phone}
@@ -383,9 +313,9 @@ const CheckoutDialog = () => {
         deliveryFee={baseDeliveryFee}
         isFreeDelivery={isFreeDelivery && deliveryMethod === 'home_delivery'}
       />
-      
+
       <Separator className="bg-border/30" />
-      
+
       {deliveryMethod === 'home_delivery' ? (
         <HomeDeliveryForm
           county={addressInfo.county}
@@ -408,43 +338,6 @@ const CheckoutDialog = () => {
 
   const renderStep3 = () => (
     <div className="space-y-5">
-      {stockValidation && !stockValidation.isValid && (
-        <div className="bg-destructive/5 border border-destructive/10 rounded-2xl p-4 space-y-3">
-          <div className="flex items-start gap-2">
-            <XCircle className="h-5 w-5 text-destructive mt-0.5 flex-shrink-0" />
-            <div>
-              <p className="font-bold text-sm text-destructive">Stock Issues Detected</p>
-              <p className="text-xs text-destructive/70 mt-0.5">Some items are no longer available.</p>
-            </div>
-          </div>
-          
-          {stockValidation.outOfStockItems.map(({ item }) => (
-            <div key={item.product.id} className="flex items-center justify-between bg-card rounded-xl p-3">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold">{item.product.name}</span>
-                <Badge variant="destructive" className="text-[10px] rounded-md">Out of Stock</Badge>
-              </div>
-              <Button size="sm" variant="outline" onClick={() => handleRemoveAndNotify(item.product.id, item.product.name)} className="text-[10px] h-7 rounded-lg">
-                <Bell className="h-3 w-3 mr-1" />
-                Notify Me
-              </Button>
-            </div>
-          ))}
-          
-          {stockValidation.insufficientStockItems.map(({ item, currentStock }) => (
-            <div key={item.product.id} className="flex items-center justify-between bg-card rounded-xl p-3">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold">{item.product.name}</span>
-                <Badge variant="secondary" className="text-[10px] rounded-md">Only {currentStock} left</Badge>
-              </div>
-              <Button size="sm" variant="outline" onClick={() => removeItem(item.product.id)} className="text-[10px] h-7 rounded-lg">
-                Remove
-              </Button>
-            </div>
-          ))}
-        </div>
-      )}
-      
       <OrderSummaryCard
         items={cartState.items}
         subtotal={cartState.total}
@@ -458,9 +351,9 @@ const CheckoutDialog = () => {
         isLocationLocked={false}
         onEditLocation={() => setCurrentStep(2)}
       />
-      
+
       <Separator className="bg-border/30" />
-      
+
       {/* Payment Methods */}
       <div className="space-y-3">
         <h4 className="font-bold text-xs text-muted-foreground uppercase tracking-widest">Payment Method</h4>
@@ -477,8 +370,8 @@ const CheckoutDialog = () => {
               onClick={() => setPaymentMethod(id)}
               className={cn(
                 "flex items-center gap-3 p-3.5 border rounded-2xl transition-all text-left",
-                paymentMethod === id 
-                  ? "border-primary bg-primary/5 shadow-md shadow-primary/10" 
+                paymentMethod === id
+                  ? "border-primary bg-primary/5 shadow-md shadow-primary/10"
                   : "border-border/30 hover:border-primary/30 hover:bg-muted/20"
               )}
             >
@@ -512,42 +405,45 @@ const CheckoutDialog = () => {
   const renderSuccess = () => (
     <div className="space-y-6 py-4">
       <div className="text-center space-y-4">
-        <div className="mx-auto w-20 h-20 bg-emerald-500/10 rounded-3xl flex items-center justify-center">
-          <CheckCircle className="h-10 w-10 text-emerald-500" />
+        <div className="mx-auto w-20 h-20 bg-primary/10 rounded-3xl flex items-center justify-center">
+          <CheckCircle className="h-10 w-10 text-primary" />
         </div>
-        <h3 className="text-xl font-black">Order Confirmed!</h3>
-        <p className="text-muted-foreground text-sm">
-          Order <span className="font-mono font-bold text-foreground">#{confirmedOrderNumber}</span>
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {deliveryMethod === 'pickup' 
-            ? "We'll SMS you when your order is ready for pickup."
-            : "You'll receive SMS updates about your delivery."
-          }
-        </p>
+        <h3 className="text-xl font-black">Order Submitted!</h3>
+        <div className="flex items-center justify-center gap-2">
+          <p className="text-muted-foreground text-sm">
+            Order <span className="font-mono font-bold text-foreground">#{confirmedOrderNumber}</span>
+          </p>
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={copyOrderNumber}>
+            <Copy className="h-3.5 w-3.5" />
+          </Button>
+        </div>
       </div>
-      
-      <div className="bg-muted/30 border border-border/30 rounded-2xl p-4 text-center">
-        <p className="text-xs font-bold flex items-center justify-center gap-2">
-          <Lock className="w-3.5 h-3.5 text-muted-foreground" />
-          Delivery location locked for logistics processing
+
+      <div className="bg-muted/30 border border-border/30 rounded-2xl p-4 space-y-3">
+        <p className="text-sm font-semibold text-center">Send your order via WhatsApp to confirm</p>
+        <p className="text-xs text-muted-foreground text-center">
+          Tap the button below to send your order details. We'll confirm and arrange {deliveryMethod === 'pickup' ? 'pickup' : 'delivery'}.
         </p>
+        <Button
+          className="w-full h-12 rounded-xl font-bold bg-[hsl(142,70%,45%)] hover:bg-[hsl(142,70%,38%)] text-primary-foreground"
+          onClick={() => window.open(whatsappUrl, '_blank')}
+        >
+          <MessageCircle className="w-5 h-5 mr-2" />
+          Send Order on WhatsApp
+        </Button>
       </div>
-      
-      {isGuestCheckout && contactInfo.email && (
-        <GuestAccountCreate
-          email={contactInfo.email}
-          name={contactInfo.name}
-          phone={contactInfo.phone}
-          address={addressInfo.address}
-          county={addressInfo.county}
-          city={addressInfo.city}
-          landmarks={addressInfo.landmarks}
-        />
+
+      {contactInfo.email && (
+        <div className="bg-muted/30 border border-border/30 rounded-2xl p-4 text-center">
+          <p className="text-xs text-muted-foreground">
+            A copy of your order has been saved locally. You can also email your order details to <span className="font-medium text-foreground">{contactInfo.email}</span>.
+          </p>
+        </div>
       )}
-      
-      <Button 
-        className="w-full h-12 rounded-xl font-bold" 
+
+      <Button
+        variant="outline"
+        className="w-full h-12 rounded-xl font-bold"
         onClick={() => { setIsOpen(false); setOrderConfirmed(false); setCurrentStep(1); }}
       >
         Continue Shopping
@@ -569,11 +465,11 @@ const CheckoutDialog = () => {
             {orderConfirmed ? 'Order Complete' : 'Checkout'}
           </DialogTitle>
         </DialogHeader>
-        
+
         {/* Step indicator */}
         {!orderConfirmed && (
           <div className="flex items-center gap-1 mb-2 bg-muted/30 rounded-2xl p-2">
-            {steps.map((step, index) => (
+            {steps.map((step) => (
               <React.Fragment key={step.id}>
                 <button
                   onClick={() => step.id < currentStep && setCurrentStep(step.id)}
@@ -600,13 +496,13 @@ const CheckoutDialog = () => {
             ))}
           </div>
         )}
-        
+
         {orderConfirmed ? renderSuccess() : (
           <>
             {currentStep === 1 && renderStep1()}
             {currentStep === 2 && renderStep2()}
             {currentStep === 3 && renderStep3()}
-            
+
             <div className="flex justify-between pt-5 border-t border-border/30">
               {currentStep > 1 && (
                 <Button variant="outline" onClick={() => setCurrentStep(currentStep - 1)} className="rounded-xl h-11 font-semibold">
@@ -625,9 +521,9 @@ const CheckoutDialog = () => {
                   </Button>
                 )}
                 {currentStep === 3 && (
-                  <Button 
-                    onClick={handlePlaceOrder} 
-                    disabled={isProcessing || (stockValidation && !stockValidation.isValid)}
+                  <Button
+                    onClick={handlePlaceOrder}
+                    disabled={isProcessing}
                     className="min-w-[180px] rounded-xl h-11 font-bold shadow-lg shadow-primary/20"
                   >
                     {isProcessing ? (
@@ -638,7 +534,7 @@ const CheckoutDialog = () => {
                     ) : (
                       <>
                         <Lock className="w-3.5 h-3.5 mr-2" />
-                        Pay KSh {totalAmount.toLocaleString()}
+                        Place Order — KSh {totalAmount.toLocaleString()}
                       </>
                     )}
                   </Button>
