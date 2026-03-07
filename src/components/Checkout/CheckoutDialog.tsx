@@ -26,23 +26,16 @@ const steps = [
 const CheckoutDialog = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [isLoadingProfile, setIsLoadingProfile] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [validationErrors, setValidationErrors] = useState<Record<string, boolean>>({});
   const { state: cartState, clearCart, removeItem } = useCart();
-  const { user, profile, refreshProfile, loading: authLoading } = useAuth();
-  const { createOrder } = useOrders();
-  const { logSecurityEvent } = useAuditLog();
-  const { validateCartStock } = useCartStockValidation();
-  const { subscribeToBackInStock } = useStockNotifications();
-  const { addresses: savedAddresses, getDefaultAddress } = useSavedAddresses();
+  const { user, profile, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const [stockValidation, setStockValidation] = useState<StockValidationResult | null>(null);
-  const [isValidatingStock, setIsValidatingStock] = useState(false);
+  const [stockValidation, setStockValidation] = useState<any>(null);
   const [orderConfirmed, setOrderConfirmed] = useState(false);
   const [confirmedOrderNumber, setConfirmedOrderNumber] = useState('');
   const [showGuestPrompt, setShowGuestPrompt] = useState(true);
-  const [isGuestCheckout, setIsGuestCheckout] = useState(false);
+  const [whatsappUrl, setWhatsappUrl] = useState('');
   
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('home_delivery');
   const [selectedPickupLocation, setSelectedPickupLocation] = useState<PickupLocation | null>(null);
