@@ -4,8 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Package, Search, Plus } from 'lucide-react';
-import { useAuth } from '@/context/AuthContext';
-import { useOrders } from '@/hooks/useOrders';
+import { useLocalOrders } from '@/hooks/useLocalOrders';
 import { toast } from '@/hooks/use-toast';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -13,8 +12,7 @@ import OrderSummaryCard from '@/components/Orders/OrderSummaryCard';
 import OrderDetailModal from '@/components/Orders/OrderDetailModal';
 
 const OrdersPage = () => {
-  const { user } = useAuth();
-  const { orders, loading, getOrderByNumber } = useOrders();
+  const { orders, loading, getOrderByNumber } = useLocalOrders();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -22,7 +20,6 @@ const OrdersPage = () => {
   const [trackingNumber, setTrackingNumber] = useState('');
   const [isTracking, setIsTracking] = useState(false);
 
-  // Filter orders based on search and status
   const filteredOrders = orders.filter(order => {
     const matchesSearch = order.order_number?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          order.payment_method?.toLowerCase().includes(searchTerm.toLowerCase());
@@ -46,59 +43,23 @@ const OrdersPage = () => {
     window.open('https://wa.me/254725333337', '_blank');
   };
 
-  const handleTrackByNumber = async () => {
+  const handleTrackByNumber = () => {
     if (!trackingNumber.trim()) {
-      toast({
-        title: "Enter Order Number",
-        description: "Please enter an order number to track",
-        variant: "destructive",
-      });
+      toast({ title: "Enter Order Number", description: "Please enter an order number to track", variant: "destructive" });
       return;
     }
 
     setIsTracking(true);
-    try {
-      const order = await getOrderByNumber(trackingNumber);
-      if (order) {
-        setSelectedOrder(order);
-        setIsDetailModalOpen(true);
-        setTrackingNumber('');
-      } else {
-        toast({
-          title: "Order Not Found",
-          description: "No order found with that number",
-          variant: "destructive",
-        });
-      }
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to track order",
-        variant: "destructive",
-      });
-    } finally {
-      setIsTracking(false);
+    const order = getOrderByNumber(trackingNumber);
+    if (order) {
+      setSelectedOrder(order as any);
+      setIsDetailModalOpen(true);
+      setTrackingNumber('');
+    } else {
+      toast({ title: "Order Not Found", description: "No order found with that number. Try contacting us on WhatsApp.", variant: "destructive" });
     }
+    setIsTracking(false);
   };
-
-  if (!user) {
-    return (
-      <div className="min-h-screen">
-        <Header />
-        <div className="py-16">
-          <div className="container mx-auto px-4 text-center">
-            <Package className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-            <h2 className="text-2xl font-bold mb-2">Please Login</h2>
-            <p className="text-muted-foreground mb-6">
-              You need to be logged in to view your orders
-            </p>
-            <Button>Login</Button>
-          </div>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen">
@@ -108,17 +69,14 @@ const OrdersPage = () => {
         <div className="container mx-auto px-4">
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold mb-4">My Orders</h1>
-            <p className="text-muted-foreground">
-              Track and manage your orders
-            </p>
+            <p className="text-muted-foreground">Track and manage your orders</p>
           </div>
 
           {/* Track Order by Number */}
           <Card className="mb-8">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Search className="h-5 w-5" />
-                Track Order
+                <Search className="h-5 w-5" /> Track Order
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -129,10 +87,7 @@ const OrdersPage = () => {
                   onChange={(e) => setTrackingNumber(e.target.value)}
                   className="flex-1"
                 />
-                <Button 
-                  onClick={handleTrackByNumber}
-                  disabled={isTracking}
-                >
+                <Button onClick={handleTrackByNumber} disabled={isTracking}>
                   {isTracking ? 'Tracking...' : 'Track Order'}
                 </Button>
               </div>
@@ -145,13 +100,8 @@ const OrdersPage = () => {
               <div className="flex gap-4">
                 <div className="flex-1">
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                    <Input
-                      placeholder="Search orders..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10"
-                    />
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                    <Input placeholder="Search orders..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10" />
                   </div>
                 </div>
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -185,15 +135,11 @@ const OrdersPage = () => {
                 {orders.length === 0 ? 'No orders yet' : 'No orders match your search'}
               </h3>
               <p className="text-muted-foreground mb-6">
-                {orders.length === 0 
-                  ? 'Start shopping to see your orders here' 
-                  : 'Try adjusting your search filters'
-                }
+                {orders.length === 0 ? 'Start shopping to see your orders here' : 'Try adjusting your search filters'}
               </p>
               {orders.length === 0 && (
-                <Button>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Start Shopping
+                <Button onClick={() => window.location.href = '/products'}>
+                  <Plus className="h-4 w-4 mr-2" /> Start Shopping
                 </Button>
               )}
             </div>
@@ -215,14 +161,10 @@ const OrdersPage = () => {
 
       <Footer />
 
-      {/* Order Detail Modal */}
       <OrderDetailModal
         order={selectedOrder}
         isOpen={isDetailModalOpen}
-        onClose={() => {
-          setIsDetailModalOpen(false);
-          setSelectedOrder(null);
-        }}
+        onClose={() => { setIsDetailModalOpen(false); setSelectedOrder(null); }}
         onTrackOrder={handleTrackOrder}
         onContactSupport={handleContactSupport}
       />
