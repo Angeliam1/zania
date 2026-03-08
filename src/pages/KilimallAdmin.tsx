@@ -3,7 +3,8 @@ import { Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useAuth } from '@/context/AuthContext';
 import { 
-  LayoutDashboard, 
+  LayoutDashboard,
+  Image as ImageIcon,
   Image, 
   Zap, 
   Grid3X3, 
@@ -55,6 +56,7 @@ import VendorsManager from '@/components/KilimallAdmin/VendorsManager';
 import BNPLManager from '@/components/KilimallAdmin/BNPLManager';
 import BulkProductUpload from '@/components/KilimallAdmin/BulkProductUpload';
 import OldSiteMigration from '@/components/KilimallAdmin/OldSiteMigration';
+import BulkImageUpload from '@/components/KilimallAdmin/BulkImageUpload';
 
 const navItems = [
   { path: '/admin', icon: LayoutDashboard, label: 'Dashboard', exact: true },
@@ -70,6 +72,7 @@ const navItems = [
   { path: '/admin/inventory', icon: Package, label: 'Bulk Inventory' },
   { path: '/admin/bulk-upload', icon: Upload, label: 'CSV Upload' },
   { path: '/admin/migrate', icon: Download, label: 'Migrate Old Site' },
+  { path: '/admin/bulk-images', icon: ImageIcon, label: 'Bulk Images' },
   { path: '/admin/vendors', icon: Store, label: 'Vendors' },
   { path: '/admin/coupons', icon: Ticket, label: 'Coupons' },
   { path: '/admin/bnpl', icon: CreditCard, label: 'BNPL' },
@@ -205,6 +208,7 @@ const KilimallAdmin = () => {
             <Route path="inventory" element={<BulkInventoryEditor />} />
             <Route path="bulk-upload" element={<BulkProductUpload />} />
             <Route path="migrate" element={<OldSiteMigration />} />
+            <Route path="bulk-images" element={<BulkImageUpload />} />
             <Route path="vendors" element={<VendorsManager />} />
             <Route path="coupons" element={<CouponsAdmin />} />
             <Route path="bnpl" element={<BNPLManager />} />
