@@ -1,31 +1,27 @@
 import { DatabaseProduct, Product } from '@/types';
+import fallbackKitchenAppliances from '@/assets/fallback-kitchen-appliances.jpg';
+import fallbackHomeAppliances from '@/assets/fallback-home-appliances.jpg';
+import fallbackTvEntertainment from '@/assets/fallback-tv-entertainment.jpg';
+import fallbackElectronics from '@/assets/fallback-electronics.jpg';
+import fallbackHomeBedding from '@/assets/fallback-home-bedding.jpg';
+import fallbackWaterCooling from '@/assets/fallback-water-cooling.jpg';
 
-const buildProductFallbackImage = (name: string, category?: string | null): string => {
-  const title = (name || 'Product').replace(/[&<>"']/g, '').slice(0, 28);
-  const subtitle = (category || 'Digital Den').replace(/[&<>"']/g, '').slice(0, 24);
-  const svg = `
-    <svg xmlns='http://www.w3.org/2000/svg' width='800' height='600' viewBox='0 0 800 600'>
-      <defs>
-        <linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
-          <stop offset='0%' stop-color='#f8fafc' />
-          <stop offset='100%' stop-color='#e2e8f0' />
-        </linearGradient>
-      </defs>
-      <rect width='800' height='600' fill='url(#g)' />
-      <rect x='70' y='120' width='660' height='360' rx='28' fill='#ffffff' stroke='#e2e8f0' stroke-width='2' />
-      <circle cx='140' cy='190' r='32' fill='#fee2e2' />
-      <rect x='125' y='175' width='30' height='30' rx='6' fill='#dc2626' />
-      <text x='140' y='410' font-family='system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif' font-size='42' font-weight='700' fill='#0f172a'>${title}</text>
-      <text x='140' y='455' font-family='system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif' font-size='24' fill='#475569'>${subtitle}</text>
-    </svg>
-  `;
+const getCategoryFallbackImage = (category?: string | null): string => {
+  const normalized = (category || '').toLowerCase();
 
-  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  if (normalized.includes('kitchen')) return fallbackKitchenAppliances;
+  if (normalized.includes('home appliance')) return fallbackHomeAppliances;
+  if (normalized.includes('tv') || normalized.includes('entertainment')) return fallbackTvEntertainment;
+  if (normalized.includes('bedding')) return fallbackHomeBedding;
+  if (normalized.includes('water') || normalized.includes('cooling')) return fallbackWaterCooling;
+  if (normalized.includes('electronic')) return fallbackElectronics;
+
+  return fallbackElectronics;
 };
 
 /**
  * Gets the best available image URL for a product
- * Priority: 1. products.image_url 2. primary product_image 3. first product_image 4. generated fallback
+ * Priority: 1. products.image_url 2. primary product_image 3. first product_image 4. category fallback
  */
 const getProductImageUrl = (dbProduct: DatabaseProduct): string => {
   // 1. Check products.image_url first (should be synced with primary image)
@@ -34,8 +30,7 @@ const getProductImageUrl = (dbProduct: DatabaseProduct): string => {
   }
 
   // 2. Check for primary image in product_images
-  const sortedImages = dbProduct.product_images
-    ?.sort((a, b) => a.display_order - b.display_order) || [];
+  const sortedImages = [...(dbProduct.product_images ?? [])].sort((a, b) => a.display_order - b.display_order);
 
   const primaryImage = sortedImages.find(img => img.is_primary);
   if (primaryImage?.image_url) {
@@ -47,8 +42,8 @@ const getProductImageUrl = (dbProduct: DatabaseProduct): string => {
     return sortedImages[0].image_url;
   }
 
-  // 4. Generate a clean fallback image
-  return buildProductFallbackImage(dbProduct.name, dbProduct.categories?.name);
+  // 4. Fallback to category image
+  return getCategoryFallbackImage(dbProduct.categories?.name);
 };
 
 /**
