@@ -110,9 +110,9 @@ const WishlistPage = () => {
               {wishlistItems.map(item => {
                 const product = item.product;
                 if (!product) return null;
-                const imageUrl = product.image_url || product.image || '/placeholder.svg';
-                const discount = product.original_price && product.original_price > product.price
-                  ? Math.round(((product.original_price - product.price) / product.original_price) * 100)
+                const imageUrl = product.image || '/placeholder.svg';
+                const discount = product.originalPrice && product.originalPrice > product.price
+                  ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
                   : 0;
 
                 return (
@@ -153,9 +153,9 @@ const WishlistPage = () => {
                         <span className="text-base font-black text-foreground">
                           KSh {product.price?.toLocaleString()}
                         </span>
-                        {product.original_price && (
+                        {product.originalPrice && (
                           <span className="text-xs text-muted-foreground line-through">
-                            KSh {product.original_price.toLocaleString()}
+                            KSh {product.originalPrice.toLocaleString()}
                           </span>
                         )}
                       </div>
@@ -164,9 +164,9 @@ const WishlistPage = () => {
                           size="sm"
                           className="flex-1 rounded-xl text-xs font-bold h-9"
                           onClick={() => handleAddToCart(item)}
-                          disabled={product.in_stock === false}
+                          disabled={!product.inStock}
                         >
-                          {product.in_stock === false ? (
+                          {!product.inStock ? (
                             <><Bell className="w-3 h-3 mr-1" /> Notify</>
                           ) : (
                             <><ShoppingCart className="w-3 h-3 mr-1" /> Add to Cart</>
