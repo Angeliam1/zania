@@ -202,6 +202,7 @@ export type Database = {
           guest_email: string | null
           guest_name: string | null
           id: string
+          last_message_at: string | null
           status: string | null
           updated_at: string | null
           user_id: string | null
@@ -211,6 +212,7 @@ export type Database = {
           guest_email?: string | null
           guest_name?: string | null
           id?: string
+          last_message_at?: string | null
           status?: string | null
           updated_at?: string | null
           user_id?: string | null
@@ -220,6 +222,7 @@ export type Database = {
           guest_email?: string | null
           guest_name?: string | null
           id?: string
+          last_message_at?: string | null
           status?: string | null
           updated_at?: string | null
           user_id?: string | null
@@ -231,6 +234,7 @@ export type Database = {
           conversation_id: string
           created_at: string | null
           id: string
+          is_read: boolean | null
           message: string
           sender_id: string | null
           sender_type: string
@@ -239,6 +243,7 @@ export type Database = {
           conversation_id: string
           created_at?: string | null
           id?: string
+          is_read?: boolean | null
           message: string
           sender_id?: string | null
           sender_type?: string
@@ -247,6 +252,7 @@ export type Database = {
           conversation_id?: string
           created_at?: string | null
           id?: string
+          is_read?: boolean | null
           message?: string
           sender_id?: string | null
           sender_type?: string
@@ -303,31 +309,40 @@ export type Database = {
       customer_transactions: {
         Row: {
           amount: number
+          balance_after: number | null
           created_at: string
           customer_id: string | null
           description: string | null
           id: string
           order_id: string | null
+          reference_id: string | null
+          transaction_type: string | null
           type: string
           user_id: string | null
         }
         Insert: {
           amount?: number
+          balance_after?: number | null
           created_at?: string
           customer_id?: string | null
           description?: string | null
           id?: string
           order_id?: string | null
+          reference_id?: string | null
+          transaction_type?: string | null
           type?: string
           user_id?: string | null
         }
         Update: {
           amount?: number
+          balance_after?: number | null
           created_at?: string
           customer_id?: string | null
           description?: string | null
           id?: string
           order_id?: string | null
+          reference_id?: string | null
+          transaction_type?: string | null
           type?: string
           user_id?: string | null
         }
@@ -409,9 +424,54 @@ export type Database = {
         }
         Relationships: []
       }
+      delivery_confirmations: {
+        Row: {
+          confirmation_code: string | null
+          confirmed_at: string | null
+          confirmed_by: string | null
+          created_at: string
+          id: string
+          notes: string | null
+          order_id: string | null
+          photo_url: string | null
+          signature_url: string | null
+        }
+        Insert: {
+          confirmation_code?: string | null
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          order_id?: string | null
+          photo_url?: string | null
+          signature_url?: string | null
+        }
+        Update: {
+          confirmation_code?: string | null
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          order_id?: string | null
+          photo_url?: string | null
+          signature_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_confirmations_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       flash_sales: {
         Row: {
           created_at: string | null
+          end_time: string | null
           ends_at: string
           id: string
           is_active: boolean | null
@@ -419,9 +479,11 @@ export type Database = {
           product_id: string | null
           sale_price: number
           starts_at: string
+          title: string | null
         }
         Insert: {
           created_at?: string | null
+          end_time?: string | null
           ends_at: string
           id?: string
           is_active?: boolean | null
@@ -429,9 +491,11 @@ export type Database = {
           product_id?: string | null
           sale_price: number
           starts_at: string
+          title?: string | null
         }
         Update: {
           created_at?: string | null
+          end_time?: string | null
           ends_at?: string
           id?: string
           is_active?: boolean | null
@@ -439,6 +503,7 @@ export type Database = {
           product_id?: string | null
           sale_price?: number
           starts_at?: string
+          title?: string | null
         }
         Relationships: [
           {
@@ -678,6 +743,7 @@ export type Database = {
           created_at: string
           display_order: number | null
           id: string
+          image_path: string | null
           image_url: string
           is_primary: boolean | null
           product_id: string
@@ -688,6 +754,7 @@ export type Database = {
           created_at?: string
           display_order?: number | null
           id?: string
+          image_path?: string | null
           image_url: string
           is_primary?: boolean | null
           product_id: string
@@ -698,6 +765,7 @@ export type Database = {
           created_at?: string
           display_order?: number | null
           id?: string
+          image_path?: string | null
           image_url?: string
           is_primary?: boolean | null
           product_id?: string
@@ -774,7 +842,9 @@ export type Database = {
           featured: boolean | null
           id: string
           image: string | null
+          image_url: string | null
           in_stock: boolean | null
+          is_flash_sale: boolean | null
           min_stock_level: number | null
           name: string
           original_price: number | null
@@ -801,7 +871,9 @@ export type Database = {
           featured?: boolean | null
           id?: string
           image?: string | null
+          image_url?: string | null
           in_stock?: boolean | null
+          is_flash_sale?: boolean | null
           min_stock_level?: number | null
           name: string
           original_price?: number | null
@@ -828,7 +900,9 @@ export type Database = {
           featured?: boolean | null
           id?: string
           image?: string | null
+          image_url?: string | null
           in_stock?: boolean | null
+          is_flash_sale?: boolean | null
           min_stock_level?: number | null
           name?: string
           original_price?: number | null
@@ -1108,8 +1182,10 @@ export type Database = {
         Row: {
           created_at: string
           email: string
+          first_name: string | null
           id: string
           is_active: boolean | null
+          last_name: string | null
           name: string
           permissions: Json | null
           role: string
@@ -1119,8 +1195,10 @@ export type Database = {
         Insert: {
           created_at?: string
           email: string
+          first_name?: string | null
           id?: string
           is_active?: boolean | null
+          last_name?: string | null
           name: string
           permissions?: Json | null
           role?: string
@@ -1130,8 +1208,10 @@ export type Database = {
         Update: {
           created_at?: string
           email?: string
+          first_name?: string | null
           id?: string
           is_active?: boolean | null
+          last_name?: string | null
           name?: string
           permissions?: Json | null
           role?: string
@@ -1292,9 +1372,91 @@ export type Database = {
         }
         Relationships: []
       }
+      security_audit_logs: {
+        Row: {
+          action: string | null
+          created_at: string | null
+          entity_id: string | null
+          entity_type: string | null
+          id: string | null
+          ip_address: unknown
+          new_values: Json | null
+          old_values: Json | null
+          staff_id: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action?: string | null
+          created_at?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string | null
+          ip_address?: unknown
+          new_values?: Json | null
+          old_values?: Json | null
+          staff_id?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string | null
+          created_at?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string | null
+          ip_address?: unknown
+          new_values?: Json | null
+          old_values?: Json | null
+          staff_id?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
+      admin_update_user_role: {
+        Args: { p_action?: string; p_role_name: string; p_user_id: string }
+        Returns: undefined
+      }
+      check_rate_limit: {
+        Args: {
+          p_action: string
+          p_max_attempts?: number
+          p_user_id: string
+          p_window_minutes?: number
+        }
+        Returns: boolean
+      }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
+      log_audit_event: {
+        Args: {
+          p_action: string
+          p_entity_id?: string
+          p_entity_type: string
+          p_new_values?: Json
+          p_old_values?: Json
+        }
+        Returns: string
+      }
+      validate_coupon: {
+        Args: { p_code: string; p_order_amount?: number }
+        Returns: {
+          discount_type: string
+          discount_value: number
+          message: string
+          valid: boolean
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
