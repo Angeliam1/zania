@@ -17,7 +17,13 @@ import {
   BarChart3,
   Ticket,
   Star,
-  Crown
+  Crown,
+  Users,
+  Shield,
+  CreditCard,
+  MessageCircle,
+  Store,
+  FileText
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
@@ -38,10 +44,18 @@ import { CouponsAdmin } from '@/components/Admin/CouponsAdmin';
 import ReviewModeration from '@/components/Admin/ReviewModeration';
 import BulkInventoryEditor from '@/components/Admin/BulkInventoryEditor';
 import LoyaltyManager from '@/components/KilimallAdmin/LoyaltyManager';
+import StaffManagement from '@/components/Admin/Enterprise/StaffManagement';
+import CustomersAdmin from '@/components/Admin/CustomersAdmin';
+import AuditLogs from '@/components/Admin/Enterprise/AuditLogs';
+import PaymentsManagement from '@/components/Admin/Enterprise/PaymentsManagement';
+import LiveChatAdmin from '@/components/Admin/LiveChatAdmin';
+import VendorsManager from '@/components/KilimallAdmin/VendorsManager';
+import BNPLManager from '@/components/KilimallAdmin/BNPLManager';
 
 const navItems = [
   { path: '/admin', icon: LayoutDashboard, label: 'Dashboard', exact: true },
   { path: '/admin/orders', icon: ShoppingCart, label: 'Orders' },
+  { path: '/admin/customers', icon: Users, label: 'Customers' },
   { path: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
   { path: '/admin/banners', icon: Image, label: 'Banners' },
   { path: '/admin/flash-sales', icon: Zap, label: 'Flash Sales' },
@@ -50,9 +64,15 @@ const navItems = [
   { path: '/admin/products', icon: Package, label: 'Products' },
   { path: '/admin/bulk-products', icon: FolderInput, label: 'Bulk Operations' },
   { path: '/admin/inventory', icon: Package, label: 'Bulk Inventory' },
+  { path: '/admin/vendors', icon: Store, label: 'Vendors' },
   { path: '/admin/coupons', icon: Ticket, label: 'Coupons' },
-  { path: '/admin/reviews', icon: Star, label: 'Reviews' },
+  { path: '/admin/bnpl', icon: CreditCard, label: 'BNPL' },
   { path: '/admin/loyalty', icon: Crown, label: 'Loyalty Tiers' },
+  { path: '/admin/reviews', icon: Star, label: 'Reviews' },
+  { path: '/admin/live-chat', icon: MessageCircle, label: 'Live Chat' },
+  { path: '/admin/staff', icon: Shield, label: 'Staff' },
+  { path: '/admin/payments', icon: CreditCard, label: 'Payments' },
+  { path: '/admin/audit-logs', icon: FileText, label: 'Audit Logs' },
   { path: '/admin/settings', icon: Settings, label: 'Settings' },
 ];
 
@@ -168,6 +188,7 @@ const KilimallAdmin = () => {
           <Routes>
             <Route index element={<DashboardOverview />} />
             <Route path="orders" element={<OrdersAdmin />} />
+            <Route path="customers" element={<CustomersAdmin />} />
             <Route path="analytics" element={<SalesAnalytics />} />
             <Route path="banners" element={<BannerManager />} />
             <Route path="flash-sales" element={<FlashSaleManager />} />
@@ -176,9 +197,15 @@ const KilimallAdmin = () => {
             <Route path="products" element={<ProductManager />} />
             <Route path="bulk-products" element={<BulkProductManager />} />
             <Route path="inventory" element={<BulkInventoryEditor />} />
+            <Route path="vendors" element={<VendorsManager />} />
             <Route path="coupons" element={<CouponsAdmin />} />
-            <Route path="reviews" element={<ReviewModeration />} />
+            <Route path="bnpl" element={<BNPLManager />} />
             <Route path="loyalty" element={<LoyaltyManager />} />
+            <Route path="reviews" element={<ReviewModeration />} />
+            <Route path="live-chat" element={<LiveChatAdmin />} />
+            <Route path="staff" element={<StaffManagement />} />
+            <Route path="payments" element={<PaymentsManagement />} />
+            <Route path="audit-logs" element={<AuditLogs />} />
             <Route path="settings" element={<AdminSettings />} />
           </Routes>
         </main>
