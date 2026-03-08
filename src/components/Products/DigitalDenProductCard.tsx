@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Star, ShoppingCart, Heart, CheckCircle, Scale, Package, Bell } from 'lucide-react';
+import { Star, ShoppingCart, Heart, CheckCircle, Scale, Package, Bell, Eye } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useCompare } from '@/context/CompareContext';
 import { useWishlist } from '@/hooks/useWishlist';
@@ -12,6 +12,7 @@ import { toast } from '@/hooks/use-toast';
 import { Link } from 'react-router-dom';
 import { Product } from '@/types';
 import { cn } from '@/lib/utils';
+import ProductQuickView from './ProductQuickView';
 
 interface DigitalDenProductCardProps {
   product: Product;
@@ -25,6 +26,7 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
   const { subscribeToBackInStock } = useStockNotifications();
   const [imageError, setImageError] = useState(false);
   const [isSubscribing, setIsSubscribing] = useState(false);
+  const [quickViewOpen, setQuickViewOpen] = useState(false);
 
   const isWishlisted = wishlistItems.some(w => w.product_id === product.id);
 
@@ -106,19 +108,29 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
               )}
             </div>
 
-            {/* Quick Add Overlay - appears on hover */}
-            {product.inStock && (
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+            {/* Quick Actions Overlay */}
+            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+              <div className="flex gap-1.5">
+                {product.inStock && (
+                  <Button
+                    size="sm"
+                    className="flex-1 h-8 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-lg"
+                    onClick={handleAddToCart}
+                  >
+                    <ShoppingCart className="h-3.5 w-3.5 mr-1" />
+                    Add
+                  </Button>
+                )}
                 <Button
                   size="sm"
-                  className="w-full h-8 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-lg"
-                  onClick={handleAddToCart}
+                  variant="secondary"
+                  className="h-8 px-2.5 text-xs rounded-lg"
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); setQuickViewOpen(true); }}
                 >
-                  <ShoppingCart className="h-3.5 w-3.5 mr-1.5" />
-                  Quick Add
+                  <Eye className="h-3.5 w-3.5" />
                 </Button>
               </div>
-            )}
+            </div>
           </div>
         </Link>
 
@@ -264,6 +276,7 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
           </div>
         </div>
       </CardContent>
+      <ProductQuickView product={product} open={quickViewOpen} onOpenChange={setQuickViewOpen} />
     </Card>
   );
 };
