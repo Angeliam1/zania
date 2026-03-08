@@ -244,6 +244,7 @@ const ProductManager = () => {
         name: formData.name, description: formData.description,
         price: parseFloat(formData.price),
         original_price: formData.old_price ? parseFloat(formData.old_price) : null,
+        cost: formData.cost ? parseFloat(formData.cost) : 0,
         stock_quantity: parseInt(formData.stock_quantity),
         min_stock_level: parseInt(formData.min_stock_level || '5'),
         category_id: formData.category_id || null,
