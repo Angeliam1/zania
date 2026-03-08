@@ -8,7 +8,7 @@ import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import {
   ShoppingBag, ArrowLeft, Trash2, Plus, Minus, Lock, Loader2, CheckCircle, AlertCircle,
-  LogIn, CreditCard, Smartphone, Building, Truck, MessageCircle, Copy, MapPin, Receipt
+  LogIn, CreditCard, Smartphone, Building, Truck, MessageCircle, Copy, MapPin, Receipt, Calendar
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -25,6 +25,9 @@ import { sendOrderNotificationEmail } from '@/utils/emailNotifications';
 import { buildReceiptData, saveReceiptToDatabase, sendReceiptEmail } from '@/utils/receiptUtils';
 import ReceiptModal from '@/components/Receipt/ReceiptModal';
 import { useLoyaltyRewards } from '@/hooks/useLoyaltyRewards';
+import BNPLSelector from '@/components/Checkout/BNPLSelector';
+import MpesaPayment from '@/components/Checkout/MpesaPayment';
+import { sendOrderSMS } from '@/utils/smsNotifications';
 
 const WHATSAPP_NUMBER = '254725333337';
 
@@ -62,6 +65,8 @@ const CheckoutPage = () => {
   const [addressInfo, setAddressInfo] = useState({ county: '', city: '', address: '', landmarks: '' });
   const [paymentMethod, setPaymentMethod] = useState('mpesa');
   const [appliedCoupon, setAppliedCoupon] = useState<{ id: string; code: string; discount: number } | null>(null);
+  const [selectedBnplPlan, setSelectedBnplPlan] = useState<any>(null);
+  const [showMpesaSTK, setShowMpesaSTK] = useState(false);
 
   const discountAmount = appliedCoupon?.discount || 0;
   const totalAmount = cartState.total - discountAmount;
@@ -185,9 +190,10 @@ const CheckoutPage = () => {
       } catch { /* non-blocking */ }
 
       // Award loyalty points (non-blocking)
-      try {
-        await awardPointsForPurchase(totalAmount, orderNumber);
-      } catch { /* non-blocking */ }
+      try { await awardPointsForPurchase(totalAmount, orderNumber); } catch {}
+
+      // Send order SMS notification (non-blocking)
+      try { await sendOrderSMS(contactInfo.phone, orderNumber, 'pending'); } catch {}
 
       setWhatsappUrl(`https://wa.me/${WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(orderNumber)}`);
       clearCart();
@@ -450,6 +456,26 @@ const CheckoutPage = () => {
                         </button>
                       ))}
                     </div>
+
+                    {/* M-Pesa STK Push */}
+                    {paymentMethod === 'mpesa' && (
+                      <MpesaPayment
+                        phone={contactInfo.phone}
+                        amount={selectedBnplPlan ? Math.ceil((totalAmount * (1 + (selectedBnplPlan.interest_rate || 0) / 100)) / selectedBnplPlan.installments) : totalAmount}
+                        orderNumber={`DD-Preview`}
+                        onSuccess={(receipt) => toast({ title: "Payment received!", description: `M-Pesa receipt: ${receipt}` })}
+                        onError={(err) => console.warn('M-Pesa error:', err)}
+                      />
+                    )}
+
+                    <Separator />
+
+                    {/* BNPL */}
+                    <BNPLSelector
+                      orderTotal={totalAmount}
+                      onSelect={setSelectedBnplPlan}
+                      selectedPlanId={selectedBnplPlan?.id}
+                    />
 
                     <Separator />
 
