@@ -230,8 +230,8 @@ const CheckoutDialog = () => {
       // Always save locally as fallback
       saveOrderLocally(order);
 
-      // Try to save to database if user is authenticated
-      if (user && !user.is_anonymous) {
+      // Save to database for all authenticated users (including anonymous)
+      if (user) {
         try {
           const { data: dbOrder, error: dbError } = await supabase
             .from('orders')
