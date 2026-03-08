@@ -224,6 +224,13 @@ const SalesAnalytics = () => {
             <TopProductsChart data={metrics.topProducts} />
           </div>
 
+          <CustomerInsights
+            totalCustomers={metrics.totalCustomers}
+            newCustomers={metrics.newCustomers}
+            returningCustomers={metrics.returningCustomers}
+            ordersByStatus={metrics.ordersByStatus}
+          />
+
           <LowStockTable products={metrics.lowStockProducts} />
 
           <SalesDetailTabs topProducts={metrics.topProducts} dailySales={metrics.dailySales} />
