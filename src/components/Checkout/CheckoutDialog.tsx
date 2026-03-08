@@ -225,16 +225,19 @@ const CheckoutDialog = () => {
 
       saveOrderLocally(order);
 
-      // Build WhatsApp link
+      // Build WhatsApp link and auto-open it so the shop gets notified immediately
       const message = buildWhatsAppMessage(orderNumber);
       const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
       setWhatsappUrl(waUrl);
+
+      // Auto-open WhatsApp so the order is sent immediately
+      window.open(waUrl, '_blank');
 
       clearCart();
       setConfirmedOrderNumber(orderNumber);
       setOrderConfirmed(true);
 
-      toast({ title: "Order placed! 🎉", description: `Order #${orderNumber} — send via WhatsApp to confirm.` });
+      toast({ title: "Order placed! 🎉", description: `Order #${orderNumber} — confirm on WhatsApp.` });
     } catch (error) {
       console.error('Checkout error:', error);
       toast({ title: "Order failed", description: error instanceof Error ? error.message : "Something went wrong.", variant: "destructive" });
