@@ -26,7 +26,7 @@ const MegaMenu = () => {
   const parentCategories = categories.filter(c => !c.parent_id);
   const getSubcategories = (parentId: string) => categories.filter(c => c.parent_id === parentId);
   const getCategoryProducts = (categoryName: string) =>
-    products.filter(p => p.category?.toLowerCase().includes(categoryName.toLowerCase())).slice(0, 3);
+    products.filter(p => (p as any).category?.toLowerCase().includes(categoryName.toLowerCase())).slice(0, 3);
 
   const handleMouseEnter = () => {
     clearTimeout(timeoutRef.current);
