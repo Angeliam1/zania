@@ -34,6 +34,7 @@ const Footer = () => {
                 { to: '/products?category=Appliances', label: 'Appliances' },
                 { to: '/products?category=Beddings', label: 'Beddings' },
                 { to: '/deals', label: 'Deals & Offers' },
+                { to: '/sell', label: 'Sell on Digital Den' },
                 { to: '/track-order', label: 'Track Order' },
               ].map(link => (
                 <li key={link.to}>
