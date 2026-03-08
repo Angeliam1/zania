@@ -11,6 +11,11 @@ import SEOHead from '@/components/SEO/SEOHead';
 import RecentlyViewed from '@/components/RecentlyViewed';
 import AIChatWidget from '@/components/AIChat/AIChatWidget';
 import LoyaltyWidget from '@/components/Loyalty/LoyaltyWidget';
+import TrustBanner from '@/components/Homepage/TrustBanner';
+import CategoriesShowcase from '@/components/Homepage/CategoriesShowcase';
+import BestSellers from '@/components/Homepage/BestSellers';
+import MembershipDeals from '@/components/Homepage/MembershipDeals';
+import HomepageNewsletter from '@/components/Homepage/HomepageNewsletter';
 
 const Index = () => {
   return (
@@ -24,14 +29,19 @@ const Index = () => {
       
       <KilimallHeader />
       <HeroSlider />
+      <TrustBanner />
       <IconGrid />
+      <CategoriesShowcase />
       
       {/* Loyalty Widget */}
       <LoyaltyWidget />
       
       <FlashSaleSection />
+      <BestSellers />
       <RecentlyViewed />
+      <MembershipDeals />
       <KilimallProductGrid />
+      <HomepageNewsletter />
       <Footer />
       
       {/* AI Chat Widget */}

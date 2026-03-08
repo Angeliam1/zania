@@ -6,7 +6,8 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
-import { Star, ShoppingCart, Heart, Truck, Shield, RotateCcw, ArrowLeft, ChevronLeft, ChevronRight, Package, MessageCircle, Scale, Bell, Check } from 'lucide-react';
+import { Star, ShoppingCart, Heart, Truck, Shield, RotateCcw, ArrowLeft, ChevronLeft, ChevronRight, Package, MessageCircle, Scale, Bell, Check, ZoomIn } from 'lucide-react';
+import ImageZoom from '@/components/Products/ImageZoom';
 import ShareButton from '@/components/ShareButton';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
@@ -175,25 +176,22 @@ const ProductDetailPage = () => {
               <div className="relative bg-card rounded-2xl overflow-hidden border border-border/30 shadow-sm">
                 <div className="aspect-square flex items-center justify-center p-6 bg-muted/20">
                   {product.image && product.image !== '/placeholder.svg' ? (
-                    <img
+                    <ImageZoom
                       src={product.images && product.images.length > 0 
                         ? (product.images[selectedImageIndex] || product.image)
                         : product.image
                       }
                       alt={product.name}
-                      className="w-full h-full object-contain"
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none';
-                        e.currentTarget.nextElementSibling?.classList.remove('hidden');
-                      }}
+                      className="w-full h-full"
                     />
-                  ) : null}
-                  <div className={`w-full h-full flex items-center justify-center ${product.image && product.image !== '/placeholder.svg' ? 'hidden' : ''}`}>
-                    <div className="text-center text-muted-foreground">
-                      <Package className="w-16 h-16 mx-auto mb-2 opacity-30" />
-                      <p className="text-sm">No image available</p>
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <div className="text-center text-muted-foreground">
+                        <Package className="w-16 h-16 mx-auto mb-2 opacity-30" />
+                        <p className="text-sm">No image available</p>
+                      </div>
                     </div>
-                  </div>
+                  )}
                   
                   {product.images && product.images.length > 1 && (
                     <>
