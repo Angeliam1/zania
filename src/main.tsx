@@ -5,6 +5,28 @@ import App from "./App.tsx";
 import "./index.css";
 import { LanguageProvider } from "./context/LanguageContext";
 
+const CACHE_RESET_KEY = 'dd_cache_reset_v2';
+
+const resetLegacyCaches = async () => {
+  if (typeof window === 'undefined' || !('caches' in window)) return;
+  if (localStorage.getItem(CACHE_RESET_KEY) === 'done') return;
+
+  const keys = await caches.keys();
+  const legacyCachePrefixes = ['product-images', 'api-products', 'api-categories', 'api-banners'];
+
+  await Promise.all(
+    keys
+      .filter((key) => legacyCachePrefixes.some((prefix) => key.startsWith(prefix)))
+      .map((key) => caches.delete(key))
+  );
+
+  localStorage.setItem(CACHE_RESET_KEY, 'done');
+};
+
+resetLegacyCaches().catch(() => {
+  // noop: cache reset is best effort
+});
+
 const container = document.getElementById("root");
 
 if (container) {
