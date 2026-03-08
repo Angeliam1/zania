@@ -4,7 +4,7 @@ import { useCategories } from '@/hooks/useCategories';
 import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -24,6 +24,176 @@ interface ProductImage {
   isPrimary: boolean;
 }
 
+interface ProductFormData {
+  name: string;
+  description: string;
+  price: string;
+  old_price: string;
+  cost: string;
+  stock_quantity: string;
+  min_stock_level: string;
+  category_id: string;
+  delivery_badge_text: string;
+  is_flash_sale: boolean;
+}
+
+const MAX_IMAGES = 10;
+
+interface ProductFormProps {
+  formData: ProductFormData;
+  setFormData: React.Dispatch<React.SetStateAction<ProductFormData>>;
+  productImages: ProductImage[];
+  setProductImages: React.Dispatch<React.SetStateAction<ProductImage[]>>;
+  categories: any[] | undefined;
+  isLoading: boolean;
+  editingProduct: any;
+  onSubmit: (e: React.FormEvent) => void;
+  onCancel: () => void;
+}
+
+const ProductForm = ({
+  formData, setFormData, productImages, setProductImages,
+  categories, isLoading, editingProduct, onSubmit, onCancel
+}: ProductFormProps) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+    const remaining = MAX_IMAGES - productImages.length;
+    if (remaining <= 0) {
+      toast({ title: `Maximum ${MAX_IMAGES} images allowed`, variant: 'destructive' });
+      return;
+    }
+    const newImages: ProductImage[] = [];
+    for (let i = 0; i < Math.min(files.length, remaining); i++) {
+      const file = files[i];
+      if (!file.type.startsWith('image/')) continue;
+      newImages.push({
+        file, url: URL.createObjectURL(file),
+        displayOrder: productImages.length + i,
+        isPrimary: productImages.length === 0 && i === 0,
+      });
+    }
+    if (files.length > remaining) {
+      toast({ title: `Only ${remaining} more image(s) allowed (max ${MAX_IMAGES})` });
+    }
+    setProductImages(prev => [...prev, ...newImages]);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const removeImage = (index: number) => {
+    const image = productImages[index];
+    if (image.url.startsWith('blob:')) URL.revokeObjectURL(image.url);
+    setProductImages(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const setPrimaryImage = (index: number) => {
+    setProductImages(prev => prev.map((img, i) => ({ ...img, isPrimary: i === index })));
+  };
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-4">
+      <input ref={fileInputRef} type="file" accept="image/*" multiple className="hidden" onChange={handleFileSelect} />
+
+      <div className="space-y-2">
+        <Label>Product Images ({productImages.length}/{MAX_IMAGES})</Label>
+        <div
+          className={`border-2 border-dashed rounded-lg p-4 text-center transition-colors ${productImages.length >= MAX_IMAGES ? 'border-muted opacity-50 cursor-not-allowed' : 'border-muted-foreground/25 cursor-pointer hover:border-primary/50'}`}
+          onClick={() => productImages.length < MAX_IMAGES && fileInputRef.current?.click()}
+        >
+          <Upload className="w-8 h-8 mx-auto text-muted-foreground" />
+          <p className="mt-2 text-sm text-muted-foreground">
+            {productImages.length >= MAX_IMAGES ? 'Maximum images reached' : 'Click to upload images'}
+          </p>
+        </div>
+
+        {productImages.length > 0 && (
+          <div className="grid grid-cols-4 gap-2 mt-3">
+            {productImages.map((img, index) => (
+              <div key={img.id || img.url} className="relative group">
+                <img src={img.url} alt="" className="w-full aspect-square object-cover rounded" />
+                {img.isPrimary && <Badge className="absolute top-1 left-1 text-xs">Primary</Badge>}
+                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
+                  <Button type="button" size="sm" variant="secondary" onClick={(e) => { e.stopPropagation(); setPrimaryImage(index); }} disabled={img.isPrimary}>
+                    Set Primary
+                  </Button>
+                  <Button type="button" size="sm" variant="destructive" onClick={(e) => { e.stopPropagation(); removeImage(index); }}>
+                    <X className="w-3 h-3" />
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="name">Product Name *</Label>
+          <Input id="name" autoComplete="off" value={formData.name} onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))} required />
+        </div>
+        <div className="space-y-2">
+          <Label>Category</Label>
+          <Select value={formData.category_id} onValueChange={value => setFormData(prev => ({ ...prev, category_id: value }))}>
+            <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
+            <SelectContent>{categories?.map(cat => <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="description">Description</Label>
+        <Textarea id="description" autoComplete="off" value={formData.description} onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))} rows={3} />
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="price">Price (KSh) *</Label>
+          <Input id="price" type="number" autoComplete="off" value={formData.price} onChange={e => setFormData(prev => ({ ...prev, price: e.target.value }))} required />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="old_price">Old Price (Optional)</Label>
+          <Input id="old_price" type="number" autoComplete="off" value={formData.old_price} onChange={e => setFormData(prev => ({ ...prev, old_price: e.target.value }))} placeholder="For showing discount" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="cost">Cost (KSh)</Label>
+          <Input id="cost" type="number" autoComplete="off" value={formData.cost} onChange={e => setFormData(prev => ({ ...prev, cost: e.target.value }))} />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="stock">Stock Quantity *</Label>
+          <Input id="stock" type="number" autoComplete="off" value={formData.stock_quantity} onChange={e => setFormData(prev => ({ ...prev, stock_quantity: e.target.value }))} required />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="min_stock">Min Stock Level</Label>
+          <Input id="min_stock" type="number" autoComplete="off" value={formData.min_stock_level} onChange={e => setFormData(prev => ({ ...prev, min_stock_level: e.target.value }))} />
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="delivery">Delivery Badge Text</Label>
+        <Input id="delivery" autoComplete="off" value={formData.delivery_badge_text} onChange={e => setFormData(prev => ({ ...prev, delivery_badge_text: e.target.value }))} />
+      </div>
+
+      <div className="flex items-center gap-3">
+        <Switch checked={formData.is_flash_sale} onCheckedChange={checked => setFormData(prev => ({ ...prev, is_flash_sale: checked }))} />
+        <Label>Include in Flash Sale</Label>
+      </div>
+
+      <div className="flex justify-end gap-2 pt-4">
+        <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+        <Button type="submit" disabled={isLoading}>
+          {isLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+          {editingProduct ? 'Update Product' : 'Add Product'}
+        </Button>
+      </div>
+    </form>
+  );
+};
+
 const ProductManager = () => {
   const { products, loading, refetch } = useDatabaseProducts();
   const { categories } = useCategories();
@@ -33,105 +203,35 @@ const ProductManager = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [productImages, setProductImages] = useState<ProductImage[]>([]);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    price: '',
-    old_price: '',
-    cost: '',
-    stock_quantity: '',
-    min_stock_level: '5',
-    category_id: '',
-    delivery_badge_text: 'Fast 1-3 Day Delivery',
-    is_flash_sale: false,
+  const [formData, setFormData] = useState<ProductFormData>({
+    name: '', description: '', price: '', old_price: '', cost: '',
+    stock_quantity: '', min_stock_level: '5', category_id: '',
+    delivery_badge_text: 'Fast 1-3 Day Delivery', is_flash_sale: false,
   });
 
   const resetForm = useCallback(() => {
     setFormData({
-      name: '',
-      description: '',
-      price: '',
-      old_price: '',
-      cost: '',
-      stock_quantity: '',
-      min_stock_level: '5',
-      category_id: '',
-      delivery_badge_text: 'Fast 1-3 Day Delivery',
-      is_flash_sale: false,
+      name: '', description: '', price: '', old_price: '', cost: '',
+      stock_quantity: '', min_stock_level: '5', category_id: '',
+      delivery_badge_text: 'Fast 1-3 Day Delivery', is_flash_sale: false,
     });
     setProductImages([]);
     setEditingProduct(null);
   }, []);
 
-  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files) return;
-
-    const newImages: ProductImage[] = [];
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      if (!file.type.startsWith('image/')) continue;
-      
-      newImages.push({
-        file,
-        url: URL.createObjectURL(file),
-        displayOrder: productImages.length + i,
-        isPrimary: productImages.length === 0 && i === 0,
-      });
-    }
-
-    setProductImages(prev => [...prev, ...newImages]);
-  };
-
-  const removeImage = (index: number) => {
-    const image = productImages[index];
-    if (image.url.startsWith('blob:')) {
-      URL.revokeObjectURL(image.url);
-    }
-    setProductImages(prev => prev.filter((_, i) => i !== index));
-  };
-
-  const setPrimaryImage = (index: number) => {
-    setProductImages(prev => prev.map((img, i) => ({
-      ...img,
-      isPrimary: i === index
-    })));
-  };
-
   const uploadProductImages = async (productId: string) => {
     const imagesToUpload = productImages.filter(img => img.file);
     if (imagesToUpload.length === 0) return;
-
     for (const image of imagesToUpload) {
       if (!image.file) continue;
-
       const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${image.file.name.split('.').pop()}`;
       const filePath = `products/${productId}/${fileName}`;
-
-      const { data: uploadData, error: uploadError } = await supabase.storage
-        .from('product-images')
-        .upload(filePath, image.file, { cacheControl: '3600', upsert: false });
-
+      const { data: uploadData, error: uploadError } = await supabase.storage.from('product-images').upload(filePath, image.file, { cacheControl: '3600', upsert: false });
       if (uploadError) throw uploadError;
-
-      const { data: urlData } = supabase.storage
-        .from('product-images')
-        .getPublicUrl(uploadData.path);
-
-      await supabase.from('product_images').insert({
-        product_id: productId,
-        image_url: urlData.publicUrl,
-        image_path: uploadData.path,
-        display_order: image.displayOrder,
-        is_primary: image.isPrimary,
-      });
-
+      const { data: urlData } = supabase.storage.from('product-images').getPublicUrl(uploadData.path);
+      await supabase.from('product_images').insert({ product_id: productId, image_url: urlData.publicUrl, image_path: uploadData.path, display_order: image.displayOrder, is_primary: image.isPrimary });
       if (image.isPrimary) {
-        await supabase
-          .from('products')
-          .update({ image_url: urlData.publicUrl })
-          .eq('id', productId);
+        await supabase.from('products').update({ image_url: urlData.publicUrl }).eq('id', productId);
       }
     }
   };
@@ -139,44 +239,29 @@ const ProductManager = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-
     try {
-      const productData = {
-        name: formData.name,
-        description: formData.description,
+      const productData: any = {
+        name: formData.name, description: formData.description,
         price: parseFloat(formData.price),
-        old_price: formData.old_price ? parseFloat(formData.old_price) : null,
-        cost: parseFloat(formData.cost || '0'),
+        original_price: formData.old_price ? parseFloat(formData.old_price) : null,
         stock_quantity: parseInt(formData.stock_quantity),
         min_stock_level: parseInt(formData.min_stock_level || '5'),
         category_id: formData.category_id || null,
-        delivery_badge_text: formData.delivery_badge_text,
         is_flash_sale: formData.is_flash_sale,
       };
-
       if (editingProduct) {
-        const { error } = await supabase
-          .from('products')
-          .update(productData)
-          .eq('id', editingProduct.id);
-
+        const { error } = await supabase.from('products').update(productData).eq('id', editingProduct.id);
         if (error) throw error;
         await uploadProductImages(editingProduct.id);
         toast({ title: 'Product updated successfully' });
         setIsEditOpen(false);
       } else {
-        const { data, error } = await supabase
-          .from('products')
-          .insert([{ ...productData, sku: '' }])
-          .select()
-          .single();
-
+        const { data, error } = await supabase.from('products').insert([{ ...productData, sku: '' }]).select().single();
         if (error) throw error;
         await uploadProductImages(data.id);
         toast({ title: 'Product added successfully' });
         setIsAddOpen(false);
       }
-
       resetForm();
       refetch();
     } catch (error: any) {
@@ -189,10 +274,8 @@ const ProductManager = () => {
   const handleEdit = async (product: any) => {
     setEditingProduct(product);
     setFormData({
-      name: product.name,
-      description: product.description || '',
-      price: product.price.toString(),
-      old_price: product.old_price?.toString() || '',
+      name: product.name, description: product.description || '',
+      price: product.price.toString(), old_price: product.old_price?.toString() || '',
       cost: product.cost?.toString() || '0',
       stock_quantity: product.stock_quantity.toString(),
       min_stock_level: product.min_stock_level?.toString() || '5',
@@ -200,28 +283,13 @@ const ProductManager = () => {
       delivery_badge_text: product.delivery_badge_text || 'Fast 1-3 Day Delivery',
       is_flash_sale: product.is_flash_sale || false,
     });
-
-    // Load existing images
-    const { data: images } = await supabase
-      .from('product_images')
-      .select('*')
-      .eq('product_id', product.id)
-      .order('display_order');
-
-    setProductImages(images?.map(img => ({
-      id: img.id,
-      url: img.image_url,
-      path: img.image_path,
-      displayOrder: img.display_order,
-      isPrimary: img.is_primary,
-    })) || []);
-
+    const { data: images } = await supabase.from('product_images').select('*').eq('product_id', product.id).order('display_order');
+    setProductImages(images?.map(img => ({ id: img.id, url: img.image_url, path: img.image_path, displayOrder: img.display_order, isPrimary: img.is_primary })) || []);
     setIsEditOpen(true);
   };
 
   const handleDelete = async (productId: string) => {
     if (!confirm('Are you sure you want to delete this product?')) return;
-
     try {
       await supabase.from('products').delete().eq('id', productId);
       toast({ title: 'Product deleted' });
@@ -241,239 +309,40 @@ const ProductManager = () => {
     }
   };
 
-  const filteredProducts = products.filter(p =>
-    p.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredProducts = products.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()));
 
-  const ProductForm = () => (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        multiple
-        className="hidden"
-        onChange={handleFileSelect}
-      />
+  const formProps = {
+    formData, setFormData, productImages, setProductImages,
+    categories, isLoading, editingProduct,
+    onSubmit: handleSubmit,
+    onCancel: () => { resetForm(); setIsAddOpen(false); setIsEditOpen(false); },
+  };
 
-      {/* Image Upload */}
-      <div className="space-y-2">
-        <Label>Product Images</Label>
-        <div
-          className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-4 text-center cursor-pointer hover:border-primary/50 transition-colors"
-          onClick={() => fileInputRef.current?.click()}
-        >
-          <Upload className="w-8 h-8 mx-auto text-muted-foreground" />
-          <p className="mt-2 text-sm text-muted-foreground">Click to upload images</p>
-        </div>
-        
-        {productImages.length > 0 && (
-          <div className="grid grid-cols-4 gap-2 mt-3">
-            {productImages.map((img, index) => (
-              <div key={index} className="relative group">
-                <img src={img.url} alt="" className="w-full aspect-square object-cover rounded" />
-                {img.isPrimary && (
-                  <Badge className="absolute top-1 left-1 text-xs">Primary</Badge>
-                )}
-                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    onClick={(e) => { e.stopPropagation(); setPrimaryImage(index); }}
-                    disabled={img.isPrimary}
-                  >
-                    Set Primary
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="destructive"
-                    onClick={(e) => { e.stopPropagation(); removeImage(index); }}
-                  >
-                    <X className="w-3 h-3" />
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="name">Product Name *</Label>
-          <Input
-            id="name"
-            value={formData.name}
-            onChange={e => setFormData({ ...formData, name: e.target.value })}
-            required
-          />
-        </div>
-        <div className="space-y-2">
-          <Label>Category</Label>
-          <Select
-            value={formData.category_id}
-            onValueChange={value => setFormData({ ...formData, category_id: value })}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Select category" />
-            </SelectTrigger>
-            <SelectContent>
-              {categories?.map(cat => (
-                <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="description">Description</Label>
-        <Textarea
-          id="description"
-          value={formData.description}
-          onChange={e => setFormData({ ...formData, description: e.target.value })}
-          rows={3}
-        />
-      </div>
-
-      <div className="grid grid-cols-3 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="price">Price (KSh) *</Label>
-          <Input
-            id="price"
-            type="number"
-            value={formData.price}
-            onChange={e => setFormData({ ...formData, price: e.target.value })}
-            required
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="old_price">Old Price (Optional)</Label>
-          <Input
-            id="old_price"
-            type="number"
-            value={formData.old_price}
-            onChange={e => setFormData({ ...formData, old_price: e.target.value })}
-            placeholder="For showing discount"
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="cost">Cost (KSh)</Label>
-          <Input
-            id="cost"
-            type="number"
-            value={formData.cost}
-            onChange={e => setFormData({ ...formData, cost: e.target.value })}
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="stock">Stock Quantity *</Label>
-          <Input
-            id="stock"
-            type="number"
-            value={formData.stock_quantity}
-            onChange={e => setFormData({ ...formData, stock_quantity: e.target.value })}
-            required
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="min_stock">Min Stock Level</Label>
-          <Input
-            id="min_stock"
-            type="number"
-            value={formData.min_stock_level}
-            onChange={e => setFormData({ ...formData, min_stock_level: e.target.value })}
-          />
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="delivery">Delivery Badge Text</Label>
-        <Input
-          id="delivery"
-          value={formData.delivery_badge_text}
-          onChange={e => setFormData({ ...formData, delivery_badge_text: e.target.value })}
-        />
-      </div>
-
-      <div className="flex items-center gap-3">
-        <Switch
-          checked={formData.is_flash_sale}
-          onCheckedChange={checked => setFormData({ ...formData, is_flash_sale: checked })}
-        />
-        <Label>Include in Flash Sale</Label>
-      </div>
-
-      <div className="flex justify-end gap-2 pt-4">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => {
-            resetForm();
-            setIsAddOpen(false);
-            setIsEditOpen(false);
-          }}
-        >
-          Cancel
-        </Button>
-        <Button type="submit" disabled={isLoading}>
-          {isLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-          {editingProduct ? 'Update Product' : 'Add Product'}
-        </Button>
-      </div>
-    </form>
-  );
-
-  if (loading) {
-    return <div className="text-center py-8">Loading products...</div>;
-  }
+  if (loading) return <div className="text-center py-8">Loading products...</div>;
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Package className="w-6 h-6" />
-            Product Manager
-          </h1>
+          <h1 className="text-2xl font-bold flex items-center gap-2"><Package className="w-6 h-6" /> Product Manager</h1>
           <p className="text-muted-foreground">Add, edit, and manage products</p>
         </div>
-
-        <div className="flex gap-2">
-          <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-            <DialogTrigger asChild>
-              <Button className="flex items-center gap-2">
-                <Plus className="w-4 h-4" />
-                Add Product
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Add New Product</DialogTitle>
-              </DialogHeader>
-              <ProductForm />
-            </DialogContent>
-          </Dialog>
-        </div>
+        <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+          <DialogTrigger asChild>
+            <Button className="flex items-center gap-2"><Plus className="w-4 h-4" /> Add Product</Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader><DialogTitle>Add New Product</DialogTitle></DialogHeader>
+            <ProductForm {...formProps} />
+          </DialogContent>
+        </Dialog>
       </div>
 
-      {/* Search */}
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input
-          placeholder="Search products..."
-          value={searchTerm}
-          onChange={e => setSearchTerm(e.target.value)}
-          className="pl-10"
-        />
+        <Input placeholder="Search products..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="pl-10" />
       </div>
 
-      {/* Products Table */}
       <Card>
         <CardContent className="p-0">
           <Table>
@@ -488,76 +357,44 @@ const ProductManager = () => {
             </TableHeader>
             <TableBody>
               {filteredProducts.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                    No products found
+                <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">No products found</TableCell></TableRow>
+              ) : filteredProducts.map(product => (
+                <TableRow key={product.id}>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <img src={product.image_url || '/placeholder.svg'} alt={product.name} className="w-12 h-12 object-cover rounded" />
+                      <div>
+                        <p className="font-medium">{product.name}</p>
+                        <p className="text-sm text-muted-foreground">{(product as any).categories?.name || 'Uncategorized'}</p>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Input type="number" className="w-24" defaultValue={product.price} onBlur={e => handleQuickUpdate(product.id, 'price', parseFloat(e.target.value))} />
+                  </TableCell>
+                  <TableCell>
+                    <Input type="number" className="w-20" defaultValue={product.stock_quantity} onBlur={e => handleQuickUpdate(product.id, 'stock_quantity', parseInt(e.target.value))} />
+                  </TableCell>
+                  <TableCell>
+                    <Switch checked={(product as any).is_flash_sale || false} onCheckedChange={checked => handleQuickUpdate(product.id, 'is_flash_sale', checked)} />
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-2">
+                      <Button variant="outline" size="icon" onClick={() => handleEdit(product)}><Edit className="w-4 h-4" /></Button>
+                      <Button variant="destructive" size="icon" onClick={() => handleDelete(product.id)}><Trash2 className="w-4 h-4" /></Button>
+                    </div>
                   </TableCell>
                 </TableRow>
-              ) : (
-                filteredProducts.map(product => (
-                  <TableRow key={product.id}>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <img
-                          src={product.image_url || '/placeholder.svg'}
-                          alt={product.name}
-                          className="w-12 h-12 object-cover rounded"
-                        />
-                        <div>
-                          <p className="font-medium">{product.name}</p>
-                          <p className="text-sm text-muted-foreground">
-                            {(product as any).categories?.name || 'Uncategorized'}
-                          </p>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        type="number"
-                        className="w-24"
-                        defaultValue={product.price}
-                        onBlur={e => handleQuickUpdate(product.id, 'price', parseFloat(e.target.value))}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        type="number"
-                        className="w-20"
-                        defaultValue={product.stock_quantity}
-                        onBlur={e => handleQuickUpdate(product.id, 'stock_quantity', parseInt(e.target.value))}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Switch
-                        checked={(product as any).is_flash_sale || false}
-                        onCheckedChange={checked => handleQuickUpdate(product.id, 'is_flash_sale', checked)}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex gap-2">
-                        <Button variant="outline" size="icon" onClick={() => handleEdit(product)}>
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                        <Button variant="destructive" size="icon" onClick={() => handleDelete(product.id)}>
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
+              ))}
             </TableBody>
           </Table>
         </CardContent>
       </Card>
 
-      {/* Edit Dialog */}
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Edit Product</DialogTitle>
-          </DialogHeader>
-          <ProductForm />
+          <DialogHeader><DialogTitle>Edit Product</DialogTitle></DialogHeader>
+          <ProductForm {...formProps} />
         </DialogContent>
       </Dialog>
     </div>
