@@ -400,68 +400,12 @@ const ProductsAdmin = () => {
         </div>
       </div>
 
-      <div>
-        <Label htmlFor="delivery_badge">Delivery Badge Text</Label>
-        <Input
-          id="delivery_badge"
-          value={formData.delivery_badge_text || ''}
-          onChange={(e) => handleInputChange('delivery_badge_text', e.target.value)}
-          placeholder="Fast 1 Day Delivery"
-          autoComplete="off"
-        />
-      </div>
-
-      <div>
-        <Label htmlFor="barcode">Barcode (Optional)</Label>
-        <Input
-          id="barcode"
-          value={formData.barcode}
-          onChange={(e) => handleInputChange('barcode', e.target.value)}
-          placeholder="123456789012"
-          autoComplete="off"
-        />
-      </div>
-
-      <div>
-        <Label>Product Features</Label>
-        <div className="space-y-2">
-          {formData.features.map((feature, index) => (
-            <div key={`feature-${index}`} className="flex gap-2">
-              <Input
-                value={feature}
-                onChange={(e) => updateFeature(index, e.target.value)}
-                placeholder="Enter product feature..."
-                className="flex-1"
-                autoComplete="off"
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => removeFeature(index)}
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-          ))}
-          <Button
-            type="button"
-            variant="outline"
-            onClick={addFeature}
-            className="w-full"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Add Feature
-          </Button>
-        </div>
-      </div>
-
       <div className="flex items-center gap-2">
         <input
           type="checkbox"
           id="is_flash_sale"
-          checked={formData.is_flash_sale || false}
-          onChange={(e) => handleInputChange('is_flash_sale', e.target.checked ? 'true' : '')}
+          checked={formData.is_flash_sale}
+          onChange={(e) => handleInputChange('is_flash_sale', e.target.checked)}
           className="w-4 h-4"
         />
         <Label htmlFor="is_flash_sale" className="cursor-pointer">Include in Flash Sale</Label>
