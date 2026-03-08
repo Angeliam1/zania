@@ -88,16 +88,12 @@ const ProductsAdmin = () => {
         name: formData.name,
         description: formData.description,
         price: parseFloat(formData.price),
-        old_price: formData.old_price ? parseFloat(formData.old_price) : null,
+        original_price: formData.old_price ? parseFloat(formData.old_price) : null,
         cost: parseFloat(formData.cost) || 0,
         stock_quantity: parseInt(formData.stock_quantity),
         min_stock_level: parseInt(formData.min_stock_level) || 5,
         category_id: formData.category_id || null,
-        barcode: formData.barcode && formData.barcode.trim() !== '' ? formData.barcode.trim() : null,
-        image_url: formData.image_url || null,
-        delivery_badge_text: formData.delivery_badge_text || null,
-        is_flash_sale: formData.is_flash_sale || false,
-        features: formData.features.filter(f => f.trim() !== ''),
+        is_flash_sale: formData.is_flash_sale,
       };
 
       let productId;
