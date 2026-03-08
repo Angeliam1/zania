@@ -10,15 +10,12 @@ import { User, MapPin, Phone, Mail, Package, Heart, Settings, Shield, CreditCard
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useWishlist } from '@/hooks/useWishlist';
-import { useOrders } from '@/hooks/useOrders';
+import { useLocalOrders } from '@/hooks/useLocalOrders';
 import { useCart } from '@/context/CartContext';
-import { useCustomerTransactions } from '@/hooks/useCustomerTransactions';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import SavedAddresses from '@/components/Profile/SavedAddresses';
-import OrderEditor from '@/components/Profile/OrderEditor';
 import OrderStatusBadge from '@/components/Orders/OrderStatusBadge';
 import { format } from 'date-fns';
 
