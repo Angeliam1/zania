@@ -17,22 +17,24 @@ export default defineConfig(({ mode }) => ({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'lovable-uploads/*.png'],
       workbox: {
+        cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/.*\.supabase\.co\/storage\/.*/i,
-            handler: 'CacheFirst',
+            handler: 'NetworkFirst',
             options: {
-              cacheName: 'product-images',
-              expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 7 },
+              cacheName: 'product-images-v2',
+              expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 3 },
+              cacheableResponse: { statuses: [200] },
             },
           },
           {
             urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/v1\/products.*/i,
             handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'api-products',
-              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 },
+              cacheName: 'api-products-v2',
+              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 30 },
               cacheableResponse: { statuses: [0, 200] },
             },
           },
@@ -40,8 +42,8 @@ export default defineConfig(({ mode }) => ({
             urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/v1\/categories.*/i,
             handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'api-categories',
-              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 },
+              cacheName: 'api-categories-v2',
+              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 30 },
               cacheableResponse: { statuses: [0, 200] },
             },
           },
@@ -49,8 +51,8 @@ export default defineConfig(({ mode }) => ({
             urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/v1\/banners.*/i,
             handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'api-banners',
-              expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 },
+              cacheName: 'api-banners-v2',
+              expiration: { maxEntries: 10, maxAgeSeconds: 60 * 30 },
               cacheableResponse: { statuses: [0, 200] },
             },
           },
