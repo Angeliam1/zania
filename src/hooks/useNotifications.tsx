@@ -75,11 +75,11 @@ export const useNotifications = () => {
     
     // Update local state
     setNotifications(prev => 
-      prev.map(notif => ({ ...notif, read: true }))
+      prev.map(notif => ({ ...notif, is_read: true }))
     );
   };
 
-  const unreadCount = notifications.filter(notif => !notif.read).length;
+  const unreadCount = notifications.filter(notif => !notif.is_read).length;
 
   useEffect(() => {
     fetchNotifications();

@@ -312,7 +312,7 @@ const PaymentsManagement = () => {
                       <TableCell className="font-medium">KSh {payment.amount.toLocaleString()}</TableCell>
                       <TableCell className="capitalize">{payment.payment_method}</TableCell>
                       <TableCell className="text-sm text-red-600 max-w-xs truncate">
-                        {payment.error_message || 'Unknown error'}
+                        {(payment as any).error_message || 'Unknown error'}
                       </TableCell>
                       <TableCell>
                         <Button variant="outline" size="sm" onClick={() => retryPayment(payment.id)}>
