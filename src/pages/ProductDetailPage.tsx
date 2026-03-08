@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { Star, ShoppingCart, Heart, Truck, Shield, RotateCcw, ArrowLeft, ChevronLeft, ChevronRight, Package, MessageCircle, Scale, Bell, Check, ZoomIn } from 'lucide-react';
 import ImageZoom from '@/components/Products/ImageZoom';
+import TranslateButton from '@/components/Products/TranslateButton';
 import ShareButton from '@/components/ShareButton';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
