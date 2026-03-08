@@ -27,6 +27,7 @@ import ProductRecommendations from '@/components/ProductRecommendations';
 import FrequentlyBoughtTogether from '@/components/Products/FrequentlyBoughtTogether';
 import { useProductVariants } from '@/hooks/useProductVariants';
 import VariantSelector from '@/components/Products/VariantSelector';
+import ProductQA from '@/components/Products/ProductQA';
 import { ProductVariant } from '@/types';
 
 const ProductDetailPage = () => {
@@ -461,10 +462,11 @@ const ProductDetailPage = () => {
           {/* Product Tabs */}
           <div className="mt-12">
             <Tabs defaultValue="features" className="w-full">
-              <TabsList className="w-full grid grid-cols-3 bg-muted/30 rounded-xl p-1 h-auto">
+              <TabsList className="w-full grid grid-cols-4 bg-muted/30 rounded-xl p-1 h-auto">
                 <TabsTrigger value="features" className="rounded-lg py-2.5 text-xs font-bold data-[state=active]:shadow-md">Features</TabsTrigger>
                 <TabsTrigger value="specs" className="rounded-lg py-2.5 text-xs font-bold data-[state=active]:shadow-md">Specifications</TabsTrigger>
                 <TabsTrigger value="reviews" className="rounded-lg py-2.5 text-xs font-bold data-[state=active]:shadow-md">Reviews</TabsTrigger>
+                <TabsTrigger value="qa" className="rounded-lg py-2.5 text-xs font-bold data-[state=active]:shadow-md">Q&A</TabsTrigger>
               </TabsList>
               
               <TabsContent value="features" className="mt-6">
@@ -508,6 +510,12 @@ const ProductDetailPage = () => {
               
               <TabsContent value="reviews" className="mt-6">
                 <ReviewsList productId={product.id} />
+              </TabsContent>
+
+              <TabsContent value="qa" className="mt-6">
+                <div className="bg-card rounded-2xl p-6 border border-border/30">
+                  <ProductQA productId={product.id} />
+                </div>
               </TabsContent>
             </Tabs>
           </div>

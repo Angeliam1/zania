@@ -5,6 +5,8 @@ import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import CartDrawer from '@/components/ShoppingCart/CartDrawer';
+import SearchWithSuggestions from '@/components/SearchWithSuggestions';
+import MegaMenu from '@/components/MegaMenu';
 
 const categories = [
   { name: 'All', link: '/products' },
@@ -17,20 +19,10 @@ const categories = [
 ];
 
 const KilimallHeader = () => {
-  const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('All');
   const [cartOpen, setCartOpen] = useState(false);
-  const [searchFocused, setSearchFocused] = useState(false);
   const { items } = useCart();
   const { user } = useAuth();
-  const navigate = useNavigate();
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/products?search=${encodeURIComponent(searchQuery)}`);
-    }
-  };
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -51,6 +43,11 @@ const KilimallHeader = () => {
             </Link>
             
             <div className="flex items-center gap-1">
+              {/* Desktop Mega Menu */}
+              <div className="hidden lg:block">
+                <MegaMenu />
+              </div>
+              
               <Link to={user ? '/profile' : '/auth'}>
                 <Button variant="ghost" size="icon" className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10 rounded-xl h-10 w-10">
                   <User className="h-5 w-5" />
@@ -73,31 +70,8 @@ const KilimallHeader = () => {
             </div>
           </div>
 
-          {/* Search Bar */}
-          <form onSubmit={handleSearch} className="relative">
-            <div className={`flex items-center bg-primary-foreground rounded-xl overflow-hidden transition-all duration-300 ${searchFocused ? 'ring-2 ring-primary-foreground/50 shadow-lg shadow-black/10' : 'shadow-md shadow-black/5'}`}>
-              <div className="pl-4 pr-2 text-muted-foreground">
-                <Search className="h-4 w-4" />
-              </div>
-              <input
-                type="text"
-                placeholder="Search phones, laptops, TVs..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onFocus={() => setSearchFocused(true)}
-                onBlur={() => setSearchFocused(false)}
-                className="flex-1 bg-transparent border-none outline-none py-3 text-sm text-foreground placeholder:text-muted-foreground/60"
-              />
-              {searchQuery && (
-                <button type="button" onClick={() => setSearchQuery('')} className="px-2 text-muted-foreground hover:text-foreground">
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-              <button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground px-5 py-3 font-semibold text-sm transition-colors">
-                Search
-              </button>
-            </div>
-          </form>
+          {/* Search Bar - Enhanced with autocomplete */}
+          <SearchWithSuggestions />
         </div>
 
         {/* Category Tabs */}
