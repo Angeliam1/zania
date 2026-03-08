@@ -470,7 +470,7 @@ const ProductsAdmin = () => {
               Add Product
             </Button>
           </DialogTrigger>
-          <DialogContent className="w-[95vw] max-w-4xl h-[90vh] max-h-[90vh] overflow-y-auto p-4 md:p-6">
+          <DialogContent className="w-[95vw] max-w-4xl max-h-[85dvh] overflow-y-auto p-4 md:p-6">
             <DialogHeader>
               <DialogTitle>Add New Product</DialogTitle>
             </DialogHeader>
@@ -481,7 +481,7 @@ const ProductsAdmin = () => {
         </Dialog>
 
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-          <DialogContent className="w-[95vw] max-w-4xl h-[90vh] max-h-[90vh] overflow-y-auto p-4 md:p-6">
+          <DialogContent className="w-[95vw] max-w-4xl max-h-[85dvh] overflow-y-auto p-4 md:p-6">
             <DialogHeader>
               <DialogTitle>Edit Product</DialogTitle>
             </DialogHeader>
