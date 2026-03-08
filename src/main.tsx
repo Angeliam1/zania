@@ -23,12 +23,8 @@ const nukeStaleCache = async () => {
   }
 };
 
-// Run once per session
-const NUKE_KEY = 'dd_nuke_v3';
-if (!sessionStorage.getItem(NUKE_KEY)) {
-  sessionStorage.setItem(NUKE_KEY, '1');
-  nukeStaleCache().catch(() => {});
-}
+// Run on every app boot to guarantee stale workers/caches are removed
+nukeStaleCache().catch(() => {});
 
 const container = document.getElementById("root");
 
