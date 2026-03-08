@@ -122,6 +122,7 @@ const App = () => {
                         <PWAInstallPrompt />
                       </BrowserRouter>
                     </TooltipProvider>
+                    </CartSyncRunner>
                   </CartProvider>
                 </CompareProvider>
               </SecurityEnhancer>
