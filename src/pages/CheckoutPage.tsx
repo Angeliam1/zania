@@ -184,6 +184,11 @@ const CheckoutPage = () => {
         }
       } catch { /* non-blocking */ }
 
+      // Award loyalty points (non-blocking)
+      try {
+        await awardPointsForPurchase(totalAmount, orderNumber);
+      } catch { /* non-blocking */ }
+
       setWhatsappUrl(`https://wa.me/${WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(orderNumber)}`);
       clearCart();
       setConfirmedOrderNumber(orderNumber);
