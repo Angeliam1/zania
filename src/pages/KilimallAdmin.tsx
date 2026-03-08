@@ -51,6 +51,7 @@ import PaymentsManagement from '@/components/Admin/Enterprise/PaymentsManagement
 import LiveChatAdmin from '@/components/Admin/LiveChatAdmin';
 import VendorsManager from '@/components/KilimallAdmin/VendorsManager';
 import BNPLManager from '@/components/KilimallAdmin/BNPLManager';
+import BulkProductUpload from '@/components/KilimallAdmin/BulkProductUpload';
 
 const navItems = [
   { path: '/admin', icon: LayoutDashboard, label: 'Dashboard', exact: true },
@@ -64,6 +65,7 @@ const navItems = [
   { path: '/admin/products', icon: Package, label: 'Products' },
   { path: '/admin/bulk-products', icon: FolderInput, label: 'Bulk Operations' },
   { path: '/admin/inventory', icon: Package, label: 'Bulk Inventory' },
+  { path: '/admin/bulk-upload', icon: Upload, label: 'CSV Upload' },
   { path: '/admin/vendors', icon: Store, label: 'Vendors' },
   { path: '/admin/coupons', icon: Ticket, label: 'Coupons' },
   { path: '/admin/bnpl', icon: CreditCard, label: 'BNPL' },
