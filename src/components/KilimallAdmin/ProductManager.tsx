@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
-import { allDigitalDenProducts } from '@/data/digitalDenProducts';
+import { useCategories } from '@/hooks/useCategories';
 import { useCategories } from '@/hooks/useCategories';
 import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { Plus, Edit, Trash2, Upload, Package, Loader2, X, Search, DatabaseBackup } from 'lucide-react';
+import { Plus, Edit, Trash2, Upload, Package, Loader2, X, Search } from 'lucide-react';
 
 interface ProductImage {
   id?: string;
@@ -35,41 +35,6 @@ const ProductManager = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [productImages, setProductImages] = useState<ProductImage[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isSeeding, setIsSeeding] = useState(false);
-
-  const handleSeedProducts = async () => {
-    setIsSeeding(true);
-    try {
-      let seeded = 0;
-      for (const product of allDigitalDenProducts) {
-        const { error } = await supabase.from('products').insert({
-          name: product.name,
-          description: product.description || '',
-          price: product.price,
-          original_price: product.originalPrice || null,
-          brand: product.brand || null,
-          category: product.category || null,
-          rating: product.rating || 0,
-          reviews_count: product.reviews || 0,
-          in_stock: product.inStock !== false,
-          stock_quantity: 50,
-          is_active: true,
-          featured: product.isFeatured || false,
-        });
-        if (!error) seeded++;
-      }
-      toast({
-        title: 'Products seeded',
-        description: `${seeded} of ${allDigitalDenProducts.length} sample products added to database`,
-      });
-      refetch();
-    } catch (err) {
-      toast({ title: 'Seed failed', description: String(err), variant: 'destructive' });
-    } finally {
-      setIsSeeding(false);
-    }
-  };
-
   const [formData, setFormData] = useState({
     name: '',
     description: '',
