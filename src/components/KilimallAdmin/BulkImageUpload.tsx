@@ -230,13 +230,13 @@ const BulkImageUpload = () => {
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold text-green-600">{hasImageCount}</p>
+            <p className="text-2xl font-bold text-primary">{hasImageCount}</p>
             <p className="text-xs text-muted-foreground">With Images</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold text-orange-600">{missingCount}</p>
+            <p className="text-2xl font-bold text-destructive">{missingCount}</p>
             <p className="text-xs text-muted-foreground">Missing Images</p>
           </CardContent>
         </Card>
@@ -377,7 +377,7 @@ const BulkImageUpload = () => {
                     {/* Status badge */}
                     <div className="absolute top-1 right-1">
                       {status === 'done' && (
-                        <Badge className="bg-green-600 text-white text-[9px] px-1.5 py-0">
+                        <Badge className="bg-primary text-primary-foreground text-[9px] px-1.5 py-0">
                           <CheckCircle className="w-2.5 h-2.5 mr-0.5" /> Done
                         </Badge>
                       )}
