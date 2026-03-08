@@ -133,6 +133,99 @@ export type Database = {
         }
         Relationships: []
       }
+      bnpl_orders: {
+        Row: {
+          created_at: string
+          id: string
+          installment_amount: number
+          installments_paid: number | null
+          next_due_date: string | null
+          order_id: string | null
+          plan_id: string | null
+          status: string
+          total_amount: number
+          total_installments: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          installment_amount: number
+          installments_paid?: number | null
+          next_due_date?: string | null
+          order_id?: string | null
+          plan_id?: string | null
+          status?: string
+          total_amount: number
+          total_installments: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          installment_amount?: number
+          installments_paid?: number | null
+          next_due_date?: string | null
+          order_id?: string | null
+          plan_id?: string | null
+          status?: string
+          total_amount?: number
+          total_installments?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bnpl_orders_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bnpl_orders_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "bnpl_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bnpl_plans: {
+        Row: {
+          created_at: string
+          id: string
+          installments: number
+          interest_rate: number
+          is_active: boolean | null
+          max_order_amount: number
+          min_order_amount: number
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          installments?: number
+          interest_rate?: number
+          is_active?: boolean | null
+          max_order_amount?: number
+          min_order_amount?: number
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          installments?: number
+          interest_rate?: number
+          is_active?: boolean | null
+          max_order_amount?: number
+          min_order_amount?: number
+          name?: string
+        }
+        Relationships: []
+      }
       businesses: {
         Row: {
           business_address: string | null
@@ -1066,6 +1159,7 @@ export type Database = {
           stock_quantity: number | null
           tags: string[] | null
           updated_at: string
+          vendor_id: string | null
           warranty: string | null
           weight: number | null
         }
@@ -1096,6 +1190,7 @@ export type Database = {
           stock_quantity?: number | null
           tags?: string[] | null
           updated_at?: string
+          vendor_id?: string | null
           warranty?: string | null
           weight?: number | null
         }
@@ -1126,6 +1221,7 @@ export type Database = {
           stock_quantity?: number | null
           tags?: string[] | null
           updated_at?: string
+          vendor_id?: string | null
           warranty?: string | null
           weight?: number | null
         }
@@ -1142,6 +1238,13 @@ export type Database = {
             columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
             referencedColumns: ["id"]
           },
         ]
@@ -1678,6 +1781,107 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      vendor_payouts: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          payment_method: string | null
+          payment_reference: string | null
+          period_end: string | null
+          period_start: string | null
+          status: string
+          vendor_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          payment_method?: string | null
+          payment_reference?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          status?: string
+          vendor_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          payment_method?: string | null
+          payment_reference?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          status?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_payouts_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vendors: {
+        Row: {
+          address: string | null
+          banner_url: string | null
+          commission_rate: number | null
+          created_at: string
+          email: string | null
+          id: string
+          is_verified: boolean | null
+          logo_url: string | null
+          phone: string | null
+          status: string
+          store_description: string | null
+          store_name: string
+          total_products: number | null
+          total_sales: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address?: string | null
+          banner_url?: string | null
+          commission_rate?: number | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          is_verified?: boolean | null
+          logo_url?: string | null
+          phone?: string | null
+          status?: string
+          store_description?: string | null
+          store_name: string
+          total_products?: number | null
+          total_sales?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string | null
+          banner_url?: string | null
+          commission_rate?: number | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          is_verified?: boolean | null
+          logo_url?: string | null
+          phone?: string | null
+          status?: string
+          store_description?: string | null
+          store_name?: string
+          total_products?: number | null
+          total_sales?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       wishlist: {
         Row: {
