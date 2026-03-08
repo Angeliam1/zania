@@ -1168,6 +1168,7 @@ export type Database = {
           city: string | null
           county: string | null
           created_at: string
+          full_name: string | null
           id: string
           is_default: boolean | null
           label: string | null
@@ -1182,6 +1183,7 @@ export type Database = {
           city?: string | null
           county?: string | null
           created_at?: string
+          full_name?: string | null
           id?: string
           is_default?: boolean | null
           label?: string | null
@@ -1196,6 +1198,7 @@ export type Database = {
           city?: string | null
           county?: string | null
           created_at?: string
+          full_name?: string | null
           id?: string
           is_default?: boolean | null
           label?: string | null
@@ -1297,10 +1300,13 @@ export type Database = {
           first_name: string | null
           id: string
           is_active: boolean | null
+          last_login: string | null
           last_name: string | null
           name: string
           permissions: Json | null
+          phone: string | null
           role: string
+          status: string | null
           updated_at: string
           user_id: string | null
         }
@@ -1310,10 +1316,13 @@ export type Database = {
           first_name?: string | null
           id?: string
           is_active?: boolean | null
+          last_login?: string | null
           last_name?: string | null
           name: string
           permissions?: Json | null
+          phone?: string | null
           role?: string
+          status?: string | null
           updated_at?: string
           user_id?: string | null
         }
@@ -1323,14 +1332,53 @@ export type Database = {
           first_name?: string | null
           id?: string
           is_active?: boolean | null
+          last_login?: string | null
           last_name?: string | null
           name?: string
           permissions?: Json | null
+          phone?: string | null
           role?: string
+          status?: string | null
           updated_at?: string
           user_id?: string | null
         }
         Relationships: []
+      }
+      staff_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role_id: string
+          staff_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role_id: string
+          staff_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role_id?: string
+          staff_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_roles_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_roles_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       stock_notifications: {
         Row: {
