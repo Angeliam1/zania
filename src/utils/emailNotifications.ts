@@ -5,7 +5,7 @@ import emailjs from '@emailjs/browser';
 // ═══════════════════════════════════════════════════════════════════════════
 const EMAILJS_SERVICE_ID = 'service_gf2zmnc';
 const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID'; // e.g. 'template_xyz789'
-const EMAILJS_PUBLIC_KEY = 'YOUR_PUBLIC_KEY';   // e.g. 'AbCdEfGhIjKlMnOpQr'
+const EMAILJS_PUBLIC_KEY = 'LB7a0btRwu0YdwykU';
 
 // Shop owner's email — where order notifications are sent
 const SHOP_OWNER_EMAIL = 'michaelmwangi2@gmail.com';
@@ -22,10 +22,9 @@ interface OrderEmailData {
 }
 
 export const sendOrderNotificationEmail = async (data: OrderEmailData): Promise<boolean> => {
-  // Skip if credentials not configured
-  if (EMAILJS_TEMPLATE_ID === 'YOUR_TEMPLATE_ID' ||
-      EMAILJS_PUBLIC_KEY === 'YOUR_PUBLIC_KEY') {
-    console.warn('EmailJS not configured — skipping email notification');
+  // Skip if template not configured
+  if (EMAILJS_TEMPLATE_ID === 'YOUR_TEMPLATE_ID') {
+    console.warn('EmailJS template not configured — skipping email notification');
     return false;
   }
 
