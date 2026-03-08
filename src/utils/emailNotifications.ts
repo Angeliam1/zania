@@ -22,10 +22,9 @@ interface OrderEmailData {
 }
 
 export const sendOrderNotificationEmail = async (data: OrderEmailData): Promise<boolean> => {
-  // Skip if credentials not configured
-  if (EMAILJS_TEMPLATE_ID === 'YOUR_TEMPLATE_ID' ||
-      EMAILJS_PUBLIC_KEY === 'YOUR_PUBLIC_KEY') {
-    console.warn('EmailJS not configured — skipping email notification');
+  // Skip if template not configured
+  if (EMAILJS_TEMPLATE_ID === 'YOUR_TEMPLATE_ID') {
+    console.warn('EmailJS template not configured — skipping email notification');
     return false;
   }
 
