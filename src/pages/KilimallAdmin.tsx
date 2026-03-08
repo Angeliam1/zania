@@ -200,6 +200,7 @@ const KilimallAdmin = () => {
             <Route path="products" element={<ProductManager />} />
             <Route path="bulk-products" element={<BulkProductManager />} />
             <Route path="inventory" element={<BulkInventoryEditor />} />
+            <Route path="bulk-upload" element={<BulkProductUpload />} />
             <Route path="vendors" element={<VendorsManager />} />
             <Route path="coupons" element={<CouponsAdmin />} />
             <Route path="bnpl" element={<BNPLManager />} />
