@@ -517,39 +517,86 @@ export type Database = {
       }
       icon_grid_items: {
         Row: {
+          bg_color: string | null
           created_at: string | null
           display_order: number | null
+          icon_color: string | null
+          icon_name: string | null
           icon_url: string | null
           id: string
           is_active: boolean | null
+          label: string | null
           link_url: string | null
           title: string
         }
         Insert: {
+          bg_color?: string | null
           created_at?: string | null
           display_order?: number | null
+          icon_color?: string | null
+          icon_name?: string | null
           icon_url?: string | null
           id?: string
           is_active?: boolean | null
+          label?: string | null
           link_url?: string | null
           title: string
         }
         Update: {
+          bg_color?: string | null
           created_at?: string | null
           display_order?: number | null
+          icon_color?: string | null
+          icon_name?: string | null
           icon_url?: string | null
           id?: string
           is_active?: boolean | null
+          label?: string | null
           link_url?: string | null
           title?: string
         }
         Relationships: []
       }
+      membership_tiers: {
+        Row: {
+          benefits: string[] | null
+          color: string | null
+          created_at: string
+          discount_percent: number | null
+          icon: string | null
+          id: string
+          min_points: number | null
+          name: string
+        }
+        Insert: {
+          benefits?: string[] | null
+          color?: string | null
+          created_at?: string
+          discount_percent?: number | null
+          icon?: string | null
+          id?: string
+          min_points?: number | null
+          name: string
+        }
+        Update: {
+          benefits?: string[] | null
+          color?: string | null
+          created_at?: string
+          discount_percent?: number | null
+          icon?: string | null
+          id?: string
+          min_points?: number | null
+          name?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
+          action_url: string | null
           created_at: string
           id: string
           is_read: boolean | null
+          link: string | null
           message: string
           metadata: Json | null
           title: string
@@ -557,9 +604,11 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          action_url?: string | null
           created_at?: string
           id?: string
           is_read?: boolean | null
+          link?: string | null
           message: string
           metadata?: Json | null
           title: string
@@ -567,9 +616,11 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          action_url?: string | null
           created_at?: string
           id?: string
           is_read?: boolean | null
+          link?: string | null
           message?: string
           metadata?: Json | null
           title?: string
@@ -945,7 +996,9 @@ export type Database = {
           id: string
           landmarks: string | null
           last_name: string | null
+          loyalty_points: number | null
           phone: string | null
+          referral_code: string | null
           updated_at: string
         }
         Insert: {
@@ -958,7 +1011,9 @@ export type Database = {
           id: string
           landmarks?: string | null
           last_name?: string | null
+          loyalty_points?: number | null
           phone?: string | null
+          referral_code?: string | null
           updated_at?: string
         }
         Update: {
@@ -971,7 +1026,9 @@ export type Database = {
           id?: string
           landmarks?: string | null
           last_name?: string | null
+          loyalty_points?: number | null
           phone?: string | null
+          referral_code?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -1369,6 +1426,48 @@ export type Database = {
           total_spent?: never
           updated_at?: string | null
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      icon_grid: {
+        Row: {
+          bg_color: string | null
+          created_at: string | null
+          display_order: number | null
+          icon_color: string | null
+          icon_name: string | null
+          icon_url: string | null
+          id: string | null
+          is_active: boolean | null
+          label: string | null
+          link_url: string | null
+          title: string | null
+        }
+        Insert: {
+          bg_color?: string | null
+          created_at?: string | null
+          display_order?: number | null
+          icon_color?: string | null
+          icon_name?: string | null
+          icon_url?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          label?: string | null
+          link_url?: string | null
+          title?: string | null
+        }
+        Update: {
+          bg_color?: string | null
+          created_at?: string | null
+          display_order?: number | null
+          icon_color?: string | null
+          icon_name?: string | null
+          icon_url?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          label?: string | null
+          link_url?: string | null
+          title?: string | null
         }
         Relationships: []
       }
