@@ -24,6 +24,7 @@ import { toast } from '@/hooks/use-toast';
 import { sendOrderNotificationEmail } from '@/utils/emailNotifications';
 import { buildReceiptData, saveReceiptToDatabase, sendReceiptEmail } from '@/utils/receiptUtils';
 import ReceiptModal from '@/components/Receipt/ReceiptModal';
+import { useLoyaltyRewards } from '@/hooks/useLoyaltyRewards';
 
 const WHATSAPP_NUMBER = '254725333337';
 
@@ -45,6 +46,7 @@ const CheckoutPage = () => {
   const { state: cartState, clearCart, removeItem, updateQuantity } = useCart();
   const { user, profile } = useAuth();
   const navigate = useNavigate();
+  const { awardPointsForPurchase } = useLoyaltyRewards();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -180,6 +182,11 @@ const CheckoutPage = () => {
         if (order.id) {
           await saveReceiptToDatabase(order.id, receiptData);
         }
+      } catch { /* non-blocking */ }
+
+      // Award loyalty points (non-blocking)
+      try {
+        await awardPointsForPurchase(totalAmount, orderNumber);
       } catch { /* non-blocking */ }
 
       setWhatsappUrl(`https://wa.me/${WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(orderNumber)}`);
