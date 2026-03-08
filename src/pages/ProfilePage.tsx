@@ -23,9 +23,8 @@ const ProfilePage = () => {
   const { user, profile, logout, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const { wishlistItems, removeFromWishlist } = useWishlist();
-  const { orders, fetchOrders } = useOrders();
+  const { orders, fetchOrders } = useLocalOrders();
   const { addItem } = useCart();
-  const { transactions } = useCustomerTransactions();
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [formData, setFormData] = useState({
