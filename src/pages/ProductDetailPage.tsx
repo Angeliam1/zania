@@ -44,6 +44,7 @@ const ProductDetailPage = () => {
   const [quantity, setQuantity] = useState(1);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [isSubscribingNotify, setIsSubscribingNotify] = useState(false);
+  const [translatedDescription, setTranslatedDescription] = useState<string | null>(null);
 
   const dbProduct = dbProducts.find(p => p.id === id);
   const product = dbProduct ? convertDatabaseProductToProduct(dbProduct) : null;
