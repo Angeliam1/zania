@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      abandoned_carts: {
+        Row: {
+          cart_total: number
+          created_at: string
+          email: string | null
+          id: string
+          items: Json
+          last_updated: string
+          recovery_email_sent: boolean | null
+          user_id: string
+        }
+        Insert: {
+          cart_total?: number
+          created_at?: string
+          email?: string | null
+          id?: string
+          items?: Json
+          last_updated?: string
+          recovery_email_sent?: boolean | null
+          user_id: string
+        }
+        Update: {
+          cart_total?: number
+          created_at?: string
+          email?: string | null
+          id?: string
+          items?: Json
+          last_updated?: string
+          recovery_email_sent?: boolean | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       audit_logs: {
         Row: {
           action: string
@@ -1112,6 +1145,38 @@ export type Database = {
             columns: ["order_id"]
             isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      review_images: {
+        Row: {
+          created_at: string
+          id: string
+          image_url: string
+          review_id: string
+          storage_path: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_url: string
+          review_id: string
+          storage_path?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_url?: string
+          review_id?: string
+          storage_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_images_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: false
+            referencedRelation: "reviews"
             referencedColumns: ["id"]
           },
         ]

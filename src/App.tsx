@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import BackToTop from "@/components/BackToTop";
 import CompareFloatingBar from "@/components/CompareFloatingBar";
 import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
+import { useCartSync } from "@/hooks/useCartSync";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 // Lazy load pages for better performance
 const Index = lazy(() => import("./pages/Index"));
@@ -65,6 +66,13 @@ const PageLoader = () => (
   </div>
 );
 
+// Hook runner for cart sync (must be inside CartProvider + AuthProvider)
+const CartSyncRunner = ({ children }: { children: React.ReactNode }) => {
+  useCartSync();
+  return <>{children}</>;
+};
+
+
 const App = () => {
   useSecurityHeaders();
   
@@ -77,6 +85,7 @@ const App = () => {
               <SecurityEnhancer>
                 <CompareProvider>
                   <CartProvider>
+                    <CartSyncRunner>
                     <TooltipProvider>
                       <Toaster />
                       <Sonner />
@@ -113,6 +122,7 @@ const App = () => {
                         <PWAInstallPrompt />
                       </BrowserRouter>
                     </TooltipProvider>
+                    </CartSyncRunner>
                   </CartProvider>
                 </CompareProvider>
               </SecurityEnhancer>

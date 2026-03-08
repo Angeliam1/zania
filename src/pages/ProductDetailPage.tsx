@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { Star, ShoppingCart, Heart, Truck, Shield, RotateCcw, ArrowLeft, ChevronLeft, ChevronRight, Package, MessageCircle, Scale, Bell, Check, ZoomIn } from 'lucide-react';
 import ImageZoom from '@/components/Products/ImageZoom';
+import TranslateButton from '@/components/Products/TranslateButton';
 import ShareButton from '@/components/ShareButton';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
@@ -43,6 +44,7 @@ const ProductDetailPage = () => {
   const [quantity, setQuantity] = useState(1);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [isSubscribingNotify, setIsSubscribingNotify] = useState(false);
+  const [translatedDescription, setTranslatedDescription] = useState<string | null>(null);
 
   const dbProduct = dbProducts.find(p => p.id === id);
   const product = dbProduct ? convertDatabaseProductToProduct(dbProduct) : null;
@@ -300,7 +302,23 @@ const ProductDetailPage = () => {
                 )}
               </div>
 
-              <p className="text-sm text-muted-foreground leading-relaxed">{product.description}</p>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Description</span>
+                  <TranslateButton
+                    text={product.description || ''}
+                    onTranslated={(text) => setTranslatedDescription(text)}
+                  />
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {translatedDescription || product.description}
+                </p>
+                {translatedDescription && (
+                  <Button variant="ghost" size="sm" className="text-xs" onClick={() => setTranslatedDescription(null)}>
+                    Show original
+                  </Button>
+                )}
+              </div>
 
               {/* Variant Selector */}
               {variants.length > 0 && selectedVariant && (
