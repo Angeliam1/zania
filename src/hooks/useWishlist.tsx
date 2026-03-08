@@ -58,7 +58,6 @@ export const useWishlist = () => {
       .insert({
         user_id: user.id,
         product_id: productId,
-        price_at_add: currentPrice || null,
         notify_price_drop: true,
         notify_back_in_stock: true,
       })
