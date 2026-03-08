@@ -13,6 +13,7 @@ import CategoryPieChart from './Analytics/CategoryPieChart';
 import TopProductsChart from './Analytics/TopProductsChart';
 import LowStockTable from './Analytics/LowStockTable';
 import SalesDetailTabs from './Analytics/SalesDetailTabs';
+import CustomerInsights from './Analytics/CustomerInsights';
 
 interface SalesMetrics {
   totalRevenue: number;
@@ -24,6 +25,10 @@ interface SalesMetrics {
   lowStockProducts: Array<{ id: string; name: string; stock_quantity: number; min_stock_level: number }>;
   revenueGrowth: number;
   ordersGrowth: number;
+  totalCustomers: number;
+  newCustomers: number;
+  returningCustomers: number;
+  ordersByStatus: Array<{ status: string; count: number }>;
 }
 
 const SalesAnalytics = () => {
@@ -38,14 +43,15 @@ const SalesAnalytics = () => {
     try {
       setLoading(true);
       
-      const [ordersRes, lowStockRes, categoriesRes] = await Promise.all([
+      const [ordersRes, lowStockRes, categoriesRes, profilesRes] = await Promise.all([
         supabase.from('orders').select('*')
           .gte('created_at', dateRange.from.toISOString())
           .lte('created_at', dateRange.to.toISOString()),
         supabase.from('products').select('id, name, stock_quantity, min_stock_level')
           .lt('stock_quantity', 5).eq('is_active', true)
           .order('stock_quantity', { ascending: true }).limit(10),
-        supabase.from('categories').select('id, name')
+        supabase.from('categories').select('id, name'),
+        supabase.from('profiles').select('id, created_at', { count: 'exact' }),
       ]);
 
       if (ordersRes.error) throw ordersRes.error;
@@ -103,11 +109,30 @@ const SalesAnalytics = () => {
       const prevRevenue = prevOrders?.reduce((s, o) => s + Number(o.total_amount), 0) || 0;
       const prevCount = prevOrders?.length || 0;
 
+      // Customer insights
+      const totalCustomers = profilesRes.count || 0;
+      const thirtyDaysAgo = subDays(new Date(), 30).toISOString();
+      const newCustomers = profilesRes.data?.filter(p => p.created_at >= thirtyDaysAgo).length || 0;
+      
+      // Returning = users with >1 order
+      const userOrderCounts: Record<string, number> = {};
+      orders?.forEach(o => { userOrderCounts[o.user_id] = (userOrderCounts[o.user_id] || 0) + 1; });
+      const returningCustomers = Object.values(userOrderCounts).filter(c => c > 1).length;
+
+      // Order status breakdown
+      const statusCounts: Record<string, number> = {};
+      orders?.forEach(o => { statusCounts[o.status] = (statusCounts[o.status] || 0) + 1; });
+      const ordersByStatus = Object.entries(statusCounts).map(([status, count]) => ({ status, count }));
+
       setMetrics({
         totalRevenue, totalOrders, averageOrderValue, topProducts, dailySales, salesByCategory,
         lowStockProducts: lowStockRes.data || [],
         revenueGrowth: prevRevenue > 0 ? ((totalRevenue - prevRevenue) / prevRevenue) * 100 : 0,
         ordersGrowth: prevCount > 0 ? ((totalOrders - prevCount) / prevCount) * 100 : 0,
+        totalCustomers,
+        newCustomers,
+        returningCustomers,
+        ordersByStatus,
       });
     } catch (error) {
       console.error('Error fetching analytics:', error);
