@@ -20,10 +20,10 @@ const FrequentlyBoughtTogether: React.FC<Props> = ({ productId, category, curren
   const { products: dbProducts } = useDatabaseProducts();
 
   const relatedProducts = React.useMemo(() => {
-    return dbProducts
-      .filter(p => p.id !== productId && p.category?.toLowerCase() === category.toLowerCase() && p.in_stock)
-      .slice(0, 2)
-      .map(convertDatabaseProductToProduct);
+    const allConverted = dbProducts.map(convertDatabaseProductToProduct);
+    return allConverted
+      .filter(p => p.id !== productId && p.category?.toLowerCase() === category.toLowerCase() && p.inStock)
+      .slice(0, 2);
   }, [dbProducts, productId, category]);
 
   if (relatedProducts.length === 0) return null;
@@ -62,7 +62,7 @@ const FrequentlyBoughtTogether: React.FC<Props> = ({ productId, category, curren
             <span className="text-xl font-black">KSh {bundlePrice.toLocaleString()}</span>
             <span className="text-sm text-muted-foreground line-through">KSh {bundleTotal.toLocaleString()}</span>
           </div>
-          <Badge variant="secondary" className="mt-1 bg-emerald-500/10 text-emerald-600 border-0 text-xs font-bold">
+          <Badge variant="secondary" className="mt-1 text-xs font-bold">
             Save KSh {bundleDiscount.toLocaleString()} with bundle
           </Badge>
         </div>
