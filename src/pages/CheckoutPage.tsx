@@ -25,6 +25,8 @@ import { sendOrderNotificationEmail } from '@/utils/emailNotifications';
 import { buildReceiptData, saveReceiptToDatabase, sendReceiptEmail } from '@/utils/receiptUtils';
 import ReceiptModal from '@/components/Receipt/ReceiptModal';
 
+const WHATSAPP_NUMBER = '254725333337';
+
 const steps = [
   { id: 1, name: 'Contact & Address', shortName: 'Address', icon: MapPin },
   { id: 2, name: 'Review Order', shortName: 'Review', icon: ShoppingBag },
