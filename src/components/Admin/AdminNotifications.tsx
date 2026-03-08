@@ -78,7 +78,7 @@ const AdminNotifications = () => {
               <div
                 key={notification.id}
                 className={`p-4 rounded-lg border transition-colors ${
-                  notification.read 
+                  notification.is_read 
                     ? 'bg-gray-50 border-gray-200' 
                     : getTypeColor(notification.type)
                 }`}
@@ -87,7 +87,7 @@ const AdminNotifications = () => {
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <h4 className="font-medium text-sm">{notification.title}</h4>
-                      {!notification.read && (
+                      {!notification.is_read && (
                         <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
                       )}
                     </div>
@@ -96,7 +96,7 @@ const AdminNotifications = () => {
                       {formatDistanceToNow(new Date(notification.created_at), { addSuffix: true })}
                     </p>
                   </div>
-                  {!notification.read && (
+                  {!notification.is_read && (
                     <Button
                       variant="ghost"
                       size="sm"

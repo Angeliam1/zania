@@ -45,7 +45,7 @@ export const useSavedAddresses = () => {
     if (address.is_default) {
       await supabase.from('saved_addresses').update({ is_default: false }).eq('user_id', user.id);
     }
-    const { error } = await supabase.from('saved_addresses').insert({ ...address, user_id: user.id });
+    const { error } = await supabase.from('saved_addresses').insert([{ ...address, name: address.full_name || '', user_id: user.id }]);
     if (error) throw error;
     await fetchAddresses();
   };

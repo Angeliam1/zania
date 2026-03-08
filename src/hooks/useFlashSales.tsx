@@ -79,8 +79,14 @@ export const useAdminFlashSales = () => {
     await fetchFlashSales();
   };
 
-  const createFlashSale = async (flashSale: { end_time: string; title?: string }) => {
-    const { error } = await supabase.from('flash_sales').insert([flashSale]);
+  const createFlashSale = async (flashSale: { end_time: string; title?: string; product_id?: string; sale_price?: number; original_price?: number }) => {
+    const { error } = await supabase.from('flash_sales').insert([{
+      ...flashSale,
+      ends_at: flashSale.end_time,
+      starts_at: new Date().toISOString(),
+      sale_price: flashSale.sale_price || 0,
+      original_price: flashSale.original_price || 0,
+    }]);
     if (error) throw error;
     await fetchFlashSales();
   };

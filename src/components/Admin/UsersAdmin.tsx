@@ -57,9 +57,10 @@ const UsersAdmin = () => {
     try {
       // Rate limiting check for role changes
       const { data: rateLimitCheck } = await supabase.rpc('check_rate_limit', {
-        action_name: 'role_change',
-        max_attempts: 3,
-        window_minutes: 60
+        p_user_id: userId,
+        p_action: 'role_change',
+        p_max_attempts: 3,
+        p_window_minutes: 60
       });
 
       if (!rateLimitCheck) {
@@ -73,8 +74,9 @@ const UsersAdmin = () => {
 
       // Use the secure admin function for role updates
       const { data, error } = await supabase.rpc('admin_update_user_role', {
-        target_user_id: userId,
-        new_role: newRole as any // Cast to any since RPC function handles validation
+        p_user_id: userId,
+        p_role_name: newRole,
+        p_action: 'add'
       });
 
       if (error) {

@@ -94,8 +94,8 @@ export const useCoupons = () => {
 
   const validateCoupon = async (code: string, orderTotal: number): Promise<CouponValidation> => {
     const { data, error } = await supabase.rpc('validate_coupon', {
-      coupon_code: code.toUpperCase(),
-      order_total: orderTotal,
+      p_code: code.toUpperCase(),
+      p_order_amount: orderTotal,
     });
 
     if (error) {

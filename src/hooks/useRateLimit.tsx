@@ -16,9 +16,10 @@ export const useRateLimit = () => {
     setIsLoading(true);
     try {
       const { data, error } = await supabase.rpc('check_rate_limit', {
-        action_name: action,
-        max_attempts: maxAttempts,
-        window_minutes: windowMinutes
+        p_user_id: user.id,
+        p_action: action,
+        p_max_attempts: maxAttempts,
+        p_window_minutes: windowMinutes
       });
 
       if (error) {

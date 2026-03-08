@@ -7,12 +7,11 @@ export interface PaymentLog {
   order_id: string | null;
   payment_method: string;
   transaction_id: string | null;
+  mpesa_receipt: string | null;
   amount: number;
   status: string;
-  provider_response: any;
-  error_message: string | null;
+  metadata: any;
   created_at: string;
-  updated_at: string;
 }
 
 export const usePaymentLogs = () => {
