@@ -828,6 +828,47 @@ export type Database = {
           },
         ]
       }
+      product_answers: {
+        Row: {
+          answer: string
+          created_at: string
+          helpful_count: number | null
+          id: string
+          is_seller_answer: boolean | null
+          question_id: string
+          user_id: string | null
+          user_name: string | null
+        }
+        Insert: {
+          answer: string
+          created_at?: string
+          helpful_count?: number | null
+          id?: string
+          is_seller_answer?: boolean | null
+          question_id: string
+          user_id?: string | null
+          user_name?: string | null
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          helpful_count?: number | null
+          id?: string
+          is_seller_answer?: boolean | null
+          question_id?: string
+          user_id?: string | null
+          user_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_answers_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "product_questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_images: {
         Row: {
           alt_text: string | null
@@ -882,6 +923,48 @@ export type Database = {
           },
           {
             foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "public_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_questions: {
+        Row: {
+          created_at: string
+          id: string
+          product_id: string
+          question: string
+          user_id: string | null
+          user_name: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          product_id: string
+          question: string
+          user_id?: string | null
+          user_name?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          product_id?: string
+          question?: string
+          user_id?: string | null
+          user_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_questions_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_questions_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "public_products"
