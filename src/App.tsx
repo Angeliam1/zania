@@ -39,6 +39,7 @@ const CareersPage = lazy(() => import("./pages/CareersPage"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
 const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
 const WishlistPage = lazy(() => import("./pages/WishlistPage"));
+const StaffPortal = lazy(() => import("./pages/StaffPortal"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient({
@@ -114,6 +115,7 @@ const App = () => {
                             <Route path="/checkout" element={<CheckoutPage />} />
                             <Route path="/wishlist" element={<WishlistPage />} />
                             <Route path="/reset-password" element={<ResetPasswordPage />} />
+                            <Route path="/staff" element={<StaffPortal />} />
                             <Route path="*" element={<NotFound />} />
                           </Routes>
                         </Suspense>
