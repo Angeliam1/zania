@@ -36,6 +36,7 @@ import SalesAnalytics from '@/components/Admin/SalesAnalytics';
 import { CouponsAdmin } from '@/components/Admin/CouponsAdmin';
 import ReviewModeration from '@/components/Admin/ReviewModeration';
 import BulkInventoryEditor from '@/components/Admin/BulkInventoryEditor';
+import LoyaltyManager from '@/components/KilimallAdmin/LoyaltyManager';
 
 const navItems = [
   { path: '/admin', icon: LayoutDashboard, label: 'Dashboard', exact: true },
@@ -50,6 +51,7 @@ const navItems = [
   { path: '/admin/inventory', icon: Package, label: 'Bulk Inventory' },
   { path: '/admin/coupons', icon: Ticket, label: 'Coupons' },
   { path: '/admin/reviews', icon: Star, label: 'Reviews' },
+  { path: '/admin/loyalty', icon: Crown, label: 'Loyalty Tiers' },
   { path: '/admin/settings', icon: Settings, label: 'Settings' },
 ];
 
@@ -175,6 +177,7 @@ const KilimallAdmin = () => {
             <Route path="inventory" element={<BulkInventoryEditor />} />
             <Route path="coupons" element={<CouponsAdmin />} />
             <Route path="reviews" element={<ReviewModeration />} />
+            <Route path="loyalty" element={<LoyaltyManager />} />
             <Route path="settings" element={<AdminSettings />} />
           </Routes>
         </main>
