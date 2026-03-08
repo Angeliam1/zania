@@ -14,6 +14,7 @@ import { Suspense, lazy } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import BackToTop from "@/components/BackToTop";
 import CompareFloatingBar from "@/components/CompareFloatingBar";
+import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 // Lazy load pages for better performance
 const Index = lazy(() => import("./pages/Index"));
