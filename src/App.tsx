@@ -85,6 +85,7 @@ const App = () => {
               <SecurityEnhancer>
                 <CompareProvider>
                   <CartProvider>
+                    <CartSyncRunner>
                     <TooltipProvider>
                       <Toaster />
                       <Sonner />
