@@ -19,7 +19,7 @@ const ReceiptModal: React.FC<ReceiptModalProps> = ({ order, trigger, isAdmin = f
 
   const receiptData = buildReceiptData(order);
   const adminUrl = isAdmin
-    ? `${window.location.origin}/admin/orders?id=${order.id || order.order_number}`
+    ? `${window.location.origin}/admin?tab=orders&id=${order.id || order.order_number}`
     : undefined;
 
   return (
