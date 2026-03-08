@@ -16,6 +16,7 @@ import { GuestContactForm } from './GuestContactForm';
 import { OrderSummaryCard } from './OrderSummaryCard';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
+import { sendOrderNotificationEmail } from '@/utils/emailNotifications';
 
 const steps = [
   { id: 1, name: 'Address', shortName: 'Address', icon: '📍' },
@@ -225,19 +226,32 @@ const CheckoutDialog = () => {
 
       saveOrderLocally(order);
 
-      // Build WhatsApp link and auto-open it so the shop gets notified immediately
+      // Send email notification to shop owner (background, no customer action needed)
+      const deliveryAddr = deliveryMethod === 'home_delivery'
+        ? `${addressInfo.address}, ${addressInfo.city}, ${addressInfo.county}`
+        : `Pickup: ${selectedPickupLocation?.name}`;
+
+      sendOrderNotificationEmail({
+        orderNumber,
+        customerName: contactInfo.name,
+        customerPhone: contactInfo.phone,
+        customerEmail: contactInfo.email,
+        items: order.items,
+        totalAmount,
+        deliveryAddress: deliveryAddr,
+        paymentMethod,
+      });
+
+      // Build WhatsApp link (optional fallback for customer)
       const message = buildWhatsAppMessage(orderNumber);
       const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
       setWhatsappUrl(waUrl);
-
-      // Auto-open WhatsApp so the order is sent immediately
-      window.open(waUrl, '_blank');
 
       clearCart();
       setConfirmedOrderNumber(orderNumber);
       setOrderConfirmed(true);
 
-      toast({ title: "Order placed! 🎉", description: `Order #${orderNumber} — confirm on WhatsApp.` });
+      toast({ title: "Order placed! 🎉", description: `Order #${orderNumber} confirmed. We'll contact you shortly.` });
     } catch (error) {
       console.error('Checkout error:', error);
       toast({ title: "Order failed", description: error instanceof Error ? error.message : "Something went wrong.", variant: "destructive" });
