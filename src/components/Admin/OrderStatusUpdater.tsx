@@ -51,10 +51,6 @@ const OrderStatusUpdater: React.FC<OrderStatusUpdaterProps> = ({ order, onUpdate
         status: newStatus,
         updated_at: new Date().toISOString()
       };
-      
-      if (deliveryCode) {
-        updateData.delivery_code = deliveryCode;
-      }
 
       const { error } = await supabase
         .from('orders')
