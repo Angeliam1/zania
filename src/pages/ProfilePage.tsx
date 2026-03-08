@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
-import { User, MapPin, Phone, Mail, Package, Heart, Settings, Shield, CreditCard, Plus, Minus, Pencil, Calendar, Loader2, RefreshCw, LogOut } from 'lucide-react';
+import { User, MapPin, Phone, Mail, Package, Heart, Settings, Shield, CreditCard, Plus, Minus, Pencil, Calendar, Loader2, RefreshCw, LogOut, FileDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useWishlist } from '@/hooks/useWishlist';
@@ -18,6 +18,8 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import OrderStatusBadge from '@/components/Orders/OrderStatusBadge';
 import { format } from 'date-fns';
+import InvoiceDownload from '@/components/Products/InvoiceDownload';
+import SavedAddresses from '@/components/Profile/SavedAddresses';
 
 const ProfilePage = () => {
   const { user, profile, logout, refreshProfile } = useAuth();
@@ -192,7 +194,7 @@ const ProfilePage = () => {
 
             {/* Addresses Tab */}
             <TabsContent value="addresses">
-              <p className="text-center text-muted-foreground py-8">Saved addresses are unavailable while the system is being upgraded.</p>
+              <SavedAddresses />
             </TabsContent>
 
             {/* Orders Tab */}
@@ -229,11 +231,14 @@ const ProfilePage = () => {
                               {format(new Date(order.created_at), 'MMM dd, yyyy · h:mm a')}
                             </p>
                           </div>
-                          <div className="text-right">
-                            <p className="font-bold">KSh {order.total_amount.toLocaleString()}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {Array.isArray(order.items) ? order.items.length : 0} item(s) · {order.payment_method}
-                            </p>
+                          <div className="text-right flex items-center gap-2">
+                            <InvoiceDownload order={order} />
+                            <div>
+                              <p className="font-bold">KSh {order.total_amount.toLocaleString()}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {Array.isArray(order.items) ? order.items.length : 0} item(s) · {order.payment_method}
+                              </p>
+                            </div>
                           </div>
                         </div>
 

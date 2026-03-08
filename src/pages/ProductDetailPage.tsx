@@ -23,6 +23,7 @@ import Footer from '@/components/Footer';
 import { ReviewsList } from '@/components/Reviews/ReviewsList';
 import EnhancedReviewsList from '@/components/Reviews/EnhancedReviewsList';
 import ProductRecommendations from '@/components/ProductRecommendations';
+import FrequentlyBoughtTogether from '@/components/Products/FrequentlyBoughtTogether';
 import { useProductVariants } from '@/hooks/useProductVariants';
 import VariantSelector from '@/components/Products/VariantSelector';
 import { ProductVariant } from '@/types';
@@ -491,6 +492,15 @@ const ProductDetailPage = () => {
                 <ReviewsList productId={product.id} />
               </TabsContent>
             </Tabs>
+          </div>
+
+          {/* Frequently Bought Together */}
+          <div className="mt-8">
+            <FrequentlyBoughtTogether
+              productId={product.id}
+              category={product.category}
+              currentPrice={currentPrice}
+            />
           </div>
         </div>
 
