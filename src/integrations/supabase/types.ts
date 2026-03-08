@@ -1138,6 +1138,7 @@ export type Database = {
           business_id: string | null
           category: string | null
           category_id: string | null
+          cost: number | null
           created_at: string
           description: string | null
           dimensions: string | null
@@ -1169,6 +1170,7 @@ export type Database = {
           business_id?: string | null
           category?: string | null
           category_id?: string | null
+          cost?: number | null
           created_at?: string
           description?: string | null
           dimensions?: string | null
@@ -1200,6 +1202,7 @@ export type Database = {
           business_id?: string | null
           category?: string | null
           category_id?: string | null
+          cost?: number | null
           created_at?: string
           description?: string | null
           dimensions?: string | null
