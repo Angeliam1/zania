@@ -1,27 +1,8 @@
 import { DatabaseProduct, Product } from '@/types';
-import fallbackKitchenAppliances from '@/assets/fallback-kitchen-appliances.jpg';
-import fallbackHomeAppliances from '@/assets/fallback-home-appliances.jpg';
-import fallbackTvEntertainment from '@/assets/fallback-tv-entertainment.jpg';
-import fallbackElectronics from '@/assets/fallback-electronics.jpg';
-import fallbackHomeBedding from '@/assets/fallback-home-bedding.jpg';
-import fallbackWaterCooling from '@/assets/fallback-water-cooling.jpg';
-
-const getCategoryFallbackImage = (category?: string | null): string => {
-  const normalized = (category || '').toLowerCase();
-
-  if (normalized.includes('kitchen')) return fallbackKitchenAppliances;
-  if (normalized.includes('home appliance')) return fallbackHomeAppliances;
-  if (normalized.includes('tv') || normalized.includes('entertainment')) return fallbackTvEntertainment;
-  if (normalized.includes('bedding')) return fallbackHomeBedding;
-  if (normalized.includes('water') || normalized.includes('cooling')) return fallbackWaterCooling;
-  if (normalized.includes('electronic')) return fallbackElectronics;
-
-  return fallbackElectronics;
-};
 
 /**
  * Gets the best available image URL for a product
- * Priority: 1. products.image_url 2. primary product_image 3. first product_image 4. category fallback
+ * Priority: 1. products.image_url 2. primary product_image 3. first product_image 4. neutral placeholder
  */
 const getProductImageUrl = (dbProduct: DatabaseProduct): string => {
   // 1. Check products.image_url first (should be synced with primary image)
@@ -42,8 +23,8 @@ const getProductImageUrl = (dbProduct: DatabaseProduct): string => {
     return sortedImages[0].image_url;
   }
 
-  // 4. Fallback to category image
-  return getCategoryFallbackImage(dbProduct.categories?.name);
+  // 4. No product image exists in backend yet
+  return '/placeholder.svg';
 };
 
 /**
