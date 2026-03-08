@@ -230,16 +230,12 @@ const ProductsAdmin = () => {
       name: product.name,
       description: product.description || '',
       price: product.price.toString(),
-      old_price: product.old_price?.toString() || '',
-      cost: product.cost.toString(),
-      stock_quantity: product.stock_quantity.toString(),
-      min_stock_level: product.min_stock_level.toString(),
-      barcode: product.barcode || '',
+      old_price: product.original_price?.toString() || '',
+      cost: (product.cost ?? 0).toString(),
+      stock_quantity: (product.stock_quantity ?? 0).toString(),
+      min_stock_level: (product.min_stock_level ?? 5).toString(),
       category_id: product.category_id || '',
-      image_url: product.image_url || '',
-      delivery_badge_text: product.delivery_badge_text || '',
       is_flash_sale: product.is_flash_sale || false,
-      features: Array.isArray(product.features) ? product.features : [],
     });
 
     // Load existing images for this product
