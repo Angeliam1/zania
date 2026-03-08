@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, Truck, ShoppingCart, Scale, Bell, Package } from 'lucide-react';
+import { Star, Truck, ShoppingCart, Scale, Bell } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useCompare } from '@/context/CompareContext';
 import { useStockNotifications } from '@/hooks/useStockNotifications';
@@ -21,10 +21,14 @@ const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, comp
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [imageError, setImageError] = useState(false);
 
+  useEffect(() => {
+    setImageError(false);
+  }, [product.id, product.image]);
+
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     const success = addItem(product);
     if (success) {
       toast({
@@ -37,7 +41,7 @@ const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, comp
   const handleNotifyMe = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     setIsSubscribing(true);
     try {
       await subscribeToBackInStock(product.id, product.name);
@@ -60,8 +64,7 @@ const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, comp
   const stockLevel = product.inStock ? rawStockLevel : 0;
   const maxStock = 100;
   const stockPercent = Math.min((stockLevel / maxStock) * 100, 100);
-
-  const hasValidImage = product.image && product.image !== '/placeholder.svg' && product.image.trim() !== '' && !imageError;
+  const imageSrc = !imageError && product.image?.trim() ? product.image : '/placeholder.svg';
 
   return (
     <Link to={`/product/${product.id}`} className="block group">
@@ -69,22 +72,13 @@ const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, comp
         {/* Image */}
         <div className="relative">
           <div className={`${compact ? 'aspect-square' : 'aspect-[4/3]'} bg-white flex items-center justify-center p-3`}>
-            {hasValidImage ? (
-              <img
-                src={product.image}
-                alt={product.name}
-                className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-                loading="lazy"
-                onError={() => setImageError(true)}
-              />
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-muted to-muted/50 rounded-xl">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-1">
-                  <Package className="w-5 h-5 text-muted-foreground" />
-                </div>
-                <span className="text-[10px] text-muted-foreground">No image</span>
-              </div>
-            )}
+            <img
+              src={imageSrc}
+              alt={product.name}
+              className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+              loading="lazy"
+              onError={() => setImageError(true)}
+            />
           </div>
 
           {/* Discount Badge */}
@@ -161,8 +155,8 @@ const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, comp
                 <span className="font-medium">{product.inStock ? `${stockLevel} left` : 'Out of stock'}</span>
               </div>
               <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                <div 
-                  className="h-full bg-gradient-to-r from-primary to-orange-500 rounded-full transition-all duration-500" 
+                <div
+                  className="h-full bg-gradient-to-r from-primary to-orange-500 rounded-full transition-all duration-500"
                   style={{ width: `${stockPercent}%` }}
                 />
               </div>
