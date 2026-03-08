@@ -13,8 +13,8 @@ const BestSellers = () => {
   const { products, loading } = useDatabaseProducts();
   const { addItem } = useCart();
 
-  const bestSellers = products
-    .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
+  const bestSellers = [...products]
+    .sort((a, b) => (b.stock_quantity ?? 0) - (a.stock_quantity ?? 0))
     .slice(0, 6)
     .map(convertDatabaseProductToProduct);
 
@@ -46,8 +46,8 @@ const BestSellers = () => {
     <section className="px-3 md:px-4 lg:px-6 py-6">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 bg-amber-500/10 rounded-xl flex items-center justify-center">
-            <TrendingUp className="w-4 h-4 text-amber-600" />
+          <div className="w-8 h-8 bg-accent/20 rounded-xl flex items-center justify-center">
+            <TrendingUp className="w-4 h-4 text-foreground" />
           </div>
           <div>
             <h2 className="text-lg font-black text-foreground tracking-tight">Best Sellers</h2>
@@ -64,8 +64,8 @@ const BestSellers = () => {
           <Link key={product.id} to={`/product/${product.id}`} className="group">
             <div className="bg-card rounded-2xl overflow-hidden border border-border/40 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 h-full flex flex-col">
               <div className="relative aspect-square bg-muted/30 p-3">
-                {index < 3 && (
-                  <Badge className="absolute top-2 left-2 bg-amber-500 text-white text-[10px] font-black px-1.5 py-0.5 z-10">
+              {index < 3 && (
+                  <Badge className="absolute top-2 left-2 bg-primary text-primary-foreground text-[10px] font-black px-1.5 py-0.5 z-10">
                     #{index + 1}
                   </Badge>
                 )}
@@ -87,7 +87,7 @@ const BestSellers = () => {
                 <div className="flex items-center gap-1 mb-1.5">
                   <div className="flex">
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} className={`w-2.5 h-2.5 ${i < Math.floor(product.rating) ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/20'}`} />
+                      <Star key={i} className={`w-2.5 h-2.5 ${i < Math.floor(product.rating) ? 'fill-accent text-accent' : 'text-muted-foreground/20'}`} />
                     ))}
                   </div>
                   <span className="text-[9px] text-muted-foreground">({product.reviews})</span>
