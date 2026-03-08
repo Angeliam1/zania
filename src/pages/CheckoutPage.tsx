@@ -24,6 +24,7 @@ import { toast } from '@/hooks/use-toast';
 import { sendOrderNotificationEmail } from '@/utils/emailNotifications';
 import { buildReceiptData, saveReceiptToDatabase, sendReceiptEmail } from '@/utils/receiptUtils';
 import ReceiptModal from '@/components/Receipt/ReceiptModal';
+import { useLoyaltyRewards } from '@/hooks/useLoyaltyRewards';
 
 const WHATSAPP_NUMBER = '254725333337';
 

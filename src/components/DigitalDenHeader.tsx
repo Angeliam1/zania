@@ -47,7 +47,7 @@ const DigitalDenHeader = () => {
         {/* Mobile Search - App style */}
         <div className="bg-primary/95 px-3 pb-3">
           <div className="relative">
-            <SearchWithSuggestions />
+            <AdvancedSearchBar />
           </div>
         </div>
       </div>
@@ -91,7 +91,7 @@ const DigitalDenHeader = () => {
             {/* Search Bar - Prominent Microless Style */}
             <div className="hidden md:flex flex-1 max-w-2xl mx-8">
               <div className="w-full relative">
-                <SearchWithSuggestions />
+                <AdvancedSearchBar />
               </div>
             </div>
 
