@@ -44,13 +44,13 @@ export const useDatabaseProducts = () => {
         const processedProducts = (data as unknown as DatabaseProduct[]) || [];
         if (processedProducts.length === 0) {
           // Fallback to local data if DB returns empty
-          return digitalDenProducts.sort(() => Math.random() - 0.5) as unknown as DatabaseProduct[];
+          return allDigitalDenProducts.sort(() => Math.random() - 0.5) as unknown as DatabaseProduct[];
         }
         return processedProducts.sort(() => Math.random() - 0.5);
       } catch (error) {
         console.warn('Supabase unavailable, using local product data:', error);
         // Fallback to local product data when Supabase is down
-        return digitalDenProducts.sort(() => Math.random() - 0.5) as unknown as DatabaseProduct[];
+        return allDigitalDenProducts.sort(() => Math.random() - 0.5) as unknown as DatabaseProduct[];
       }
     },
     retry: 1,
