@@ -240,10 +240,6 @@ const ProfilePage = () => {
                               </p>
                             </div>
                           </div>
-                            <p className="text-xs text-muted-foreground">
-                              {Array.isArray(order.items) ? order.items.length : 0} item(s) · {order.payment_method}
-                            </p>
-                          </div>
                         </div>
 
                         {/* Items preview */}
