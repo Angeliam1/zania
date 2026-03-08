@@ -226,21 +226,32 @@ const CheckoutDialog = () => {
 
       saveOrderLocally(order);
 
-      // Send email notification to shop owner (background, no customer action needed)
+      // Send email notification to shop owner
       const deliveryAddr = deliveryMethod === 'home_delivery'
         ? `${addressInfo.address}, ${addressInfo.city}, ${addressInfo.county}`
         : `Pickup: ${selectedPickupLocation?.name}`;
 
-      sendOrderNotificationEmail({
-        orderNumber,
-        customerName: contactInfo.name,
-        customerPhone: contactInfo.phone,
-        customerEmail: contactInfo.email,
-        items: order.items,
-        totalAmount,
-        deliveryAddress: deliveryAddr,
-        paymentMethod,
-      });
+      try {
+        const emailSent = await sendOrderNotificationEmail({
+          orderNumber,
+          customerName: contactInfo.name,
+          customerPhone: contactInfo.phone,
+          customerEmail: contactInfo.email,
+          items: order.items,
+          totalAmount,
+          deliveryAddress: deliveryAddr,
+          paymentMethod,
+        });
+        
+        if (emailSent) {
+          console.log('✅ Order notification email sent to shop owner');
+        } else {
+          console.warn('⚠️ Email notification failed silently');
+        }
+      } catch (emailError) {
+        console.error('❌ Email notification error:', emailError);
+        // Don't block the order - email is secondary
+      }
 
       // Build WhatsApp link (optional fallback for customer)
       const message = buildWhatsAppMessage(orderNumber);
