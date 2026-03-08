@@ -147,8 +147,9 @@ const CheckoutPage = () => {
         ? { ...contactInfo, delivery_method: 'home_delivery', ...addressInfo }
         : { ...contactInfo, delivery_method: 'pickup', pickup_location_name: selectedPickupLocation?.name, pickup_location_address: selectedPickupLocation?.address };
 
+      const orderId = crypto.randomUUID();
       const order = {
-        order_number: orderNumber, status: 'pending',
+        id: orderId, order_number: orderNumber, status: 'pending',
         items: cartState.items.map(item => ({ name: item.product.name, price: item.product.price, quantity: item.quantity, image: item.product.image })),
         subtotal: cartState.total, delivery_fee: 0, total_amount: totalAmount,
         payment_method: paymentMethod, shipping_info: shippingInfo, created_at: new Date().toISOString(),
