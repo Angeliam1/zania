@@ -302,7 +302,23 @@ const ProductDetailPage = () => {
                 )}
               </div>
 
-              <p className="text-sm text-muted-foreground leading-relaxed">{product.description}</p>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Description</span>
+                  <TranslateButton
+                    text={product.description || ''}
+                    onTranslated={(text) => setTranslatedDescription(text)}
+                  />
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {translatedDescription || product.description}
+                </p>
+                {translatedDescription && (
+                  <Button variant="ghost" size="sm" className="text-xs" onClick={() => setTranslatedDescription(null)}>
+                    Show original
+                  </Button>
+                )}
+              </div>
 
               {/* Variant Selector */}
               {variants.length > 0 && selectedVariant && (
