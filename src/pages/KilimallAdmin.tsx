@@ -188,6 +188,7 @@ const KilimallAdmin = () => {
           <Routes>
             <Route index element={<DashboardOverview />} />
             <Route path="orders" element={<OrdersAdmin />} />
+            <Route path="customers" element={<CustomersAdmin />} />
             <Route path="analytics" element={<SalesAnalytics />} />
             <Route path="banners" element={<BannerManager />} />
             <Route path="flash-sales" element={<FlashSaleManager />} />
@@ -196,9 +197,15 @@ const KilimallAdmin = () => {
             <Route path="products" element={<ProductManager />} />
             <Route path="bulk-products" element={<BulkProductManager />} />
             <Route path="inventory" element={<BulkInventoryEditor />} />
+            <Route path="vendors" element={<VendorsManager />} />
             <Route path="coupons" element={<CouponsAdmin />} />
-            <Route path="reviews" element={<ReviewModeration />} />
+            <Route path="bnpl" element={<BNPLManager />} />
             <Route path="loyalty" element={<LoyaltyManager />} />
+            <Route path="reviews" element={<ReviewModeration />} />
+            <Route path="live-chat" element={<LiveChatAdmin />} />
+            <Route path="staff" element={<StaffManagement />} />
+            <Route path="payments" element={<PaymentsManagement />} />
+            <Route path="audit-logs" element={<AuditLogs />} />
             <Route path="settings" element={<AdminSettings />} />
           </Routes>
         </main>
