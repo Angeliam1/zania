@@ -52,8 +52,7 @@ const getProductImageUrl = (dbProduct: DatabaseProduct): string => {
 const getProductImages = (dbProduct: DatabaseProduct): string[] => {
   const primaryUrl = getProductImageUrl(dbProduct);
 
-  const sortedImages = dbProduct.product_images
-    ?.sort((a, b) => a.display_order - b.display_order)
+  const sortedImages = [...(dbProduct.product_images ?? [])]
     .map(img => img.image_url)
     .filter(url => url && url.trim() !== '') || [];
 
