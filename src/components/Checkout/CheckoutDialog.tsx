@@ -17,6 +17,7 @@ import { OrderSummaryCard } from './OrderSummaryCard';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
 import { sendOrderNotificationEmail } from '@/utils/emailNotifications';
+import { supabase } from '@/integrations/supabase/client';
 
 const steps = [
   { id: 1, name: 'Address', shortName: 'Address', icon: '📍' },
