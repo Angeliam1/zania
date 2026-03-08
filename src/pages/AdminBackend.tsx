@@ -16,6 +16,7 @@ import CustomersAdmin from '@/components/Admin/CustomersAdmin';
 import CustomerInsights from '@/components/Admin/CustomerInsights';
 import UsersAdmin from '@/components/Admin/UsersAdmin';
 import SettingsAdmin from '@/components/Admin/SettingsAdmin';
+import BulkImageUpload from '@/components/KilimallAdmin/BulkImageUpload';
 
 const AdminBackend = () => {
   console.log('AdminBackend component loading...');
@@ -86,6 +87,7 @@ const AdminBackend = () => {
             <Route path="users" element={<UsersAdmin />} />
             <Route path="analytics" element={<SalesAnalytics />} />
             <Route path="bulk" element={<BulkOperations />} />
+            <Route path="bulk-images" element={<BulkImageUpload />} />
             <Route path="settings" element={<SettingsAdmin />} />
           </Routes>
         </main>
