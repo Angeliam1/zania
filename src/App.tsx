@@ -108,6 +108,7 @@ const App = () => {
                         </Suspense>
                         <BackToTop />
                         <CompareFloatingBar />
+                        <PWAInstallPrompt />
                       </BrowserRouter>
                     </TooltipProvider>
                   </CartProvider>
