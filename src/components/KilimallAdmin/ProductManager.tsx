@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
 import { useCategories } from '@/hooks/useCategories';
-import { useCategories } from '@/hooks/useCategories';
 import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
