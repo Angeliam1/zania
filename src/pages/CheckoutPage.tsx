@@ -156,6 +156,8 @@ const CheckoutPage = () => {
       saveOrderLocally(order);
       setConfirmedOrder(order);
 
+      // Auto-generate receipt and send emails (non-blocking)
+      const receiptData = buildReceiptData(order);
       try {
         await sendOrderNotificationEmail({
           orderNumber, customerName: contactInfo.name, customerPhone: contactInfo.phone, customerEmail: contactInfo.email,
@@ -163,6 +165,20 @@ const CheckoutPage = () => {
           deliveryAddress: deliveryMethod === 'home_delivery' ? `${addressInfo.address}, ${addressInfo.city}, ${addressInfo.county}` : `Pickup: ${selectedPickupLocation?.name}`,
           paymentMethod,
         });
+      } catch { /* non-blocking */ }
+
+      // Send receipt email to customer
+      try {
+        if (contactInfo.email) {
+          await sendReceiptEmail(receiptData, contactInfo.email);
+        }
+      } catch { /* non-blocking */ }
+
+      // Save receipt to database (non-blocking)
+      try {
+        if (order.id) {
+          await saveReceiptToDatabase(order.id, receiptData);
+        }
       } catch { /* non-blocking */ }
 
       setWhatsappUrl(`https://wa.me/${WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(orderNumber)}`);
