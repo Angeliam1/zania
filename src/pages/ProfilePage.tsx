@@ -192,7 +192,7 @@ const ProfilePage = () => {
 
             {/* Addresses Tab */}
             <TabsContent value="addresses">
-              <SavedAddresses />
+              <p className="text-center text-muted-foreground py-8">Saved addresses are unavailable while the system is being upgraded.</p>
             </TabsContent>
 
             {/* Orders Tab */}
@@ -270,7 +270,7 @@ const ProfilePage = () => {
 
                         {/* Pending order editor */}
                         {order.status === 'pending' && (
-                          <OrderEditor order={order} onUpdated={fetchOrders} />
+                          <p className="text-xs text-muted-foreground italic">Contact us on WhatsApp to modify this order</p>
                         )}
 
                         {/* Reorder button for delivered/cancelled */}
@@ -314,33 +314,10 @@ const ProfilePage = () => {
                 <Card>
                   <CardHeader><CardTitle>Transaction History</CardTitle></CardHeader>
                   <CardContent>
-                    {transactions.length === 0 ? (
-                      <div className="text-center py-8 text-muted-foreground">
-                        <CreditCard className="h-12 w-12 mx-auto mb-3 opacity-40" />
-                        <p>No transactions yet</p>
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        {transactions.slice(0, 10).map(t => (
-                          <div key={t.id} className="flex items-center justify-between p-3 border rounded-lg">
-                            <div className="flex items-center gap-3">
-                              <div className={`p-2 rounded-full ${t.transaction_type === 'credit' || t.transaction_type === 'refund' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>
-                                {t.transaction_type === 'credit' || t.transaction_type === 'refund' ? <Plus className="h-4 w-4" /> : <Minus className="h-4 w-4" />}
-                              </div>
-                              <div>
-                                <p className="font-medium text-sm capitalize">{t.transaction_type}</p>
-                                <p className="text-xs text-muted-foreground">{t.description || 'No description'}</p>
-                              </div>
-                            </div>
-                            <div className="text-right">
-                              <p className={`font-medium text-sm ${t.transaction_type === 'credit' || t.transaction_type === 'refund' ? 'text-emerald-600' : 'text-red-600'}`}>
-                                {t.transaction_type === 'credit' || t.transaction_type === 'refund' ? '+' : '-'}KSh {t.amount.toLocaleString()}
-                              </p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                    <div className="text-center py-8 text-muted-foreground">
+                      <CreditCard className="h-12 w-12 mx-auto mb-3 opacity-40" />
+                      <p>Transaction history is temporarily unavailable</p>
+                    </div>
                   </CardContent>
                 </Card>
               </div>
