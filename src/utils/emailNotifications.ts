@@ -3,7 +3,7 @@ import emailjs from '@emailjs/browser';
 // ═══════════════════════════════════════════════════════════════════════════
 // EmailJS Configuration — Update these with your values from emailjs.com
 // ═══════════════════════════════════════════════════════════════════════════
-const EMAILJS_SERVICE_ID = 'YOUR_SERVICE_ID';   // e.g. 'service_abc123'
+const EMAILJS_SERVICE_ID = 'service_gf2zmnc';
 const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID'; // e.g. 'template_xyz789'
 const EMAILJS_PUBLIC_KEY = 'YOUR_PUBLIC_KEY';   // e.g. 'AbCdEfGhIjKlMnOpQr'
 
@@ -23,8 +23,7 @@ interface OrderEmailData {
 
 export const sendOrderNotificationEmail = async (data: OrderEmailData): Promise<boolean> => {
   // Skip if credentials not configured
-  if (EMAILJS_SERVICE_ID === 'YOUR_SERVICE_ID' || 
-      EMAILJS_TEMPLATE_ID === 'YOUR_TEMPLATE_ID' ||
+  if (EMAILJS_TEMPLATE_ID === 'YOUR_TEMPLATE_ID' ||
       EMAILJS_PUBLIC_KEY === 'YOUR_PUBLIC_KEY') {
     console.warn('EmailJS not configured — skipping email notification');
     return false;
