@@ -68,7 +68,7 @@ const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, comp
       <div className="bg-card rounded-2xl overflow-hidden border border-border/40 shadow-sm hover:shadow-xl hover:shadow-foreground/5 transition-all duration-300 h-full flex flex-col hover:-translate-y-1">
         {/* Image */}
         <div className="relative">
-          <div className={`${compact ? 'aspect-square' : 'aspect-[4/3]'} bg-muted/30 flex items-center justify-center p-3`}>
+          <div className={`${compact ? 'aspect-square' : 'aspect-[4/3]'} bg-white flex items-center justify-center p-3`}>
             {hasValidImage ? (
               <img
                 src={product.image}
