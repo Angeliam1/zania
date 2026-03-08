@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { cn } from '@/lib/utils';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -32,7 +33,7 @@ const ComparePage = () => {
       const dbProduct = dbProducts.find(p => p.id === id);
       if (!dbProduct) return null;
       const product = convertDatabaseProductToProduct(dbProduct);
-      return { ...product, stockLevel: dbProduct.stock_quantity, warranty: dbProduct.warranty, weight: dbProduct.weight, dimensions: dbProduct.dimensions, description: dbProduct.description };
+      return { ...product, stockLevel: dbProduct.stock_quantity, warranty: (dbProduct as any).warranty, weight: (dbProduct as any).weight, dimensions: (dbProduct as any).dimensions, description: dbProduct.description };
     })
     .filter(Boolean) as Array<ReturnType<typeof convertDatabaseProductToProduct> & { stockLevel: number; warranty: string | null; weight: number | null; dimensions: string | null; description: string | null }>;
 
