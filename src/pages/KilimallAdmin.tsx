@@ -44,6 +44,13 @@ import { CouponsAdmin } from '@/components/Admin/CouponsAdmin';
 import ReviewModeration from '@/components/Admin/ReviewModeration';
 import BulkInventoryEditor from '@/components/Admin/BulkInventoryEditor';
 import LoyaltyManager from '@/components/KilimallAdmin/LoyaltyManager';
+import StaffManagement from '@/components/Admin/Enterprise/StaffManagement';
+import CustomersAdmin from '@/components/Admin/CustomersAdmin';
+import AuditLogs from '@/components/Admin/Enterprise/AuditLogs';
+import PaymentsManagement from '@/components/Admin/Enterprise/PaymentsManagement';
+import LiveChatAdmin from '@/components/Admin/LiveChatAdmin';
+import VendorsManager from '@/components/KilimallAdmin/VendorsManager';
+import BNPLManager from '@/components/KilimallAdmin/BNPLManager';
 
 const navItems = [
   { path: '/admin', icon: LayoutDashboard, label: 'Dashboard', exact: true },
