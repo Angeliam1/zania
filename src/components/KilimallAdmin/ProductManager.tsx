@@ -445,15 +445,6 @@ const ProductManager = () => {
         </div>
 
         <div className="flex gap-2">
-          <Button
-            variant="outline"
-            className="flex items-center gap-2"
-            disabled={isSeeding}
-            onClick={handleSeedProducts}
-          >
-            {isSeeding ? <Loader2 className="w-4 h-4 animate-spin" /> : <DatabaseBackup className="w-4 h-4" />}
-            Seed Sample Products
-          </Button>
           <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
             <DialogTrigger asChild>
               <Button className="flex items-center gap-2">
