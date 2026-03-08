@@ -1,10 +1,10 @@
 import emailjs from '@emailjs/browser';
 
 // ═══════════════════════════════════════════════════════════════════════════
-// EmailJS Configuration — Update these with your values from emailjs.com
+// EmailJS Configuration
 // ═══════════════════════════════════════════════════════════════════════════
 const EMAILJS_SERVICE_ID = 'service_gf2zmnc';
-const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID'; // e.g. 'template_xyz789'
+const EMAILJS_TEMPLATE_ID = 'template_62axojv';
 const EMAILJS_PUBLIC_KEY = 'LB7a0btRwu0YdwykU';
 
 // Shop owner's email — where order notifications are sent
@@ -22,12 +22,6 @@ interface OrderEmailData {
 }
 
 export const sendOrderNotificationEmail = async (data: OrderEmailData): Promise<boolean> => {
-  // Skip if template not configured
-  if (EMAILJS_TEMPLATE_ID === 'YOUR_TEMPLATE_ID') {
-    console.warn('EmailJS template not configured — skipping email notification');
-    return false;
-  }
-
   const paymentLabels: Record<string, string> = {
     mpesa: 'M-Pesa',
     card: 'Card Payment',
@@ -35,21 +29,24 @@ export const sendOrderNotificationEmail = async (data: OrderEmailData): Promise<
     cod: 'Cash on Delivery',
   };
 
-  const itemsList = data.items
-    .map(item => `• ${item.name} × ${item.quantity} — KSh ${(item.price * item.quantity).toLocaleString()}`)
-    .join('\n');
+  // Format orders array for EmailJS template loop {{#orders}}
+  const orders = data.items.map(item => ({
+    name: item.name,
+    quantity: item.quantity,
+    price: `KSh ${(item.price * item.quantity).toLocaleString()}`
+  }));
 
   try {
     await emailjs.send(
       EMAILJS_SERVICE_ID,
       EMAILJS_TEMPLATE_ID,
       {
-        to_email: SHOP_OWNER_EMAIL,
-        order_number: data.orderNumber,
+        email: SHOP_OWNER_EMAIL,
+        order_id: data.orderNumber,
         customer_name: data.customerName,
         customer_phone: data.customerPhone,
         customer_email: data.customerEmail || 'Not provided',
-        items_list: itemsList,
+        orders: orders,
         total: `KSh ${data.totalAmount.toLocaleString()}`,
         address: data.deliveryAddress,
         payment_method: paymentLabels[data.paymentMethod] || data.paymentMethod,
