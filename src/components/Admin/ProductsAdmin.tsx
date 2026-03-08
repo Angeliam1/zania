@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,16 +8,39 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Edit, Trash2, Upload, Eye, Package, X } from 'lucide-react';
+import { Plus, Edit, Trash2, Package } from 'lucide-react';
 import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
 import { useCategories } from '@/hooks/useCategories';
 import { useProductImageSync } from '@/hooks/useProductImageSync';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { DatabaseProduct } from '@/types';
-import ImageUpload from './ImageUpload';
 import ProductImageUpload from './ProductImageUpload';
 import { useQueryClient } from '@tanstack/react-query';
+
+interface ProductFormData {
+  name: string;
+  description: string;
+  price: string;
+  old_price: string;
+  cost: string;
+  stock_quantity: string;
+  min_stock_level: string;
+  category_id: string;
+  is_flash_sale: boolean;
+}
+
+const initialFormData: ProductFormData = {
+  name: '',
+  description: '',
+  price: '',
+  old_price: '',
+  cost: '',
+  stock_quantity: '',
+  min_stock_level: '',
+  category_id: '',
+  is_flash_sale: false,
+};
 
 const ProductsAdmin = () => {
   const queryClient = useQueryClient();
@@ -31,61 +54,14 @@ const ProductsAdmin = () => {
   const { categories } = useCategories();
   const { syncPrimaryImage, ensurePrimaryImage } = useProductImageSync();
 
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    price: '',
-    old_price: '',
-    cost: '',
-    stock_quantity: '',
-    min_stock_level: '',
-    barcode: '',
-    category_id: '',
-    image_url: '',
-    delivery_badge_text: '',
-    is_flash_sale: false,
-    features: [] as string[],
-  });
+  const [formData, setFormData] = useState<ProductFormData>(initialFormData);
 
-  // Stable input handlers to prevent keyboard disappearing
-  const handleInputChange = useCallback((field: string, value: string) => {
+  const handleInputChange = useCallback(<K extends keyof ProductFormData>(field: K, value: ProductFormData[K]) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   }, []);
 
-  const addFeature = useCallback(() => {
-    setFormData(prev => ({ ...prev, features: [...prev.features, ''] }));
-  }, []);
-
-  const updateFeature = useCallback((index: number, value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      features: prev.features.map((feature, i) => i === index ? value : feature)
-    }));
-  }, []);
-
-  const removeFeature = useCallback((index: number) => {
-    setFormData(prev => ({
-      ...prev,
-      features: prev.features.filter((_, i) => i !== index)
-    }));
-  }, []);
-
   const resetForm = useCallback(() => {
-    setFormData({
-      name: '',
-      description: '',
-      price: '',
-      old_price: '',
-      cost: '',
-      stock_quantity: '',
-      min_stock_level: '',
-      barcode: '',
-      category_id: '',
-      image_url: '',
-      delivery_badge_text: '',
-      is_flash_sale: false,
-      features: [],
-    });
+    setFormData(initialFormData);
     setProductImages([]);
   }, []);
 
@@ -112,16 +88,12 @@ const ProductsAdmin = () => {
         name: formData.name,
         description: formData.description,
         price: parseFloat(formData.price),
-        old_price: formData.old_price ? parseFloat(formData.old_price) : null,
+        original_price: formData.old_price ? parseFloat(formData.old_price) : null,
         cost: parseFloat(formData.cost) || 0,
         stock_quantity: parseInt(formData.stock_quantity),
         min_stock_level: parseInt(formData.min_stock_level) || 5,
         category_id: formData.category_id || null,
-        barcode: formData.barcode && formData.barcode.trim() !== '' ? formData.barcode.trim() : null,
-        image_url: formData.image_url || null,
-        delivery_badge_text: formData.delivery_badge_text || null,
-        is_flash_sale: formData.is_flash_sale || false,
-        features: formData.features.filter(f => f.trim() !== ''),
+        is_flash_sale: formData.is_flash_sale,
       };
 
       let productId;
@@ -258,16 +230,12 @@ const ProductsAdmin = () => {
       name: product.name,
       description: product.description || '',
       price: product.price.toString(),
-      old_price: product.old_price?.toString() || '',
-      cost: product.cost.toString(),
-      stock_quantity: product.stock_quantity.toString(),
-      min_stock_level: product.min_stock_level.toString(),
-      barcode: product.barcode || '',
+      old_price: product.original_price?.toString() || '',
+      cost: (product.cost ?? 0).toString(),
+      stock_quantity: (product.stock_quantity ?? 0).toString(),
+      min_stock_level: (product.min_stock_level ?? 5).toString(),
       category_id: product.category_id || '',
-      image_url: product.image_url || '',
-      delivery_badge_text: product.delivery_badge_text || '',
       is_flash_sale: product.is_flash_sale || false,
-      features: Array.isArray(product.features) ? product.features : [],
     });
 
     // Load existing images for this product
@@ -432,68 +400,12 @@ const ProductsAdmin = () => {
         </div>
       </div>
 
-      <div>
-        <Label htmlFor="delivery_badge">Delivery Badge Text</Label>
-        <Input
-          id="delivery_badge"
-          value={formData.delivery_badge_text || ''}
-          onChange={(e) => handleInputChange('delivery_badge_text', e.target.value)}
-          placeholder="Fast 1 Day Delivery"
-          autoComplete="off"
-        />
-      </div>
-
-      <div>
-        <Label htmlFor="barcode">Barcode (Optional)</Label>
-        <Input
-          id="barcode"
-          value={formData.barcode}
-          onChange={(e) => handleInputChange('barcode', e.target.value)}
-          placeholder="123456789012"
-          autoComplete="off"
-        />
-      </div>
-
-      <div>
-        <Label>Product Features</Label>
-        <div className="space-y-2">
-          {formData.features.map((feature, index) => (
-            <div key={`feature-${index}`} className="flex gap-2">
-              <Input
-                value={feature}
-                onChange={(e) => updateFeature(index, e.target.value)}
-                placeholder="Enter product feature..."
-                className="flex-1"
-                autoComplete="off"
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => removeFeature(index)}
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-          ))}
-          <Button
-            type="button"
-            variant="outline"
-            onClick={addFeature}
-            className="w-full"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Add Feature
-          </Button>
-        </div>
-      </div>
-
       <div className="flex items-center gap-2">
         <input
           type="checkbox"
           id="is_flash_sale"
-          checked={formData.is_flash_sale || false}
-          onChange={(e) => handleInputChange('is_flash_sale', e.target.checked ? 'true' : '')}
+          checked={formData.is_flash_sale}
+          onChange={(e) => handleInputChange('is_flash_sale', e.target.checked)}
           className="w-4 h-4"
         />
         <Label htmlFor="is_flash_sale" className="cursor-pointer">Include in Flash Sale</Label>
@@ -558,7 +470,7 @@ const ProductsAdmin = () => {
               Add Product
             </Button>
           </DialogTrigger>
-          <DialogContent className="w-[95vw] max-w-4xl h-[90vh] max-h-[90vh] overflow-y-auto p-4 md:p-6">
+          <DialogContent className="w-[95vw] max-w-4xl max-h-[85dvh] overflow-y-auto p-4 md:p-6">
             <DialogHeader>
               <DialogTitle>Add New Product</DialogTitle>
             </DialogHeader>
@@ -569,7 +481,7 @@ const ProductsAdmin = () => {
         </Dialog>
 
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-          <DialogContent className="w-[95vw] max-w-4xl h-[90vh] max-h-[90vh] overflow-y-auto p-4 md:p-6">
+          <DialogContent className="w-[95vw] max-w-4xl max-h-[85dvh] overflow-y-auto p-4 md:p-6">
             <DialogHeader>
               <DialogTitle>Edit Product</DialogTitle>
             </DialogHeader>
