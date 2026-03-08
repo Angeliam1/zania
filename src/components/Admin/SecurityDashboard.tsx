@@ -130,9 +130,9 @@ const SecurityDashboard = () => {
         const ticketInserts = errorFindings.map(f => ({
           scan_report_id: report.id,
           finding_id: f.internal_id,
-          finding_name: f.name,
-          finding_level: f.level,
-          finding_description: f.description,
+          title: f.name,
+          description: f.description,
+          severity: f.level,
           status: 'open',
         }));
 

@@ -87,7 +87,7 @@ export const useStaffManagement = () => {
     
     const { data: newStaff, error } = await supabase
       .from('staff')
-      .insert([staffData])
+      .insert([{ ...staffData, name: `${staffData.first_name} ${staffData.last_name}` }])
       .select()
       .single();
 

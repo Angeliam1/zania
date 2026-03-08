@@ -8,7 +8,7 @@ export interface Notification {
   title: string;
   message: string;
   type: 'info' | 'success' | 'warning' | 'error';
-  read: boolean;
+  is_read: boolean;
   metadata: Record<string, any>;
   created_at: string;
 }
@@ -35,7 +35,7 @@ export const useNotifications = () => {
 
       if (fetchError) throw fetchError;
       
-      setNotifications((data || []) as Notification[]);
+      setNotifications((data || []) as unknown as Notification[]);
     } catch (err) {
       console.error('Error fetching notifications:', err);
       setError(err instanceof Error ? err.message : 'Failed to fetch notifications');
@@ -47,7 +47,7 @@ export const useNotifications = () => {
   const markAsRead = async (notificationId: string) => {
     const { error } = await supabase
       .from('notifications')
-      .update({ read: true })
+      .update({ is_read: true })
       .eq('id', notificationId);
 
     if (error) throw error;
@@ -56,7 +56,7 @@ export const useNotifications = () => {
     setNotifications(prev => 
       prev.map(notif => 
         notif.id === notificationId 
-          ? { ...notif, read: true }
+          ? { ...notif, is_read: true }
           : notif
       )
     );
@@ -67,9 +67,9 @@ export const useNotifications = () => {
 
     const { error } = await supabase
       .from('notifications')
-      .update({ read: true })
+      .update({ is_read: true } as any)
       .eq('user_id', user.id)
-      .eq('read', false);
+      .eq('is_read', false);
 
     if (error) throw error;
     
