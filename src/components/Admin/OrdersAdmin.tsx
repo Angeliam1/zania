@@ -15,9 +15,6 @@ import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
 import ReceiptModal from '@/components/Receipt/ReceiptModal';
-import { toast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
-import { format } from 'date-fns';
 
 // Helper to get local orders from all devices (shared via admin sync)
 const getLocalOrders = (): any[] => {
