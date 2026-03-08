@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,16 +8,39 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Edit, Trash2, Upload, Eye, Package, X } from 'lucide-react';
+import { Plus, Edit, Trash2, Package } from 'lucide-react';
 import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
 import { useCategories } from '@/hooks/useCategories';
 import { useProductImageSync } from '@/hooks/useProductImageSync';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { DatabaseProduct } from '@/types';
-import ImageUpload from './ImageUpload';
 import ProductImageUpload from './ProductImageUpload';
 import { useQueryClient } from '@tanstack/react-query';
+
+interface ProductFormData {
+  name: string;
+  description: string;
+  price: string;
+  old_price: string;
+  cost: string;
+  stock_quantity: string;
+  min_stock_level: string;
+  category_id: string;
+  is_flash_sale: boolean;
+}
+
+const initialFormData: ProductFormData = {
+  name: '',
+  description: '',
+  price: '',
+  old_price: '',
+  cost: '',
+  stock_quantity: '',
+  min_stock_level: '',
+  category_id: '',
+  is_flash_sale: false,
+};
 
 const ProductsAdmin = () => {
   const queryClient = useQueryClient();
@@ -31,61 +54,14 @@ const ProductsAdmin = () => {
   const { categories } = useCategories();
   const { syncPrimaryImage, ensurePrimaryImage } = useProductImageSync();
 
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    price: '',
-    old_price: '',
-    cost: '',
-    stock_quantity: '',
-    min_stock_level: '',
-    barcode: '',
-    category_id: '',
-    image_url: '',
-    delivery_badge_text: '',
-    is_flash_sale: false,
-    features: [] as string[],
-  });
+  const [formData, setFormData] = useState<ProductFormData>(initialFormData);
 
-  // Stable input handlers to prevent keyboard disappearing
-  const handleInputChange = useCallback((field: string, value: string) => {
+  const handleInputChange = useCallback(<K extends keyof ProductFormData>(field: K, value: ProductFormData[K]) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   }, []);
 
-  const addFeature = useCallback(() => {
-    setFormData(prev => ({ ...prev, features: [...prev.features, ''] }));
-  }, []);
-
-  const updateFeature = useCallback((index: number, value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      features: prev.features.map((feature, i) => i === index ? value : feature)
-    }));
-  }, []);
-
-  const removeFeature = useCallback((index: number) => {
-    setFormData(prev => ({
-      ...prev,
-      features: prev.features.filter((_, i) => i !== index)
-    }));
-  }, []);
-
   const resetForm = useCallback(() => {
-    setFormData({
-      name: '',
-      description: '',
-      price: '',
-      old_price: '',
-      cost: '',
-      stock_quantity: '',
-      min_stock_level: '',
-      barcode: '',
-      category_id: '',
-      image_url: '',
-      delivery_badge_text: '',
-      is_flash_sale: false,
-      features: [],
-    });
+    setFormData(initialFormData);
     setProductImages([]);
   }, []);
 
