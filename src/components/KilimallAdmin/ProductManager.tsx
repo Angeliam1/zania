@@ -243,11 +243,10 @@ const ProductManager = () => {
       const productData: any = {
         name: formData.name, description: formData.description,
         price: parseFloat(formData.price),
-        old_price: formData.old_price ? parseFloat(formData.old_price) : null,
+        original_price: formData.old_price ? parseFloat(formData.old_price) : null,
         stock_quantity: parseInt(formData.stock_quantity),
         min_stock_level: parseInt(formData.min_stock_level || '5'),
         category_id: formData.category_id || null,
-        delivery_badge_text: formData.delivery_badge_text,
         is_flash_sale: formData.is_flash_sale,
       };
       if (editingProduct) {
