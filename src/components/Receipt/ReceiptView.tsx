@@ -1,8 +1,6 @@
 import React, { useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { Badge } from '@/components/ui/badge';
-import { Download, Printer, Mail, Store, Phone, Globe, MapPin, Calendar, Hash, CreditCard } from 'lucide-react';
+import { Download, Printer, Mail, Loader2 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { ReceiptData } from '@/utils/receiptUtils';
 import { format } from 'date-fns';
@@ -12,6 +10,7 @@ interface ReceiptViewProps {
   variant?: 'digital' | 'thermal';
   showActions?: boolean;
   adminUrl?: string;
+  onSendEmail?: () => void;
 }
 
 const STORE = {
@@ -30,6 +29,7 @@ const ReceiptView: React.FC<ReceiptViewProps> = ({
   variant = 'digital',
   showActions = true,
   adminUrl,
+  onSendEmail,
 }) => {
   const receiptRef = useRef<HTMLDivElement>(null);
   const qrValue = adminUrl || `${window.location.origin}/track-order?order=${data.orderNumber}`;
@@ -61,8 +61,6 @@ const ReceiptView: React.FC<ReceiptViewProps> = ({
         .text-center { text-align: center; }
         .text-sm { font-size: 11px; }
         .text-muted { color: #888; }
-        .mb-2 { margin-bottom: 8px; }
-        .mb-4 { margin-bottom: 16px; }
         .qr-section { text-align: center; margin: 16px 0; }
       </style></head><body>
       ${content.innerHTML}
@@ -72,12 +70,10 @@ const ReceiptView: React.FC<ReceiptViewProps> = ({
     setTimeout(() => { win.print(); win.close(); }, 300);
   };
 
-  const handleDownloadPDF = () => {
-    // Use print-to-PDF as a cross-browser PDF generation method
-    handlePrint();
-  };
-
   const isThermal = variant === 'thermal';
+  const isInvoice = data.invoiceType === 'tax_invoice';
+  const isRefund = data.invoiceType === 'refund';
+  const docTitle = isInvoice ? 'TAX INVOICE' : isRefund ? 'REFUND RECEIPT' : '';
 
   return (
     <div className="space-y-4">
@@ -86,9 +82,14 @@ const ReceiptView: React.FC<ReceiptViewProps> = ({
           <Button size="sm" variant="outline" onClick={handlePrint}>
             <Printer className="h-4 w-4 mr-1.5" /> Print
           </Button>
-          <Button size="sm" variant="outline" onClick={handleDownloadPDF}>
+          <Button size="sm" variant="outline" onClick={handlePrint}>
             <Download className="h-4 w-4 mr-1.5" /> Download PDF
           </Button>
+          {onSendEmail && (
+            <Button size="sm" variant="outline" onClick={onSendEmail}>
+              <Mail className="h-4 w-4 mr-1.5" /> Email Receipt
+            </Button>
+          )}
         </div>
       )}
 
@@ -110,6 +111,11 @@ const ReceiptView: React.FC<ReceiptViewProps> = ({
             <p>{STORE.phone} · {STORE.website}</p>
             <p>{STORE.address}</p>
           </div>
+          {docTitle && (
+            <p className={`font-black mt-2 ${isThermal ? 'text-xs' : 'text-sm'} tracking-widest`}>
+              {docTitle}
+            </p>
+          )}
         </div>
 
         <div className="border-t border-dashed border-gray-300 my-3" />
@@ -117,7 +123,7 @@ const ReceiptView: React.FC<ReceiptViewProps> = ({
         {/* Receipt & Order Info */}
         <div className={`grid ${isThermal ? 'grid-cols-1 gap-1' : 'grid-cols-2 gap-3'} text-[11px] mb-3`}>
           <div>
-            <span className="text-gray-500">Receipt #:</span>{' '}
+            <span className="text-gray-500">{isInvoice ? 'Invoice' : 'Receipt'} #:</span>{' '}
             <span className="font-semibold">{data.receiptNumber}</span>
           </div>
           <div>
@@ -133,6 +139,19 @@ const ReceiptView: React.FC<ReceiptViewProps> = ({
             <span className="capitalize">{data.paymentMethod}</span>
           </div>
         </div>
+
+        {/* Business info for tax invoice */}
+        {isInvoice && data.businessName && (
+          <>
+            <div className="border-t border-dashed border-gray-300 my-3" />
+            <div className="text-[11px] mb-3">
+              <p className="font-semibold text-gray-500 uppercase text-[10px] mb-1">Bill To (Business)</p>
+              <p className="font-medium">{data.businessName}</p>
+              {data.businessTaxId && <p>Tax ID: {data.businessTaxId}</p>}
+              {data.vatNumber && <p>VAT #: {data.vatNumber}</p>}
+            </div>
+          </>
+        )}
 
         <div className="border-t border-dashed border-gray-300 my-3" />
 
@@ -194,15 +213,15 @@ const ReceiptView: React.FC<ReceiptViewProps> = ({
             <span className="text-gray-500">Shipping</span>
             <span>{data.shippingFee === 0 ? 'FREE' : `KSh ${data.shippingFee.toLocaleString()}`}</span>
           </div>
-          {data.tax > 0 && (
+          {(data.tax > 0 || isInvoice) && (
             <div className="flex justify-between">
-              <span className="text-gray-500">Tax</span>
-              <span>KSh {data.tax.toLocaleString()}</span>
+              <span className="text-gray-500">VAT/Tax{data.taxRate ? ` (${data.taxRate}%)` : ''}</span>
+              <span>KSh {(data.tax || 0).toLocaleString()}</span>
             </div>
           )}
           <div className="border-t border-gray-300 my-1" />
           <div className={`flex justify-between font-black ${isThermal ? 'text-sm' : 'text-base'}`}>
-            <span>TOTAL PAID</span>
+            <span>{isRefund ? 'TOTAL REFUNDED' : 'TOTAL PAID'}</span>
             <span>KSh {data.total.toLocaleString()}</span>
           </div>
         </div>

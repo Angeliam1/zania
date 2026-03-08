@@ -22,9 +22,8 @@ import { PickupLocation } from '@/data/pickupLocations';
 import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
 import { sendOrderNotificationEmail } from '@/utils/emailNotifications';
+import { buildReceiptData, saveReceiptToDatabase, sendReceiptEmail } from '@/utils/receiptUtils';
 import ReceiptModal from '@/components/Receipt/ReceiptModal';
-
-const WHATSAPP_NUMBER = '254725333337';
 
 const steps = [
   { id: 1, name: 'Contact & Address', shortName: 'Address', icon: MapPin },
