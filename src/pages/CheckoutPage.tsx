@@ -46,6 +46,7 @@ const CheckoutPage = () => {
   const { state: cartState, clearCart, removeItem, updateQuantity } = useCart();
   const { user, profile } = useAuth();
   const navigate = useNavigate();
+  const { awardPointsForPurchase } = useLoyaltyRewards();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [isProcessing, setIsProcessing] = useState(false);
