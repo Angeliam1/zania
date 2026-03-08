@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { DatabaseProduct } from '@/types';
-import { digitalDenProducts } from '@/data/digitalDenProducts';
+import { allDigitalDenProducts } from '@/data/digitalDenProducts';
 
 export const useDatabaseProducts = () => {
   const query = useQuery({
