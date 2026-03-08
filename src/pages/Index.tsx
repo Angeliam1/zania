@@ -2,20 +2,33 @@ import React from 'react';
 import KilimallHeader from '@/components/Kilimall/KilimallHeader';
 import HeroSlider from '@/components/Kilimall/HeroSlider';
 import IconGrid from '@/components/Kilimall/IconGrid';
-import FlashSaleSection from '@/components/Kilimall/FlashSaleSection';
-import KilimallProductGrid from '@/components/Kilimall/KilimallProductGrid';
 import KilimallBottomNav from '@/components/Kilimall/KilimallBottomNav';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/LiveChat/WhatsAppButton';
 import SEOHead from '@/components/SEO/SEOHead';
-import RecentlyViewed from '@/components/RecentlyViewed';
 import AIChatWidget from '@/components/AIChat/AIChatWidget';
-import LoyaltyWidget from '@/components/Loyalty/LoyaltyWidget';
 import TrustBanner from '@/components/Homepage/TrustBanner';
 import CategoriesShowcase from '@/components/Homepage/CategoriesShowcase';
+import { LazyLoadSection } from '@/components/Performance/LazyLoadSection';
+import { Skeleton } from '@/components/ui/skeleton';
+
+// Lazy-loaded below-the-fold sections
+import FlashSaleSection from '@/components/Kilimall/FlashSaleSection';
 import BestSellers from '@/components/Homepage/BestSellers';
+import RecentlyViewed from '@/components/RecentlyViewed';
 import MembershipDeals from '@/components/Homepage/MembershipDeals';
+import KilimallProductGrid from '@/components/Kilimall/KilimallProductGrid';
 import HomepageNewsletter from '@/components/Homepage/HomepageNewsletter';
+import LoyaltyWidget from '@/components/Loyalty/LoyaltyWidget';
+
+const SectionSkeleton = () => (
+  <div className="max-w-7xl mx-auto px-4 py-8 space-y-4">
+    <Skeleton className="h-6 w-48" />
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-48 rounded-2xl" />)}
+    </div>
+  </div>
+);
 
 const Index = () => {
   return (
@@ -27,29 +40,45 @@ const Index = () => {
         url="https://digitalden.co.ke"
       />
       
+      {/* Above the fold - loaded immediately */}
       <KilimallHeader />
       <HeroSlider />
       <TrustBanner />
       <IconGrid />
       <CategoriesShowcase />
       
-      {/* Loyalty Widget */}
-      <LoyaltyWidget />
-      
-      <FlashSaleSection />
-      <BestSellers />
-      <RecentlyViewed />
-      <MembershipDeals />
-      <KilimallProductGrid />
-      <HomepageNewsletter />
+      {/* Below the fold - lazy loaded as user scrolls */}
+      <LazyLoadSection fallback={<SectionSkeleton />}>
+        <LoyaltyWidget />
+      </LazyLoadSection>
+
+      <LazyLoadSection fallback={<SectionSkeleton />}>
+        <FlashSaleSection />
+      </LazyLoadSection>
+
+      <LazyLoadSection fallback={<SectionSkeleton />}>
+        <BestSellers />
+      </LazyLoadSection>
+
+      <LazyLoadSection fallback={<SectionSkeleton />}>
+        <RecentlyViewed />
+      </LazyLoadSection>
+
+      <LazyLoadSection fallback={<SectionSkeleton />}>
+        <MembershipDeals />
+      </LazyLoadSection>
+
+      <LazyLoadSection fallback={<SectionSkeleton />}>
+        <KilimallProductGrid />
+      </LazyLoadSection>
+
+      <LazyLoadSection fallback={<SectionSkeleton />}>
+        <HomepageNewsletter />
+      </LazyLoadSection>
+
       <Footer />
-      
-      {/* AI Chat Widget */}
       <AIChatWidget />
-      
-      {/* WhatsApp Button */}
       <WhatsAppButton />
-      
       <KilimallBottomNav />
     </div>
   );
