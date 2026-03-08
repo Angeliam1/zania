@@ -55,6 +55,7 @@ import BNPLManager from '@/components/KilimallAdmin/BNPLManager';
 const navItems = [
   { path: '/admin', icon: LayoutDashboard, label: 'Dashboard', exact: true },
   { path: '/admin/orders', icon: ShoppingCart, label: 'Orders' },
+  { path: '/admin/customers', icon: Users, label: 'Customers' },
   { path: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
   { path: '/admin/banners', icon: Image, label: 'Banners' },
   { path: '/admin/flash-sales', icon: Zap, label: 'Flash Sales' },
@@ -63,9 +64,15 @@ const navItems = [
   { path: '/admin/products', icon: Package, label: 'Products' },
   { path: '/admin/bulk-products', icon: FolderInput, label: 'Bulk Operations' },
   { path: '/admin/inventory', icon: Package, label: 'Bulk Inventory' },
+  { path: '/admin/vendors', icon: Store, label: 'Vendors' },
   { path: '/admin/coupons', icon: Ticket, label: 'Coupons' },
-  { path: '/admin/reviews', icon: Star, label: 'Reviews' },
+  { path: '/admin/bnpl', icon: CreditCard, label: 'BNPL' },
   { path: '/admin/loyalty', icon: Crown, label: 'Loyalty Tiers' },
+  { path: '/admin/reviews', icon: Star, label: 'Reviews' },
+  { path: '/admin/live-chat', icon: MessageCircle, label: 'Live Chat' },
+  { path: '/admin/staff', icon: Shield, label: 'Staff' },
+  { path: '/admin/payments', icon: CreditCard, label: 'Payments' },
+  { path: '/admin/audit-logs', icon: FileText, label: 'Audit Logs' },
   { path: '/admin/settings', icon: Settings, label: 'Settings' },
 ];
 
