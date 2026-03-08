@@ -66,6 +66,13 @@ const PageLoader = () => (
   </div>
 );
 
+// Hook runner for cart sync (must be inside CartProvider + AuthProvider)
+const CartSyncRunner = ({ children }: { children: React.ReactNode }) => {
+  useCartSync();
+  return <>{children}</>;
+};
+
+
 const App = () => {
   useSecurityHeaders();
   
