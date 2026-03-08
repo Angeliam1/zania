@@ -17,6 +17,7 @@ import { OrderSummaryCard } from './OrderSummaryCard';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
 import { sendOrderNotificationEmail } from '@/utils/emailNotifications';
+import { supabase } from '@/integrations/supabase/client';
 
 const steps = [
   { id: 1, name: 'Address', shortName: 'Address', icon: '📍' },
@@ -207,15 +208,17 @@ const CheckoutDialog = () => {
         ? { name: contactInfo.name, phone: contactInfo.phone, email: contactInfo.email, delivery_method: 'home_delivery', county: addressInfo.county, city: addressInfo.city, address: addressInfo.address, landmarks: addressInfo.landmarks }
         : { name: contactInfo.name, phone: contactInfo.phone, email: contactInfo.email, delivery_method: 'pickup', pickup_location_name: selectedPickupLocation?.name, pickup_location_address: selectedPickupLocation?.address };
 
-      const order = {
+      const orderItems = cartState.items.map(item => ({
+        name: item.product.name,
+        price: item.product.price,
+        quantity: item.quantity,
+        image: item.product.image,
+      }));
+
+      const order: any = {
         order_number: orderNumber,
         status: 'pending',
-        items: cartState.items.map(item => ({
-          name: item.product.name,
-          price: item.product.price,
-          quantity: item.quantity,
-          image: item.product.image,
-        })),
+        items: orderItems,
         subtotal: cartState.total,
         delivery_fee: finalDeliveryFee,
         total_amount: totalAmount,
@@ -224,7 +227,38 @@ const CheckoutDialog = () => {
         created_at: new Date().toISOString(),
       };
 
+      // Always save locally as fallback
       saveOrderLocally(order);
+
+      // Try to save to database if user is authenticated
+      if (user && !user.is_anonymous) {
+        try {
+          const { data: dbOrder, error: dbError } = await supabase
+            .from('orders')
+            .insert({
+              order_number: orderNumber,
+              status: 'pending',
+              items: orderItems as any,
+              subtotal: cartState.total,
+              delivery_fee: finalDeliveryFee,
+              total_amount: totalAmount,
+              payment_method: paymentMethod,
+              shipping_info: shippingInfo as any,
+              user_id: user.id,
+            })
+            .select()
+            .single();
+
+          if (dbError) {
+            console.error('Failed to save order to database:', dbError);
+          } else {
+            console.log('✅ Order saved to database:', dbOrder.id);
+            order.id = dbOrder.id;
+          }
+        } catch (dbErr) {
+          console.error('Database save error:', dbErr);
+        }
+      }
 
       // Send email notification to shop owner
       const deliveryAddr = deliveryMethod === 'home_delivery'
@@ -237,7 +271,7 @@ const CheckoutDialog = () => {
           customerName: contactInfo.name,
           customerPhone: contactInfo.phone,
           customerEmail: contactInfo.email,
-          items: order.items,
+          items: orderItems,
           totalAmount,
           deliveryAddress: deliveryAddr,
           paymentMethod,
@@ -250,7 +284,31 @@ const CheckoutDialog = () => {
         }
       } catch (emailError) {
         console.error('❌ Email notification error:', emailError);
-        // Don't block the order - email is secondary
+      }
+
+      // Send order confirmation to buyer via edge function
+      if (contactInfo.email) {
+        try {
+          await supabase.functions.invoke('send-order-notification', {
+            body: {
+              customerEmail: contactInfo.email,
+              customerName: contactInfo.name,
+              orderNumber,
+              orderStatus: 'confirmed',
+              orderItems: orderItems.map(item => ({
+                name: item.name,
+                quantity: item.quantity,
+                price: item.price,
+              })),
+              totalAmount,
+              shippingAddress: deliveryAddr,
+              trackingUrl: `${window.location.origin}/track-order`,
+            },
+          });
+          console.log('✅ Buyer confirmation email sent');
+        } catch (buyerEmailErr) {
+          console.error('Buyer email failed:', buyerEmailErr);
+        }
       }
 
       // Build WhatsApp link (optional fallback for customer)

@@ -51,24 +51,37 @@ const OrderStatusUpdater: React.FC<OrderStatusUpdaterProps> = ({ order, onUpdate
         status: newStatus,
         updated_at: new Date().toISOString()
       };
+
+      // Only update Supabase if order has a valid UUID id (not a local-only order)
+      const isLocalOrder = !order.id || order.id.length < 20;
       
-      if (deliveryCode) {
-        updateData.delivery_code = deliveryCode;
+      if (!isLocalOrder) {
+        const { error } = await supabase
+          .from('orders')
+          .update(updateData)
+          .eq('id', order.id);
+
+        if (error) throw error;
+      } else {
+        // Update local storage order
+        try {
+          const localOrders = JSON.parse(localStorage.getItem('dd_orders') || '[]');
+          const idx = localOrders.findIndex((o: any) => o.order_number === order.order_number);
+          if (idx !== -1) {
+            localOrders[idx].status = newStatus;
+            localOrders[idx].updated_at = new Date().toISOString();
+            localStorage.setItem('dd_orders', JSON.stringify(localOrders));
+          }
+        } catch (e) {
+          console.error('Failed to update local order:', e);
+        }
       }
-
-      const { error } = await supabase
-        .from('orders')
-        .update(updateData)
-        .eq('id', order.id);
-
-      if (error) throw error;
 
       // Send email notification to customer
       try {
         await sendStatusChangeNotification(order, newStatus, deliveryCode);
       } catch (emailError) {
         console.error('Failed to send email notification:', emailError);
-        // Don't fail the status update if email fails
       }
 
       toast({
@@ -78,10 +91,11 @@ const OrderStatusUpdater: React.FC<OrderStatusUpdaterProps> = ({ order, onUpdate
 
       onUpdate();
       setIsOpen(false);
-    } catch (error) {
+    } catch (error: any) {
+      console.error('Order update error:', error);
       toast({
         title: "Update Failed",
-        description: "Failed to update order status",
+        description: error?.message || "Failed to update order status",
         variant: "destructive",
       });
     } finally {
