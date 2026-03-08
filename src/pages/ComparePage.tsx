@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { cn } from '@/lib/utils';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -32,9 +33,9 @@ const ComparePage = () => {
       const dbProduct = dbProducts.find(p => p.id === id);
       if (!dbProduct) return null;
       const product = convertDatabaseProductToProduct(dbProduct);
-      return { ...product, stockLevel: dbProduct.stock_quantity };
+      return { ...product, stockLevel: dbProduct.stock_quantity, warranty: (dbProduct as any).warranty, weight: (dbProduct as any).weight, dimensions: (dbProduct as any).dimensions, description: dbProduct.description };
     })
-    .filter(Boolean) as Array<ReturnType<typeof convertDatabaseProductToProduct> & { stockLevel: number }>;
+    .filter(Boolean) as Array<ReturnType<typeof convertDatabaseProductToProduct> & { stockLevel: number; warranty: string | null; weight: number | null; dimensions: string | null; description: string | null }>;
 
   const availableProducts = dbProducts.filter(p => !compareIds.includes(p.id));
 
@@ -57,21 +58,29 @@ const ComparePage = () => {
     { key: 'brand', label: 'Brand' },
     { key: 'stock', label: 'Stock Status' },
     { key: 'rating', label: 'Rating' },
+    { key: 'warranty', label: 'Warranty' },
+    { key: 'weight', label: 'Weight' },
+    { key: 'dimensions', label: 'Dimensions' },
+    { key: 'description', label: 'Description' },
   ];
 
   const getFeatureValue = (product: typeof selectedProducts[0], featureKey: string) => {
     switch (featureKey) {
-      case 'price':
+      case 'price': {
+        const lowestPrice = Math.min(...selectedProducts.map(p => p.price || Infinity));
+        const isBest = selectedProducts.length > 1 && product.price === lowestPrice;
         return (
-          <div className="font-bold text-lg text-primary">
+          <div className={cn("font-bold text-lg text-primary", isBest && "ring-2 ring-green-500/50 rounded-lg p-1")}>
             KSh {product.price?.toLocaleString()}
             {product.originalPrice && (
               <span className="text-sm text-muted-foreground line-through ml-2">
                 KSh {product.originalPrice.toLocaleString()}
               </span>
             )}
+            {isBest && <Badge className="ml-1 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 text-[10px] px-1">Lowest</Badge>}
           </div>
         );
+      }
       case 'category':
         return <Badge variant="secondary">{product.category || 'Uncategorized'}</Badge>;
       case 'brand':
@@ -85,14 +94,26 @@ const ComparePage = () => {
         ) : (
           <Badge variant="destructive">Out of Stock</Badge>
         );
-      case 'rating':
+      case 'rating': {
+        const bestRating = Math.max(...selectedProducts.map(p => p.rating || 0));
+        const isBest = selectedProducts.length > 1 && (product.rating || 0) === bestRating && bestRating > 0;
         return (
-          <div className="flex items-center gap-1">
+          <div className={cn("flex items-center gap-1 justify-center", isBest && "ring-2 ring-green-500/50 rounded-lg p-1")}>
             <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
             <span className="font-medium">{product.rating?.toFixed(1) || 'N/A'}</span>
             <span className="text-muted-foreground text-sm">({product.reviews || 0})</span>
+            {isBest && <Badge className="ml-1 bg-green-100 text-green-800 text-[10px] px-1">Best</Badge>}
           </div>
         );
+      }
+      case 'warranty':
+        return <span className="text-sm">{product.warranty || 'Not specified'}</span>;
+      case 'weight':
+        return <span className="text-sm">{product.weight ? `${product.weight} kg` : 'Not specified'}</span>;
+      case 'dimensions':
+        return <span className="text-sm">{product.dimensions || 'Not specified'}</span>;
+      case 'description':
+        return <p className="text-xs text-muted-foreground text-left line-clamp-3">{product.description || 'No description'}</p>;
       default:
         return 'N/A';
     }
