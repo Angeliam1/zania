@@ -14,11 +14,13 @@ import {
   User,
   CreditCard,
   Calendar,
-  Hash
+  Hash,
+  Receipt
 } from 'lucide-react';
 import { format } from 'date-fns';
 import OrderStatusBadge from './OrderStatusBadge';
 import { DeliveryConfirmation } from './DeliveryConfirmation';
+import ReceiptModal from '@/components/Receipt/ReceiptModal';
 
 interface OrderDetailModalProps {
   order: any;
@@ -245,7 +247,8 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
           )}
 
           {/* Action Buttons */}
-          <div className="flex gap-3">
+          <div className="flex gap-3 flex-wrap">
+            <ReceiptModal order={order} />
             {onTrackOrder && order.status !== 'delivered' && order.status !== 'cancelled' && (
               <Button
                 onClick={() => onTrackOrder(order)}

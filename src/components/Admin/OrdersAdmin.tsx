@@ -7,13 +7,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Package, Search, Filter, Eye, Edit, Truck, AlertTriangle } from 'lucide-react';
+import { Package, Search, Filter, Eye, Edit, Truck, AlertTriangle, Receipt } from 'lucide-react';
 import OrderStatusUpdater from './OrderStatusUpdater';
 import { ExportButton } from './ExportButton';
 import { useOrders } from '@/hooks/useOrders';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
+import ReceiptModal from '@/components/Receipt/ReceiptModal';
 
 // Helper to get local orders from all devices (shared via admin sync)
 const getLocalOrders = (): any[] => {
@@ -395,6 +396,15 @@ const OrdersAdmin = () => {
                          >
                            <Eye className="h-4 w-4" />
                          </Button>
+                         <ReceiptModal
+                           order={order}
+                           isAdmin
+                           trigger={
+                             <Button variant="outline" size="sm">
+                               <Receipt className="h-4 w-4" />
+                             </Button>
+                           }
+                         />
                          <OrderStatusUpdater 
                            order={order} 
                            onUpdate={fetchAllOrders}
