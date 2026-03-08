@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Package, Search, Filter, Eye, Edit, Truck } from 'lucide-react';
+import { Package, Search, Filter, Eye, Edit, Truck, AlertTriangle } from 'lucide-react';
 import OrderStatusUpdater from './OrderStatusUpdater';
 import { ExportButton } from './ExportButton';
 import { useOrders } from '@/hooks/useOrders';
@@ -15,12 +15,35 @@ import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
 
+// Helper to get local orders from all devices (shared via admin sync)
+const getLocalOrders = (): any[] => {
+  try {
+    const raw = localStorage.getItem('dd_orders');
+    if (!raw) return [];
+    return JSON.parse(raw);
+  } catch {
+    return [];
+  }
+};
+
+// Helper to get admin-synced orders (orders received from other devices)
+const getAdminSyncedOrders = (): any[] => {
+  try {
+    const raw = localStorage.getItem('dd_admin_orders');
+    if (!raw) return [];
+    return JSON.parse(raw);
+  } catch {
+    return [];
+  }
+};
+
 const OrdersAdmin = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [isOrderDialogOpen, setIsOrderDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [usingLocalFallback, setUsingLocalFallback] = useState(false);
   
   // Fetch all orders for admin (needs admin hook)
   const [allOrders, setAllOrders] = useState([]);
@@ -29,28 +52,51 @@ const OrdersAdmin = () => {
   const fetchAllOrders = useCallback(async () => {
     try {
       setLoading(true);
+      setUsingLocalFallback(false);
+      
       const { data, error } = await supabase
         .from('orders')
         .select('*')
         .order('created_at', { ascending: false });
       
       if (error) {
-        console.error('Error fetching orders:', error);
-        toast({
-          title: "Error",
-          description: "Failed to fetch orders",
-          variant: "destructive",
-        });
+        console.error('Error fetching orders from Supabase:', error);
+        // Fall back to localStorage orders
+        const localOrders = [...getLocalOrders(), ...getAdminSyncedOrders()];
+        const uniqueOrders = localOrders.filter((order, index, self) => 
+          index === self.findIndex(o => o.order_number === order.order_number)
+        );
+        setAllOrders(uniqueOrders);
+        setUsingLocalFallback(true);
+        
+        if (uniqueOrders.length > 0) {
+          toast({
+            title: "Using Local Orders",
+            description: `Showing ${uniqueOrders.length} orders from local storage (database unavailable)`,
+          });
+        }
+      } else if (data && data.length > 0) {
+        setAllOrders(data);
       } else {
-        setAllOrders(data || []);
+        // Supabase returned empty - check localStorage
+        const localOrders = [...getLocalOrders(), ...getAdminSyncedOrders()];
+        const uniqueOrders = localOrders.filter((order, index, self) => 
+          index === self.findIndex(o => o.order_number === order.order_number)
+        );
+        
+        if (uniqueOrders.length > 0) {
+          setAllOrders(uniqueOrders);
+          setUsingLocalFallback(true);
+        } else {
+          setAllOrders([]);
+        }
       }
     } catch (error) {
       console.error('Error fetching orders:', error);
-      toast({
-        title: "Error", 
-        description: "Failed to fetch orders",
-        variant: "destructive",
-      });
+      // Fall back to localStorage
+      const localOrders = [...getLocalOrders(), ...getAdminSyncedOrders()];
+      setAllOrders(localOrders);
+      setUsingLocalFallback(localOrders.length > 0);
     } finally {
       setLoading(false);
     }
