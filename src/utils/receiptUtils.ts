@@ -1,11 +1,8 @@
 import { format } from 'date-fns';
 
-let receiptCounter = 0;
-
 export const generateReceiptNumber = (): string => {
   const date = format(new Date(), 'yyyyMMdd');
-  receiptCounter++;
-  const seq = String(receiptCounter).padStart(4, '0');
+  const seq = String(Math.floor(Math.random() * 9999) + 1).padStart(4, '0');
   return `DD-${date}-${seq}`;
 };
 

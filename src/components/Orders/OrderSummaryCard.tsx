@@ -2,9 +2,10 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Eye, Package, Download, MessageCircle } from 'lucide-react';
+import { Eye, Package, Download, MessageCircle, Receipt } from 'lucide-react';
 import { format } from 'date-fns';
 import OrderStatusBadge from './OrderStatusBadge';
+import ReceiptModal from '@/components/Receipt/ReceiptModal';
 
 interface OrderSummaryCardProps {
   order: any;
@@ -83,7 +84,7 @@ const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
         <Separator />
 
         {/* Action Buttons */}
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           <Button
             variant="outline"
             size="sm"
@@ -93,6 +94,16 @@ const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
             <Eye className="h-4 w-4" />
             View Details
           </Button>
+
+          <ReceiptModal
+            order={order}
+            trigger={
+              <Button variant="outline" size="sm" className="flex items-center gap-2">
+                <Receipt className="h-4 w-4" />
+                Receipt
+              </Button>
+            }
+          />
           
           {onTrackOrder && order.status !== 'delivered' && order.status !== 'cancelled' && (
             <Button

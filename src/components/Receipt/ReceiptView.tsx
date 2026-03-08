@@ -32,7 +32,7 @@ const ReceiptView: React.FC<ReceiptViewProps> = ({
   adminUrl,
 }) => {
   const receiptRef = useRef<HTMLDivElement>(null);
-  const qrValue = adminUrl || `https://digitalden.co.ke/track-order?order=${data.orderNumber}`;
+  const qrValue = adminUrl || `${window.location.origin}/track-order?order=${data.orderNumber}`;
 
   const handlePrint = () => {
     const content = receiptRef.current;

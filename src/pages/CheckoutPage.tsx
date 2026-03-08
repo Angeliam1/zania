@@ -8,7 +8,7 @@ import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import {
   ShoppingBag, ArrowLeft, Trash2, Plus, Minus, Lock, Loader2, CheckCircle, AlertCircle,
-  LogIn, CreditCard, Smartphone, Building, Truck, MessageCircle, Copy, MapPin
+  LogIn, CreditCard, Smartphone, Building, Truck, MessageCircle, Copy, MapPin, Receipt
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -22,6 +22,7 @@ import { PickupLocation } from '@/data/pickupLocations';
 import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
 import { sendOrderNotificationEmail } from '@/utils/emailNotifications';
+import ReceiptModal from '@/components/Receipt/ReceiptModal';
 
 const WHATSAPP_NUMBER = '254725333337';
 
@@ -48,6 +49,7 @@ const CheckoutPage = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [orderConfirmed, setOrderConfirmed] = useState(false);
   const [confirmedOrderNumber, setConfirmedOrderNumber] = useState('');
+  const [confirmedOrder, setConfirmedOrder] = useState<any>(null);
   const [whatsappUrl, setWhatsappUrl] = useState('');
   const [validationErrors, setValidationErrors] = useState<Record<string, boolean>>({});
 
@@ -151,6 +153,7 @@ const CheckoutPage = () => {
         payment_method: paymentMethod, shipping_info: shippingInfo, created_at: new Date().toISOString(),
       };
       saveOrderLocally(order);
+      setConfirmedOrder(order);
 
       try {
         await sendOrderNotificationEmail({
@@ -223,6 +226,17 @@ const CheckoutPage = () => {
                   </Button>
                 </CardContent>
               </Card>
+
+              {confirmedOrder && (
+                <ReceiptModal
+                  order={confirmedOrder}
+                  trigger={
+                    <Button variant="outline" className="w-full rounded-xl h-11 font-semibold">
+                      <Receipt className="w-4 h-4 mr-2" /> View Receipt
+                    </Button>
+                  }
+                />
+              )}
 
               <div className="flex gap-3">
                 <Button variant="outline" className="flex-1 rounded-xl" onClick={() => navigate('/orders')}>View Orders</Button>
