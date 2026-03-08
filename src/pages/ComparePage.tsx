@@ -66,17 +66,21 @@ const ComparePage = () => {
 
   const getFeatureValue = (product: typeof selectedProducts[0], featureKey: string) => {
     switch (featureKey) {
-      case 'price':
+      case 'price': {
+        const lowestPrice = Math.min(...selectedProducts.map(p => p.price || Infinity));
+        const isBest = selectedProducts.length > 1 && product.price === lowestPrice;
         return (
-          <div className="font-bold text-lg text-primary">
+          <div className={cn("font-bold text-lg text-primary", isBest && "ring-2 ring-green-500/50 rounded-lg p-1")}>
             KSh {product.price?.toLocaleString()}
             {product.originalPrice && (
               <span className="text-sm text-muted-foreground line-through ml-2">
                 KSh {product.originalPrice.toLocaleString()}
               </span>
             )}
+            {isBest && <Badge className="ml-1 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 text-[10px] px-1">Lowest</Badge>}
           </div>
         );
+      }
       case 'category':
         return <Badge variant="secondary">{product.category || 'Uncategorized'}</Badge>;
       case 'brand':
