@@ -3,8 +3,12 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/co
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Filter, X, Star } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { Filter, X, Star, SlidersHorizontal } from 'lucide-react';
 import { useCategories } from '@/hooks/useCategories';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { ChevronDown } from 'lucide-react';
 
 interface FilterDrawerProps {
   onFiltersChange: (filters: any) => void;
@@ -24,26 +28,15 @@ const ProductFiltersDrawer: React.FC<FilterDrawerProps> = ({ onFiltersChange, fi
   const brands = ['Apple', 'Samsung', 'LG', 'Sony', 'Dell', 'HP', 'Dyson', 'Ninja', 'Infinix', 'Tecno', 'Redmi', 'Oppo', 'Vivo', 'OnePlus', 'TCL', 'Ramtons'];
 
   const handleBrandChange = (brand: string, checked: boolean) => {
-    setSelectedBrands(prev => 
-      checked ? [...prev, brand] : prev.filter(b => b !== brand)
-    );
+    setSelectedBrands(prev => checked ? [...prev, brand] : prev.filter(b => b !== brand));
   };
 
   const handleCategoryChange = (category: string, checked: boolean) => {
-    setSelectedCategories(prev => 
-      checked ? [...prev, category] : prev.filter(c => c !== category)
-    );
+    setSelectedCategories(prev => checked ? [...prev, category] : prev.filter(c => c !== category));
   };
 
   const applyFilters = () => {
-    onFiltersChange({
-      priceRange,
-      selectedBrands,
-      selectedCategories,
-      rating,
-      inStock,
-      onSale
-    });
+    onFiltersChange({ priceRange, selectedBrands, selectedCategories, rating, inStock, onSale });
     setOpen(false);
   };
 
@@ -54,15 +47,7 @@ const ProductFiltersDrawer: React.FC<FilterDrawerProps> = ({ onFiltersChange, fi
     setRating(0);
     setInStock(false);
     setOnSale(false);
-    
-    onFiltersChange({
-      priceRange: [0, 200000],
-      selectedBrands: [],
-      selectedCategories: [],
-      rating: 0,
-      inStock: false,
-      onSale: false
-    });
+    onFiltersChange({ priceRange: [0, 200000], selectedBrands: [], selectedCategories: [], rating: 0, inStock: false, onSale: false });
     setOpen(false);
   };
 
@@ -70,142 +55,152 @@ const ProductFiltersDrawer: React.FC<FilterDrawerProps> = ({ onFiltersChange, fi
     (rating > 0 ? 1 : 0) + (inStock ? 1 : 0) + (onSale ? 1 : 0) +
     (priceRange[0] > 0 || priceRange[1] < 200000 ? 1 : 0);
 
+  const FilterSection = ({ title, children, defaultOpen = true }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) => (
+    <Collapsible defaultOpen={defaultOpen}>
+      <CollapsibleTrigger className="flex items-center justify-between w-full py-2">
+        <h4 className="font-semibold text-sm text-foreground">{title}</h4>
+        <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform duration-200 data-[state=open]:rotate-180" />
+      </CollapsibleTrigger>
+      <CollapsibleContent className="pt-2 pb-1">
+        {children}
+      </CollapsibleContent>
+    </Collapsible>
+  );
+
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="outline" className="relative">
-          <Filter className="h-4 w-4 mr-2" />
+        <Button variant="outline" size="sm" className="relative gap-2">
+          <SlidersHorizontal className="h-4 w-4" />
           Filters
           {activeFiltersCount > 0 && (
-            <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-xs rounded-full h-5 w-5 flex items-center justify-center">
+            <Badge className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-[10px] bg-primary text-primary-foreground">
               {activeFiltersCount}
-            </span>
+            </Badge>
           )}
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-full sm:w-[400px] overflow-y-auto">
-        <SheetHeader className="mb-6">
+      <SheetContent side="left" className="w-full sm:w-[380px] flex flex-col p-0">
+        <SheetHeader className="px-6 pt-6 pb-4 border-b border-border">
           <SheetTitle className="flex items-center justify-between">
-            <span className="flex items-center gap-2">
-              <Filter className="h-5 w-5" />
+            <span className="flex items-center gap-2 text-lg">
+              <Filter className="h-5 w-5 text-primary" />
               Filters
             </span>
-            <Button variant="ghost" size="sm" onClick={clearFilters}>
-              <X className="h-4 w-4 mr-1" />
-              Clear All
-            </Button>
+            {activeFiltersCount > 0 && (
+              <Button variant="ghost" size="sm" onClick={clearFilters} className="text-destructive hover:text-destructive hover:bg-destructive/10">
+                <X className="h-4 w-4 mr-1" />
+                Clear ({activeFiltersCount})
+              </Button>
+            )}
           </SheetTitle>
         </SheetHeader>
 
-        <div className="space-y-6">
-          {/* Price Range */}
-          <div>
-            <h4 className="font-medium mb-3">Price Range (KSh)</h4>
-            <Slider
-              value={priceRange}
-              onValueChange={setPriceRange}
-              max={200000}
-              step={1000}
-              className="mb-3"
-            />
-            <div className="flex justify-between text-sm text-muted-foreground">
-              <span>KSh {priceRange[0].toLocaleString()}</span>
-              <span>KSh {priceRange[1].toLocaleString()}</span>
+        {/* Active Filter Chips */}
+        {activeFiltersCount > 0 && (
+          <div className="px-6 py-3 border-b border-border bg-muted/30">
+            <div className="flex flex-wrap gap-1.5">
+              {selectedCategories.map(cat => (
+                <Badge key={cat} variant="secondary" className="text-xs gap-1 cursor-pointer hover:bg-destructive/10" onClick={() => handleCategoryChange(cat, false)}>
+                  {cat} <X className="h-3 w-3" />
+                </Badge>
+              ))}
+              {selectedBrands.map(brand => (
+                <Badge key={brand} variant="secondary" className="text-xs gap-1 cursor-pointer hover:bg-destructive/10" onClick={() => handleBrandChange(brand, false)}>
+                  {brand} <X className="h-3 w-3" />
+                </Badge>
+              ))}
+              {rating > 0 && (
+                <Badge variant="secondary" className="text-xs gap-1 cursor-pointer hover:bg-destructive/10" onClick={() => setRating(0)}>
+                  {rating}★+ <X className="h-3 w-3" />
+                </Badge>
+              )}
+              {inStock && (
+                <Badge variant="secondary" className="text-xs gap-1 cursor-pointer hover:bg-destructive/10" onClick={() => setInStock(false)}>
+                  In Stock <X className="h-3 w-3" />
+                </Badge>
+              )}
+              {onSale && (
+                <Badge variant="secondary" className="text-xs gap-1 cursor-pointer hover:bg-destructive/10" onClick={() => setOnSale(false)}>
+                  On Sale <X className="h-3 w-3" />
+                </Badge>
+              )}
             </div>
           </div>
+        )}
 
-          {/* Categories */}
-          <div>
-            <h4 className="font-medium mb-3">Categories</h4>
-            <div className="space-y-2 max-h-48 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto px-6 py-4 space-y-1">
+          <FilterSection title="Price Range (KSh)">
+            <Slider value={priceRange} onValueChange={setPriceRange} max={200000} step={1000} className="mb-3" />
+            <div className="flex justify-between text-xs text-muted-foreground font-medium">
+              <span className="bg-muted px-2 py-1 rounded">KSh {priceRange[0].toLocaleString()}</span>
+              <span className="bg-muted px-2 py-1 rounded">KSh {priceRange[1].toLocaleString()}</span>
+            </div>
+          </FilterSection>
+          <Separator />
+
+          <FilterSection title="Categories">
+            <div className="space-y-2.5 max-h-48 overflow-y-auto">
               {dbCategories.map((category) => (
                 <div key={category.id} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={category.id}
-                    checked={selectedCategories.includes(category.name)}
-                    onCheckedChange={(checked) => handleCategoryChange(category.name, checked as boolean)}
-                  />
-                  <label htmlFor={category.id} className="text-sm cursor-pointer">
-                    {category.name}
-                  </label>
+                  <Checkbox id={`drawer-${category.id}`} checked={selectedCategories.includes(category.name)} onCheckedChange={(checked) => handleCategoryChange(category.name, checked as boolean)} />
+                  <label htmlFor={`drawer-${category.id}`} className="text-sm cursor-pointer flex-1">{category.name}</label>
                 </div>
               ))}
             </div>
-          </div>
+          </FilterSection>
+          <Separator />
 
-          {/* Brands */}
-          <div>
-            <h4 className="font-medium mb-3">Brands</h4>
-            <div className="space-y-2 max-h-48 overflow-y-auto">
+          <FilterSection title="Brands">
+            <div className="space-y-2.5 max-h-48 overflow-y-auto">
               {brands.map((brand) => (
                 <div key={brand} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={brand}
-                    checked={selectedBrands.includes(brand)}
-                    onCheckedChange={(checked) => handleBrandChange(brand, checked as boolean)}
-                  />
-                  <label htmlFor={brand} className="text-sm cursor-pointer">
-                    {brand}
-                  </label>
+                  <Checkbox id={`drawer-brand-${brand}`} checked={selectedBrands.includes(brand)} onCheckedChange={(checked) => handleBrandChange(brand, checked as boolean)} />
+                  <label htmlFor={`drawer-brand-${brand}`} className="text-sm cursor-pointer flex-1">{brand}</label>
                 </div>
               ))}
             </div>
-          </div>
+          </FilterSection>
+          <Separator />
 
-          {/* Rating */}
-          <div>
-            <h4 className="font-medium mb-3">Minimum Rating</h4>
-            <div className="space-y-2">
+          <FilterSection title="Minimum Rating">
+            <div className="space-y-2.5">
               {[4, 3, 2, 1].map((stars) => (
                 <div key={stars} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={`rating-${stars}`}
-                    checked={rating === stars}
-                    onCheckedChange={() => setRating(rating === stars ? 0 : stars)}
-                  />
-                  <label htmlFor={`rating-${stars}`} className="flex items-center text-sm cursor-pointer">
+                  <Checkbox id={`drawer-rating-${stars}`} checked={rating === stars} onCheckedChange={() => setRating(rating === stars ? 0 : stars)} />
+                  <label htmlFor={`drawer-rating-${stars}`} className="flex items-center text-sm cursor-pointer">
                     {Array.from({ length: stars }).map((_, i) => (
                       <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
                     ))}
-                    <span className="ml-1">& up</span>
+                    {Array.from({ length: 5 - stars }).map((_, i) => (
+                      <Star key={`e-${i}`} className="h-4 w-4 text-muted-foreground/30" />
+                    ))}
+                    <span className="ml-2 text-muted-foreground">& up</span>
                   </label>
                 </div>
               ))}
             </div>
-          </div>
+          </FilterSection>
+          <Separator />
 
-          {/* Availability */}
-          <div>
-            <h4 className="font-medium mb-3">Availability</h4>
-            <div className="space-y-2">
+          <FilterSection title="Availability">
+            <div className="space-y-2.5">
               <div className="flex items-center space-x-2">
-                <Checkbox 
-                  id="in-stock" 
-                  checked={inStock}
-                  onCheckedChange={(checked) => setInStock(checked as boolean)}
-                />
-                <label htmlFor="in-stock" className="text-sm cursor-pointer">
-                  In Stock Only
-                </label>
+                <Checkbox id="drawer-in-stock" checked={inStock} onCheckedChange={(checked) => setInStock(checked as boolean)} />
+                <label htmlFor="drawer-in-stock" className="text-sm cursor-pointer">In Stock Only</label>
               </div>
               <div className="flex items-center space-x-2">
-                <Checkbox 
-                  id="on-sale" 
-                  checked={onSale}
-                  onCheckedChange={(checked) => setOnSale(checked as boolean)}
-                />
-                <label htmlFor="on-sale" className="text-sm cursor-pointer">
-                  On Sale
-                </label>
+                <Checkbox id="drawer-on-sale" checked={onSale} onCheckedChange={(checked) => setOnSale(checked as boolean)} />
+                <label htmlFor="drawer-on-sale" className="text-sm cursor-pointer">On Sale</label>
               </div>
             </div>
-          </div>
+          </FilterSection>
         </div>
 
-        {/* Apply Filters Button */}
-        <div className="sticky bottom-0 pt-6 bg-background border-t">
-          <Button onClick={applyFilters} className="w-full">
-            Apply Filters
+        {/* Sticky Apply */}
+        <div className="px-6 py-4 border-t border-border bg-card">
+          <Button onClick={applyFilters} className="w-full h-11 font-semibold">
+            Show Results
           </Button>
         </div>
       </SheetContent>
