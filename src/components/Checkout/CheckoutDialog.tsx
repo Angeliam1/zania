@@ -24,7 +24,7 @@ const steps = [
 ];
 
 // WhatsApp business number – update to your actual number
-const WHATSAPP_NUMBER = '254700000000';
+const WHATSAPP_NUMBER = '254725333337';
 
 const generateOrderNumber = () => {
   return `DD-${Date.now()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
