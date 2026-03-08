@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useCategories } from '@/hooks/useCategories';
-import SearchWithSuggestions from './SearchWithSuggestions';
+import AdvancedSearchBar from './Products/AdvancedSearchBar';
 import LocationSelector from './LocationSelector';
 import CartDrawer from './ShoppingCart/CartDrawer';
 import UserAccountButton from './Auth/UserAccountButton';
