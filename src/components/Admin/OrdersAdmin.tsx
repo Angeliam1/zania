@@ -285,9 +285,23 @@ const OrdersAdmin = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Orders Management</h1>
-        <p className="text-gray-600 dark:text-gray-400">Manage and track all customer orders</p>
+        <h1 className="text-2xl font-bold text-foreground">Orders Management</h1>
+        <p className="text-muted-foreground">Manage and track all customer orders</p>
       </div>
+
+      {/* Local fallback warning */}
+      {usingLocalFallback && (
+        <div className="bg-warning/10 border border-warning/30 rounded-lg p-4 flex items-start gap-3">
+          <AlertTriangle className="h-5 w-5 text-warning mt-0.5 flex-shrink-0" />
+          <div>
+            <p className="font-semibold text-warning">Using Local Orders</p>
+            <p className="text-sm text-muted-foreground mt-1">
+              Database is currently unavailable. Showing orders from local storage.
+              New orders placed by customers are sent via email to michaelmwangi2@gmail.com.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Filters */}
       <Card>
