@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
     const isCronCall = token === anonKey;
 
-    if (!isServiceRole) {
+    if (!isServiceRole && !isCronCall) {
       // Verify JWT and check admin role
       const supabase = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
         global: { headers: { Authorization: authHeader } },
