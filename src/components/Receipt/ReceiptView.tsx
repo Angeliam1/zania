@@ -1,9 +1,10 @@
-import React, { useRef } from 'react';
+import React, { useRef, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { Download, Printer, Mail, Loader2 } from 'lucide-react';
+import { Download, Printer, Mail } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { ReceiptData } from '@/utils/receiptUtils';
 import { format } from 'date-fns';
+import { toast } from '@/hooks/use-toast';
 
 interface ReceiptViewProps {
   data: ReceiptData;
@@ -24,6 +25,118 @@ const STORE = {
   support: 'WhatsApp: +254 725 333 337',
 };
 
+const buildReceiptHTML = (data: ReceiptData, variant: 'digital' | 'thermal', qrValue: string): string => {
+  const isThermal = variant === 'thermal';
+  const isInvoice = data.invoiceType === 'tax_invoice';
+  const isRefund = data.invoiceType === 'refund';
+  const docTitle = isInvoice ? 'TAX INVOICE' : isRefund ? 'REFUND RECEIPT' : '';
+
+  const itemRows = data.items.map((item) => {
+    if (isThermal) {
+      return `<tr style="border-bottom:1px solid #f0f0f0;">
+        <td style="padding:4px 2px;">${item.name}${item.variant ? `<br><span style="color:#999;font-size:9px;">${item.variant}</span>` : ''}</td>
+        <td style="padding:4px 2px;text-align:right;font-weight:500;">${item.quantity}×${item.unitPrice.toLocaleString()}</td>
+      </tr>`;
+    }
+    return `<tr style="border-bottom:1px solid #f0f0f0;">
+      <td style="padding:6px 4px;">${item.name}${item.variant ? `<br><span style="color:#999;font-size:10px;">${item.variant}</span>` : ''}</td>
+      <td style="padding:6px 4px;text-align:center;">${item.quantity}</td>
+      <td style="padding:6px 4px;text-align:right;">KSh ${item.unitPrice.toLocaleString()}</td>
+      <td style="padding:6px 4px;text-align:right;font-weight:500;">KSh ${item.subtotal.toLocaleString()}</td>
+    </tr>`;
+  }).join('');
+
+  const tableHeader = isThermal
+    ? `<tr style="font-size:10px;color:#888;text-transform:uppercase;"><th style="padding:4px 2px;text-align:left;font-weight:600;">Item</th><th style="padding:4px 2px;text-align:right;font-weight:600;">Qty×Price</th></tr>`
+    : `<tr style="font-size:10px;color:#888;text-transform:uppercase;"><th style="padding:4px 2px;text-align:left;font-weight:600;">Item</th><th style="padding:4px 2px;text-align:center;font-weight:600;">Qty</th><th style="padding:4px 2px;text-align:right;font-weight:600;">Price</th><th style="padding:4px 2px;text-align:right;font-weight:600;">Total</th></tr>`;
+
+  const separator = `<div style="border-top:1px dashed #ccc;margin:12px 0;"></div>`;
+  const orderDate = (() => { try { return format(new Date(data.orderDate), 'MMM dd, yyyy HH:mm'); } catch { return data.orderDate; } })();
+
+  return `
+    <div style="font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:#111;${isThermal ? 'width:80mm;font-size:11px;padding:8px;' : 'max-width:600px;margin:0 auto;padding:24px;font-size:13px;'}">
+      <!-- Header -->
+      <div style="text-align:center;margin-bottom:16px;">
+        <h1 style="font-weight:900;margin:0;${isThermal ? 'font-size:16px;' : 'font-size:20px;'}">${STORE.name}</h1>
+        ${!isThermal ? `<p style="font-size:11px;color:#888;margin:2px 0 0;">${STORE.tagline}</p>` : ''}
+        <div style="font-size:10px;color:#888;margin-top:4px;">
+          <p style="margin:1px 0;">${STORE.phone} · ${STORE.website}</p>
+          <p style="margin:1px 0;">${STORE.address}</p>
+        </div>
+        ${docTitle ? `<p style="font-weight:900;margin-top:8px;${isThermal ? 'font-size:12px;' : 'font-size:14px;'}letter-spacing:2px;">${docTitle}</p>` : ''}
+      </div>
+      ${separator}
+
+      <!-- Receipt & Order Info -->
+      <div style="display:grid;${isThermal ? 'grid-template-columns:1fr;gap:4px;' : 'grid-template-columns:1fr 1fr;gap:8px;'}font-size:11px;margin-bottom:12px;">
+        <div><span style="color:#888;">${isInvoice ? 'Invoice' : 'Receipt'} #:</span> <span style="font-weight:600;">${data.receiptNumber}</span></div>
+        <div><span style="color:#888;">Order #:</span> <span style="font-weight:600;">${data.orderNumber}</span></div>
+        <div><span style="color:#888;">Date:</span> ${orderDate}</div>
+        <div><span style="color:#888;">Payment:</span> <span style="text-transform:capitalize;">${data.paymentMethod}</span></div>
+      </div>
+
+      ${isInvoice && data.businessName ? `
+        ${separator}
+        <div style="font-size:11px;margin-bottom:12px;">
+          <p style="font-weight:600;color:#888;text-transform:uppercase;font-size:10px;margin:0 0 4px;">Bill To (Business)</p>
+          <p style="font-weight:500;margin:0;">${data.businessName}</p>
+          ${data.businessTaxId ? `<p style="margin:0;">Tax ID: ${data.businessTaxId}</p>` : ''}
+          ${data.vatNumber ? `<p style="margin:0;">VAT #: ${data.vatNumber}</p>` : ''}
+        </div>
+      ` : ''}
+
+      ${separator}
+
+      <!-- Customer -->
+      <div style="font-size:11px;margin-bottom:12px;">
+        <p style="font-weight:600;color:#888;text-transform:uppercase;font-size:10px;margin:0 0 4px;">Customer</p>
+        <p style="font-weight:500;margin:0;">${data.customer.name}</p>
+        ${data.customer.phone ? `<p style="margin:0;">${data.customer.phone}</p>` : ''}
+        ${data.customer.email ? `<p style="margin:0;">${data.customer.email}</p>` : ''}
+        ${data.customer.address ? `<p style="margin:0;">${data.customer.address}${data.customer.city ? `, ${data.customer.city}` : ''}${data.customer.county ? `, ${data.customer.county}` : ''}</p>` : ''}
+      </div>
+
+      ${separator}
+
+      <!-- Items -->
+      <table style="width:100%;border-collapse:collapse;font-size:11px;">
+        <thead>${tableHeader}</thead>
+        <tbody>${itemRows}</tbody>
+      </table>
+
+      ${separator}
+
+      <!-- Summary -->
+      <div style="font-size:11px;">
+        <div style="display:flex;justify-content:space-between;margin:4px 0;"><span style="color:#888;">Subtotal</span><span>KSh ${data.subtotal.toLocaleString()}</span></div>
+        ${data.discount > 0 ? `<div style="display:flex;justify-content:space-between;margin:4px 0;color:#16a34a;"><span>Discount</span><span>-KSh ${data.discount.toLocaleString()}</span></div>` : ''}
+        <div style="display:flex;justify-content:space-between;margin:4px 0;"><span style="color:#888;">Shipping</span><span>${data.shippingFee === 0 ? 'FREE' : `KSh ${data.shippingFee.toLocaleString()}`}</span></div>
+        ${(data.tax > 0 || isInvoice) ? `<div style="display:flex;justify-content:space-between;margin:4px 0;"><span style="color:#888;">VAT/Tax${data.taxRate ? ` (${data.taxRate}%)` : ''}</span><span>KSh ${(data.tax || 0).toLocaleString()}</span></div>` : ''}
+        <div style="border-top:1px solid #ccc;margin:8px 0;"></div>
+        <div style="display:flex;justify-content:space-between;font-weight:900;${isThermal ? 'font-size:14px;' : 'font-size:16px;'}">
+          <span>${isRefund ? 'TOTAL REFUNDED' : 'TOTAL PAID'}</span>
+          <span>KSh ${data.total.toLocaleString()}</span>
+        </div>
+      </div>
+
+      <!-- QR Code placeholder text -->
+      <div style="text-align:center;margin:16px 0;" id="qr-placeholder">
+        <p style="font-size:9px;color:#aaa;">${qrValue}</p>
+        <p style="font-size:9px;color:#aaa;margin-top:4px;">Scan to track your order</p>
+      </div>
+
+      ${separator}
+
+      <!-- Footer -->
+      <div style="text-align:center;font-size:10px;color:#888;">
+        <p style="font-weight:600;margin:2px 0;">Thank you for shopping with ${STORE.name}!</p>
+        <p style="margin:2px 0;">${STORE.returnPolicy}</p>
+        <p style="margin:2px 0;">Support: ${STORE.support}</p>
+      </div>
+    </div>
+  `;
+};
+
 const ReceiptView: React.FC<ReceiptViewProps> = ({
   data,
   variant = 'digital',
@@ -34,41 +147,33 @@ const ReceiptView: React.FC<ReceiptViewProps> = ({
   const receiptRef = useRef<HTMLDivElement>(null);
   const qrValue = adminUrl || `${window.location.origin}/track-order?order=${data.orderNumber}`;
 
-  const handlePrint = () => {
-    const content = receiptRef.current;
-    if (!content) return;
+  const openReceiptWindow = useCallback((action: 'print' | 'pdf') => {
+    const html = buildReceiptHTML(data, variant, qrValue);
     const win = window.open('', '_blank');
-    if (!win) return;
-    win.document.write(`
-      <!DOCTYPE html><html><head><title>Receipt ${data.receiptNumber}</title>
+    if (!win) {
+      toast({ title: 'Popup blocked', description: 'Please allow popups for this site to print/download receipts.', variant: 'destructive' });
+      return;
+    }
+    win.document.write(`<!DOCTYPE html><html><head><title>Receipt ${data.receiptNumber}</title>
       <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', system-ui, sans-serif; color: #111; }
-        @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
-        ${variant === 'thermal' ? `
-          body { width: 80mm; font-size: 11px; }
-          .receipt-container { padding: 8px; }
-          table { font-size: 10px; }
-        ` : `
-          body { max-width: 600px; margin: 0 auto; padding: 24px; font-size: 13px; }
-        `}
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 6px 4px; text-align: left; border-bottom: 1px solid #eee; }
-        th { font-weight: 600; font-size: 11px; text-transform: uppercase; color: #666; }
-        .text-right { text-align: right; }
-        .font-bold { font-weight: 700; }
-        .separator { border-top: 1px dashed #ccc; margin: 12px 0; }
-        .text-center { text-align: center; }
-        .text-sm { font-size: 11px; }
-        .text-muted { color: #888; }
-        .qr-section { text-align: center; margin: 16px 0; }
+        body { background: #fff; }
+        @media print {
+          body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          .no-print { display: none !important; }
+        }
       </style></head><body>
-      ${content.innerHTML}
-      </body></html>
-    `);
+      <div class="no-print" style="text-align:center;padding:12px;background:#f5f5f5;font-family:system-ui,sans-serif;font-size:13px;color:#555;">
+        ${action === 'pdf' ? 'To save as PDF: select <b>"Save as PDF"</b> as your printer destination below.' : 'Select your printer and click Print.'}
+      </div>
+      ${html}
+      </body></html>`);
     win.document.close();
-    setTimeout(() => { win.print(); win.close(); }, 300);
-  };
+    setTimeout(() => {
+      win.focus();
+      win.print();
+    }, 400);
+  }, [data, variant, qrValue]);
 
   const isThermal = variant === 'thermal';
   const isInvoice = data.invoiceType === 'tax_invoice';
@@ -79,10 +184,10 @@ const ReceiptView: React.FC<ReceiptViewProps> = ({
     <div className="space-y-4">
       {showActions && (
         <div className="flex flex-wrap gap-2 print:hidden">
-          <Button size="sm" variant="outline" onClick={handlePrint}>
+          <Button size="sm" variant="outline" onClick={() => openReceiptWindow('print')}>
             <Printer className="h-4 w-4 mr-1.5" /> Print
           </Button>
-          <Button size="sm" variant="outline" onClick={handlePrint}>
+          <Button size="sm" variant="outline" onClick={() => openReceiptWindow('pdf')}>
             <Download className="h-4 w-4 mr-1.5" /> Download PDF
           </Button>
           {onSendEmail && (
