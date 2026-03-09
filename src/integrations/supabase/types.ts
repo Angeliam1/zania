@@ -2241,6 +2241,10 @@ export type Database = {
         Args: { p_action?: string; p_role_name: string; p_user_id: string }
         Returns: undefined
       }
+      award_loyalty_points: {
+        Args: { p_points: number; p_user_id: string }
+        Returns: undefined
+      }
       check_rate_limit: {
         Args: {
           p_action: string

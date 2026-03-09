@@ -11,6 +11,24 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // Require authenticated user
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: authHeader } } }
+    );
+
+    const token = authHeader.replace("Bearer ", "");
+    const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
+    if (claimsError || !claimsData?.claims) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
     const { text, targetLang, productId } = await req.json();
 
     if (!text || !targetLang) {
@@ -31,7 +49,6 @@ Deno.serve(async (req) => {
 
     const targetLanguage = langMap[targetLang] || targetLang;
 
-    // Use Lovable AI (Gemini) for translation
     const lovableApiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!lovableApiKey) {
       return new Response(
@@ -66,7 +83,7 @@ Deno.serve(async (req) => {
       const err = await response.text();
       console.error("AI translation error:", err);
       return new Response(
-        JSON.stringify({ error: "Translation failed", details: err }),
+        JSON.stringify({ error: "Translation failed" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -80,7 +97,7 @@ Deno.serve(async (req) => {
     );
   } catch (err) {
     console.error("Translation error:", err);
-    return new Response(JSON.stringify({ error: err.message }), {
+    return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
