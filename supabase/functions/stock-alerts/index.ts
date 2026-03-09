@@ -2,8 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
 Deno.serve(async (req) => {
@@ -12,11 +11,40 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // Require authentication + admin or service-role
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+    // Check if it's the service role key (for cron jobs)
+    const token = authHeader.replace("Bearer ", "");
+    const isServiceRole = token === serviceRoleKey;
+
+    if (!isServiceRole) {
+      // Verify JWT and check admin role
+      const supabase = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
+        global: { headers: { Authorization: authHeader } },
+      });
+
+      const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
+      if (claimsError || !claimsData?.claims) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+
+      const userId = claimsData.claims.sub;
+      const adminClient = createClient(supabaseUrl, serviceRoleKey);
+      const { data: isAdmin } = await adminClient.rpc("is_admin", { _user_id: userId });
+      if (!isAdmin) {
+        return new Response(JSON.stringify({ error: "Admin access required" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+    }
+
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-    // Find products where stock_quantity <= min_stock_level and is_active
     const { data: lowStockProducts, error } = await supabase
       .from("products")
       .select("id, name, stock_quantity, min_stock_level, sku, category")
@@ -36,7 +64,6 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Build alert items list
     const itemsList = alertProducts
       .map(
         (p) =>
@@ -44,7 +71,6 @@ Deno.serve(async (req) => {
       )
       .join("\n");
 
-    // Create notification for admin users
     const { data: adminRoles } = await supabase
       .from("roles")
       .select("id")
@@ -71,7 +97,6 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Also send via EmailJS to admin email
     try {
       const emailBody = `
 🚨 LOW STOCK ALERT — Digital Den
@@ -85,7 +110,6 @@ Please restock these items to avoid stockouts.
 — Digital Den Inventory System
       `.trim();
 
-      // Use Resend if available
       const resendKey = Deno.env.get("RESEND_API_KEY");
       if (resendKey) {
         await fetch("https://api.resend.com/emails", {
@@ -120,7 +144,7 @@ Please restock these items to avoid stockouts.
     );
   } catch (err) {
     console.error("Stock alert error:", err);
-    return new Response(JSON.stringify({ error: err.message }), {
+    return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

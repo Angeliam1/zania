@@ -1,1 +1,31 @@
 project_id = "wafdozjxzznqzorvwnwk"
+
+[functions.test-email]
+verify_jwt = false
+
+[functions.send-sms]
+verify_jwt = false
+
+[functions.mpesa-stk-push]
+verify_jwt = false
+
+[functions.translate-product]
+verify_jwt = false
+
+[functions.stock-alerts]
+verify_jwt = false
+
+[functions.send-order-notification]
+verify_jwt = false
+
+[functions.mpesa-callback]
+verify_jwt = false
+
+[functions.ai-chat]
+verify_jwt = false
+
+[functions.ai-recommendations]
+verify_jwt = false
+
+[functions.abandoned-cart-recovery]
+verify_jwt = false
