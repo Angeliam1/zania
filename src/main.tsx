@@ -5,6 +5,25 @@ import App from "./App.tsx";
 import "./index.css";
 import { LanguageProvider } from "./context/LanguageContext";
 
+// Clear stale service worker caches that cause visual corruption in Chrome
+const clearStaleCaches = async () => {
+  try {
+    if ('serviceWorker' in navigator) {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      for (const registration of registrations) {
+        await registration.unregister();
+      }
+    }
+    if ('caches' in window) {
+      const cacheNames = await caches.keys();
+      await Promise.all(cacheNames.map(name => caches.delete(name)));
+    }
+  } catch (e) {
+    // silently fail
+  }
+};
+clearStaleCaches();
+
 const container = document.getElementById("root");
 
 if (container) {
