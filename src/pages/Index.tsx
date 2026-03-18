@@ -34,10 +34,10 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background pb-24 md:pb-0">
       <SEOHead 
-        title="Digital Den - The Home of Electronics in Kenya"
-        description="Shop authentic electronics, home appliances, and bedding at Digital Den. Fast 1-3 day delivery across Kenya with 100% genuine products and competitive prices."
-        keywords="electronics store Kenya, smartphones, laptops, home appliances, bedding, authentic products, fast delivery Kenya"
-        url="https://digitalden.co.ke"
+        title="ZANIA - Your Smart Marketplace in Kenya"
+        description="Shop authentic electronics, home appliances, and bedding at ZANIA. Fast 1-3 day delivery across Kenya with 100% genuine products and competitive prices."
+        keywords="electronics store Kenya, smartphones, laptops, home appliances, bedding, authentic products, fast delivery Kenya, ZANIA"
+        url="https://zania.co.ke"
       />
       
       {/* Above the fold - loaded immediately */}

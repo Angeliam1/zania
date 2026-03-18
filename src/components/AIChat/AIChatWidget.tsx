@@ -86,7 +86,7 @@ const AIChatWidget = () => {
             <Bot className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-bold text-sm">Digital Den AI</h3>
+            <h3 className="font-bold text-sm">ZANIA AI</h3>
             <p className="text-[10px] text-primary-foreground/70">Your personal shopping assistant</p>
           </div>
         </div>

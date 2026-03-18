@@ -7,7 +7,7 @@ export const generateProductSchema = (product: any) => ({
   sku: product.id,
   brand: {
     '@type': 'Brand',
-    name: product.brand || 'Digital Den'
+    name: product.brand || 'ZANIA'
   },
   offers: {
     '@type': 'Offer',
@@ -18,7 +18,7 @@ export const generateProductSchema = (product: any) => ({
       : 'https://schema.org/OutOfStock',
     seller: {
       '@type': 'Organization',
-      name: 'Digital Den'
+      name: 'ZANIA'
     }
   },
   aggregateRating: product.rating && {
@@ -35,41 +35,38 @@ export const generateBreadcrumbSchema = (items: Array<{ name: string; url?: stri
     '@type': 'ListItem',
     position: index + 1,
     name: item.name,
-    item: item.url ? `https://digitalden.com${item.url}` : undefined
+    item: item.url ? `https://zania.co.ke${item.url}` : undefined
   }))
 });
 
 export const generateOrganizationSchema = () => ({
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  name: 'Digital Den',
-  description: 'Premium electronics store with the best deals on smartphones, laptops, gaming gear and more.',
-  url: 'https://digitalden.com',
-  logo: 'https://digitalden.com/logo.png',
+  name: 'ZANIA',
+  description: 'Your smart marketplace for electronics, appliances, and more in Kenya.',
+  url: 'https://zania.co.ke',
+  logo: 'https://zania.co.ke/logo.png',
   contactPoint: {
     '@type': 'ContactPoint',
-    telephone: '+254-xxx-xxxx',
+    telephone: '+254725333337',
     contactType: 'Customer Service',
     availableLanguage: 'English'
   },
   sameAs: [
-    'https://facebook.com/digitalden',
-    'https://twitter.com/digitalden',
-    'https://instagram.com/digitalden'
+    'https://facebook.com/zaniakenya',
+    'https://twitter.com/zaniakenya',
+    'https://instagram.com/zaniakenya'
   ]
 });
 
 export const updateMetaTags = (title: string, description: string, image?: string) => {
-  // Update title
   document.title = title;
   
-  // Update meta description
   const metaDescription = document.querySelector('meta[name="description"]');
   if (metaDescription) {
     metaDescription.setAttribute('content', description);
   }
   
-  // Update Open Graph tags
   const ogTitle = document.querySelector('meta[property="og:title"]');
   if (ogTitle) {
     ogTitle.setAttribute('content', title);

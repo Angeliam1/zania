@@ -88,8 +88,8 @@ export const convertDatabaseProductToProduct = (dbProduct: DatabaseProduct): Pro
     rating: Math.round(baseRating * 10) / 10,
     reviews: baseReviews,
     category: dbProduct.categories?.name || 'General',
-    brand: extractBrandFromName(dbProduct.name) || 'Digital Den',
-    description: dbProduct.description || `Premium ${dbProduct.name} available at Digital Den. High quality product with excellent features and reliable performance.`,
+    brand: extractBrandFromName(dbProduct.name) || 'ZANIA',
+    description: dbProduct.description || `Premium ${dbProduct.name} available at ZANIA. High quality product with excellent features and reliable performance.`,
     features: dbProduct.features && Array.isArray(dbProduct.features) && dbProduct.features.length > 0
       ? dbProduct.features
       : generateFeatures(dbProduct.categories?.name || 'General'),

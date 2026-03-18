@@ -16,7 +16,7 @@ import LanguageSwitcher from './LanguageSwitcher';
 import ThemeSwitcher from './ThemeSwitcher';
 import WishlistNotificationsDropdown from './Wishlist/WishlistNotificationsDropdown';
 import { useLanguage } from '@/context/LanguageContext';
-import digitalDenLogo from '@/assets/digital-den-logo.png';
+import zaniaLogo from '@/assets/zania-logo.png';
 
 const DigitalDenHeader = () => {
   const { user } = useAuth();
@@ -31,20 +31,19 @@ const DigitalDenHeader = () => {
 
   return (
     <>
-      {/* Mobile-Only Sticky Brand Header - App-like status bar style */}
+      {/* Mobile-Only Sticky Brand Header */}
       <div className="lg:hidden sticky top-0 z-[60]">
         <Link to="/" className="bg-primary block">
           <div className="py-3 px-4 flex items-center justify-center">
             <h1 className="text-lg font-bold text-primary-foreground tracking-tight">
-              Digital Den
+              ZANIA
             </h1>
             <span className="text-primary-foreground/60 text-xs ml-2">|</span>
             <p className="text-primary-foreground/70 text-xs ml-2">
-              Your Tech Sanctuary
+              Your Smart Marketplace
             </p>
           </div>
         </Link>
-        {/* Mobile Search - App style */}
         <div className="bg-primary/95 px-3 pb-3">
           <div className="relative">
             <AdvancedSearchBar />
@@ -52,7 +51,7 @@ const DigitalDenHeader = () => {
         </div>
       </div>
 
-      {/* Top Bar - Microless Style */}
+      {/* Top Bar */}
       <div className="bg-gray-50 border-b border-gray-200 py-2 text-sm hidden lg:block">
         <div className="container mx-auto px-4 flex justify-between items-center">
           <div className="flex items-center space-x-6">
@@ -75,54 +74,43 @@ const DigitalDenHeader = () => {
         </div>
       </div>
 
-      {/* Main Header - Clean Microless Design */}
+      {/* Main Header */}
       <header className="bg-white shadow-sm lg:sticky lg:top-0 z-50 border-b border-gray-200">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between py-4">
-            {/* Logo - Digital Den Logo - Desktop Only */}
             <Link to="/" className="hidden lg:flex items-center hover:opacity-80 transition-opacity">
               <img 
-                src={digitalDenLogo} 
-                alt="Digital Den - Electronics Store" 
+                src={zaniaLogo} 
+                alt="ZANIA - Smart Marketplace" 
                 className="h-14 w-auto object-contain"
               />
             </Link>
 
-            {/* Search Bar - Prominent Microless Style */}
             <div className="hidden md:flex flex-1 max-w-2xl mx-8">
               <div className="w-full relative">
                 <AdvancedSearchBar />
               </div>
             </div>
 
-            {/* Right Actions - Enhanced */}
             <div className="flex items-center space-x-3">
-              {/* Account - Enhanced with Balance and Dropdown - Desktop Only */}
               <div className="hidden md:block">
                 <UserAccountButton />
               </div>
-
-              {/* Wishlist */}
               <Link to="/profile?tab=wishlist">
                 <Button variant="ghost" size="sm" className="hidden md:flex flex-col text-xs text-gray-600 hover:text-primary h-12 w-12">
                   <Heart className="w-5 h-5 mb-1" />
                   <span>{t('nav.wishlist')}</span>
                 </Button>
               </Link>
-
-              {/* Wishlist Notifications */}
               <div className="hidden md:block">
                 <WishlistNotificationsDropdown />
               </div>
-
-              {/* Cart - Desktop Only */}
               <div className="hidden md:block">
                 <CartDrawer />
               </div>
             </div>
           </div>
 
-          {/* Categories Navigation - Clean Horizontal */}
           <nav className="hidden lg:flex py-3 border-t border-gray-100 space-x-8 overflow-x-auto">
             {categories.slice(0, 8).map((category) => (
               <div
@@ -145,7 +133,7 @@ const DigitalDenHeader = () => {
 
       </header>
 
-      {/* Mobile Sticky Bottom Navigation - App-like with active indicators */}
+      {/* Mobile Bottom Nav */}
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-[60] bg-card/98 backdrop-blur-xl border-t border-border/50 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
         <div className="flex justify-around items-center py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
           <Link to="/" className={cn(
@@ -192,7 +180,6 @@ const DigitalDenHeader = () => {
             </SheetContent>
           </Sheet>
 
-          {/* Cart - Mobile */}
           <CartDrawer mobileView={true} />
 
           <Link to={user ? "/profile" : "/auth"} className={cn(

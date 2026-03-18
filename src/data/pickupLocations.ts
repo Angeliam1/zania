@@ -12,7 +12,7 @@ export interface PickupLocation {
 export const pickupLocations: PickupLocation[] = [
   {
     id: 'pl-1',
-    name: 'Digital Den HQ - Nairobi CBD',
+    name: 'ZANIA HQ - Nairobi CBD',
     address: 'Kimathi Street, Anniversary Towers, Ground Floor',
     county: 'Nairobi',
     city: 'Nairobi CBD',
@@ -22,7 +22,7 @@ export const pickupLocations: PickupLocation[] = [
   },
   {
     id: 'pl-2',
-    name: 'Digital Den - Westlands',
+    name: 'ZANIA - Westlands',
     address: 'Sarit Centre, 2nd Floor, Shop 234',
     county: 'Nairobi',
     city: 'Westlands',
@@ -32,7 +32,7 @@ export const pickupLocations: PickupLocation[] = [
   },
   {
     id: 'pl-3',
-    name: 'Digital Den - Mombasa',
+    name: 'ZANIA - Mombasa',
     address: 'City Mall, Ground Floor, Shop 12',
     county: 'Mombasa',
     city: 'Mombasa Island',
@@ -42,7 +42,7 @@ export const pickupLocations: PickupLocation[] = [
   },
   {
     id: 'pl-4',
-    name: 'Digital Den - Kisumu',
+    name: 'ZANIA - Kisumu',
     address: 'Mega Plaza, 1st Floor',
     county: 'Kisumu',
     city: 'Kisumu',
@@ -52,7 +52,7 @@ export const pickupLocations: PickupLocation[] = [
   },
   {
     id: 'pl-5',
-    name: 'Digital Den - Nakuru',
+    name: 'ZANIA - Nakuru',
     address: 'Westside Mall, Ground Floor',
     county: 'Nakuru',
     city: 'Nakuru',

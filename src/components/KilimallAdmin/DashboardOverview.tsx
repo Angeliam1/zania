@@ -43,7 +43,7 @@ const DashboardOverview = () => {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-black">Dashboard</h1>
-        <p className="text-muted-foreground text-sm">Digital Den Operations Center</p>
+        <p className="text-muted-foreground text-sm">ZANIA Operations Center</p>
       </div>
 
       {/* KPI Cards */}

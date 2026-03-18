@@ -105,8 +105,8 @@ export const OrderConfirmationEmail = ({
         <Container style={container}>
           {/* Header with Logo */}
           <Section style={headerSection}>
-            <Text style={logoText}>Digital Den</Text>
-            <Text style={tagline}>The Home of Electronics</Text>
+            <Text style={logoText}>ZANIA</Text>
+            <Text style={tagline}>Your Smart Marketplace</Text>
           </Section>
 
           {/* Status Banner */}
@@ -194,9 +194,9 @@ export const OrderConfirmationEmail = ({
           <Hr style={footerDivider} />
 
           <Text style={footer}>
-            Thank you for shopping with Digital Den!<br/>
-            <strong style={{ color: '#D32F2F' }}>Digital Den</strong><br/>
-            The Home of Electronics
+            Thank you for shopping with ZANIA!<br/>
+            <strong style={{ color: '#D32F2F' }}>ZANIA</strong><br/>
+            Your Smart Marketplace
           </Text>
         </Container>
       </Body>

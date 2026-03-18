@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
 <tfoot><tr><td style="padding:16px 12px;font-weight:600;font-size:18px;">Total</td>
 <td style="padding:16px 12px;text-align:right;font-weight:600;font-size:18px;color:#DC2626;">KSh ${(cart.cart_total || 0).toLocaleString()}</td></tr></tfoot></table>
 <div style="text-align:center;margin:32px 0;">
-<a href="https://digital-den-launchpad.lovable.app/checkout" style="display:inline-block;background:linear-gradient(135deg,#DC2626,#B91C1C);color:white;padding:16px 32px;text-decoration:none;border-radius:8px;font-weight:600;font-size:16px;">Complete Your Order →</a>
+<a href="https://zania.co.ke/checkout" style="display:inline-block;background:linear-gradient(135deg,#DC2626,#B91C1C);color:white;padding:16px 32px;text-decoration:none;border-radius:8px;font-weight:600;font-size:16px;">Complete Your Order →</a>
 </div>
 <p style="font-size:14px;color:#6B7280;text-align:center;">Free delivery on all orders 🚚</p>
 </div></div></div></body></html>`;
@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
           method: "POST",
           headers: { Authorization: `Bearer ${resendApiKey}`, "Content-Type": "application/json" },
           body: JSON.stringify({
-            from: "Digital Den <onboarding@resend.dev>",
+            from: "ZANIA <onboarding@resend.dev>",
             to: cart.email,
             subject: `${name}, your cart is waiting! 🛒`,
             html: emailHtml,

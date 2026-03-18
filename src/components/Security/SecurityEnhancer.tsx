@@ -13,19 +13,19 @@ export const SecurityEnhancer = ({ children }: SecurityEnhancerProps) => {
     // Remove CSP conflicts - CSP is handled by useSecurityHeaders hook
     // Log security enhancement activation
     logSecurityEvent('security_enhancer_enabled', 'security', undefined, {
-      environment: process.env.NODE_ENV
+      environment: import.meta.env.MODE
     });
 
     // Prevent right-click context menu in production
     const handleContextMenu = (e: MouseEvent) => {
-      if (process.env.NODE_ENV === 'production') {
+      if (import.meta.env.PROD) {
         e.preventDefault();
       }
     };
 
     // Prevent F12 and other dev tools shortcuts in production
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (process.env.NODE_ENV === 'production') {
+      if (import.meta.env.PROD) {
         if (
           e.key === 'F12' ||
           (e.ctrlKey && e.shiftKey && e.key === 'I') ||

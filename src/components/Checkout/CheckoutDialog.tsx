@@ -171,7 +171,7 @@ const CheckoutDialog = () => {
     };
 
     return encodeURIComponent(
-      `🛒 *New Order — Digital Den*\n\n` +
+      `🛒 *New Order — ZANIA*\n\n` +
       `Order: *#${orderNumber}*\n` +
       `Customer: ${contactInfo.name}\n` +
       `Phone: ${contactInfo.phone}\n` +

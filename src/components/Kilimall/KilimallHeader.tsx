@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import CartDrawer from '@/components/ShoppingCart/CartDrawer';
 import SearchWithSuggestions from '@/components/SearchWithSuggestions';
 import MegaMenu from '@/components/MegaMenu';
+import zaniaLogo from '@/assets/zania-logo.png';
 
 const categories = [
   { name: 'All', link: '/products' },
@@ -33,17 +34,10 @@ const KilimallHeader = () => {
           {/* Top Row */}
           <div className="flex items-center justify-between">
             <Link to="/" className="flex items-center gap-2.5">
-              <div className="w-8 h-8 bg-primary-foreground/15 rounded-lg flex items-center justify-center backdrop-blur-sm">
-                <span className="text-primary-foreground font-black text-sm">DD</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-primary-foreground font-bold text-lg leading-none tracking-tight">Digital Den</span>
-                <span className="text-primary-foreground/60 text-[10px] font-medium tracking-widest uppercase">Electronics • Kenya</span>
-              </div>
+              <img src={zaniaLogo} alt="ZANIA" className="h-8 w-auto object-contain brightness-0 invert" />
             </Link>
             
             <div className="flex items-center gap-1">
-              {/* Desktop Mega Menu */}
               <div className="hidden lg:block">
                 <MegaMenu />
               </div>
@@ -70,11 +64,9 @@ const KilimallHeader = () => {
             </div>
           </div>
 
-          {/* Search Bar - Enhanced with autocomplete */}
           <SearchWithSuggestions />
         </div>
 
-        {/* Category Tabs */}
         <div className="bg-card border-t border-border/50">
           <div className="flex gap-1.5 overflow-x-auto px-4 py-2 scrollbar-hide">
             {categories.map((cat) => (

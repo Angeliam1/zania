@@ -137,7 +137,7 @@ const OrderTrackingSystem = () => {
       timestamp: order.created_at,
       status: 'placed',
       description: 'Order placed successfully',
-      location: 'Digital Den Store'
+      location: 'ZANIA Store'
     });
 
     // Order confirmed (1 hour after)
@@ -147,7 +147,7 @@ const OrderTrackingSystem = () => {
       timestamp: confirmedDate.toISOString(),
       status: 'confirmed',
       description: 'Order confirmed and being prepared',
-      location: 'Digital Den Warehouse'
+      location: 'ZANIA Warehouse'
     });
 
     // If order is not pending, add more events
@@ -159,7 +159,7 @@ const OrderTrackingSystem = () => {
         timestamp: processingDate.toISOString(),
         status: 'processing',
         description: 'Order is being processed and packaged',
-        location: 'Digital Den Fulfillment Center'
+        location: 'ZANIA Fulfillment Center'
       });
 
       // Shipped (1 day after)
