@@ -155,7 +155,7 @@ const ProductDetailPage = () => {
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
       
-      <div className="flex-1 pb-safe-bottom">
+      <div className="flex-1 pb-24 lg:pb-0">
         <div className="container mx-auto px-4 py-6 max-w-6xl">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-xs text-muted-foreground mb-6">
