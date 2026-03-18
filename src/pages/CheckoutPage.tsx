@@ -28,6 +28,7 @@ import { useLoyaltyRewards } from '@/hooks/useLoyaltyRewards';
 import BNPLSelector from '@/components/Checkout/BNPLSelector';
 import MpesaPayment from '@/components/Checkout/MpesaPayment';
 import { sendOrderSMS } from '@/utils/smsNotifications';
+import { supabase } from '@/integrations/supabase/client';
 
 const WHATSAPP_NUMBER = '254725333337';
 
@@ -37,7 +38,7 @@ const steps = [
   { id: 3, name: 'Payment', shortName: 'Pay', icon: CreditCard },
 ];
 
-const generateOrderNumber = () => `DD-${Date.now()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
+const generateOrderNumber = () => `ZN-${Date.now()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
 
 const saveOrderLocally = (order: any) => {
   const existing = JSON.parse(localStorage.getItem('dd_orders') || '[]');
@@ -154,13 +155,31 @@ const CheckoutPage = () => {
         ? { ...contactInfo, delivery_method: 'home_delivery', ...addressInfo }
         : { ...contactInfo, delivery_method: 'pickup', pickup_location_name: selectedPickupLocation?.name, pickup_location_address: selectedPickupLocation?.address };
 
+      const orderItems = cartState.items.map(item => ({ name: item.product.name, price: item.product.price, quantity: item.quantity, image: item.product.image }));
       const orderId = crypto.randomUUID();
-      const order = {
+      const order: any = {
         id: orderId, order_number: orderNumber, status: 'pending',
-        items: cartState.items.map(item => ({ name: item.product.name, price: item.product.price, quantity: item.quantity, image: item.product.image })),
+        items: orderItems,
         subtotal: cartState.total, delivery_fee: 0, total_amount: totalAmount,
         payment_method: paymentMethod, shipping_info: shippingInfo, created_at: new Date().toISOString(),
       };
+
+      // Save to database if authenticated
+      if (user) {
+        try {
+          const { data: dbOrder, error: dbError } = await supabase
+            .from('orders')
+            .insert({
+              order_number: orderNumber, status: 'pending', items: orderItems as any,
+              subtotal: cartState.total, delivery_fee: 0, total_amount: totalAmount,
+              payment_method: paymentMethod, shipping_info: shippingInfo as any, user_id: user.id,
+            })
+            .select()
+            .single();
+          if (!dbError && dbOrder) order.id = dbOrder.id;
+        } catch { /* fallback to local */ }
+      }
+
       saveOrderLocally(order);
       setConfirmedOrder(order);
 

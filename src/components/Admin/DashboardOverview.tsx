@@ -2,7 +2,6 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Skeleton } from '@/components/ui/skeleton';
 import { 
   ShoppingBag, 
   DollarSign, 
@@ -17,6 +16,8 @@ import {
 import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
 import { useDashboardStats } from '@/hooks/useDashboardStats';
 import AdminNotifications from '@/components/Admin/AdminNotifications';
+import RecentOrdersWidget from '@/components/Admin/RecentOrdersWidget';
+import RevenueTrendWidget from '@/components/Admin/RevenueTrendWidget';
 
 const DashboardOverview = () => {
   const { products, loading: productsLoading } = useDatabaseProducts();
@@ -24,7 +25,6 @@ const DashboardOverview = () => {
 
   const loading = productsLoading || statsLoading;
 
-  // Calculate product metrics
   const totalProducts = products?.length || 0;
   const lowStockProducts = products?.filter(p => p.stock_quantity <= p.min_stock_level).length || 0;
   const outOfStockProducts = products?.filter(p => p.stock_quantity === 0).length || 0;
@@ -36,7 +36,7 @@ const DashboardOverview = () => {
       change: stats?.todayRevenue ? `+KSh ${stats.todayRevenue.toLocaleString()} today` : 'No sales today',
       trend: stats?.todayRevenue && stats.todayRevenue > 0 ? 'up' : 'neutral',
       icon: DollarSign,
-      color: 'text-green-600',
+      color: 'text-success',
     },
     {
       title: 'Total Orders',
@@ -44,7 +44,7 @@ const DashboardOverview = () => {
       change: stats?.pendingOrders ? `${stats.pendingOrders} pending` : 'No pending',
       trend: stats?.todayOrders && stats.todayOrders > 0 ? 'up' : 'neutral',
       icon: ShoppingBag,
-      color: 'text-blue-600',
+      color: 'text-info',
     },
     {
       title: 'Customers',
@@ -52,7 +52,7 @@ const DashboardOverview = () => {
       change: 'Registered users',
       trend: 'up',
       icon: Users,
-      color: 'text-purple-600',
+      color: 'text-primary',
     },
     {
       title: 'Products',
@@ -60,7 +60,7 @@ const DashboardOverview = () => {
       change: lowStockProducts > 0 ? `${lowStockProducts} low stock` : 'All in stock',
       trend: lowStockProducts > 0 ? 'down' : 'up',
       icon: Package,
-      color: 'text-orange-600',
+      color: 'text-warning',
     },
   ];
 
@@ -86,7 +86,7 @@ const DashboardOverview = () => {
           {[...Array(4)].map((_, i) => (
             <Card key={i} className="animate-pulse">
               <CardContent className="p-6">
-                <div className="h-20 bg-gray-200 rounded"></div>
+                <div className="h-20 bg-muted rounded"></div>
               </CardContent>
             </Card>
           ))}
@@ -97,10 +97,9 @@ const DashboardOverview = () => {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Dashboard Overview</h1>
-        <p className="text-gray-600 dark:text-gray-400">Welcome back! Here's what's happening with your store.</p>
+        <h1 className="text-2xl font-bold text-foreground">Dashboard Overview</h1>
+        <p className="text-muted-foreground">Welcome back! Here's what's happening with your store.</p>
       </div>
 
       {/* Alerts */}
@@ -110,8 +109,8 @@ const DashboardOverview = () => {
             alert.show && (
               <div key={index} className={`p-4 rounded-lg border ${
                 alert.type === 'error' 
-                  ? 'bg-red-50 border-red-200 text-red-800' 
-                  : 'bg-yellow-50 border-yellow-200 text-yellow-800'
+                  ? 'bg-destructive/10 border-destructive/20 text-destructive' 
+                  : 'bg-warning/10 border-warning/20 text-warning-foreground'
               }`}>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
@@ -135,24 +134,24 @@ const DashboardOverview = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600 dark:text-gray-400">{stat.title}</p>
-                  <p className="text-2xl font-bold text-gray-900 dark:text-white">{stat.value}</p>
+                  <p className="text-sm font-medium text-muted-foreground">{stat.title}</p>
+                  <p className="text-2xl font-bold text-foreground">{stat.value}</p>
                   <div className="flex items-center mt-1">
                     {stat.trend === 'up' ? (
-                      <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
+                      <TrendingUp className="h-4 w-4 text-success mr-1" />
                     ) : stat.trend === 'down' ? (
-                      <TrendingDown className="h-4 w-4 text-red-500 mr-1" />
+                      <TrendingDown className="h-4 w-4 text-destructive mr-1" />
                     ) : (
-                      <Clock className="h-4 w-4 text-gray-400 mr-1" />
+                      <Clock className="h-4 w-4 text-muted-foreground mr-1" />
                     )}
                     <span className={`text-sm ${
-                      stat.trend === 'up' ? 'text-green-600' : stat.trend === 'down' ? 'text-red-600' : 'text-gray-500'
+                      stat.trend === 'up' ? 'text-success' : stat.trend === 'down' ? 'text-destructive' : 'text-muted-foreground'
                     }`}>
                       {stat.change}
                     </span>
                   </div>
                 </div>
-                <div className={`p-3 rounded-full bg-gray-100 dark:bg-gray-800 ${stat.color}`}>
+                <div className={`p-3 rounded-full bg-muted ${stat.color}`}>
                   <stat.icon className="h-6 w-6" />
                 </div>
               </div>
@@ -161,12 +160,17 @@ const DashboardOverview = () => {
         ))}
       </div>
 
+      {/* Revenue Trend + Recent Orders */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <RevenueTrendWidget />
+        <RecentOrdersWidget />
+      </div>
+
       {/* Notifications */}
       <AdminNotifications />
 
       {/* Additional Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Inventory Status */}
         <Card>
           <CardHeader>
             <CardTitle>Inventory Status</CardTitle>
@@ -178,15 +182,15 @@ const DashboardOverview = () => {
                   <span>Stock Level</span>
                   <span>{totalProducts - outOfStockProducts}/{totalProducts}</span>
                 </div>
-                <Progress value={((totalProducts - outOfStockProducts) / totalProducts) * 100} />
+                <Progress value={totalProducts > 0 ? ((totalProducts - outOfStockProducts) / totalProducts) * 100 : 0} />
               </div>
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div className="flex items-center space-x-2">
-                  <CheckCircle className="h-4 w-4 text-green-500" />
+                  <CheckCircle className="h-4 w-4 text-success" />
                   <span>In Stock: {totalProducts - outOfStockProducts}</span>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <AlertTriangle className="h-4 w-4 text-red-500" />
+                  <AlertTriangle className="h-4 w-4 text-destructive" />
                   <span>Out of Stock: {outOfStockProducts}</span>
                 </div>
               </div>
@@ -194,32 +198,31 @@ const DashboardOverview = () => {
           </CardContent>
         </Card>
 
-        {/* Quick Actions */}
         <Card>
           <CardHeader>
             <CardTitle>Quick Actions</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 gap-4">
-              <button className="p-4 text-left border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-                <Package className="h-6 w-6 text-blue-600 mb-2" />
+              <button className="p-4 text-left border rounded-lg hover:bg-muted transition-colors">
+                <Package className="h-6 w-6 text-info mb-2" />
                 <p className="font-medium">Add Product</p>
-                <p className="text-sm text-gray-500">Create new product</p>
+                <p className="text-sm text-muted-foreground">Create new product</p>
               </button>
-              <button className="p-4 text-left border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-                <ShoppingBag className="h-6 w-6 text-green-600 mb-2" />
+              <button className="p-4 text-left border rounded-lg hover:bg-muted transition-colors">
+                <ShoppingBag className="h-6 w-6 text-success mb-2" />
                 <p className="font-medium">View Orders</p>
-                <p className="text-sm text-gray-500">Manage orders</p>
+                <p className="text-sm text-muted-foreground">Manage orders</p>
               </button>
-              <button className="p-4 text-left border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-                <Users className="h-6 w-6 text-purple-600 mb-2" />
+              <button className="p-4 text-left border rounded-lg hover:bg-muted transition-colors">
+                <Users className="h-6 w-6 text-primary mb-2" />
                 <p className="font-medium">Customers</p>
-                <p className="text-sm text-gray-500">Manage customers</p>
+                <p className="text-sm text-muted-foreground">Manage customers</p>
               </button>
-              <button className="p-4 text-left border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-                <TrendingUp className="h-6 w-6 text-orange-600 mb-2" />
+              <button className="p-4 text-left border rounded-lg hover:bg-muted transition-colors">
+                <TrendingUp className="h-6 w-6 text-warning mb-2" />
                 <p className="font-medium">Analytics</p>
-                <p className="text-sm text-gray-500">View reports</p>
+                <p className="text-sm text-muted-foreground">View reports</p>
               </button>
             </div>
           </CardContent>
