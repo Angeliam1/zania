@@ -53,7 +53,7 @@ const InvoiceDownload: React.FC<Props> = ({ order }) => {
 <tr><td colspan="3" style="padding:8px;text-align:right;color:#666">Delivery</td><td style="padding:8px;text-align:right">${order.delivery_fee ? 'KSh ' + order.delivery_fee.toLocaleString() : 'Free'}</td></tr>
 <tr class="total-row"><td colspan="3" style="padding:8px;text-align:right">Total</td><td style="padding:8px;text-align:right;font-size:16px">KSh ${order.total_amount.toLocaleString()}</td></tr>
 </tbody></table>
-<div style="margin-top:40px;padding-top:20px;border-top:1px solid #eee;text-align:center;font-size:11px;color:#999">Digital Den · digitalden.co.ke · +254 725 333 337</div>
+<div style="margin-top:40px;padding-top:20px;border-top:1px solid #eee;text-align:center;font-size:11px;color:#999">ZANIA · zania.co.ke · +254 725 333 337</div>
 </body></html>`;
 
     const blob = new Blob([html], { type: 'text/html' });
