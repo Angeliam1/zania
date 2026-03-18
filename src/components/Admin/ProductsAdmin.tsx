@@ -17,6 +17,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { DatabaseProduct } from '@/types';
 import ProductImageUpload from './ProductImageUpload';
 import { useQueryClient } from '@tanstack/react-query';
+import { useAIProductAutofill } from '@/hooks/useAIProductAutofill';
 
 interface ProductFormData {
   name: string;
