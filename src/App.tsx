@@ -17,6 +17,8 @@ import CompareFloatingBar from "@/components/CompareFloatingBar";
 import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
 import { useCartSync } from "@/hooks/useCartSync";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import ErrorBoundary from "@/components/ErrorBoundary";
+
 // Lazy load pages for better performance
 const Index = lazy(() => import("./pages/Index"));
 const ProductsPage = lazy(() => import("./pages/ProductsPage"));
@@ -92,35 +94,37 @@ const App = () => {
                       <Toaster />
                       <Sonner />
                       <BrowserRouter>
-                        <Suspense fallback={<PageLoader />}>
-                          <Routes>
-                            <Route path="/" element={<Index />} />
-                            <Route path="/products" element={<ProductsPage />} />
-                            <Route path="/products/category/:categoryName" element={<ProductsPage />} />
-                            <Route path="/product/:id" element={<ProductDetailPage />} />
-                            <Route path="/profile" element={<ProfilePage />} />
-                            <Route path="/about" element={<AboutPage />} />
-                            <Route path="/track-order" element={<OrderTrackingPage />} />
-                            <Route path="/orders" element={<OrdersPage />} />
-                            <Route path="/admin-old" element={<AdminPage />} />
-                            <Route path="/admin/*" element={<AdminBackend />} />
-                            <Route path="/auth" element={<AuthPage />} />
-                            <Route path="/contact" element={<ContactPage />} />
-                            <Route path="/shipping" element={<ShippingPage />} />
-                            <Route path="/returns" element={<ReturnsPage />} />
-                            <Route path="/warranty" element={<WarrantyPage />} />
-                            <Route path="/faq" element={<FAQPage />} />
-                            <Route path="/compare" element={<ComparePage />} />
-                            <Route path="/deals" element={<DealsPage />} />
-                            <Route path="/careers" element={<CareersPage />} />
-                            <Route path="/checkout" element={<CheckoutPage />} />
-                            <Route path="/wishlist" element={<WishlistPage />} />
-                            <Route path="/reset-password" element={<ResetPasswordPage />} />
-                            <Route path="/staff" element={<StaffPortal />} />
-                            <Route path="/sell" element={<VendorDashboard />} />
-                            <Route path="*" element={<NotFound />} />
-                          </Routes>
-                        </Suspense>
+                        <ErrorBoundary>
+                          <Suspense fallback={<PageLoader />}>
+                            <Routes>
+                              <Route path="/" element={<Index />} />
+                              <Route path="/products" element={<ProductsPage />} />
+                              <Route path="/products/category/:categoryName" element={<ProductsPage />} />
+                              <Route path="/product/:id" element={<ProductDetailPage />} />
+                              <Route path="/profile" element={<ProfilePage />} />
+                              <Route path="/about" element={<AboutPage />} />
+                              <Route path="/track-order" element={<OrderTrackingPage />} />
+                              <Route path="/orders" element={<OrdersPage />} />
+                              <Route path="/admin-old" element={<AdminPage />} />
+                              <Route path="/admin/*" element={<AdminBackend />} />
+                              <Route path="/auth" element={<AuthPage />} />
+                              <Route path="/contact" element={<ContactPage />} />
+                              <Route path="/shipping" element={<ShippingPage />} />
+                              <Route path="/returns" element={<ReturnsPage />} />
+                              <Route path="/warranty" element={<WarrantyPage />} />
+                              <Route path="/faq" element={<FAQPage />} />
+                              <Route path="/compare" element={<ComparePage />} />
+                              <Route path="/deals" element={<DealsPage />} />
+                              <Route path="/careers" element={<CareersPage />} />
+                              <Route path="/checkout" element={<CheckoutPage />} />
+                              <Route path="/wishlist" element={<WishlistPage />} />
+                              <Route path="/reset-password" element={<ResetPasswordPage />} />
+                              <Route path="/staff" element={<StaffPortal />} />
+                              <Route path="/sell" element={<VendorDashboard />} />
+                              <Route path="*" element={<NotFound />} />
+                            </Routes>
+                          </Suspense>
+                        </ErrorBoundary>
                         <BackToTop />
                         <CompareFloatingBar />
                         <PWAInstallPrompt />
