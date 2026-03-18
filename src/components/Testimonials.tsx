@@ -18,7 +18,7 @@ const testimonials: Testimonial[] = [
     name: "Sarah Mwangi",
     location: "Nairobi",
     rating: 5,
-    comment: "Amazing service! My Samsung TV arrived next day and the quality is exactly as advertised. Digital Den has become my go-to for electronics.",
+    comment: "Amazing service! My Samsung TV arrived next day and the quality is exactly as advertised. ZANIA has become my go-to for electronics.",
     product: "Samsung Smart TV",
     avatar: "https://images.unsplash.com/photo-1494790108755-2616c638f30e?w=100&h=100&fit=crop&crop=face"
   },
