@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
 
     try {
       const emailBody = `
-🚨 LOW STOCK ALERT — Digital Den
+🚨 LOW STOCK ALERT — ZANIA
 
 ${alertProducts.length} product(s) are below minimum stock levels:
 
@@ -109,7 +109,7 @@ ${itemsList}
 
 Please restock these items to avoid stockouts.
 
-— Digital Den Inventory System
+— ZANIA Inventory System
       `.trim();
 
       const resendKey = Deno.env.get("RESEND_API_KEY");
