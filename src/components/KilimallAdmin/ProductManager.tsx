@@ -204,7 +204,8 @@ const ProductForm = ({
 const ProductManager = () => {
   const { products, loading, refetch } = useDatabaseProducts();
   const { categories } = useCategories();
-  const [isAddOpen, setIsAddOpen] = useState(false);
+  const { generateProductData, isGenerating } = useAIProductAutofill();
+  const { enhanceImage, isEnhancing } = useAIImageEnhance();
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
