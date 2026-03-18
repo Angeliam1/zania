@@ -1,0 +1,187 @@
+import React, { useState } from 'react';
+import { ShoppingCart, User, Package, HelpCircle, ChevronDown, Menu, X, Grid3X3 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useCart } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthContext';
+import { Button } from '@/components/ui/button';
+import CartDrawer from '@/components/ShoppingCart/CartDrawer';
+import SearchWithSuggestions from '@/components/SearchWithSuggestions';
+import { useCategories } from '@/hooks/useCategories';
+import zaniaLogo from '@/assets/zania-logo-new.png';
+
+const MarketplaceHeader = () => {
+  const [cartOpen, setCartOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { items } = useCart();
+  const { user } = useAuth();
+  const { categories } = useCategories();
+  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+
+  return (
+    <>
+      <header className="sticky top-0 z-50">
+        {/* Top strip - desktop only */}
+        <div className="hidden md:block bg-primary text-primary-foreground/70 text-[11px]">
+          <div className="max-w-[1280px] mx-auto px-4 flex items-center justify-between h-8">
+            <div className="flex items-center gap-4">
+              <span className="font-medium text-primary-foreground/50">Welcome to ZANIA — Kenya's Smart Marketplace</span>
+            </div>
+            <div className="flex items-center gap-4">
+              <Link to="/faq" className="hover:text-accent transition-colors flex items-center gap-1">
+                <HelpCircle className="w-3 h-3" /> Help
+              </Link>
+              <Link to="/contact" className="hover:text-accent transition-colors">Contact Us</Link>
+              <Link to="/deals" className="text-accent font-semibold hover:underline">Today's Deals</Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Main header */}
+        <div className="bg-primary border-b border-primary-foreground/10">
+          <div className="max-w-[1280px] mx-auto px-3 md:px-4">
+            {/* Mobile layout */}
+            <div className="flex md:hidden items-center gap-2 h-12">
+              <button onClick={() => setSidebarOpen(true)} className="text-primary-foreground/80 p-1">
+                <Menu className="w-5 h-5" />
+              </button>
+              <Link to="/" className="shrink-0">
+                <img src={zaniaLogo} alt="ZANIA" className="h-6 w-auto object-contain" />
+              </Link>
+              <div className="flex-1 mx-1">
+                <SearchWithSuggestions />
+              </div>
+              <button onClick={() => setCartOpen(true)} className="text-primary-foreground/80 p-1 relative">
+                <ShoppingCart className="w-5 h-5" />
+                {totalItems > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-accent text-accent-foreground text-[9px] font-black rounded-full h-4 min-w-[16px] px-0.5 flex items-center justify-center">
+                    {totalItems > 99 ? '99+' : totalItems}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            {/* Desktop layout */}
+            <div className="hidden md:flex items-center gap-4 h-14">
+              <Link to="/" className="shrink-0">
+                <img src={zaniaLogo} alt="ZANIA" className="h-8 w-auto object-contain" />
+              </Link>
+
+              <div className="flex-1 max-w-xl">
+                <SearchWithSuggestions />
+              </div>
+
+              <div className="flex items-center gap-0.5 shrink-0">
+                <Link to={user ? '/profile' : '/auth'}>
+                  <Button variant="ghost" size="sm" className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10 gap-1 h-9 px-2.5 text-[11px]">
+                    <User className="h-4 w-4" />
+                    <div className="text-left leading-tight">
+                      <div className="text-[10px] text-primary-foreground/50">{user ? 'Your' : 'Sign In'}</div>
+                      <div className="font-semibold">Account</div>
+                    </div>
+                  </Button>
+                </Link>
+                <Link to="/orders">
+                  <Button variant="ghost" size="sm" className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10 gap-1 h-9 px-2.5 text-[11px]">
+                    <Package className="h-4 w-4" />
+                    <div className="text-left leading-tight">
+                      <div className="text-[10px] text-primary-foreground/50">Track</div>
+                      <div className="font-semibold">Orders</div>
+                    </div>
+                  </Button>
+                </Link>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10 gap-1 h-9 px-2.5 text-[11px] relative"
+                  onClick={() => setCartOpen(true)}
+                >
+                  <ShoppingCart className="h-4 w-4" />
+                  <div className="text-left leading-tight">
+                    <div className="text-[10px] text-primary-foreground/50">Your</div>
+                    <div className="font-semibold">Cart</div>
+                  </div>
+                  {totalItems > 0 && (
+                    <span className="absolute top-0 right-0 bg-accent text-accent-foreground text-[9px] font-black rounded-full h-4 min-w-[16px] px-0.5 flex items-center justify-center">
+                      {totalItems > 99 ? '99+' : totalItems}
+                    </span>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop category nav */}
+        <div className="hidden md:block bg-card border-b border-border/50">
+          <div className="max-w-[1280px] mx-auto px-4 flex items-center gap-0 overflow-x-auto scrollbar-hide h-9">
+            {categories.slice(0, 8).map((cat) => (
+              <Link
+                key={cat.id}
+                to={`/products/category/${encodeURIComponent(cat.name)}`}
+                className="whitespace-nowrap px-3 text-[12px] font-medium text-foreground/70 hover:text-accent transition-colors h-full flex items-center border-b-2 border-transparent hover:border-accent"
+              >
+                {cat.name}
+              </Link>
+            ))}
+            <Link to="/deals" className="whitespace-nowrap px-3 text-[12px] font-bold text-accent h-full flex items-center">
+              🔥 Deals
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile sidebar overlay */}
+      {sidebarOpen && (
+        <>
+          <div className="fixed inset-0 bg-black/50 z-[60]" onClick={() => setSidebarOpen(false)} />
+          <div className="fixed left-0 top-0 bottom-0 w-72 bg-card z-[61] overflow-y-auto animate-fade-in-up">
+            <div className="p-4 bg-primary text-primary-foreground flex items-center justify-between">
+              <div>
+                <p className="text-xs text-primary-foreground/60">Welcome to</p>
+                <p className="font-bold text-sm">ZANIA</p>
+              </div>
+              <button onClick={() => setSidebarOpen(false)}>
+                <X className="w-5 h-5 text-primary-foreground/60" />
+              </button>
+            </div>
+            <div className="py-2">
+              <p className="px-4 py-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Categories</p>
+              {categories.map((cat) => (
+                <Link
+                  key={cat.id}
+                  to={`/products/category/${encodeURIComponent(cat.name)}`}
+                  onClick={() => setSidebarOpen(false)}
+                  className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 transition-colors"
+                >
+                  {cat.image_url ? (
+                    <img src={cat.image_url} alt={cat.name} className="w-7 h-7 rounded-md object-cover" />
+                  ) : (
+                    <div className="w-7 h-7 bg-muted rounded-md flex items-center justify-center">
+                      <Grid3X3 className="w-3.5 h-3.5 text-muted-foreground" />
+                    </div>
+                  )}
+                  <span className="text-xs font-medium text-foreground">{cat.name}</span>
+                </Link>
+              ))}
+            </div>
+            <div className="border-t border-border/50 py-2">
+              <Link to={user ? '/profile' : '/auth'} onClick={() => setSidebarOpen(false)} className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 text-xs font-medium text-foreground">
+                <User className="w-4 h-4" /> {user ? 'My Account' : 'Sign In / Register'}
+              </Link>
+              <Link to="/orders" onClick={() => setSidebarOpen(false)} className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 text-xs font-medium text-foreground">
+                <Package className="w-4 h-4" /> My Orders
+              </Link>
+              <Link to="/faq" onClick={() => setSidebarOpen(false)} className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 text-xs font-medium text-foreground">
+                <HelpCircle className="w-4 h-4" /> Help Center
+              </Link>
+            </div>
+          </div>
+        </>
+      )}
+
+      <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />
+    </>
+  );
+};
+
+export default MarketplaceHeader;

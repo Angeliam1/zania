@@ -139,7 +139,7 @@ const SearchWithSuggestions = () => {
           }}
           onFocus={() => setIsOpen(true)}
           onKeyDown={handleKeyDown}
-          className="pl-10 pr-10 h-11 text-sm bg-muted/50 border-0 rounded-xl focus:bg-background focus:ring-2 focus:ring-primary/20"
+          className="pl-10 pr-10 h-10 text-sm bg-white text-foreground border border-border/50 rounded-sm focus:ring-2 focus:ring-accent/30 placeholder:text-muted-foreground"
         />
         {searchQuery && (
           <Button
