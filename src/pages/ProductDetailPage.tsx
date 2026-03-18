@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
-import { Star, ShoppingCart, Heart, Truck, Shield, RotateCcw, ArrowLeft, ChevronLeft, ChevronRight, Package, MessageCircle, Scale, Bell, Check, ZoomIn } from 'lucide-react';
+import { Star, ShoppingCart, Heart, Truck, Shield, RotateCcw, ArrowLeft, ChevronLeft, ChevronRight, Package, MessageCircle, Scale, Bell, Check, ZoomIn, Store } from 'lucide-react';
 import ImageZoom from '@/components/Products/ImageZoom';
 import TranslateButton from '@/components/Products/TranslateButton';
 import ShareButton from '@/components/ShareButton';
