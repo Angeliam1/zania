@@ -498,9 +498,18 @@ const ProductManager = () => {
       </Card>
 
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Edit Product</DialogTitle></DialogHeader>
           <ProductForm {...formProps} />
+          {editingProduct && (
+            <div className="border-t border-border/30 pt-4 mt-4">
+              <VariantManager
+                productId={editingProduct.id}
+                basePrice={parseFloat(formData.price) || 0}
+                onVariantsChanged={() => refetch()}
+              />
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>
