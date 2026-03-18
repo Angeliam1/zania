@@ -251,6 +251,7 @@ const ProductManager = () => {
       name: '', description: '', price: '', old_price: '', cost: '',
       stock_quantity: '', min_stock_level: '5', category_id: '',
       delivery_badge_text: 'Fast 1-3 Day Delivery', is_flash_sale: false,
+      brand: '', sku: '', warranty: '', weight: '', dimensions: '',
     });
     setProductImages([]);
     setEditingProduct(null);
