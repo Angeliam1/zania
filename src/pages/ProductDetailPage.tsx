@@ -669,6 +669,16 @@ const ProductDetailPage = () => {
               currentPrice={currentPrice}
             />
           </div>
+
+          {/* Customers Also Bought */}
+          <div className="mt-10">
+            <CustomersAlsoBought productId={product.id} category={product.category} />
+          </div>
+
+          {/* Recently Viewed */}
+          <div className="mt-10">
+            <RecentlyViewed />
+          </div>
         </div>
 
 
