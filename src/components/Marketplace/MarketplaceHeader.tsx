@@ -16,10 +16,10 @@ const LogoWithFallback = ({ className }: { className?: string }) => {
   if (imgError) {
     return (
       <div className="flex flex-col items-center">
-        <span className={`font-black tracking-tight text-primary-foreground drop-shadow-md ${isMobile ? 'text-2xl' : 'text-3xl'}`}>
+        <span className={`font-black tracking-tight text-primary-foreground drop-shadow-md ${isMobile ? 'text-[11vw]' : 'text-3xl'}`}>
           🌍 ZANIA
         </span>
-        <span className={`text-primary-foreground/60 font-medium ${isMobile ? 'text-[8px]' : 'text-[9px]'}`}>
+        <span className={`text-primary-foreground/60 font-medium ${isMobile ? 'text-[2.5vw]' : 'text-[9px]'}`}>
           Africa's Choice for Everything
         </span>
       </div>
@@ -33,10 +33,10 @@ const LogoWithFallback = ({ className }: { className?: string }) => {
         alt="ZANIA — Africa's Choice for Everything"
         onError={() => setImgError(true)}
         className={`object-contain relative z-10 brightness-0 invert drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)] ${
-          isMobile ? 'h-10 w-auto max-w-[180px]' : 'h-12 w-auto max-w-[220px]'
+          isMobile ? 'h-auto w-[70vw] max-w-[280px]' : 'h-12 w-auto max-w-[220px]'
         }`}
       />
-      <span className={`text-primary-foreground/70 font-medium tracking-wide leading-none ${isMobile ? 'text-[8px]' : 'text-[9px]'}`}>
+      <span className={`text-primary-foreground/70 font-medium tracking-wide leading-none ${isMobile ? 'text-[2.5vw]' : 'text-[9px]'}`}>
         Africa's Choice for Everything
       </span>
     </div>
@@ -74,11 +74,11 @@ const MarketplaceHeader = () => {
         <div className="bg-primary border-b border-primary-foreground/10">
           <div className="max-w-[1280px] mx-auto px-3 md:px-4">
             {/* Mobile layout */}
-            <div className="flex md:hidden items-center justify-between h-14 px-1">
+            <div className="flex md:hidden items-center justify-between h-16 px-0.5">
               <button onClick={() => setSidebarOpen(true)} className="text-primary-foreground/80 p-1 shrink-0">
                 <Menu className="w-5 h-5" />
               </button>
-              <Link to="/" className="flex-1 flex justify-center relative z-10">
+              <Link to="/" className="flex-1 flex justify-center px-1 relative z-10 min-w-0">
                 <LogoWithFallback className="mobile" />
               </Link>
               <button onClick={() => setCartOpen(true)} className="text-primary-foreground/80 p-1 relative shrink-0">
