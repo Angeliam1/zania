@@ -9,6 +9,29 @@ import SearchWithSuggestions from '@/components/SearchWithSuggestions';
 import { useCategories } from '@/hooks/useCategories';
 import zaniaLogo from '@/assets/zania-logo-new.png';
 
+const LogoWithFallback = ({ className }: { className?: string }) => {
+  const [imgError, setImgError] = useState(false);
+  
+  if (imgError) {
+    return (
+      <span className={`font-black tracking-tight text-primary-foreground drop-shadow-md ${className === 'mobile' ? 'text-xl' : 'text-2xl'}`}>
+        ⚡ ZANIA
+      </span>
+    );
+  }
+  
+  return (
+    <img
+      src={zaniaLogo}
+      alt="ZANIA"
+      onError={() => setImgError(true)}
+      className={`object-contain relative z-10 brightness-0 invert drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)] ${
+        className === 'mobile' ? 'h-8 w-auto' : 'h-10 w-auto'
+      }`}
+    />
+  );
+};
+
 const MarketplaceHeader = () => {
   const [cartOpen, setCartOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -40,12 +63,12 @@ const MarketplaceHeader = () => {
         <div className="bg-primary border-b border-primary-foreground/10">
           <div className="max-w-[1280px] mx-auto px-3 md:px-4">
             {/* Mobile layout */}
-            <div className="flex md:hidden items-center gap-2 h-12">
+            <div className="flex md:hidden items-center gap-2 h-14">
               <button onClick={() => setSidebarOpen(true)} className="text-primary-foreground/80 p-1">
                 <Menu className="w-5 h-5" />
               </button>
-              <Link to="/" className="shrink-0">
-                <img src={zaniaLogo} alt="ZANIA" className="h-6 w-auto object-contain" />
+              <Link to="/" className="shrink-0 relative z-10">
+                <LogoWithFallback className="mobile" />
               </Link>
               <div className="flex-1 mx-1">
                 <SearchWithSuggestions />
@@ -61,9 +84,9 @@ const MarketplaceHeader = () => {
             </div>
 
             {/* Desktop layout */}
-            <div className="hidden md:flex items-center gap-4 h-14">
-              <Link to="/" className="shrink-0">
-                <img src={zaniaLogo} alt="ZANIA" className="h-8 w-auto object-contain" />
+            <div className="hidden md:flex items-center gap-5 h-16">
+              <Link to="/" className="shrink-0 relative z-10">
+                <LogoWithFallback className="desktop" />
               </Link>
 
               <div className="flex-1 max-w-xl">
