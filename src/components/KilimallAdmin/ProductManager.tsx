@@ -177,6 +177,17 @@ const ProductForm = ({
         </div>
       </div>
 
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="brand">Brand</Label>
+          <Input id="brand" autoComplete="off" value={formData.brand} onChange={e => setFormData(prev => ({ ...prev, brand: e.target.value }))} placeholder="e.g. Samsung" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="sku">SKU</Label>
+          <Input id="sku" autoComplete="off" value={formData.sku} onChange={e => setFormData(prev => ({ ...prev, sku: e.target.value }))} placeholder="e.g. SAM-A17-BLK" />
+        </div>
+      </div>
+
       <div className="space-y-2">
         <Label htmlFor="description">Description</Label>
         <Textarea id="description" autoComplete="off" value={formData.description} onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))} rows={3} />
@@ -205,6 +216,21 @@ const ProductForm = ({
         <div className="space-y-2">
           <Label htmlFor="min_stock">Min Stock Level</Label>
           <Input id="min_stock" type="number" autoComplete="off" value={formData.min_stock_level} onChange={e => setFormData(prev => ({ ...prev, min_stock_level: e.target.value }))} />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="warranty">Warranty</Label>
+          <Input id="warranty" autoComplete="off" value={formData.warranty} onChange={e => setFormData(prev => ({ ...prev, warranty: e.target.value }))} placeholder="e.g. 1 Year" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="weight">Weight (kg)</Label>
+          <Input id="weight" type="number" step="0.01" autoComplete="off" value={formData.weight} onChange={e => setFormData(prev => ({ ...prev, weight: e.target.value }))} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="dimensions">Dimensions</Label>
+          <Input id="dimensions" autoComplete="off" value={formData.dimensions} onChange={e => setFormData(prev => ({ ...prev, dimensions: e.target.value }))} placeholder="e.g. 30x20x10 cm" />
         </div>
       </div>
 
