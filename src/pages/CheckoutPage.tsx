@@ -37,7 +37,7 @@ const steps = [
   { id: 3, name: 'Payment', shortName: 'Pay', icon: CreditCard },
 ];
 
-const generateOrderNumber = () => `DD-${Date.now()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
+const generateOrderNumber = () => `ZN-${Date.now()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
 
 const saveOrderLocally = (order: any) => {
   const existing = JSON.parse(localStorage.getItem('dd_orders') || '[]');
