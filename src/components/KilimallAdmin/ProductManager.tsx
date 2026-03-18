@@ -288,6 +288,11 @@ const ProductManager = () => {
         min_stock_level: parseInt(formData.min_stock_level || '5'),
         category_id: formData.category_id || null,
         is_flash_sale: formData.is_flash_sale,
+        brand: formData.brand || null,
+        sku: formData.sku || null,
+        warranty: formData.warranty || null,
+        weight: formData.weight ? parseFloat(formData.weight) : null,
+        dimensions: formData.dimensions || null,
       };
       if (editingProduct) {
         const { error } = await supabase.from('products').update(productData).eq('id', editingProduct.id);
