@@ -74,11 +74,11 @@ const MarketplaceHeader = () => {
         <div className="bg-primary border-b border-primary-foreground/10">
           <div className="max-w-[1280px] mx-auto px-3 md:px-4">
             {/* Mobile layout */}
-            <div className="flex md:hidden items-center justify-between h-14 px-1">
+            <div className="flex md:hidden items-center justify-between h-16 px-0.5">
               <button onClick={() => setSidebarOpen(true)} className="text-primary-foreground/80 p-1 shrink-0">
                 <Menu className="w-5 h-5" />
               </button>
-              <Link to="/" className="flex-1 flex justify-center relative z-10">
+              <Link to="/" className="flex-1 flex justify-center px-1 relative z-10 min-w-0">
                 <LogoWithFallback className="mobile" />
               </Link>
               <button onClick={() => setCartOpen(true)} className="text-primary-foreground/80 p-1 relative shrink-0">
