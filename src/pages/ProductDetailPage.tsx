@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { Star, ShoppingCart, Heart, Truck, Shield, RotateCcw, ArrowLeft, ChevronLeft, ChevronRight, Package, MessageCircle, Scale, Bell, Check, ZoomIn } from 'lucide-react';
 import ImageZoom from '@/components/Products/ImageZoom';
@@ -33,6 +32,16 @@ import BreadcrumbStructuredData from '@/components/SEO/BreadcrumbStructuredData'
 import SEOHead from '@/components/SEO/SEOHead';
 import { ProductVariant } from '@/types';
 
+const SECTION_IDS = ['overview', 'specifications', 'features', 'reviews'] as const;
+type SectionId = typeof SECTION_IDS[number];
+
+const SECTION_LABELS: Record<SectionId, string> = {
+  overview: 'Overview',
+  specifications: 'Specifications',
+  features: 'Features',
+  reviews: 'Reviews',
+};
+
 const ProductDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -49,6 +58,55 @@ const ProductDetailPage = () => {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [isSubscribingNotify, setIsSubscribingNotify] = useState(false);
   const [translatedDescription, setTranslatedDescription] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<SectionId>('overview');
+  const [showStickyNav, setShowStickyNav] = useState(false);
+  const stickyNavRef = useRef<HTMLDivElement>(null);
+  const sectionRefs = useRef<Record<SectionId, HTMLElement | null>>({
+    overview: null,
+    specifications: null,
+    features: null,
+    reviews: null,
+  });
+  const navTriggerRef = useRef<HTMLDivElement>(null);
+
+  // Sticky nav visibility based on scroll past the product info area
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowStickyNav(!entry.isIntersecting),
+      { threshold: 0, rootMargin: '-80px 0px 0px 0px' }
+    );
+    if (navTriggerRef.current) observer.observe(navTriggerRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  // Track active section via IntersectionObserver
+  useEffect(() => {
+    const observers: IntersectionObserver[] = [];
+    const stickyOffset = 120;
+
+    SECTION_IDS.forEach((sectionId) => {
+      const el = sectionRefs.current[sectionId];
+      if (!el) return;
+      const obs = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) setActiveSection(sectionId);
+        },
+        { threshold: 0.15, rootMargin: `-${stickyOffset}px 0px -60% 0px` }
+      );
+      obs.observe(el);
+      observers.push(obs);
+    });
+
+    return () => observers.forEach((o) => o.disconnect());
+  }, []);
+
+  const scrollToSection = useCallback((sectionId: SectionId) => {
+    const el = sectionRefs.current[sectionId];
+    if (!el) return;
+    const offset = 72;
+    const top = el.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top, behavior: 'smooth' });
+  }, []);
 
   const dbProduct = dbProducts.find(p => p.id === id);
   const product = dbProduct ? convertDatabaseProductToProduct(dbProduct) : null;
@@ -185,6 +243,35 @@ const ProductDetailPage = () => {
         { name: product.name, url: productUrl },
       ]} />
       <Header />
+
+      {/* Sticky Scroll Navigation */}
+      <div
+        ref={stickyNavRef}
+        className={`fixed top-0 left-0 right-0 z-40 bg-card/98 backdrop-blur-xl border-b border-border/50 shadow-sm transition-all duration-300 ${
+          showStickyNav ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
+        }`}
+      >
+        <div className="container mx-auto px-4 max-w-6xl">
+          <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide py-0">
+            {SECTION_IDS.map((sectionId) => (
+              <button
+                key={sectionId}
+                onClick={() => scrollToSection(sectionId)}
+                className={`relative whitespace-nowrap px-4 py-3 text-sm font-semibold transition-colors flex-shrink-0 ${
+                  activeSection === sectionId
+                    ? 'text-primary'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {SECTION_LABELS[sectionId]}
+                {activeSection === sectionId && (
+                  <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-primary rounded-full" />
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
       
       <div className="flex-1 pb-24 lg:pb-0">
         <div className="container mx-auto px-4 py-6 max-w-6xl">
@@ -490,69 +577,102 @@ const ProductDetailPage = () => {
             </div>
           </div>
 
-          {/* Product Tabs */}
-          <div className="mt-12">
-            <Tabs defaultValue="features" className="w-full">
-              <TabsList className="w-full grid grid-cols-4 bg-muted/30 rounded-xl p-1 h-auto">
-                <TabsTrigger value="features" className="rounded-lg py-2.5 text-xs font-bold data-[state=active]:shadow-md">Features</TabsTrigger>
-                <TabsTrigger value="specs" className="rounded-lg py-2.5 text-xs font-bold data-[state=active]:shadow-md">Specifications</TabsTrigger>
-                <TabsTrigger value="reviews" className="rounded-lg py-2.5 text-xs font-bold data-[state=active]:shadow-md">Reviews</TabsTrigger>
-                <TabsTrigger value="qa" className="rounded-lg py-2.5 text-xs font-bold data-[state=active]:shadow-md">Q&A</TabsTrigger>
-              </TabsList>
-              
-              <TabsContent value="features" className="mt-6">
-                <div className="bg-card rounded-2xl p-6 border border-border/30">
-                  <h3 className="text-lg font-black mb-4">Key Features</h3>
-                  <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {product.features.map((feature, index) => (
-                      <li key={index} className="flex items-start gap-3 p-3 bg-muted/20 rounded-xl">
-                        <div className="w-5 h-5 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                          <Check className="w-3 h-3 text-primary" />
-                        </div>
-                        <span className="text-sm text-foreground/80">{feature}</span>
+          {/* Nav trigger - when this leaves viewport, sticky nav appears */}
+          <div ref={navTriggerRef} className="h-px" />
+
+          {/* OVERVIEW Section */}
+          <section
+            ref={(el) => { sectionRefs.current.overview = el; }}
+            id="overview"
+            className="mt-10 scroll-mt-20"
+          >
+            <h2 className="text-xl font-black mb-4 text-foreground">Overview</h2>
+            <div className="bg-card rounded-2xl p-6 border border-border/30 space-y-4">
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {translatedDescription || product.description || 'No description available.'}
+              </p>
+              {product.features.length > 0 && (
+                <div>
+                  <h4 className="text-sm font-bold mb-3 text-foreground">Key Highlights</h4>
+                  <ul className="space-y-2">
+                    {product.features.slice(0, 4).map((f, i) => (
+                      <li key={i} className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Check className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                        {f}
                       </li>
                     ))}
                   </ul>
                 </div>
-              </TabsContent>
-              
-              <TabsContent value="specs" className="mt-6">
-                <div className="bg-card rounded-2xl overflow-hidden border border-border/30">
-                  <table className="w-full">
-                    <tbody>
-                      {[
-                        ['Brand', product.brand],
-                        ['Category', product.category],
-                        ['Model', product.name],
-                        ['Warranty', '1 Year Manufacturer Warranty'],
-                        ['Condition', 'Brand New'],
-                        ['Origin', 'Imported (Authentic)'],
-                        ['Availability', isInStock ? 'In Stock' : 'Out of Stock'],
-                      ].map(([key, val], i) => (
-                        <tr key={key} className={i % 2 === 0 ? 'bg-muted/20' : ''}>
-                          <td className="px-5 py-3.5 font-semibold text-sm text-foreground/70 w-1/3">{key}</td>
-                          <td className="px-5 py-3.5 text-sm text-foreground">{val}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </TabsContent>
-              
-              <TabsContent value="reviews" className="mt-6">
-                <ReviewsList productId={product.id} />
-              </TabsContent>
+              )}
+            </div>
+          </section>
 
-              <TabsContent value="qa" className="mt-6">
-                <div className="bg-card rounded-2xl p-6 border border-border/30">
-                  <ProductQA productId={product.id} />
-                </div>
-              </TabsContent>
-            </Tabs>
-          </div>
+          {/* SPECIFICATIONS Section */}
+          <section
+            ref={(el) => { sectionRefs.current.specifications = el; }}
+            id="specifications"
+            className="mt-10 scroll-mt-20"
+          >
+            <h2 className="text-xl font-black mb-4 text-foreground">Specifications</h2>
+            <div className="bg-card rounded-2xl overflow-hidden border border-border/30">
+              <table className="w-full">
+                <tbody>
+                  {[
+                    ['Brand', product.brand],
+                    ['Category', product.category],
+                    ['Model', product.name],
+                    ['Warranty', '1 Year Manufacturer Warranty'],
+                    ['Condition', 'Brand New'],
+                    ['Origin', 'Imported (Authentic)'],
+                    ['Availability', isInStock ? 'In Stock' : 'Out of Stock'],
+                  ].map(([key, val], i) => (
+                    <tr key={key} className={i % 2 === 0 ? 'bg-muted/20' : ''}>
+                      <td className="px-5 py-3.5 font-semibold text-sm text-foreground/70 w-1/3">{key}</td>
+                      <td className="px-5 py-3.5 text-sm text-foreground">{val}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* FEATURES Section */}
+          <section
+            ref={(el) => { sectionRefs.current.features = el; }}
+            id="features"
+            className="mt-10 scroll-mt-20"
+          >
+            <h2 className="text-xl font-black mb-4 text-foreground">Features</h2>
+            <div className="bg-card rounded-2xl p-6 border border-border/30">
+              <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {product.features.map((feature, index) => (
+                  <li key={index} className="flex items-start gap-3 p-3 bg-muted/20 rounded-xl">
+                    <div className="w-5 h-5 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <Check className="w-3 h-3 text-primary" />
+                    </div>
+                    <span className="text-sm text-foreground/80">{feature}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {/* Q&A under features */}
+            <div className="mt-6 bg-card rounded-2xl p-6 border border-border/30">
+              <ProductQA productId={product.id} />
+            </div>
+          </section>
+
+          {/* REVIEWS Section */}
+          <section
+            ref={(el) => { sectionRefs.current.reviews = el; }}
+            id="reviews"
+            className="mt-10 scroll-mt-20"
+          >
+            <h2 className="text-xl font-black mb-4 text-foreground">Reviews</h2>
+            <EnhancedReviewsList productId={product.id} />
+          </section>
 
           {/* Frequently Bought Together */}
-          <div className="mt-8">
+          <div className="mt-10">
             <FrequentlyBoughtTogether
               productId={product.id}
               category={product.category}
@@ -561,12 +681,6 @@ const ProductDetailPage = () => {
           </div>
         </div>
 
-        {/* Reviews */}
-        <section className="py-12">
-          <div className="container mx-auto px-4 max-w-6xl">
-            <EnhancedReviewsList productId={product.id} />
-          </div>
-        </section>
 
         {/* Related */}
         <section className="py-12 bg-muted/30">
