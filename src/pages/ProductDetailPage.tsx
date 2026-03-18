@@ -243,6 +243,35 @@ const ProductDetailPage = () => {
         { name: product.name, url: productUrl },
       ]} />
       <Header />
+
+      {/* Sticky Scroll Navigation */}
+      <div
+        ref={stickyNavRef}
+        className={`fixed top-0 left-0 right-0 z-40 bg-card/98 backdrop-blur-xl border-b border-border/50 shadow-sm transition-all duration-300 ${
+          showStickyNav ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
+        }`}
+      >
+        <div className="container mx-auto px-4 max-w-6xl">
+          <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide py-0">
+            {SECTION_IDS.map((sectionId) => (
+              <button
+                key={sectionId}
+                onClick={() => scrollToSection(sectionId)}
+                className={`relative whitespace-nowrap px-4 py-3 text-sm font-semibold transition-colors flex-shrink-0 ${
+                  activeSection === sectionId
+                    ? 'text-primary'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {SECTION_LABELS[sectionId]}
+                {activeSection === sectionId && (
+                  <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-primary rounded-full" />
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
       
       <div className="flex-1 pb-24 lg:pb-0">
         <div className="container mx-auto px-4 py-6 max-w-6xl">
