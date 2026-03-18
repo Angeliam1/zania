@@ -34,7 +34,7 @@ const VendorDashboard = () => {
     if (!user) return;
     const { data } = await supabase.from('vendors').select('*').eq('user_id', user.id).maybeSingle();
     setVendor(data);
-    if (data?.status === 'approved') {
+    if (data?.status === 'active') {
       fetchVendorData(data.id);
     }
     setLoading(false);
