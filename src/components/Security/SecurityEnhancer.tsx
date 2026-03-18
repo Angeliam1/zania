@@ -18,7 +18,7 @@ export const SecurityEnhancer = ({ children }: SecurityEnhancerProps) => {
 
     // Prevent right-click context menu in production
     const handleContextMenu = (e: MouseEvent) => {
-      if (process.env.NODE_ENV === 'production') {
+      if (import.meta.env.PROD) {
         e.preventDefault();
       }
     };
