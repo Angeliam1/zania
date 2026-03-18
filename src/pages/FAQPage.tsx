@@ -36,7 +36,7 @@ const FAQPage = () => {
     },
     {
       question: "Can I cancel my order?",
-      answer: "Orders can be cancelled within 1 hour of placing if not yet processed. Contact us immediately at +254725333337 or info@digitalden.co.ke."
+      answer: "Orders can be cancelled within 1 hour of placing if not yet processed. Contact us immediately at +254725333337 or info@zania.co.ke."
     },
     {
       question: "Do you install appliances?",
@@ -60,11 +60,11 @@ const FAQPage = () => {
     },
     {
       question: "Do you offer bulk discounts?",
-      answer: "Yes, we offer special pricing for bulk orders. Contact us at info@digitalden.co.ke with your requirements for a custom quote."
+      answer: "Yes, we offer special pricing for bulk orders. Contact us at info@zania.co.ke with your requirements for a custom quote."
     },
     {
       question: "How can I contact customer service?",
-      answer: "You can reach us via phone (+254725333337), WhatsApp (+254725333337), or email (info@digitalden.co.ke). We're available during business hours."
+      answer: "You can reach us via phone (+254725333337), WhatsApp (+254725333337), or email (info@zania.co.ke). We're available during business hours."
     }
   ];
 
@@ -118,7 +118,7 @@ const FAQPage = () => {
               </div>
               <div className="text-center">
                 <p className="font-medium">Email</p>
-                <p className="text-muted-foreground">info@digitalden.co.ke</p>
+                <p className="text-muted-foreground">info@zania.co.ke</p>
               </div>
             </div>
           </div>

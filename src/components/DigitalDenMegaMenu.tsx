@@ -41,12 +41,12 @@ const DigitalDenMegaMenu = () => {
           <div className="flex items-center justify-between py-4">
             {/* Logo */}
             <Link to="/" className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-xl">DD</span>
+              <div className="w-12 h-12 bg-gradient-to-r from-primary to-primary/80 rounded-lg flex items-center justify-center">
+                <span className="text-primary-foreground font-bold text-xl">Z</span>
               </div>
               <div>
-                <h1 className="text-2xl font-black text-blue-600">Digital Den</h1>
-                <p className="text-xs text-gray-600 font-medium">Your Tech & Home Store</p>
+                <h1 className="text-2xl font-black text-primary">ZANIA</h1>
+                <p className="text-xs text-muted-foreground font-medium">Your Smart Marketplace</p>
               </div>
             </Link>
 

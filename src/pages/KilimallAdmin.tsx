@@ -125,9 +125,9 @@ const KilimallAdmin = () => {
       <div className="p-4 border-b border-border">
         <Link to="/" className="flex items-center gap-2">
           <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-            <span className="text-primary-foreground font-bold">D</span>
+            <span className="text-primary-foreground font-bold">Z</span>
           </div>
-          <span className="font-bold text-lg">Digital Den</span>
+          <span className="font-bold text-lg">ZANIA</span>
         </Link>
         <p className="text-xs text-muted-foreground mt-1">Admin Dashboard</p>
       </div>

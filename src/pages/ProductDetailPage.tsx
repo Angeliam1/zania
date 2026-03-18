@@ -401,7 +401,7 @@ const ProductDetailPage = () => {
                   )}
                   
                   <a
-                    href={`https://wa.me/254725333337?text=${encodeURIComponent(`Hi Digital Den, I am interested in ${product.name} (KSh ${currentPrice.toLocaleString()}). Is it available?`)}`}
+                    href={`https://wa.me/254725333337?text=${encodeURIComponent(`Hi ZANIA, I am interested in ${product.name} (KSh ${currentPrice.toLocaleString()}). Is it available?`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-1 min-w-[140px]"

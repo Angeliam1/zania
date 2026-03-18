@@ -18,7 +18,7 @@ const testimonials: Testimonial[] = [
     name: "Sarah Mwangi",
     location: "Nairobi",
     rating: 5,
-    comment: "Amazing service! My Samsung TV arrived next day and the quality is exactly as advertised. Digital Den has become my go-to for electronics.",
+    comment: "Amazing service! My Samsung TV arrived next day and the quality is exactly as advertised. ZANIA has become my go-to for electronics.",
     product: "Samsung Smart TV",
     avatar: "https://images.unsplash.com/photo-1494790108755-2616c638f30e?w=100&h=100&fit=crop&crop=face"
   },
@@ -73,7 +73,7 @@ const Testimonials: React.FC<TestimonialsProps> = ({
           <div className="text-center mb-12">
             <h2 className="text-2xl md:text-3xl font-bold mb-4">{title}</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Join thousands of satisfied customers who trust Digital Den for their electronics and home needs.
+              Join thousands of satisfied customers who trust ZANIA for their electronics and home needs.
             </p>
           </div>
         )}

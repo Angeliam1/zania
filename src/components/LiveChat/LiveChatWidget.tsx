@@ -120,7 +120,7 @@ const LiveChatWidget = () => {
       // Send welcome message immediately
       const welcomeMessage = {
         conversation_id: data.id,
-        message: 'Hello! Welcome to Digital Den support. How can we help you today?',
+        message: 'Hello! Welcome to ZANIA support. How can we help you today?',
         sender_type: 'support',
         sender_id: null,
       };
@@ -138,7 +138,7 @@ const LiveChatWidget = () => {
       
       toast({
         title: 'Chat Started',
-        description: 'Welcome to Digital Den support!',
+        description: 'Welcome to ZANIA support!',
       });
       
     } catch (error) {
@@ -209,7 +209,7 @@ const LiveChatWidget = () => {
     
     // Simple auto-responses
     const responses = [
-      "Thank you for contacting Digital Den! I'm here to help you.",
+      "Thank you for contacting ZANIA! I'm here to help you.",
       "I understand your concern. Let me assist you with that.",
       "That's a great question! Let me provide you with the information you need.",
       "I'd be happy to help you with your inquiry.",
@@ -391,7 +391,7 @@ const LiveChatWidget = () => {
                 <WhatsAppButton 
                   className="w-full text-sm py-2 h-8"
                   phoneNumber="254725333337"
-                  message="Hello! I need assistance from Digital Den support team. I'm visiting your website and need help with your products and services."
+                  message="Hello! I need assistance from ZANIA support team. I'm visiting your website and need help with your products and services."
                 />
               </div>
             </div>

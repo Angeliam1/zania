@@ -54,23 +54,23 @@ serve(async (req) => {
     console.log(`Sending test email to: ${to}`);
 
     const { data, error } = await resend.emails.send({
-      from: 'Digital Den <orders@digitalden.co.ke>',
+      from: 'ZANIA <orders@zania.co.ke>',
       to: [to],
-      subject: subject || 'Test Email from Digital Den',
+      subject: subject || 'Test Email from ZANIA',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <div style="background: #D32F2F; padding: 20px; text-align: center; border-radius: 8px 8px 0 0;">
-            <h1 style="color: white; margin: 0;">Digital Den</h1>
-            <p style="color: rgba(255,255,255,0.8); margin: 5px 0 0;">Your Tech Sanctuary</p>
+            <h1 style="color: white; margin: 0;">ZANIA</h1>
+            <p style="color: rgba(255,255,255,0.8); margin: 5px 0 0;">Your Smart Marketplace</p>
           </div>
           <div style="background: #ffffff; padding: 30px; border: 1px solid #eee; border-radius: 0 0 8px 8px;">
             <h2 style="color: #333;">✅ Email Delivery Confirmed!</h2>
             <p style="color: #666; line-height: 1.6;">
-              ${message || 'This is a test email to confirm that your Resend email integration is working correctly with the digitalden.co.ke domain.'}
+              ${message || 'This is a test email to confirm that your Resend email integration is working correctly with the zania.co.ke domain.'}
             </p>
             <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; margin: 20px 0;">
-              <p style="margin: 0; color: #333; font-size: 14px;"><strong>Domain:</strong> digitalden.co.ke</p>
-              <p style="margin: 5px 0 0; color: #333; font-size: 14px;"><strong>Sender:</strong> orders@digitalden.co.ke</p>
+              <p style="margin: 0; color: #333; font-size: 14px;"><strong>Domain:</strong> zania.co.ke</p>
+              <p style="margin: 5px 0 0; color: #333; font-size: 14px;"><strong>Sender:</strong> orders@zania.co.ke</p>
               <p style="margin: 5px 0 0; color: #333; font-size: 14px;"><strong>Time:</strong> ${new Date().toISOString()}</p>
             </div>
             <p style="color: #999; font-size: 12px; margin-top: 20px;">

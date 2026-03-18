@@ -38,7 +38,7 @@ const LoyaltyWidget = () => {
 
   const copyReferralCode = () => {
     if (referralCode) {
-      navigator.clipboard.writeText(`https://digitalden.co.ke/?ref=${referralCode}`);
+      navigator.clipboard.writeText(`https://zania.co.ke/?ref=${referralCode}`);
       setCopied(true);
       toast({ title: 'Referral link copied!' });
       setTimeout(() => setCopied(false), 2000);

@@ -119,11 +119,11 @@ serve(async (req) => {
 
     const statusLabel = (orderStatus || 'confirmed').charAt(0).toUpperCase() + (orderStatus || 'confirmed').slice(1);
     const subject = orderStatus === 'confirmed' || !orderStatus
-      ? `Order Confirmed - #${orderNumber} | Digital Den`
-      : `Order ${statusLabel} - #${orderNumber} | Digital Den`;
+      ? `Order Confirmed - #${orderNumber} | ZANIA`
+      : `Order ${statusLabel} - #${orderNumber} | ZANIA`;
 
     const { data, error } = await resend.emails.send({
-      from: 'Digital Den <orders@digitalden.co.ke>',
+      from: 'ZANIA <orders@zania.co.ke>',
       to: [customerEmail],
       subject,
       html,

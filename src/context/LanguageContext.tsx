@@ -193,12 +193,12 @@ const translations = {
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguage] = useState<'en' | 'sw'>(() => {
-    const saved = localStorage.getItem('digitalden-language');
+    const saved = localStorage.getItem('zania-language');
     return (saved as 'en' | 'sw') || 'en';
   });
 
   useEffect(() => {
-    localStorage.setItem('digitalden-language', language);
+    localStorage.setItem('zania-language', language);
   }, [language]);
 
   const t = (key: string): string => {

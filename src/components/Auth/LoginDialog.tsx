@@ -149,7 +149,7 @@ const LoginDialog = () => {
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Welcome to Digital Den</DialogTitle>
+          <DialogTitle>Welcome to ZANIA</DialogTitle>
         </DialogHeader>
         
         <Tabs defaultValue="login" className="w-full">

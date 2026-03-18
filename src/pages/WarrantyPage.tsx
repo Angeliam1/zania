@@ -96,7 +96,7 @@ const WarrantyPage = () => {
                   <div className="w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-bold">1</div>
                   <div>
                     <h3 className="font-medium">Contact Support</h3>
-                    <p className="text-sm text-muted-foreground">Call +254725333337 or email info@digitalden.co.ke with your order details</p>
+                    <p className="text-sm text-muted-foreground">Call +254725333337 or email info@zania.co.ke with your order details</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-3">
@@ -150,7 +150,7 @@ const WarrantyPage = () => {
 
             <div className="text-center">
               <p className="text-muted-foreground">
-                Warranty questions? Contact us at <strong>+254725333337</strong> or <strong>info@digitalden.co.ke</strong>
+                Warranty questions? Contact us at <strong>+254725333337</strong> or <strong>info@zania.co.ke</strong>
               </p>
             </div>
           </div>

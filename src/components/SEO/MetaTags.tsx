@@ -10,11 +10,11 @@ interface MetaTagsProps {
 }
 
 export const MetaTags = ({ 
-  title = 'Digital Den - Premium Electronics Store',
-  description = 'Shop premium electronics with the best deals on smartphones, laptops, gaming gear and more.',
-  keywords = 'electronics, smartphones, laptops, gaming, tech deals',
-  image = 'https://digitalden.com/og-image.jpg',
-  url = 'https://digitalden.com',
+  title = 'ZANIA - Your Smart Marketplace',
+  description = 'Shop premium electronics with the best deals on smartphones, laptops, gaming gear and more at ZANIA.',
+  keywords = 'electronics, smartphones, laptops, gaming, tech deals, ZANIA, Kenya',
+  image = 'https://zania.co.ke/og-image.jpg',
+  url = 'https://zania.co.ke',
   type = 'website'
 }: MetaTagsProps) => {
   

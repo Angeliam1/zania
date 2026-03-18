@@ -36,7 +36,7 @@ const AboutPage = () => {
       name: 'Sarah Wanjiku',
       role: 'CEO & Founder',
       image: 'https://images.unsplash.com/photo-1494790108755-2616b612b182?w=400',
-      description: 'Leading Digital Den with vision for democratizing technology access in Kenya.'
+      description: 'Leading ZANIA with vision for democratizing technology access in Kenya.'
     },
     {
       name: 'James Kiprotich',
@@ -60,12 +60,12 @@ const AboutPage = () => {
         {/* Hero Section */}
         <section className="py-16 bg-gradient-to-br from-primary/10 via-background to-secondary/10">
           <div className="container mx-auto px-4 text-center">
-            <Badge className="mb-4">About Digital Den</Badge>
+            <Badge className="mb-4">About ZANIA</Badge>
             <h1 className="text-4xl md:text-6xl font-bold mb-6">
               Bringing Technology to <span className="text-primary">Every Kenyan</span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
-              Since 2014, Digital Den has been Kenya's trusted technology partner, 
+              Since 2014, ZANIA has been Kenya's trusted technology partner, 
               providing authentic electronics, appliances, and gadgets with 
               unmatched customer service and nationwide delivery.
             </p>
@@ -99,7 +99,7 @@ const AboutPage = () => {
               <h2 className="text-3xl font-bold text-center mb-8">Our Story</h2>
               <div className="space-y-6 text-lg text-muted-foreground">
                 <p>
-                  Digital Den was born from a simple observation: Kenyans deserved better access to 
+                  ZANIA was born from a simple observation: Kenyans deserved better access to 
                   quality technology products at fair prices. Founded in Nairobi's bustling CBD, 
                   we started as a small electronics shop with a big dream.
                 </p>

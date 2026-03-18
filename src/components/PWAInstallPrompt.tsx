@@ -72,12 +72,12 @@ export const PWAInstallPrompt = () => {
                 <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
                   <img 
                     src="/lovable-uploads/16291a2c-15c2-43bf-98ab-4ea5a7a47b68.png" 
-                    alt="Digital Den" 
+                    alt="ZANIA" 
                     className="w-10 h-10 rounded-xl"
                   />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg text-foreground">Install Digital Den</h3>
+                  <h3 className="font-bold text-lg text-foreground">Install ZANIA</h3>
                   <p className="text-sm text-muted-foreground">Add to your home screen</p>
                 </div>
               </div>
@@ -114,12 +114,12 @@ export const PWAInstallPrompt = () => {
                 <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
                   <img 
                     src="/lovable-uploads/16291a2c-15c2-43bf-98ab-4ea5a7a47b68.png" 
-                    alt="Digital Den" 
+                    alt="ZANIA" 
                     className="w-10 h-10 rounded-xl"
                   />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-bold text-lg text-foreground">Get the Digital Den App</h3>
+                  <h3 className="font-bold text-lg text-foreground">Get the ZANIA App</h3>
                   <p className="text-sm text-muted-foreground">Fast, free & works offline</p>
                 </div>
                 <button onClick={handleDismiss} className="text-muted-foreground hover:text-foreground p-1">
