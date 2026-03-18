@@ -17,6 +17,8 @@ import {
 import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
 import { useDashboardStats } from '@/hooks/useDashboardStats';
 import AdminNotifications from '@/components/Admin/AdminNotifications';
+import RecentOrdersWidget from '@/components/Admin/RecentOrdersWidget';
+import RevenueTrendWidget from '@/components/Admin/RevenueTrendWidget';
 
 const DashboardOverview = () => {
   const { products, loading: productsLoading } = useDatabaseProducts();
