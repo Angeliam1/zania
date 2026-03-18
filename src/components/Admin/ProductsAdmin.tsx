@@ -54,6 +54,7 @@ const ProductsAdmin = () => {
   const { products, loading: productsLoading, refetch } = useDatabaseProducts();
   const { categories } = useCategories();
   const { syncPrimaryImage, ensurePrimaryImage } = useProductImageSync();
+  const { generateProductData, isGenerating: isGeneratingAI } = useAIProductAutofill();
 
   const [formData, setFormData] = useState<ProductFormData>(initialFormData);
 
