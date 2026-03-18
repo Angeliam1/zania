@@ -31,6 +31,7 @@ const ProductGrid = () => {
     priceRange: [0, 200000],
     selectedBrands: [],
     selectedCategories: [],
+    selectedAttributes: {} as Record<string, string[]>,
     rating: 0,
     inStock: false,
     onSale: false
