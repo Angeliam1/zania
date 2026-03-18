@@ -611,7 +611,7 @@ const ProductDetailPage = () => {
                     ['Brand', product.brand],
                     ['Category', product.category],
                     ['Model', product.name],
-                    ...(dbProduct?.warranty ? [['Warranty', dbProduct.warranty]] : [['Warranty', '1 Year Manufacturer Warranty']]),
+                    ...((dbProduct as any)?.warranty ? [['Warranty', (dbProduct as any).warranty]] : [['Warranty', '1 Year Manufacturer Warranty']]),
                     ...((dbProduct as any)?.weight ? [['Weight', `${(dbProduct as any).weight} kg`]] : []),
                     ...((dbProduct as any)?.dimensions ? [['Dimensions', (dbProduct as any).dimensions]] : []),
                     ...Object.entries(((dbProduct as any)?.specs as Record<string, string>) || {}).map(([k, v]) => [k, String(v)]),
