@@ -32,6 +32,16 @@ import BreadcrumbStructuredData from '@/components/SEO/BreadcrumbStructuredData'
 import SEOHead from '@/components/SEO/SEOHead';
 import { ProductVariant } from '@/types';
 
+const SECTION_IDS = ['overview', 'specifications', 'features', 'reviews'] as const;
+type SectionId = typeof SECTION_IDS[number];
+
+const SECTION_LABELS: Record<SectionId, string> = {
+  overview: 'Overview',
+  specifications: 'Specifications',
+  features: 'Features',
+  reviews: 'Reviews',
+};
+
 const ProductDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -48,6 +58,55 @@ const ProductDetailPage = () => {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [isSubscribingNotify, setIsSubscribingNotify] = useState(false);
   const [translatedDescription, setTranslatedDescription] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<SectionId>('overview');
+  const [showStickyNav, setShowStickyNav] = useState(false);
+  const stickyNavRef = useRef<HTMLDivElement>(null);
+  const sectionRefs = useRef<Record<SectionId, HTMLElement | null>>({
+    overview: null,
+    specifications: null,
+    features: null,
+    reviews: null,
+  });
+  const navTriggerRef = useRef<HTMLDivElement>(null);
+
+  // Sticky nav visibility based on scroll past the product info area
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowStickyNav(!entry.isIntersecting),
+      { threshold: 0, rootMargin: '-80px 0px 0px 0px' }
+    );
+    if (navTriggerRef.current) observer.observe(navTriggerRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  // Track active section via IntersectionObserver
+  useEffect(() => {
+    const observers: IntersectionObserver[] = [];
+    const stickyOffset = 120;
+
+    SECTION_IDS.forEach((sectionId) => {
+      const el = sectionRefs.current[sectionId];
+      if (!el) return;
+      const obs = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) setActiveSection(sectionId);
+        },
+        { threshold: 0.15, rootMargin: `-${stickyOffset}px 0px -60% 0px` }
+      );
+      obs.observe(el);
+      observers.push(obs);
+    });
+
+    return () => observers.forEach((o) => o.disconnect());
+  }, []);
+
+  const scrollToSection = useCallback((sectionId: SectionId) => {
+    const el = sectionRefs.current[sectionId];
+    if (!el) return;
+    const offset = 72;
+    const top = el.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top, behavior: 'smooth' });
+  }, []);
 
   const dbProduct = dbProducts.find(p => p.id === id);
   const product = dbProduct ? convertDatabaseProductToProduct(dbProduct) : null;
