@@ -14,6 +14,7 @@ import { TrendingUp, Award, ThumbsUp, Sparkles } from 'lucide-react';
 
 const FlashSaleBar = lazy(() => import('@/components/Marketplace/FlashSaleBar'));
 const ProductSection = lazy(() => import('@/components/Marketplace/ProductSection'));
+const CategoriesShowcase = lazy(() => import('@/components/Marketplace/CategoriesShowcase'));
 const BrandShowcase = lazy(() => import('@/components/Homepage/BrandShowcase'));
 const TrustBanner = lazy(() => import('@/components/Homepage/TrustBanner'));
 const RecentlyViewed = lazy(() => import('@/components/RecentlyViewed'));
@@ -63,6 +64,7 @@ const Index = () => {
         <CategorySidebar />
 
         <div className="flex-1 min-w-0">
+          <LazySection><CategoriesShowcase /></LazySection>
           <LazySection><FlashSaleBar /></LazySection>
           <LazySection>
             <ProductSection title="Trending Now" products={trending} viewAllLink="/products" icon={<TrendingUp className="w-4 h-4 text-accent" />} />

@@ -58,9 +58,10 @@ export const convertDatabaseProductToProduct = (dbProduct: DatabaseProduct): Pro
   const isNew = dbProduct.created_at ?
     (Date.now() - new Date(dbProduct.created_at).getTime()) < (30 * 24 * 60 * 60 * 1000) : false;
 
-  // Calculate random but realistic metrics for demo
-  const baseReviews = Math.floor(Math.random() * 200) + 50;
-  const baseRating = 3.5 + (Math.random() * 1.5); // 3.5 to 5.0 rating
+  // Use DB values when available, otherwise generate deterministic values from product id
+  const hashCode = dbProduct.id.split('').reduce((acc, ch) => ((acc << 5) - acc + ch.charCodeAt(0)) | 0, 0);
+  const baseReviews = (dbProduct as any).reviews_count || (Math.abs(hashCode % 200) + 50);
+  const baseRating = (dbProduct as any).rating || (3.5 + ((Math.abs(hashCode >> 8) % 15) / 10));
 
   // Generate realistic features based on category
   const generateFeatures = (category: string): string[] => {
@@ -97,7 +98,7 @@ export const convertDatabaseProductToProduct = (dbProduct: DatabaseProduct): Pro
     rating: Math.round(baseRating * 10) / 10,
     reviews: baseReviews,
     category: dbProduct.categories?.name || 'General',
-    brand: extractBrandFromName(dbProduct.name) || 'ZANIA',
+    brand: (dbProduct as any).brand || extractBrandFromName(dbProduct.name) || 'ZANIA',
     description: dbProduct.description || `Premium ${dbProduct.name} available at ZANIA. High quality product with excellent features and reliable performance.`,
     features: dbProduct.features && Array.isArray(dbProduct.features) && dbProduct.features.length > 0
       ? dbProduct.features

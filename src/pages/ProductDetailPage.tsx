@@ -611,11 +611,13 @@ const ProductDetailPage = () => {
                     ['Brand', product.brand],
                     ['Category', product.category],
                     ['Model', product.name],
-                    ['Warranty', '1 Year Manufacturer Warranty'],
+                    ...((dbProduct as any)?.warranty ? [['Warranty', (dbProduct as any).warranty]] : [['Warranty', '1 Year Manufacturer Warranty']]),
+                    ...((dbProduct as any)?.weight ? [['Weight', `${(dbProduct as any).weight} kg`]] : []),
+                    ...((dbProduct as any)?.dimensions ? [['Dimensions', (dbProduct as any).dimensions]] : []),
+                    ...Object.entries(((dbProduct as any)?.specs as Record<string, string>) || {}).map(([k, v]) => [k, String(v)]),
                     ['Condition', 'Brand New'],
-                    ['Origin', 'Imported (Authentic)'],
                     ['Availability', isInStock ? 'In Stock' : 'Out of Stock'],
-                  ].map(([key, val], i) => (
+                  ].filter(([_, val]) => val).map(([key, val], i) => (
                     <tr key={key} className={i % 2 === 0 ? 'bg-muted/20' : ''}>
                       <td className="px-5 py-3.5 font-semibold text-sm text-foreground/70 w-1/3">{key}</td>
                       <td className="px-5 py-3.5 text-sm text-foreground">{val}</td>
@@ -682,17 +684,6 @@ const ProductDetailPage = () => {
         </div>
 
 
-        {/* Related */}
-        <section className="py-12 bg-muted/30">
-          <div className="container mx-auto px-4 max-w-6xl">
-            <ProductRecommendations 
-              productId={product.id} 
-              category={product.category}
-              title="Customers Also Viewed" 
-              showTitle={true} 
-            />
-          </div>
-        </section>
       </div>
 
       {/* Sticky Mobile Add to Cart Bar */}
