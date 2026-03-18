@@ -51,6 +51,10 @@ interface ProductFormProps {
   editingProduct: any;
   onSubmit: (e: React.FormEvent) => void;
   onCancel: () => void;
+  onAIAutofill: () => void;
+  isGeneratingAI: boolean;
+  onAIEnhanceImage: (imageUrl: string, action: 'remove-background' | 'enhance' | 'studio') => void;
+  isEnhancingImage: boolean;
 }
 
 const ProductForm = ({
