@@ -136,7 +136,7 @@ const CheckoutPage = () => {
       : `📍 Pickup at: ${selectedPickupLocation?.name}, ${selectedPickupLocation?.address}`;
     const paymentLabels: Record<string, string> = { mpesa: 'M-Pesa', card: 'Card', bank: 'Bank Transfer', cod: 'Cash on Delivery' };
     return encodeURIComponent(
-      `🛒 *New Order — Digital Den*\n\nOrder: *#${orderNumber}*\nCustomer: ${contactInfo.name}\nPhone: ${contactInfo.phone}\n${contactInfo.email ? `Email: ${contactInfo.email}\n` : ''}\n*Items:*\n${itemsList}\n\n${discountAmount > 0 ? `Discount: -KSh ${discountAmount.toLocaleString()}\n` : ''}*Total: KSh ${totalAmount.toLocaleString()}*\n\n${deliveryDetails}\n💳 Payment: ${paymentLabels[paymentMethod] || paymentMethod}\n\nPlease confirm my order. Thank you! 🙏`
+      `🛒 *New Order — ZANIA*\n\nOrder: *#${orderNumber}*\nCustomer: ${contactInfo.name}\nPhone: ${contactInfo.phone}\n${contactInfo.email ? `Email: ${contactInfo.email}\n` : ''}\n*Items:*\n${itemsList}\n\n${discountAmount > 0 ? `Discount: -KSh ${discountAmount.toLocaleString()}\n` : ''}*Total: KSh ${totalAmount.toLocaleString()}*\n\n${deliveryDetails}\n💳 Payment: ${paymentLabels[paymentMethod] || paymentMethod}\n\nPlease confirm my order. Thank you! 🙏`
     );
   };
 

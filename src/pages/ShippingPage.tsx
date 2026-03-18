@@ -89,7 +89,7 @@ const ShippingPage = () => {
 
             <div className="text-center">
               <p className="text-muted-foreground">
-                Need help with shipping? Contact us at <strong>+254725333337</strong> or <strong>info@digitalden.co.ke</strong>
+                Need help with shipping? Contact us at <strong>+254725333337</strong> or <strong>info@zania.co.ke</strong>
               </p>
             </div>
           </div>

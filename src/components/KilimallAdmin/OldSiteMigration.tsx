@@ -26,7 +26,7 @@ const OldSiteMigration = () => {
             <div>
               <p className="text-sm font-medium">Old site migration completed</p>
               <p className="text-xs text-muted-foreground mt-1">
-                Products have been migrated from the old digitalden.co.ke site. 
+                Products have been migrated from the old site. 
                 Old image URLs from the paused storage have been cleared. 
                 Please upload fresh product images through the Product Manager.
               </p>

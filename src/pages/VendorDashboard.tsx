@@ -92,7 +92,7 @@ const VendorDashboard = () => {
                 <Store className="w-8 h-8 text-primary" />
               </div>
               <h1 className="text-2xl font-black">Become a Seller</h1>
-              <p className="text-muted-foreground text-sm mt-2">Join Digital Den marketplace and reach thousands of customers</p>
+              <p className="text-muted-foreground text-sm mt-2">Join ZANIA marketplace and reach thousands of customers</p>
             </div>
 
             <Card>

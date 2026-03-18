@@ -119,7 +119,7 @@ export const PWAInstallPrompt = () => {
                   />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-bold text-lg text-foreground">Get the Digital Den App</h3>
+                  <h3 className="font-bold text-lg text-foreground">Get the ZANIA App</h3>
                   <p className="text-sm text-muted-foreground">Fast, free & works offline</p>
                 </div>
                 <button onClick={handleDismiss} className="text-muted-foreground hover:text-foreground p-1">

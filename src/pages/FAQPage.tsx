@@ -118,7 +118,7 @@ const FAQPage = () => {
               </div>
               <div className="text-center">
                 <p className="font-medium">Email</p>
-                <p className="text-muted-foreground">info@digitalden.co.ke</p>
+                <p className="text-muted-foreground">info@zania.co.ke</p>
               </div>
             </div>
           </div>

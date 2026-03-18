@@ -22,7 +22,7 @@ const HomepageNewsletter = () => {
     await new Promise(resolve => setTimeout(resolve, 800));
     setIsSubscribed(true);
     setEmail('');
-    toast({ title: "Subscribed!", description: "Welcome to the Digital Den community." });
+    toast({ title: "Subscribed!", description: "Welcome to the ZANIA community." });
     setIsLoading(false);
   };
 

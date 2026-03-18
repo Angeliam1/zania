@@ -17,9 +17,9 @@ const SettingsAdmin = () => {
   
   // Store Settings
   const [storeSettings, setStoreSettings] = useState({
-    storeName: 'Digital Den',
-    storeDescription: 'Your one-stop shop for electronics and gadgets',
-    storeEmail: 'info@digitalden.co.ke',
+    storeName: 'ZANIA',
+    storeDescription: 'Your smart marketplace for electronics and gadgets',
+    storeEmail: 'info@zania.co.ke',
     storePhone: '+254 700 000 000',
     storeAddress: 'Nairobi, Kenya',
     currency: 'KES',

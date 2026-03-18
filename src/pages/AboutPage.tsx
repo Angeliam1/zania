@@ -60,12 +60,12 @@ const AboutPage = () => {
         {/* Hero Section */}
         <section className="py-16 bg-gradient-to-br from-primary/10 via-background to-secondary/10">
           <div className="container mx-auto px-4 text-center">
-            <Badge className="mb-4">About Digital Den</Badge>
+            <Badge className="mb-4">About ZANIA</Badge>
             <h1 className="text-4xl md:text-6xl font-bold mb-6">
               Bringing Technology to <span className="text-primary">Every Kenyan</span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
-              Since 2014, Digital Den has been Kenya's trusted technology partner, 
+              Since 2014, ZANIA has been Kenya's trusted technology partner, 
               providing authentic electronics, appliances, and gadgets with 
               unmatched customer service and nationwide delivery.
             </p>

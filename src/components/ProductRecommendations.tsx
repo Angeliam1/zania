@@ -123,7 +123,7 @@ const ProductRecommendations: React.FC<ProductRecommendationsProps> = ({
         rating: 4.2,
         reviews: 42,
         category: product.category_id || 'Electronics',
-        brand: 'Digital Den',
+        brand: 'ZANIA',
         inStock: product.stock_quantity > 0,
         originalPrice: product.price * 1.2,
         features: []
