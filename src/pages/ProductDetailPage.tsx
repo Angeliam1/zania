@@ -550,6 +550,35 @@ const ProductDetailPage = () => {
         </section>
       </div>
 
+      {/* Sticky Mobile Add to Cart Bar */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-card/98 backdrop-blur-xl border-t border-border/50 shadow-[0_-4px_20px_rgba(0,0,0,0.1)] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex items-center gap-3">
+          <div className="flex-1 min-w-0">
+            <p className="text-xs text-muted-foreground truncate">{product.name}</p>
+            <p className="text-lg font-black text-foreground">KSh {currentPrice.toLocaleString()}</p>
+          </div>
+          {isInStock ? (
+            <Button
+              onClick={handleAddToCart}
+              className="h-11 px-6 rounded-xl font-bold text-sm shadow-lg shadow-primary/25"
+            >
+              <ShoppingCart className="w-4 h-4 mr-2" />
+              Add to Cart
+            </Button>
+          ) : (
+            <Button
+              onClick={handleNotifyWhenInStock}
+              disabled={isSubscribingNotify}
+              variant="secondary"
+              className="h-11 px-6 rounded-xl font-bold text-sm"
+            >
+              <Bell className="w-4 h-4 mr-2" />
+              Notify Me
+            </Button>
+          )}
+        </div>
+      </div>
+
       <Footer />
     </div>
   );

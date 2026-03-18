@@ -103,10 +103,10 @@ const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, comp
           </button>
 
           {/* Delivery Badge */}
-          {!compact && (
+          {!compact && product.inStock && (
             <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-r from-amber-400 to-orange-400 text-foreground flex items-center justify-center gap-1 py-1.5">
               <Truck className="w-3 h-3" />
-              <span className="text-[10px] font-bold">Fast 1-3 Day Delivery</span>
+              <span className="text-[10px] font-bold">{product.unit || 'Fast 1-3 Day Delivery'}</span>
             </div>
           )}
         </div>
