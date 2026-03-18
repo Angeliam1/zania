@@ -26,7 +26,7 @@ const LogoWithFallback = ({ className }: { className?: string }) => {
       alt="ZANIA"
       onError={() => setImgError(true)}
       className={`object-contain relative z-10 brightness-0 invert drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)] ${
-        className === 'mobile' ? 'h-8 w-auto' : 'h-10 w-auto'
+        className === 'mobile' ? 'h-9 w-auto max-w-[160px]' : 'h-10 w-auto'
       }`}
     />
   );
