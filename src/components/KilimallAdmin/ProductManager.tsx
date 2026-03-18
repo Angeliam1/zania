@@ -320,11 +320,41 @@ const ProductManager = () => {
 
   const filteredProducts = products.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()));
 
+  const handleAIAutofill = async () => {
+    const categoryName = categories?.find(c => c.id === formData.category_id)?.name;
+    const result = await generateProductData(formData.name, categoryName);
+    if (result) {
+      setFormData(prev => ({
+        ...prev,
+        description: result.description || prev.description,
+        price: result.suggested_price?.toString() || prev.price,
+        old_price: result.suggested_old_price?.toString() || prev.old_price,
+        cost: result.suggested_cost?.toString() || prev.cost,
+      }));
+    }
+  };
+
+  const handleAIEnhanceImage = async (imageUrl: string, action: 'remove-background' | 'enhance' | 'studio') => {
+    const result = await enhanceImage(imageUrl, action);
+    if (result) {
+      setProductImages(prev => [...prev, {
+        url: result.enhancedUrl,
+        path: result.storagePath,
+        displayOrder: prev.length,
+        isPrimary: false,
+      }]);
+    }
+  };
+
   const formProps = {
     formData, setFormData, productImages, setProductImages,
     categories, isLoading, editingProduct,
     onSubmit: handleSubmit,
     onCancel: () => { resetForm(); setIsAddOpen(false); setIsEditOpen(false); },
+    onAIAutofill: handleAIAutofill,
+    isGeneratingAI: isGenerating,
+    onAIEnhanceImage: handleAIEnhanceImage,
+    isEnhancingImage: isEnhancing,
   };
 
   if (loading) return <div className="text-center py-8">Loading products...</div>;
