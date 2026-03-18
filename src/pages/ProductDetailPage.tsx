@@ -397,6 +397,13 @@ const ProductDetailPage = () => {
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge variant="secondary" className="rounded-lg font-semibold text-xs">{product.brand}</Badge>
                 {product.isNew && <Badge className="bg-emerald-500/10 text-emerald-600 border-0 rounded-lg font-semibold text-xs">New Arrival</Badge>}
+                {product.vendorName && (
+                  <Badge variant="outline" className="rounded-lg font-medium text-xs gap-1">
+                    <Store className="w-3 h-3" />
+                    {product.vendorName}
+                    {product.vendorVerified && <Check className="w-3 h-3 text-primary" />}
+                  </Badge>
+                )}
               </div>
               
               <h1 className="text-2xl md:text-3xl font-black tracking-tight leading-tight text-foreground">{product.name}</h1>
