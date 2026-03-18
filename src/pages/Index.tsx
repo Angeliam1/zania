@@ -12,7 +12,7 @@ import CategoriesShowcase from '@/components/Homepage/CategoriesShowcase';
 import { LazyLoadSection } from '@/components/Performance/LazyLoadSection';
 import { Skeleton } from '@/components/ui/skeleton';
 
-// Lazy-loaded below-the-fold sections
+// Lazy-loaded below-the-fold sections for code-splitting
 const FlashSaleSection = lazy(() => import('@/components/Kilimall/FlashSaleSection'));
 const BestSellers = lazy(() => import('@/components/Homepage/BestSellers'));
 const TrendingProducts = lazy(() => import('@/components/Homepage/TrendingProducts'));
@@ -32,6 +32,12 @@ const SectionSkeleton = () => (
   </div>
 );
 
+const LazySection = ({ children }: { children: React.ReactNode }) => (
+  <LazyLoadSection fallback={<SectionSkeleton />}>
+    <Suspense fallback={<SectionSkeleton />}>{children}</Suspense>
+  </LazyLoadSection>
+);
+
 const Index = () => {
   return (
     <div className="min-h-screen bg-background pb-24 md:pb-0">
@@ -42,7 +48,7 @@ const Index = () => {
         url="https://zania.co.ke"
       />
       <StructuredData type="WebSite" data={{ name: 'ZANIA', url: 'https://zania.co.ke' }} />
-
+      
       {/* Above the fold - loaded immediately */}
       <KilimallHeader />
       <HeroSlider />
@@ -50,41 +56,18 @@ const Index = () => {
       <IconGrid />
       <CategoriesShowcase />
       
-      {/* Below the fold - lazy loaded as user scrolls */}
-      <LazyLoadSection fallback={<SectionSkeleton />}>
-        <FlashSaleSection />
-      </LazyLoadSection>
-
-      <LazyLoadSection fallback={<SectionSkeleton />}>
-        <TrendingProducts />
-      </LazyLoadSection>
-
-      <LazyLoadSection fallback={<SectionSkeleton />}>
-        <BestSellers />
-      </LazyLoadSection>
-
-      <LazyLoadSection fallback={<SectionSkeleton />}>
-        <LoyaltyWidget />
-      </LazyLoadSection>
-
-      <LazyLoadSection fallback={<SectionSkeleton />}>
-        <RecentlyViewed />
-      </LazyLoadSection>
-
-      <LazyLoadSection fallback={<SectionSkeleton />}>
-        <MembershipDeals />
-      </LazyLoadSection>
-
-      <LazyLoadSection fallback={<SectionSkeleton />}>
-        <KilimallProductGrid />
-      </LazyLoadSection>
-
-      <LazyLoadSection fallback={<SectionSkeleton />}>
-        <HomepageNewsletter />
-      </LazyLoadSection>
+      {/* Below the fold - lazy loaded + code-split */}
+      <LazySection><FlashSaleSection /></LazySection>
+      <LazySection><TrendingProducts /></LazySection>
+      <LazySection><BestSellers /></LazySection>
+      <LazySection><LoyaltyWidget /></LazySection>
+      <LazySection><RecentlyViewed /></LazySection>
+      <LazySection><MembershipDeals /></LazySection>
+      <LazySection><KilimallProductGrid /></LazySection>
+      <LazySection><HomepageNewsletter /></LazySection>
 
       <Footer />
-      <AIChatWidget />
+      <Suspense fallback={null}><AIChatWidget /></Suspense>
       <WhatsAppButton />
       <KilimallBottomNav />
     </div>
@@ -92,4 +75,3 @@ const Index = () => {
 };
 
 export default Index;
-
