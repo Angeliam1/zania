@@ -39,8 +39,8 @@ const FlashSaleSection = () => {
 
   if (flashLoading || productsLoading) {
     return (
-      <div className="mx-4 mt-4">
-        <Skeleton className="h-8 w-48 mb-4" />
+      <div className="px-3 md:px-4 lg:px-6 mt-4">
+        <Skeleton className="h-10 w-full mb-3 rounded-lg" />
         <div className="flex gap-3 overflow-x-auto">
           {[...Array(4)].map((_, i) => <Skeleton key={i} className="w-36 h-56 flex-shrink-0 rounded-xl" />)}
         </div>
@@ -51,43 +51,41 @@ const FlashSaleSection = () => {
   const fmt = (n: number) => n.toString().padStart(2, '0');
 
   return (
-    <div className="mx-3 md:mx-4 mt-4">
-      <div className="bg-gradient-to-br from-accent via-accent to-warning rounded-2xl p-4 shadow-lg shadow-accent/20">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-accent-foreground/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                <Zap className="w-4.5 h-4.5 text-accent-foreground fill-accent-foreground" />
-              </div>
-              <span className="font-black text-lg text-accent-foreground tracking-tight">
-                {flashSale?.title || 'Flash Sale'}
-              </span>
-            </div>
-            
-            <div className="flex items-center gap-1">
-              {[
-                { value: timeLeft.days, label: 'D' },
-                { value: timeLeft.hours, label: 'H' },
-                { value: timeLeft.minutes, label: 'M' },
-              ].map((unit, i) => (
-                <React.Fragment key={unit.label}>
-                  {i > 0 && <span className="text-accent-foreground/60 font-black text-sm">:</span>}
-                  <div className="bg-primary text-primary-foreground rounded-lg px-2.5 py-1.5 text-center min-w-[40px]">
-                    <div className="text-sm font-black tabular-nums leading-none">{fmt(unit.value)}</div>
-                    <div className="text-[8px] font-semibold opacity-60 mt-0.5">{unit.label}</div>
-                  </div>
-                </React.Fragment>
-              ))}
-            </div>
+    <div className="px-3 md:px-4 lg:px-6 mt-4">
+      {/* Flash Sale orange bar header */}
+      <div className="bg-accent rounded-t-xl px-4 py-2.5 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5">
+            <Zap className="w-4 h-4 text-accent-foreground fill-accent-foreground" />
+            <span className="font-bold text-sm text-accent-foreground">
+              {flashSale?.title || 'Flash Sale'}
+            </span>
           </div>
 
-          <Link to="/deals" className="flex items-center text-accent-foreground/90 text-xs font-bold hover:text-accent-foreground whitespace-nowrap bg-primary text-primary-foreground px-3 py-1.5 rounded-full transition-colors">
-            View All <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
-          </Link>
+          <div className="flex items-center gap-1">
+            {[
+              { value: fmt(timeLeft.hours + timeLeft.days * 24) },
+              { value: fmt(timeLeft.minutes) },
+              { value: fmt(timeLeft.seconds) },
+            ].map((unit, i) => (
+              <React.Fragment key={i}>
+                {i > 0 && <span className="text-accent-foreground font-bold text-sm mx-0.5">:</span>}
+                <div className="bg-primary text-primary-foreground rounded px-1.5 py-0.5 min-w-[28px] text-center">
+                  <span className="text-xs font-bold tabular-nums">{unit.value}</span>
+                </div>
+              </React.Fragment>
+            ))}
+          </div>
         </div>
 
-        <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-hide -mx-1 px-1">
+        <Link to="/deals" className="flex items-center text-accent-foreground text-xs font-bold hover:underline">
+          SHOP NOW <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
+        </Link>
+      </div>
+
+      {/* Products */}
+      <div className="bg-card border border-t-0 border-border/30 rounded-b-xl p-3">
+        <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-hide">
           {flashProducts.map((product) => (
             <div key={product.id} className="w-36 sm:w-40 flex-shrink-0">
               <KilimallProductCard product={product} compact />
