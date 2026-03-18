@@ -137,7 +137,7 @@ const OrderTrackingSystem = () => {
       timestamp: order.created_at,
       status: 'placed',
       description: 'Order placed successfully',
-      location: 'Digital Den Store'
+      location: 'ZANIA Store'
     });
 
     // Order confirmed (1 hour after)
