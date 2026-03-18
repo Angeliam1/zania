@@ -64,7 +64,7 @@ const FAQPage = () => {
     },
     {
       question: "How can I contact customer service?",
-      answer: "You can reach us via phone (+254725333337), WhatsApp (+254725333337), or email (info@digitalden.co.ke). We're available during business hours."
+      answer: "You can reach us via phone (+254725333337), WhatsApp (+254725333337), or email (info@zania.co.ke). We're available during business hours."
     }
   ];
 
