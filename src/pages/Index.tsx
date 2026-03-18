@@ -41,7 +41,8 @@ const Index = () => {
         keywords="electronics store Kenya, smartphones, laptops, home appliances, bedding, authentic products, fast delivery Kenya, ZANIA"
         url="https://zania.co.ke"
       />
-      
+      <StructuredData type="WebSite" data={{ name: 'ZANIA', url: 'https://zania.co.ke' }} />
+
       {/* Above the fold - loaded immediately */}
       <KilimallHeader />
       <HeroSlider />
