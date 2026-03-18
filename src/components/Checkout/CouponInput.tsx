@@ -15,7 +15,7 @@ interface CouponInputProps {
 const OFFLINE_COUPONS: Record<string, { discount_type: 'percentage' | 'fixed'; discount_value: number; min_order: number; description: string }> = {
   'WELCOME10': { discount_type: 'percentage', discount_value: 10, min_order: 500, description: '10% off your order' },
   'SAVE500': { discount_type: 'fixed', discount_value: 500, min_order: 3000, description: 'KSh 500 off' },
-  'DIGITALDEN': { discount_type: 'percentage', discount_value: 5, min_order: 0, description: '5% off everything' },
+  'ZANIA5': { discount_type: 'percentage', discount_value: 5, min_order: 0, description: '5% off everything' },
 };
 
 export const CouponInput = ({ orderTotal, onApply, onRemove, appliedCoupon }: CouponInputProps) => {
