@@ -28,10 +28,10 @@ const Footer = () => {
             </div>
             {/* Payment icons */}
             <div className="flex items-center gap-1.5 ml-2">
-              <div className="bg-blue-600 px-2 py-0.5 rounded text-[9px] font-bold text-white">VISA</div>
-              <div className="bg-red-500 px-2 py-0.5 rounded text-[9px] font-bold text-white">MC</div>
-              <div className="bg-green-600 px-2 py-0.5 rounded text-[9px] font-bold text-white">M-PESA</div>
-              <div className="bg-purple-600 px-2 py-0.5 rounded text-[9px] font-bold text-white">Paypal</div>
+              <div className="bg-primary-foreground/20 px-2 py-0.5 rounded text-[9px] font-bold text-primary-foreground">VISA</div>
+              <div className="bg-primary-foreground/20 px-2 py-0.5 rounded text-[9px] font-bold text-primary-foreground">MC</div>
+              <div className="bg-accent px-2 py-0.5 rounded text-[9px] font-bold text-accent-foreground">M-PESA</div>
+              <div className="bg-primary-foreground/20 px-2 py-0.5 rounded text-[9px] font-bold text-primary-foreground">Paypal</div>
             </div>
           </div>
         </div>
