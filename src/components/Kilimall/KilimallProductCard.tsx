@@ -56,14 +56,14 @@ const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, comp
     addToCompare(product.id);
   };
 
+  // Only show real discounts from database
   const discountPercent = product.originalPrice && product.originalPrice > product.price
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;
 
-  const rawStockLevel = product.stockLevel ?? Math.floor(Math.random() * 50) + 5;
-  const stockLevel = product.inStock ? rawStockLevel : 0;
+  const stockLevel = product.stockLevel ?? 0;
   const maxStock = 100;
-  const stockPercent = Math.min((stockLevel / maxStock) * 100, 100);
+  const stockPercent = product.inStock ? Math.min((stockLevel / maxStock) * 100, 100) : 0;
   const imageSrc = !imageError && product.image?.trim() ? product.image : '/placeholder.svg';
 
   return (
@@ -103,10 +103,10 @@ const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, comp
           </button>
 
           {/* Delivery Badge */}
-          {!compact && (
+          {!compact && product.inStock && (
             <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-r from-amber-400 to-orange-400 text-foreground flex items-center justify-center gap-1 py-1.5">
               <Truck className="w-3 h-3" />
-              <span className="text-[10px] font-bold">Fast 1-3 Day Delivery</span>
+              <span className="text-[10px] font-bold">{product.unit || 'Fast 1-3 Day Delivery'}</span>
             </div>
           )}
         </div>

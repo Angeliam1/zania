@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 // Lazy-loaded below-the-fold sections
 import FlashSaleSection from '@/components/Kilimall/FlashSaleSection';
 import BestSellers from '@/components/Homepage/BestSellers';
+import TrendingProducts from '@/components/Homepage/TrendingProducts';
 import RecentlyViewed from '@/components/RecentlyViewed';
 import MembershipDeals from '@/components/Homepage/MembershipDeals';
 import KilimallProductGrid from '@/components/Kilimall/KilimallProductGrid';
@@ -49,15 +50,19 @@ const Index = () => {
       
       {/* Below the fold - lazy loaded as user scrolls */}
       <LazyLoadSection fallback={<SectionSkeleton />}>
-        <LoyaltyWidget />
-      </LazyLoadSection>
-
-      <LazyLoadSection fallback={<SectionSkeleton />}>
         <FlashSaleSection />
       </LazyLoadSection>
 
       <LazyLoadSection fallback={<SectionSkeleton />}>
+        <TrendingProducts />
+      </LazyLoadSection>
+
+      <LazyLoadSection fallback={<SectionSkeleton />}>
         <BestSellers />
+      </LazyLoadSection>
+
+      <LazyLoadSection fallback={<SectionSkeleton />}>
+        <LoyaltyWidget />
       </LazyLoadSection>
 
       <LazyLoadSection fallback={<SectionSkeleton />}>

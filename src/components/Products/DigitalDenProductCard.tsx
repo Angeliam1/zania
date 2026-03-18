@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Star, ShoppingCart, Heart, CheckCircle, Scale, Package, Bell, Eye } from 'lucide-react';
+import { Star, ShoppingCart, Heart, CheckCircle, Scale, Package, Bell, Eye, Truck } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useCompare } from '@/context/CompareContext';
 import { useWishlist } from '@/hooks/useWishlist';
@@ -72,96 +72,73 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
     addToCompare(product.id);
   };
 
+  // Only show real discounts from database
   const hasDiscount = product.originalPrice && product.originalPrice > product.price;
   const discountPercent = hasDiscount
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+    ? Math.round(((product.originalPrice! - product.price) / product.originalPrice!) * 100)
     : 0;
 
-  const randomDiscountPercent = Math.floor(Math.random() * 21) + 5;
-  const simulatedOriginalPrice = !product.originalPrice && product.price > 8000 
-    ? Math.round(product.price / (1 - randomDiscountPercent / 100))
-    : product.originalPrice;
-  const showDiscount = simulatedOriginalPrice && simulatedOriginalPrice > product.price;
+  // Delivery badge from DB (stored in unit field)
+  const deliveryBadge = product.unit;
 
   return (
-    <Card className="group relative rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 bg-card border border-border/50 hover:border-primary/20">
-      <CardContent className="p-0">
+    <Card className="group relative rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 bg-card border border-border/50 hover:border-primary/20 h-full flex flex-col">
+      <CardContent className="p-0 flex flex-col h-full">
         {/* Image */}
         <Link to={`/product/${product.id}`} className="block">
           <div className="relative overflow-hidden">
-            <div className="aspect-square flex items-center justify-center p-3 bg-muted/20">
+            <div className="aspect-square flex items-center justify-center p-3 bg-white">
               {hasValidImage ? (
                 <img
                   src={product.image}
                   alt={product.name}
-                  className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500"
+                  className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"
                   onError={() => setImageError(true)}
                 />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-muted to-muted/50 rounded-lg">
-                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-1">
-                    <Package className="w-6 h-6 text-muted-foreground" />
-                  </div>
-                  <span className="text-[10px] text-muted-foreground">No image</span>
+                  <Package className="w-10 h-10 text-muted-foreground/40" />
                 </div>
               )}
             </div>
 
-            {/* Quick Actions Overlay */}
-            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-              <div className="flex gap-1.5">
-                {product.inStock && (
-                  <Button
-                    size="sm"
-                    className="flex-1 h-8 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-lg"
-                    onClick={handleAddToCart}
-                  >
-                    <ShoppingCart className="h-3.5 w-3.5 mr-1" />
-                    Add
-                  </Button>
-                )}
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  className="h-8 px-2.5 text-xs rounded-lg"
-                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); setQuickViewOpen(true); }}
-                >
-                  <Eye className="h-3.5 w-3.5" />
-                </Button>
+            {/* Quick View overlay on hover */}
+            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-300" />
+            
+            {/* Delivery Badge */}
+            {(deliveryBadge || product.freeShipping) && product.inStock && (
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-r from-amber-400 to-orange-400 text-foreground flex items-center justify-center gap-1 py-1">
+                <Truck className="w-3 h-3" />
+                <span className="text-[10px] font-bold">{deliveryBadge || 'Free Delivery'}</span>
               </div>
-            </div>
+            )}
           </div>
         </Link>
 
         {/* Badges */}
-        <div className="absolute top-2 left-2 flex flex-col gap-1">
-          {(hasDiscount || showDiscount) && (
-            <Badge className="bg-destructive text-destructive-foreground text-[10px] font-bold px-1.5 py-0.5 shadow border-0">
-              -{discountPercent || randomDiscountPercent}%
+        <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
+          {hasDiscount && (
+            <Badge className="bg-primary text-primary-foreground text-[10px] font-black px-1.5 py-0.5 shadow border-0">
+              -{discountPercent}%
             </Badge>
           )}
           {product.isNew && (
-            <Badge className="bg-green-500 text-white text-[10px] font-medium px-1.5 py-0.5 shadow border-0">
+            <Badge className="bg-emerald-500 text-white text-[10px] font-medium px-1.5 py-0.5 shadow border-0">
               New
-            </Badge>
-          )}
-          {product.freeShipping && product.inStock && (
-            <Badge className="bg-blue-500 text-white text-[10px] font-medium px-1.5 py-0.5 shadow border-0">
-              Free Ship
             </Badge>
           )}
         </div>
 
-        {/* Action Buttons */}
-        <div className="absolute top-2 right-2 flex flex-col gap-1">
+        {/* Wishlist & Compare */}
+        <div className="absolute top-2 right-2 flex flex-col gap-1 z-10">
           <Button 
             size="icon" 
             className={cn(
               "h-7 w-7 rounded-full shadow-sm border-0 transition-all duration-200",
               isWishlisted
                 ? "bg-destructive/90 text-destructive-foreground hover:bg-destructive"
-                : "bg-background/80 hover:bg-background text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100"
+                : "bg-card/80 hover:bg-card text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100"
             )}
             onClick={handleToggleWishlist}
           >
@@ -173,7 +150,7 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
               "h-7 w-7 rounded-full shadow-sm border-0 opacity-0 group-hover:opacity-100 transition-all duration-200",
               isInCompare(product.id)
                 ? "bg-primary text-primary-foreground"
-                : "bg-background/80 hover:bg-background text-muted-foreground hover:text-primary"
+                : "bg-card/80 hover:bg-card text-muted-foreground hover:text-primary"
             )}
             onClick={handleAddToCompare}
           >
@@ -182,55 +159,56 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
         </div>
 
         {/* Content */}
-        <div className="p-3 space-y-2">
+        <div className="p-3 flex-1 flex flex-col">
           <Link to={`/product/${product.id}`} className="block">
-            <h3 className="font-medium text-sm text-foreground hover:text-primary cursor-pointer line-clamp-2 transition-colors duration-200 leading-tight">
+            <h3 className="font-medium text-sm text-foreground hover:text-primary cursor-pointer line-clamp-2 transition-colors duration-200 leading-tight mb-1.5">
               {product.name}
             </h3>
           </Link>
 
           {/* Rating */}
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 mb-2">
             <div className="flex items-center">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star
                   key={i}
                   className={`h-3 w-3 ${
                     i < Math.floor(product.rating)
-                      ? 'fill-yellow-400 text-yellow-400'
-                      : 'text-muted-foreground/30'
+                      ? 'fill-amber-400 text-amber-400'
+                      : 'text-muted-foreground/20'
                   }`}
                 />
               ))}
             </div>
-            <span className="text-xs text-muted-foreground">({product.reviews})</span>
+            <span className="text-[10px] text-muted-foreground">({product.reviews})</span>
           </div>
 
-          {/* Price */}
-          <div className="space-y-0.5">
-            <p className="text-base font-bold text-foreground">
+          {/* Price - pushed to bottom */}
+          <div className="mt-auto space-y-1">
+            <p className="text-base font-black text-foreground">
               KSh {product.price.toLocaleString()}
             </p>
-            {(hasDiscount || showDiscount) && (
+            {hasDiscount && (
               <div className="flex items-center gap-2">
                 <p className="text-xs text-muted-foreground line-through">
-                  KSh {(product.originalPrice || simulatedOriginalPrice)!.toLocaleString()}
+                  KSh {product.originalPrice!.toLocaleString()}
                 </p>
-                {hasDiscount && (
-                  <span className="text-[10px] text-green-600 font-semibold">
-                    Save KSh {(product.originalPrice! - product.price).toLocaleString()}
-                  </span>
-                )}
+                <span className="text-[10px] text-emerald-600 font-semibold">
+                  Save KSh {(product.originalPrice! - product.price).toLocaleString()}
+                </span>
               </div>
             )}
           </div>
 
-          {/* Stock */}
-          <div className="flex items-center gap-1 text-[10px]">
+          {/* Stock Status */}
+          <div className="flex items-center gap-1 text-[10px] mt-1.5 mb-2">
             {product.inStock ? (
               <>
-                <CheckCircle className="h-3 w-3 text-green-600" />
-                <span className="text-green-600 font-medium">In Stock</span>
+                <CheckCircle className="h-3 w-3 text-emerald-600" />
+                <span className="text-emerald-600 font-medium">In Stock</span>
+                {product.stockLevel !== undefined && product.stockLevel > 0 && product.stockLevel < 10 && (
+                  <span className="text-amber-600 font-medium ml-1">· Only {product.stockLevel} left</span>
+                )}
               </>
             ) : (
               <span className="text-destructive font-medium">Out of Stock</span>
@@ -238,42 +216,25 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
           </div>
 
           {/* Add to Cart / Notify */}
-          <div className="md:hidden">
-            {product.inStock ? (
-              <Button
-                className="w-full py-2 h-9 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-lg"
-                onClick={handleAddToCart}
-              >
-                <ShoppingCart className="h-3.5 w-3.5 mr-1.5" />
-                Add to Cart
-              </Button>
-            ) : (
-              <Button
-                variant="secondary"
-                className="w-full py-2 h-9 text-xs font-medium rounded-lg"
-                onClick={handleNotifyMe}
-                disabled={isSubscribing}
-              >
-                <Bell className="h-3.5 w-3.5 mr-1.5" />
-                {isSubscribing ? 'Setting up...' : 'Notify Me'}
-              </Button>
-            )}
-          </div>
-
-          {/* Desktop: show button always (no hover overlay on touch) */}
-          <div className="hidden md:block">
-            {!product.inStock && (
-              <Button
-                variant="secondary"
-                className="w-full py-2 h-9 text-xs font-medium rounded-lg"
-                onClick={handleNotifyMe}
-                disabled={isSubscribing}
-              >
-                <Bell className="h-3.5 w-3.5 mr-1.5" />
-                {isSubscribing ? 'Setting up...' : 'Notify Me'}
-              </Button>
-            )}
-          </div>
+          {product.inStock ? (
+            <Button
+              className="w-full h-9 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl shadow-sm"
+              onClick={handleAddToCart}
+            >
+              <ShoppingCart className="h-3.5 w-3.5 mr-1.5" />
+              Add to Cart
+            </Button>
+          ) : (
+            <Button
+              variant="secondary"
+              className="w-full h-9 text-xs font-semibold rounded-xl"
+              onClick={handleNotifyMe}
+              disabled={isSubscribing}
+            >
+              <Bell className="h-3.5 w-3.5 mr-1.5" />
+              {isSubscribing ? 'Setting up...' : 'Notify Me'}
+            </Button>
+          )}
         </div>
       </CardContent>
       <ProductQuickView product={product} open={quickViewOpen} onOpenChange={setQuickViewOpen} />
