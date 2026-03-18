@@ -138,7 +138,12 @@ const ProductForm = ({
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="name">Product Name *</Label>
-          <Input id="name" autoComplete="off" value={formData.name} onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))} required />
+          <div className="flex gap-2">
+            <Input id="name" autoComplete="off" value={formData.name} onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))} required className="flex-1" />
+            <Button type="button" variant="outline" size="icon" onClick={onAIAutofill} disabled={isGeneratingAI || !formData.name} title="AI Autofill">
+              {isGeneratingAI ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4 text-amber-500" />}
+            </Button>
+          </div>
         </div>
         <div className="space-y-2">
           <Label>Category</Label>
