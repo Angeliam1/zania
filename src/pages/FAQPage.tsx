@@ -60,7 +60,7 @@ const FAQPage = () => {
     },
     {
       question: "Do you offer bulk discounts?",
-      answer: "Yes, we offer special pricing for bulk orders. Contact us at info@digitalden.co.ke with your requirements for a custom quote."
+      answer: "Yes, we offer special pricing for bulk orders. Contact us at info@zania.co.ke with your requirements for a custom quote."
     },
     {
       question: "How can I contact customer service?",
