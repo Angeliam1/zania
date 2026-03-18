@@ -22,7 +22,7 @@ const LoyaltyWidget = () => {
               <Crown className="w-6 h-6 text-primary" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-bold text-sm">Join Digital Den Rewards</h3>
+              <h3 className="font-bold text-sm">Join ZANIA Rewards</h3>
               <p className="text-xs text-muted-foreground mt-0.5">Earn points, get discounts & exclusive deals</p>
             </div>
             <Link to="/auth">

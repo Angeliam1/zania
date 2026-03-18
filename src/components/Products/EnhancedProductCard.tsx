@@ -106,7 +106,7 @@ const EnhancedProductCard: React.FC<EnhancedProductCardProps> = ({
           {showFulfilledBy && (
             <div className="flex items-center justify-between">
               <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
-                Fulfilled by Digital Den
+                Fulfilled by ZANIA
               </Badge>
               {product.freeShipping && (
                 <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">

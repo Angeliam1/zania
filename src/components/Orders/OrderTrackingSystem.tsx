@@ -159,7 +159,7 @@ const OrderTrackingSystem = () => {
         timestamp: processingDate.toISOString(),
         status: 'processing',
         description: 'Order is being processed and packaged',
-        location: 'Digital Den Fulfillment Center'
+        location: 'ZANIA Fulfillment Center'
       });
 
       // Shipped (1 day after)

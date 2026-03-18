@@ -15,11 +15,11 @@ interface ReceiptViewProps {
 }
 
 const STORE = {
-  name: 'Digital Den',
-  tagline: 'The Home of Electronics in Kenya',
+  name: 'ZANIA',
+  tagline: 'Your Smart Marketplace in Kenya',
   phone: '+254 725 333 337',
-  email: 'orders@digitalden.co.ke',
-  website: 'digitalden.co.ke',
+  email: 'orders@zania.co.ke',
+  website: 'zania.co.ke',
   address: 'Nairobi, Kenya',
   returnPolicy: '30-day hassle-free returns on all products.',
   support: 'WhatsApp: +254 725 333 337',

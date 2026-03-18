@@ -31,7 +31,7 @@ const MobileMenu = () => {
       <SheetContent side="left" className="w-80 overflow-y-auto">
         <SheetHeader>
           <SheetTitle className="text-left text-xl font-bold text-primary">
-            Digital Den
+            ZANIA
           </SheetTitle>
         </SheetHeader>
         

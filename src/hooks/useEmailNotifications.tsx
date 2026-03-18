@@ -51,7 +51,7 @@ export const useEmailNotifications = () => {
       const enrichedData = {
         ...data,
         estimatedDelivery: data.estimatedDelivery || getEstimatedDelivery(data.orderStatus),
-        trackingUrl: data.trackingUrl || `https://digital-den-launchpad.lovable.app/track-order`
+        trackingUrl: data.trackingUrl || `https://zania.co.ke/track-order`
       };
 
       console.log('Sending order notification email:', enrichedData);

@@ -69,7 +69,7 @@ const TrustBadges: React.FC<TrustBadgesProps> = ({
         <div className="container mx-auto px-4">
           {showTitle && (
             <div className="text-center mb-8">
-              <h2 className="text-xl md:text-2xl font-bold mb-2">Why Choose Digital Den?</h2>
+              <h2 className="text-xl md:text-2xl font-bold mb-2">Why Choose ZANIA?</h2>
               <p className="text-muted-foreground">Your trusted partner for electronics and home essentials</p>
             </div>
           )}

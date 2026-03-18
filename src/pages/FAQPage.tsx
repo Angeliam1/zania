@@ -79,7 +79,7 @@ const FAQPage = () => {
               <h1 className="text-4xl font-bold">Frequently Asked Questions</h1>
             </div>
             <p className="text-lg text-muted-foreground">
-              Find answers to common questions about shopping with Digital Den
+              Find answers to common questions about shopping with ZANIA
             </p>
           </div>
 

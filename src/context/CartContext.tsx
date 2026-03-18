@@ -87,7 +87,7 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [savedCart, setSavedCart] = useLocalStorage<CartItem[]>('digital-den-cart', []);
+  const [savedCart, setSavedCart] = useLocalStorage<CartItem[]>('zania-cart', []);
   const [state, dispatch] = useReducer(cartReducer, {
     items: [],
     total: 0,
