@@ -28,6 +28,7 @@ import { useLoyaltyRewards } from '@/hooks/useLoyaltyRewards';
 import BNPLSelector from '@/components/Checkout/BNPLSelector';
 import MpesaPayment from '@/components/Checkout/MpesaPayment';
 import { sendOrderSMS } from '@/utils/smsNotifications';
+import { supabase } from '@/integrations/supabase/client';
 
 const WHATSAPP_NUMBER = '254725333337';
 
