@@ -29,7 +29,7 @@ const steps = [
 const WHATSAPP_NUMBER = '254725333337';
 
 const generateOrderNumber = () => {
-  return `DD-${Date.now()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
+  return `ZN-${Date.now()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
 };
 
 const saveOrderLocally = (order: any) => {
