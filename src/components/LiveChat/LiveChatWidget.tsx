@@ -138,7 +138,7 @@ const LiveChatWidget = () => {
       
       toast({
         title: 'Chat Started',
-        description: 'Welcome to Digital Den support!',
+        description: 'Welcome to ZANIA support!',
       });
       
     } catch (error) {
