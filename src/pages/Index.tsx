@@ -64,6 +64,7 @@ const Index = () => {
         <CategorySidebar />
 
         <div className="flex-1 min-w-0">
+          <LazySection><CategoriesShowcase /></LazySection>
           <LazySection><FlashSaleBar /></LazySection>
           <LazySection>
             <ProductSection title="Trending Now" products={trending} viewAllLink="/products" icon={<TrendingUp className="w-4 h-4 text-accent" />} />

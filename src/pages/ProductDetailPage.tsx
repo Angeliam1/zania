@@ -684,17 +684,6 @@ const ProductDetailPage = () => {
         </div>
 
 
-        {/* Related */}
-        <section className="py-12 bg-muted/30">
-          <div className="container mx-auto px-4 max-w-6xl">
-            <ProductRecommendations 
-              productId={product.id} 
-              category={product.category}
-              title="Customers Also Viewed" 
-              showTitle={true} 
-            />
-          </div>
-        </section>
       </div>
 
       {/* Sticky Mobile Add to Cart Bar */}
