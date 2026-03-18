@@ -327,7 +327,7 @@ const ProductManager = () => {
         toast({ title: 'Product updated successfully' });
         setIsEditOpen(false);
       } else {
-        const { data, error } = await supabase.from('products').insert([{ ...productData, sku: '' }]).select().single();
+        const { data, error } = await supabase.from('products').insert([productData]).select().single();
         if (error) throw error;
         await uploadProductImages(data.id);
         toast({ title: 'Product added successfully' });
