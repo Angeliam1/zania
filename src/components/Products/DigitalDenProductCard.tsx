@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Star, ShoppingCart, Heart, CheckCircle, Scale, Package, Bell, Truck } from 'lucide-react';
+import { Star, ShoppingCart, Heart, CheckCircle, Scale, Package, Bell, Truck, Store } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useCompare } from '@/context/CompareContext';
 import { useWishlist } from '@/hooks/useWishlist';
