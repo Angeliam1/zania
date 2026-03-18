@@ -120,7 +120,7 @@ const LiveChatWidget = () => {
       // Send welcome message immediately
       const welcomeMessage = {
         conversation_id: data.id,
-        message: 'Hello! Welcome to Digital Den support. How can we help you today?',
+        message: 'Hello! Welcome to ZANIA support. How can we help you today?',
         sender_type: 'support',
         sender_id: null,
       };
