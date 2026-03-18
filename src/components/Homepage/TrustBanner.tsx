@@ -15,8 +15,8 @@ const TrustBanner = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-border/30">
           {features.map((feature) => (
             <div key={feature.title} className="flex items-center gap-3 p-4 md:p-5">
-              <div className="w-10 h-10 bg-primary/8 rounded-xl flex items-center justify-center shrink-0">
-                <feature.icon className="w-5 h-5 text-primary" />
+              <div className="w-10 h-10 bg-accent/10 rounded-xl flex items-center justify-center shrink-0">
+                <feature.icon className="w-5 h-5 text-accent" />
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-bold text-foreground truncate">{feature.title}</p>
