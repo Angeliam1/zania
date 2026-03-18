@@ -59,7 +59,8 @@ interface ProductFormProps {
 
 const ProductForm = ({
   formData, setFormData, productImages, setProductImages,
-  categories, isLoading, editingProduct, onSubmit, onCancel
+  categories, isLoading, editingProduct, onSubmit, onCancel,
+  onAIAutofill, isGeneratingAI, onAIEnhanceImage, isEnhancingImage
 }: ProductFormProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
