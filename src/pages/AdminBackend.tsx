@@ -75,7 +75,7 @@ const AdminBackend = () => {
         <AdminSidebar />
         
         {/* Main Content Area */}
-        <main className="flex-1 ml-64 pt-20 p-6">
+        <main className="flex-1 lg:ml-64 pt-20 p-4 md:p-6">
           <Routes>
             <Route index element={<DashboardOverview />} />
             <Route path="products" element={<ProductsAdmin />} />
