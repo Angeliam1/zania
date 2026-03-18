@@ -121,13 +121,30 @@ const ProductForm = ({
               <div key={img.id || img.url} className="relative group">
                 <img src={img.url} alt="" className="w-full aspect-square object-cover rounded" />
                 {img.isPrimary && <Badge className="absolute top-1 left-1 text-xs">Primary</Badge>}
-                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
-                  <Button type="button" size="sm" variant="secondary" onClick={(e) => { e.stopPropagation(); setPrimaryImage(index); }} disabled={img.isPrimary}>
-                    Set Primary
-                  </Button>
-                  <Button type="button" size="sm" variant="destructive" onClick={(e) => { e.stopPropagation(); removeImage(index); }}>
-                    <X className="w-3 h-3" />
-                  </Button>
+                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1">
+                  <div className="flex gap-1">
+                    <Button type="button" size="sm" variant="secondary" onClick={(e) => { e.stopPropagation(); setPrimaryImage(index); }} disabled={img.isPrimary}>
+                      Set Primary
+                    </Button>
+                    <Button type="button" size="sm" variant="destructive" onClick={(e) => { e.stopPropagation(); removeImage(index); }}>
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </div>
+                  {!img.file && img.url && !img.url.startsWith('blob:') && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button type="button" size="sm" variant="secondary" disabled={isEnhancingImage} className="mt-1">
+                          {isEnhancingImage ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : <Wand2 className="w-3 h-3 mr-1" />}
+                          AI Enhance
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuItem onClick={() => onAIEnhanceImage(img.url, 'remove-background')}>Remove Background</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => onAIEnhanceImage(img.url, 'enhance')}>Enhance Quality</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => onAIEnhanceImage(img.url, 'studio')}>Studio Shot</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
                 </div>
               </div>
             ))}
