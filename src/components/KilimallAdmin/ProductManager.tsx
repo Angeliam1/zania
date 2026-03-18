@@ -228,6 +228,7 @@ const ProductManager = () => {
   const { categories } = useCategories();
   const { generateProductData, isGenerating } = useAIProductAutofill();
   const { enhanceImage, isEnhancing } = useAIImageEnhance();
+  const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
