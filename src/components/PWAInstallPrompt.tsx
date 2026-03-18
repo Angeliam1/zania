@@ -114,7 +114,7 @@ export const PWAInstallPrompt = () => {
                 <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
                   <img 
                     src="/lovable-uploads/16291a2c-15c2-43bf-98ab-4ea5a7a47b68.png" 
-                    alt="Digital Den" 
+                    alt="ZANIA" 
                     className="w-10 h-10 rounded-xl"
                   />
                 </div>
