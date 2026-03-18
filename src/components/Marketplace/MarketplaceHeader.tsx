@@ -84,9 +84,9 @@ const MarketplaceHeader = () => {
             </div>
 
             {/* Desktop layout */}
-            <div className="hidden md:flex items-center gap-4 h-14">
-              <Link to="/" className="shrink-0">
-                <img src={zaniaLogo} alt="ZANIA" className="h-8 w-auto object-contain" />
+            <div className="hidden md:flex items-center gap-5 h-16">
+              <Link to="/" className="shrink-0 relative z-10">
+                <LogoWithFallback className="desktop" />
               </Link>
 
               <div className="flex-1 max-w-xl">
