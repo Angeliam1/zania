@@ -79,13 +79,13 @@ export const convertDatabaseProductToProduct = (dbProduct: DatabaseProduct): Pro
     ];
   };
 
-  // Use real old_price from DB for original price (discount display)
-  const originalPrice = dbProduct.old_price && dbProduct.old_price > dbProduct.price
-    ? dbProduct.old_price
-    : undefined;
+  // Use real original_price from DB for discount display
+  const originalPrice = (dbProduct as any).original_price && (dbProduct as any).original_price > dbProduct.price
+    ? (dbProduct as any).original_price
+    : (dbProduct.old_price && dbProduct.old_price > dbProduct.price ? dbProduct.old_price : undefined);
 
-  // Use delivery_badge_text from DB if available
-  const deliveryBadge = (dbProduct as any).delivery_badge_text || null;
+  // Use badge from DB for delivery badge text
+  const deliveryBadge = (dbProduct as any).badge || (dbProduct as any).delivery_badge_text || null;
 
   return {
     id: dbProduct.id,
