@@ -561,7 +561,7 @@ const ProductDetailPage = () => {
               {/* Trust Signals */}
               <ProductTrustBar
                 brand={product.brand}
-                warranty={dbProduct?.warranty || undefined}
+                warranty={(dbProduct as any)?.warranty || undefined}
                 isInStock={isInStock}
               />
             </div>
