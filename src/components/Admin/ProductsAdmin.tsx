@@ -296,14 +296,39 @@ const ProductsAdmin = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <Label htmlFor="name">Product Name *</Label>
-          <Input
-            id="name"
-            value={formData.name}
-            onChange={(e) => handleInputChange('name', e.target.value)}
-            placeholder="iPhone 15 Pro"
-            required
-            autoComplete="off"
-          />
+          <div className="flex gap-2">
+            <Input
+              id="name"
+              value={formData.name}
+              onChange={(e) => handleInputChange('name', e.target.value)}
+              placeholder="iPhone 15 Pro"
+              required
+              autoComplete="off"
+              className="flex-1"
+            />
+            <Button 
+              type="button" 
+              variant="outline" 
+              size="icon"
+              title="AI Autofill — generates description, pricing & more"
+              disabled={isGeneratingAI || !formData.name || formData.name.length < 2}
+              onClick={async () => {
+                const categoryName = categories?.find(c => c.id === formData.category_id)?.name;
+                const result = await generateProductData(formData.name, categoryName);
+                if (result) {
+                  setFormData(prev => ({
+                    ...prev,
+                    description: result.description || prev.description,
+                    price: result.suggested_price?.toString() || prev.price,
+                    old_price: result.suggested_old_price?.toString() || prev.old_price,
+                    cost: result.suggested_cost?.toString() || prev.cost,
+                  }));
+                }
+              }}
+            >
+              {isGeneratingAI ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4 text-amber-500" />}
+            </Button>
+          </div>
         </div>
         <div>
           <Label>Category</Label>
