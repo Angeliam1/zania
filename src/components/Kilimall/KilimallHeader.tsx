@@ -1,89 +1,117 @@
 import React, { useState } from 'react';
-import { ShoppingCart, User } from 'lucide-react';
+import { ShoppingCart, User, Search, Package, ChevronDown } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import CartDrawer from '@/components/ShoppingCart/CartDrawer';
 import SearchWithSuggestions from '@/components/SearchWithSuggestions';
-import MegaMenu from '@/components/MegaMenu';
 import zaniaLogo from '@/assets/zania-logo-new.png';
 
-const categories = [
-  { name: 'All', link: '/products' },
-  { name: 'Phones', link: '/products?category=Smartphones' },
-  { name: 'TVs', link: '/products?category=TVs' },
-  { name: 'Laptops', link: '/products?category=Laptops' },
-  { name: 'Audio', link: '/products?category=Audio' },
+const desktopCategories = [
+  { name: 'Electronics', link: '/products?category=Electronics' },
+  { name: 'Phones & Tablets', link: '/products?category=Smartphones' },
+  { name: 'Home & Living', link: '/products?category=Home' },
+  { name: 'Fashion', link: '/products?category=Fashion' },
+  { name: 'TVs & Audio', link: '/products?category=TVs' },
+  { name: 'Computing', link: '/products?category=Laptops' },
   { name: 'Gaming', link: '/products?category=Gaming' },
-  { name: 'Home', link: '/products?category=Home' },
+  { name: 'Deals & Offers', link: '/deals' },
+  { name: 'Flash Sales', link: '/deals' },
 ];
 
 const KilimallHeader = () => {
-  const [activeTab, setActiveTab] = useState('All');
   const [cartOpen, setCartOpen] = useState(false);
   const { items } = useCart();
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <>
       <header className="bg-primary sticky top-0 z-50">
-        <div className="px-4 py-3 space-y-3">
-          {/* Top Row */}
-          <div className="flex items-center justify-between">
-            <Link to="/" className="flex items-center gap-2">
-              <img src={zaniaLogo} alt="ZANIA" className="h-8 w-auto object-contain" />
+        {/* Main header row */}
+        <div className="container mx-auto px-3 md:px-4">
+          {/* Mobile layout */}
+          <div className="flex md:hidden items-center gap-2 py-2.5">
+            <Link to="/" className="shrink-0">
+              <img src={zaniaLogo} alt="ZANIA" className="h-7 w-auto object-contain" />
             </Link>
-            
-            <div className="flex items-center gap-1">
-              <div className="hidden lg:block">
-                <MegaMenu />
+            <div className="flex-1">
+              <SearchWithSuggestions />
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10 h-9 w-9 shrink-0"
+              onClick={() => setCartOpen(true)}
+            >
+              <div className="relative">
+                <ShoppingCart className="h-5 w-5" />
+                {totalItems > 0 && (
+                  <span className="absolute -top-2 -right-2.5 bg-accent text-accent-foreground text-[9px] font-black rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
+                    {totalItems > 99 ? '99+' : totalItems}
+                  </span>
+                )}
               </div>
-              
+            </Button>
+          </div>
+
+          {/* Desktop layout */}
+          <div className="hidden md:flex items-center gap-4 py-3">
+            <Link to="/" className="shrink-0">
+              <img src={zaniaLogo} alt="ZANIA" className="h-9 w-auto object-contain" />
+            </Link>
+
+            <div className="flex-1 max-w-2xl">
+              <SearchWithSuggestions />
+            </div>
+
+            <div className="flex items-center gap-1 shrink-0">
               <Link to={user ? '/profile' : '/auth'}>
-                <Button variant="ghost" size="icon" className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10 rounded-xl h-10 w-10">
+                <Button variant="ghost" className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10 gap-1.5 h-10 px-3">
                   <User className="h-5 w-5" />
+                  <span className="text-xs font-medium">{user ? 'Account' : 'Login'}</span>
                 </Button>
               </Link>
-              
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10 relative rounded-xl h-10 w-10"
+              <Link to="/orders">
+                <Button variant="ghost" className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10 gap-1.5 h-10 px-3">
+                  <Package className="h-5 w-5" />
+                  <span className="text-xs font-medium">Orders</span>
+                </Button>
+              </Link>
+              <Button
+                variant="ghost"
+                className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10 gap-1.5 h-10 px-3 relative"
                 onClick={() => setCartOpen(true)}
               >
                 <ShoppingCart className="h-5 w-5" />
+                <span className="text-xs font-medium">Cart</span>
                 {totalItems > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 bg-accent text-accent-foreground text-[10px] font-bold rounded-full h-5 min-w-[20px] px-1 flex items-center justify-center shadow-lg animate-scale-in">
+                  <span className="absolute top-0.5 right-0.5 bg-accent text-accent-foreground text-[9px] font-black rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center">
                     {totalItems > 99 ? '99+' : totalItems}
                   </span>
                 )}
               </Button>
             </div>
           </div>
-
-          <SearchWithSuggestions />
         </div>
 
-        {/* Category pills */}
-        <div className="bg-card border-t border-border/50">
-          <div className="flex gap-1.5 overflow-x-auto px-4 py-2 scrollbar-hide">
-            {categories.map((cat) => (
-              <Link
-                key={cat.name}
-                to={cat.link}
-                className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 ${
-                  activeTab === cat.name
-                    ? 'bg-accent text-accent-foreground shadow-md'
-                    : 'bg-muted/60 text-foreground/70 hover:bg-accent/10 hover:text-accent'
-                }`}
-                onClick={() => setActiveTab(cat.name)}
-              >
-                {cat.name}
-              </Link>
-            ))}
+        {/* Desktop category nav bar */}
+        <div className="hidden md:block bg-primary/90 border-t border-primary-foreground/10">
+          <div className="container mx-auto px-4">
+            <div className="flex items-center gap-0.5 overflow-x-auto scrollbar-hide">
+              {desktopCategories.map((cat) => (
+                <Link
+                  key={cat.name}
+                  to={cat.link}
+                  className="whitespace-nowrap px-3.5 py-2 text-xs font-medium text-primary-foreground/70 hover:text-accent hover:bg-primary-foreground/5 transition-colors rounded-md"
+                >
+                  {cat.name}
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </header>

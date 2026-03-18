@@ -27,57 +27,45 @@ const HomepageNewsletter = () => {
   };
 
   return (
-    <section className="px-3 md:px-4 lg:px-6 py-6">
-      <div className="bg-gradient-to-br from-primary via-primary to-primary/80 rounded-2xl p-6 md:p-10 text-center relative overflow-hidden">
-        {/* Decorative circles */}
-        <div className="absolute -top-10 -right-10 w-40 h-40 bg-primary-foreground/5 rounded-full" />
-        <div className="absolute -bottom-8 -left-8 w-32 h-32 bg-primary-foreground/5 rounded-full" />
-
-        <div className="relative z-10 max-w-md mx-auto">
-          <div className="w-12 h-12 bg-primary-foreground/15 backdrop-blur-sm rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Mail className="w-6 h-6 text-primary-foreground" />
-          </div>
-          <h2 className="text-xl md:text-2xl font-black text-primary-foreground mb-2 tracking-tight">
-            Get Exclusive Deals
+    <section className="px-3 md:px-4 lg:px-6 py-4">
+      <div className="bg-primary rounded-xl p-5 md:p-8 relative overflow-hidden">
+        <div className="absolute -top-10 -right-10 w-32 h-32 bg-primary-foreground/5 rounded-full" />
+        <div className="relative z-10 max-w-lg mx-auto text-center">
+          <h2 className="text-base md:text-lg font-bold text-primary-foreground mb-1">
+            Why Shop on Zania?
           </h2>
-          <p className="text-sm text-primary-foreground/70 mb-5">
-            Subscribe for flash sale alerts, new arrivals, and member-only discounts.
+          <p className="text-xs text-primary-foreground/60 mb-4">
+            Get the best offers delivered to your inbox
           </p>
 
           {isSubscribed ? (
-            <div className="flex items-center justify-center gap-2 bg-primary-foreground/15 backdrop-blur-sm rounded-xl py-3 px-5">
-              <Check className="w-5 h-5 text-green-300" />
-              <span className="text-primary-foreground font-semibold text-sm">You're in! Check your inbox.</span>
+            <div className="flex items-center justify-center gap-2 bg-primary-foreground/10 rounded-lg py-2.5 px-4">
+              <Check className="w-4 h-4 text-green-300" />
+              <span className="text-primary-foreground text-sm font-medium">You're subscribed!</span>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex gap-2">
+            <form onSubmit={handleSubmit} className="flex gap-2 max-w-md mx-auto">
               <Input
                 type="email"
-                placeholder="Enter your email"
+                placeholder="Email address here"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isLoading}
-                className="flex-1 bg-primary-foreground/15 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40 rounded-xl h-11 backdrop-blur-sm focus-visible:ring-primary-foreground/30"
+                className="flex-1 bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40 rounded-lg h-10 text-sm"
               />
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 rounded-xl h-11 px-5 font-bold text-sm shadow-lg"
+                className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-lg h-10 px-5 font-bold text-xs"
               >
                 {isLoading ? (
-                  <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-accent-foreground border-t-transparent rounded-full animate-spin" />
                 ) : (
-                  <>
-                    <Send className="w-4 h-4 mr-1.5" />
-                    Subscribe
-                  </>
+                  'Subscribe'
                 )}
               </Button>
             </form>
           )}
-          <p className="text-[10px] text-primary-foreground/40 mt-3">
-            No spam. Unsubscribe anytime.
-          </p>
         </div>
       </div>
     </section>
