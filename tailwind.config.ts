@@ -20,8 +20,7 @@ export default {
 		extend: {
 			fontFamily: {
 				'sans': ['Inter', 'system-ui', 'sans-serif'],
-				'heading': ['Poppins', 'Inter', 'sans-serif'], 
-				'display': ['Playfair Display', 'serif'],
+				'heading': ['Poppins', 'Inter', 'sans-serif'],
 			},
 			colors: {
 				border: 'hsl(var(--border))',
