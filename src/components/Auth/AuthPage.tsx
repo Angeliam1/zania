@@ -141,8 +141,8 @@ const AuthPage = () => {
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold">Digital Den</h1>
-          <p className="text-muted-foreground">Welcome to our electronics store</p>
+          <h1 className="text-3xl font-bold">ZANIA</h1>
+          <p className="text-muted-foreground">Welcome to your smart marketplace</p>
         </div>
 
         <Tabs defaultValue="login" className="w-full">

@@ -99,7 +99,7 @@ const AboutPage = () => {
               <h2 className="text-3xl font-bold text-center mb-8">Our Story</h2>
               <div className="space-y-6 text-lg text-muted-foreground">
                 <p>
-                  Digital Den was born from a simple observation: Kenyans deserved better access to 
+                  ZANIA was born from a simple observation: Kenyans deserved better access to 
                   quality technology products at fair prices. Founded in Nairobi's bustling CBD, 
                   we started as a small electronics shop with a big dream.
                 </p>

@@ -73,7 +73,7 @@ const Testimonials: React.FC<TestimonialsProps> = ({
           <div className="text-center mb-12">
             <h2 className="text-2xl md:text-3xl font-bold mb-4">{title}</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Join thousands of satisfied customers who trust Digital Den for their electronics and home needs.
+              Join thousands of satisfied customers who trust ZANIA for their electronics and home needs.
             </p>
           </div>
         )}

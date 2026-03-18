@@ -391,7 +391,7 @@ const LiveChatWidget = () => {
                 <WhatsAppButton 
                   className="w-full text-sm py-2 h-8"
                   phoneNumber="254725333337"
-                  message="Hello! I need assistance from Digital Den support team. I'm visiting your website and need help with your products and services."
+                  message="Hello! I need assistance from ZANIA support team. I'm visiting your website and need help with your products and services."
                 />
               </div>
             </div>
