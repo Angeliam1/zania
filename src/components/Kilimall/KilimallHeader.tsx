@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, ShoppingCart, User, X } from 'lucide-react';
+import { ShoppingCart, User } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import CartDrawer from '@/components/ShoppingCart/CartDrawer';
 import SearchWithSuggestions from '@/components/SearchWithSuggestions';
 import MegaMenu from '@/components/MegaMenu';
-import zaniaLogo from '@/assets/zania-logo.png';
+import zaniaLogo from '@/assets/zania-logo-new.png';
 
 const categories = [
   { name: 'All', link: '/products' },
@@ -33,8 +33,8 @@ const KilimallHeader = () => {
         <div className="px-4 py-3 space-y-3">
           {/* Top Row */}
           <div className="flex items-center justify-between">
-            <Link to="/" className="flex items-center gap-2.5">
-              <img src={zaniaLogo} alt="ZANIA" className="h-8 w-auto object-contain brightness-0 invert" />
+            <Link to="/" className="flex items-center gap-2">
+              <img src={zaniaLogo} alt="ZANIA" className="h-8 w-auto object-contain" />
             </Link>
             
             <div className="flex items-center gap-1">
@@ -67,6 +67,7 @@ const KilimallHeader = () => {
           <SearchWithSuggestions />
         </div>
 
+        {/* Category pills */}
         <div className="bg-card border-t border-border/50">
           <div className="flex gap-1.5 overflow-x-auto px-4 py-2 scrollbar-hide">
             {categories.map((cat) => (
@@ -75,8 +76,8 @@ const KilimallHeader = () => {
                 to={cat.link}
                 className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 ${
                   activeTab === cat.name
-                    ? 'bg-primary text-primary-foreground shadow-md shadow-primary/25'
-                    : 'bg-muted/60 text-foreground/70 hover:bg-primary/10 hover:text-primary'
+                    ? 'bg-accent text-accent-foreground shadow-md'
+                    : 'bg-muted/60 text-foreground/70 hover:bg-accent/10 hover:text-accent'
                 }`}
                 onClick={() => setActiveTab(cat.name)}
               >

@@ -49,13 +49,13 @@ const KilimallBottomNav = () => {
                           key={category.id}
                           to={`/products/category/${encodeURIComponent(category.name)}`}
                           onClick={() => setMenuOpen(false)}
-                          className="flex flex-col items-center p-3 bg-muted/30 rounded-2xl hover:bg-primary/5 transition-all touch-target border border-border/20"
+                          className="flex flex-col items-center p-3 bg-muted/30 rounded-2xl hover:bg-accent/5 transition-all touch-target border border-border/20"
                         >
                           {category.image_url ? (
                             <img src={category.image_url} alt={category.name} className="w-10 h-10 object-cover rounded-xl mb-2" />
                           ) : (
-                            <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center mb-2">
-                              <Grid3X3 className="w-5 h-5 text-primary" />
+                            <div className="w-10 h-10 bg-accent/10 rounded-xl flex items-center justify-center mb-2">
+                              <Grid3X3 className="w-5 h-5 text-accent" />
                             </div>
                           )}
                           <span className="text-[10px] font-semibold text-center line-clamp-2">{category.name}</span>
@@ -76,7 +76,7 @@ const KilimallBottomNav = () => {
                 >
                   <item.icon className="h-5 w-5" />
                   {totalItems > 0 && (
-                    <span className="absolute top-0.5 right-2 bg-primary text-primary-foreground text-[9px] font-black rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center shadow-md">
+                    <span className="absolute top-0.5 right-2 bg-accent text-accent-foreground text-[9px] font-black rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center shadow-md">
                       {totalItems > 99 ? '99+' : totalItems}
                     </span>
                   )}
@@ -90,10 +90,10 @@ const KilimallBottomNav = () => {
                 key={item.label}
                 to={item.path!} 
                 className={`flex flex-col items-center p-2 min-w-[60px] touch-target transition-colors ${
-                  isActive(item.path!) ? 'text-primary' : 'text-muted-foreground'
+                  isActive(item.path!) ? 'text-accent' : 'text-muted-foreground'
                 }`}
               >
-                <div className={`p-1 rounded-xl transition-all ${isActive(item.path!) ? 'bg-primary/10' : ''}`}>
+                <div className={`p-1 rounded-xl transition-all ${isActive(item.path!) ? 'bg-accent/10' : ''}`}>
                   <item.icon className="h-5 w-5" />
                 </div>
                 <span className="text-[10px] mt-0.5 font-semibold">{item.label}</span>
