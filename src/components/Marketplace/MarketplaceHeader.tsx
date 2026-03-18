@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShoppingCart, User, Package, HelpCircle, ChevronDown, Menu, X, Grid3X3 } from 'lucide-react';
+import { ShoppingCart, User, Package, HelpCircle, Menu, X, Grid3X3 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
@@ -7,28 +7,39 @@ import { Button } from '@/components/ui/button';
 import CartDrawer from '@/components/ShoppingCart/CartDrawer';
 import SearchWithSuggestions from '@/components/SearchWithSuggestions';
 import { useCategories } from '@/hooks/useCategories';
-import zaniaLogo from '@/assets/zania-logo-new.png';
+import zaniaLogo from '@/assets/zania-logo-africa.png';
 
 const LogoWithFallback = ({ className }: { className?: string }) => {
   const [imgError, setImgError] = useState(false);
-  
+  const isMobile = className === 'mobile';
+
   if (imgError) {
     return (
-      <span className={`font-black tracking-tight text-primary-foreground drop-shadow-md ${className === 'mobile' ? 'text-xl' : 'text-2xl'}`}>
-        ⚡ ZANIA
-      </span>
+      <div className="flex flex-col items-center">
+        <span className={`font-black tracking-tight text-primary-foreground drop-shadow-md ${isMobile ? 'text-2xl' : 'text-3xl'}`}>
+          🌍 ZANIA
+        </span>
+        <span className={`text-primary-foreground/60 font-medium ${isMobile ? 'text-[8px]' : 'text-[9px]'}`}>
+          Africa's Choice for Everything
+        </span>
+      </div>
     );
   }
-  
+
   return (
-    <img
-      src={zaniaLogo}
-      alt="ZANIA"
-      onError={() => setImgError(true)}
-      className={`object-contain relative z-10 brightness-0 invert drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)] ${
-        className === 'mobile' ? 'h-9 w-auto max-w-[160px]' : 'h-10 w-auto'
-      }`}
-    />
+    <div className="flex flex-col items-center gap-0.5">
+      <img
+        src={zaniaLogo}
+        alt="ZANIA — Africa's Choice for Everything"
+        onError={() => setImgError(true)}
+        className={`object-contain relative z-10 brightness-0 invert drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)] ${
+          isMobile ? 'h-10 w-auto max-w-[180px]' : 'h-12 w-auto max-w-[220px]'
+        }`}
+      />
+      <span className={`text-primary-foreground/70 font-medium tracking-wide leading-none ${isMobile ? 'text-[8px]' : 'text-[9px]'}`}>
+        Africa's Choice for Everything
+      </span>
+    </div>
   );
 };
 
@@ -63,8 +74,7 @@ const MarketplaceHeader = () => {
         <div className="bg-primary border-b border-primary-foreground/10">
           <div className="max-w-[1280px] mx-auto px-3 md:px-4">
             {/* Mobile layout */}
-            {/* Mobile: Logo row */}
-            <div className="flex md:hidden items-center justify-between h-12 px-1">
+            <div className="flex md:hidden items-center justify-between h-14 px-1">
               <button onClick={() => setSidebarOpen(true)} className="text-primary-foreground/80 p-1 shrink-0">
                 <Menu className="w-5 h-5" />
               </button>
@@ -88,7 +98,7 @@ const MarketplaceHeader = () => {
             </div>
 
             {/* Desktop layout */}
-            <div className="hidden md:flex items-center gap-5 h-16">
+            <div className="hidden md:flex items-center gap-5 h-[72px]">
               <Link to="/" className="shrink-0 relative z-10">
                 <LogoWithFallback className="desktop" />
               </Link>
@@ -166,6 +176,7 @@ const MarketplaceHeader = () => {
               <div>
                 <p className="text-xs text-primary-foreground/60">Welcome to</p>
                 <p className="font-bold text-sm">ZANIA</p>
+                <p className="text-[9px] text-primary-foreground/50">Africa's Choice for Everything</p>
               </div>
               <button onClick={() => setSidebarOpen(false)}>
                 <X className="w-5 h-5 text-primary-foreground/60" />
