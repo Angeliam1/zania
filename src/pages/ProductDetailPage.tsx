@@ -154,8 +154,36 @@ const ProductDetailPage = () => {
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;
 
+  const productUrl = `https://zania.co.ke/product/${product.id}`;
+
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background pb-20 lg:pb-0">
+      <SEOHead
+        title={`${product.name} - Buy at ZANIA Kenya`}
+        description={product.description?.slice(0, 155) || `Buy ${product.name} at best price in Kenya.`}
+        image={product.image}
+        url={productUrl}
+        type="product"
+      />
+      <ProductStructuredData
+        name={product.name}
+        description={product.description}
+        image={product.image}
+        price={currentPrice}
+        originalPrice={product.originalPrice}
+        sku={dbProduct?.sku || undefined}
+        brand={product.brand}
+        rating={product.rating}
+        reviewCount={product.reviews}
+        inStock={isInStock}
+        url={productUrl}
+        category={product.category}
+      />
+      <BreadcrumbStructuredData items={[
+        { name: 'Home', url: 'https://zania.co.ke' },
+        { name: product.category || 'Products', url: `https://zania.co.ke/products/category/${encodeURIComponent(product.category || '')}` },
+        { name: product.name, url: productUrl },
+      ]} />
       <Header />
       
       <div className="flex-1 pb-24 lg:pb-0">
