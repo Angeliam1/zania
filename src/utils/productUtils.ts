@@ -79,10 +79,19 @@ export const convertDatabaseProductToProduct = (dbProduct: DatabaseProduct): Pro
     ];
   };
 
+  // Use real old_price from DB for original price (discount display)
+  const originalPrice = dbProduct.old_price && dbProduct.old_price > dbProduct.price
+    ? dbProduct.old_price
+    : undefined;
+
+  // Use delivery_badge_text from DB if available
+  const deliveryBadge = (dbProduct as any).delivery_badge_text || null;
+
   return {
     id: dbProduct.id,
     name: dbProduct.name,
     price: dbProduct.price,
+    originalPrice,
     image: imageUrl,
     images: allImages,
     rating: Math.round(baseRating * 10) / 10,
@@ -96,8 +105,9 @@ export const convertDatabaseProductToProduct = (dbProduct: DatabaseProduct): Pro
     inStock: dbProduct.stock_quantity > 0,
     stockLevel: dbProduct.stock_quantity,
     isNew,
-    isFeatured: dbProduct.stock_quantity > 100 || isNew, // Featured if high stock or new
-    freeShipping: dbProduct.price > 5000, // Free shipping for orders over 5000 KSh
+    isFeatured: dbProduct.stock_quantity > 100 || isNew,
+    freeShipping: dbProduct.price > 5000,
+    unit: deliveryBadge || undefined,
   };
 };
 
