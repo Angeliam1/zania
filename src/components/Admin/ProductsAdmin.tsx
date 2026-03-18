@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Edit, Trash2, Package } from 'lucide-react';
+import { Plus, Edit, Trash2, Package, Sparkles, Loader2 } from 'lucide-react';
 import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
 import { useCategories } from '@/hooks/useCategories';
 import { useProductImageSync } from '@/hooks/useProductImageSync';
@@ -17,6 +17,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { DatabaseProduct } from '@/types';
 import ProductImageUpload from './ProductImageUpload';
 import { useQueryClient } from '@tanstack/react-query';
+import { useAIProductAutofill } from '@/hooks/useAIProductAutofill';
 
 interface ProductFormData {
   name: string;
@@ -53,6 +54,7 @@ const ProductsAdmin = () => {
   const { products, loading: productsLoading, refetch } = useDatabaseProducts();
   const { categories } = useCategories();
   const { syncPrimaryImage, ensurePrimaryImage } = useProductImageSync();
+  const { generateProductData, isGenerating: isGeneratingAI } = useAIProductAutofill();
 
   const [formData, setFormData] = useState<ProductFormData>(initialFormData);
 
@@ -294,14 +296,39 @@ const ProductsAdmin = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <Label htmlFor="name">Product Name *</Label>
-          <Input
-            id="name"
-            value={formData.name}
-            onChange={(e) => handleInputChange('name', e.target.value)}
-            placeholder="iPhone 15 Pro"
-            required
-            autoComplete="off"
-          />
+          <div className="flex gap-2">
+            <Input
+              id="name"
+              value={formData.name}
+              onChange={(e) => handleInputChange('name', e.target.value)}
+              placeholder="iPhone 15 Pro"
+              required
+              autoComplete="off"
+              className="flex-1"
+            />
+            <Button 
+              type="button" 
+              variant="outline" 
+              size="icon"
+              title="AI Autofill — generates description, pricing & more"
+              disabled={isGeneratingAI || !formData.name || formData.name.length < 2}
+              onClick={async () => {
+                const categoryName = categories?.find(c => c.id === formData.category_id)?.name;
+                const result = await generateProductData(formData.name, categoryName);
+                if (result) {
+                  setFormData(prev => ({
+                    ...prev,
+                    description: result.description || prev.description,
+                    price: result.suggested_price?.toString() || prev.price,
+                    old_price: result.suggested_old_price?.toString() || prev.old_price,
+                    cost: result.suggested_cost?.toString() || prev.cost,
+                  }));
+                }
+              }}
+            >
+              {isGeneratingAI ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4 text-amber-500" />}
+            </Button>
+          </div>
         </div>
         <div>
           <Label>Category</Label>

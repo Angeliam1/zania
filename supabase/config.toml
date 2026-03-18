@@ -29,3 +29,9 @@ verify_jwt = false
 
 [functions.abandoned-cart-recovery]
 verify_jwt = false
+
+[functions.ai-product-autofill]
+verify_jwt = false
+
+[functions.ai-image-enhance]
+verify_jwt = false

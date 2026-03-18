@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
 import { useCategories } from '@/hooks/useCategories';
+import { useAIProductAutofill, useAIImageEnhance } from '@/hooks/useAIProductAutofill';
 import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -13,7 +14,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { Plus, Edit, Trash2, Upload, Package, Loader2, X, Search } from 'lucide-react';
+import { Plus, Edit, Trash2, Upload, Package, Loader2, X, Search, Sparkles, Wand2, ImagePlus } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 interface ProductImage {
   id?: string;
@@ -49,11 +51,16 @@ interface ProductFormProps {
   editingProduct: any;
   onSubmit: (e: React.FormEvent) => void;
   onCancel: () => void;
+  onAIAutofill: () => void;
+  isGeneratingAI: boolean;
+  onAIEnhanceImage: (imageUrl: string, action: 'remove-background' | 'enhance' | 'studio') => void;
+  isEnhancingImage: boolean;
 }
 
 const ProductForm = ({
   formData, setFormData, productImages, setProductImages,
-  categories, isLoading, editingProduct, onSubmit, onCancel
+  categories, isLoading, editingProduct, onSubmit, onCancel,
+  onAIAutofill, isGeneratingAI, onAIEnhanceImage, isEnhancingImage
 }: ProductFormProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -114,13 +121,30 @@ const ProductForm = ({
               <div key={img.id || img.url} className="relative group">
                 <img src={img.url} alt="" className="w-full aspect-square object-cover rounded" />
                 {img.isPrimary && <Badge className="absolute top-1 left-1 text-xs">Primary</Badge>}
-                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
-                  <Button type="button" size="sm" variant="secondary" onClick={(e) => { e.stopPropagation(); setPrimaryImage(index); }} disabled={img.isPrimary}>
-                    Set Primary
-                  </Button>
-                  <Button type="button" size="sm" variant="destructive" onClick={(e) => { e.stopPropagation(); removeImage(index); }}>
-                    <X className="w-3 h-3" />
-                  </Button>
+                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1">
+                  <div className="flex gap-1">
+                    <Button type="button" size="sm" variant="secondary" onClick={(e) => { e.stopPropagation(); setPrimaryImage(index); }} disabled={img.isPrimary}>
+                      Set Primary
+                    </Button>
+                    <Button type="button" size="sm" variant="destructive" onClick={(e) => { e.stopPropagation(); removeImage(index); }}>
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </div>
+                  {!img.file && img.url && !img.url.startsWith('blob:') && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button type="button" size="sm" variant="secondary" disabled={isEnhancingImage} className="mt-1">
+                          {isEnhancingImage ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : <Wand2 className="w-3 h-3 mr-1" />}
+                          AI Enhance
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuItem onClick={() => onAIEnhanceImage(img.url, 'remove-background')}>Remove Background</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => onAIEnhanceImage(img.url, 'enhance')}>Enhance Quality</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => onAIEnhanceImage(img.url, 'studio')}>Studio Shot</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
                 </div>
               </div>
             ))}
@@ -131,7 +155,12 @@ const ProductForm = ({
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="name">Product Name *</Label>
-          <Input id="name" autoComplete="off" value={formData.name} onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))} required />
+          <div className="flex gap-2">
+            <Input id="name" autoComplete="off" value={formData.name} onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))} required className="flex-1" />
+            <Button type="button" variant="outline" size="icon" onClick={onAIAutofill} disabled={isGeneratingAI || !formData.name} title="AI Autofill">
+              {isGeneratingAI ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4 text-amber-500" />}
+            </Button>
+          </div>
         </div>
         <div className="space-y-2">
           <Label>Category</Label>
@@ -197,6 +226,8 @@ const ProductForm = ({
 const ProductManager = () => {
   const { products, loading, refetch } = useDatabaseProducts();
   const { categories } = useCategories();
+  const { generateProductData, isGenerating } = useAIProductAutofill();
+  const { enhanceImage, isEnhancing } = useAIImageEnhance();
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any>(null);
@@ -312,11 +343,41 @@ const ProductManager = () => {
 
   const filteredProducts = products.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()));
 
+  const handleAIAutofill = async () => {
+    const categoryName = categories?.find(c => c.id === formData.category_id)?.name;
+    const result = await generateProductData(formData.name, categoryName);
+    if (result) {
+      setFormData(prev => ({
+        ...prev,
+        description: result.description || prev.description,
+        price: result.suggested_price?.toString() || prev.price,
+        old_price: result.suggested_old_price?.toString() || prev.old_price,
+        cost: result.suggested_cost?.toString() || prev.cost,
+      }));
+    }
+  };
+
+  const handleAIEnhanceImage = async (imageUrl: string, action: 'remove-background' | 'enhance' | 'studio') => {
+    const result = await enhanceImage(imageUrl, action);
+    if (result) {
+      setProductImages(prev => [...prev, {
+        url: result.enhancedUrl,
+        path: result.storagePath,
+        displayOrder: prev.length,
+        isPrimary: false,
+      }]);
+    }
+  };
+
   const formProps = {
     formData, setFormData, productImages, setProductImages,
     categories, isLoading, editingProduct,
     onSubmit: handleSubmit,
     onCancel: () => { resetForm(); setIsAddOpen(false); setIsEditOpen(false); },
+    onAIAutofill: handleAIAutofill,
+    isGeneratingAI: isGenerating,
+    onAIEnhanceImage: handleAIEnhanceImage,
+    isEnhancingImage: isEnhancing,
   };
 
   if (loading) return <div className="text-center py-8">Loading products...</div>;
