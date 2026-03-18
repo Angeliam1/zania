@@ -36,7 +36,7 @@ const FAQPage = () => {
     },
     {
       question: "Can I cancel my order?",
-      answer: "Orders can be cancelled within 1 hour of placing if not yet processed. Contact us immediately at +254725333337 or info@digitalden.co.ke."
+      answer: "Orders can be cancelled within 1 hour of placing if not yet processed. Contact us immediately at +254725333337 or info@zania.co.ke."
     },
     {
       question: "Do you install appliances?",
