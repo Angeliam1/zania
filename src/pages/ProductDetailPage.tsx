@@ -30,6 +30,9 @@ import ProductQA from '@/components/Products/ProductQA';
 import ProductStructuredData from '@/components/SEO/ProductStructuredData';
 import BreadcrumbStructuredData from '@/components/SEO/BreadcrumbStructuredData';
 import SEOHead from '@/components/SEO/SEOHead';
+import ProductTrustBar from '@/components/Products/ProductTrustBar';
+import CustomersAlsoBought from '@/components/Products/CustomersAlsoBought';
+import RecentlyViewed from '@/components/RecentlyViewed';
 import { ProductVariant } from '@/types';
 
 const SECTION_IDS = ['overview', 'specifications', 'features', 'reviews'] as const;
@@ -556,24 +559,11 @@ const ProductDetailPage = () => {
               </div>
 
               {/* Trust Signals */}
-              <div className="grid grid-cols-2 gap-2.5">
-                {[
-                  { icon: Package, label: 'Brand', value: product.brand },
-                  { icon: Truck, label: 'Delivery', value: 'Free Delivery' },
-                  { icon: Shield, label: 'Warranty', value: '1 Year' },
-                  { icon: RotateCcw, label: 'Returns', value: '30 Days' },
-                ].map(({ icon: Icon, label, value }) => (
-                  <div key={label} className="flex items-center gap-3 p-3 bg-muted/30 rounded-xl border border-border/20">
-                    <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
-                      <Icon className="w-4 h-4 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">{label}</p>
-                      <p className="text-xs font-bold text-foreground">{value}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <ProductTrustBar
+                brand={product.brand}
+                warranty={(dbProduct as any)?.warranty || undefined}
+                isInStock={isInStock}
+              />
             </div>
           </div>
 
@@ -678,6 +668,16 @@ const ProductDetailPage = () => {
               category={product.category}
               currentPrice={currentPrice}
             />
+          </div>
+
+          {/* Customers Also Bought */}
+          <div className="mt-10">
+            <CustomersAlsoBought productId={product.id} category={product.category} />
+          </div>
+
+          {/* Recently Viewed */}
+          <div className="mt-10">
+            <RecentlyViewed />
           </div>
         </div>
 
