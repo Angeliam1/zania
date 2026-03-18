@@ -37,12 +37,26 @@ const AIChatWidget = () => {
     setIsLoading(true);
 
     try {
-      const { data, error } = await supabase.functions.invoke('ai-chat', {
-        body: { messages: newMessages },
+      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-chat`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({ messages: newMessages }),
       });
 
-      if (error) throw error;
+      if (response.status === 429) {
+        setMessages(prev => [...prev, { role: 'assistant', content: "I'm getting a lot of questions right now! Please try again in a moment. 🙏" }]);
+        return;
+      }
+      if (response.status === 402) {
+        setMessages(prev => [...prev, { role: 'assistant', content: "AI service is temporarily unavailable. WhatsApp us at +254725333337 for help! 📱" }]);
+        return;
+      }
+      if (!response.ok) throw new Error('Chat failed');
 
+      const data = await response.json();
       setMessages(prev => [...prev, { role: 'assistant', content: data.reply }]);
     } catch (err) {
       console.error('AI chat error:', err);

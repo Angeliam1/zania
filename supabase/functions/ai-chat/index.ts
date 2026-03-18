@@ -13,32 +13,6 @@ serve(async (req) => {
   }
 
   try {
-    // --- Authentication: require a valid user session ---
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader?.startsWith('Bearer ')) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-
-    const userClient = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
-
-    const token = authHeader.replace('Bearer ', '');
-    const { data: claimsData, error: claimsError } = await userClient.auth.getClaims(token);
-    if (claimsError || !claimsData?.claims) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
     const { messages, context } = await req.json();
     const apiKey = Deno.env.get('LOVABLE_API_KEY');
     
@@ -46,12 +20,15 @@ serve(async (req) => {
       throw new Error('LOVABLE_API_KEY not configured');
     }
 
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+
     // Fetch real products from the database using service role
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     const { data: products, error: productsError } = await supabase
       .from('products')
-      .select('name, price, old_price, description, category_id, stock_quantity, is_active, delivery_badge_text, categories(name)')
+      .select('name, price, original_price, description, category, stock_quantity, is_active, brand, categories(name)')
       .eq('is_active', true)
       .order('name');
 
@@ -59,10 +36,11 @@ serve(async (req) => {
     if (!productsError && products && products.length > 0) {
       productCatalog = '\n\nOUR PRODUCT CATALOG (ONLY recommend products from this list):\n';
       productCatalog += products.map((p: any) => {
-        const category = p.categories?.name || 'General';
+        const category = p.categories?.name || p.category || 'General';
         const inStock = p.stock_quantity > 0 ? 'In Stock' : 'Out of Stock';
-        const oldPrice = p.old_price ? ` (was KSh ${p.old_price.toLocaleString()})` : '';
-        return `- ${p.name} | KSh ${p.price.toLocaleString()}${oldPrice} | Category: ${category} | ${inStock}${p.description ? ' | ' + p.description.substring(0, 100) : ''}`;
+        const oldPrice = p.original_price ? ` (was KSh ${p.original_price.toLocaleString()})` : '';
+        const brand = p.brand ? ` | Brand: ${p.brand}` : '';
+        return `- ${p.name} | KSh ${p.price.toLocaleString()}${oldPrice} | Category: ${category}${brand} | ${inStock}${p.description ? ' | ' + p.description.substring(0, 100) : ''}`;
       }).join('\n');
       productCatalog += `\n\nTotal products in store: ${products.length}`;
     }
@@ -101,7 +79,7 @@ Keep responses concise (2-4 sentences unless customer asks for detail). Always e
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        model: 'google/gemini-3-flash-preview',
         messages: [
           { role: 'system', content: systemPrompt },
           ...messages.slice(-10),
@@ -113,7 +91,7 @@ Keep responses concise (2-4 sentences unless customer asks for detail). Always e
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('AI Gateway error:', errorText);
+      console.error('AI Gateway error:', response.status, errorText);
       
       if (response.status === 429) {
         return new Response(JSON.stringify({ error: "Rate limit exceeded, please try again shortly." }), {

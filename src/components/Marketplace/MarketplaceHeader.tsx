@@ -26,7 +26,7 @@ const LogoWithFallback = ({ className }: { className?: string }) => {
       alt="ZANIA"
       onError={() => setImgError(true)}
       className={`object-contain relative z-10 brightness-0 invert drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)] ${
-        className === 'mobile' ? 'h-8 w-auto' : 'h-10 w-auto'
+        className === 'mobile' ? 'h-9 w-auto max-w-[160px]' : 'h-10 w-auto'
       }`}
     />
   );
@@ -63,17 +63,15 @@ const MarketplaceHeader = () => {
         <div className="bg-primary border-b border-primary-foreground/10">
           <div className="max-w-[1280px] mx-auto px-3 md:px-4">
             {/* Mobile layout */}
-            <div className="flex md:hidden items-center gap-2 h-14">
-              <button onClick={() => setSidebarOpen(true)} className="text-primary-foreground/80 p-1">
+            {/* Mobile: Logo row */}
+            <div className="flex md:hidden items-center justify-between h-12 px-1">
+              <button onClick={() => setSidebarOpen(true)} className="text-primary-foreground/80 p-1 shrink-0">
                 <Menu className="w-5 h-5" />
               </button>
-              <Link to="/" className="shrink-0 relative z-10">
+              <Link to="/" className="flex-1 flex justify-center relative z-10">
                 <LogoWithFallback className="mobile" />
               </Link>
-              <div className="flex-1 mx-1">
-                <SearchWithSuggestions />
-              </div>
-              <button onClick={() => setCartOpen(true)} className="text-primary-foreground/80 p-1 relative">
+              <button onClick={() => setCartOpen(true)} className="text-primary-foreground/80 p-1 relative shrink-0">
                 <ShoppingCart className="w-5 h-5" />
                 {totalItems > 0 && (
                   <span className="absolute -top-1 -right-1 bg-accent text-accent-foreground text-[9px] font-black rounded-full h-4 min-w-[16px] px-0.5 flex items-center justify-center">
@@ -81,6 +79,12 @@ const MarketplaceHeader = () => {
                   </span>
                 )}
               </button>
+            </div>
+            {/* Mobile: Search row */}
+            <div className="flex md:hidden pb-2 px-1">
+              <div className="flex-1">
+                <SearchWithSuggestions />
+              </div>
             </div>
 
             {/* Desktop layout */}
