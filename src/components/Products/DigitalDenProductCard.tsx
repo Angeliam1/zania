@@ -210,6 +210,18 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
 
         {/* Content */}
         <div className="p-3 flex-1 flex flex-col">
+          {/* Vendor / Seller info */}
+          {product.vendorName && (
+            <div className="flex items-center gap-1 mb-1">
+              <Store className="h-3 w-3 text-muted-foreground" />
+              <span className="text-[10px] text-muted-foreground truncate">
+                {product.vendorName}
+              </span>
+              {product.vendorVerified && (
+                <CheckCircle className="h-3 w-3 text-primary flex-shrink-0" />
+              )}
+            </div>
+          )}
           <Link to={`/product/${product.id}`} className="block">
             <h3 className="font-medium text-sm text-foreground hover:text-primary cursor-pointer line-clamp-2 transition-colors duration-200 leading-tight mb-1.5">
               {product.name}
