@@ -20,6 +20,9 @@ export interface Product {
   freeShipping?: boolean;
   unit?: string;
   variants?: ProductVariant[];
+  vendorName?: string;
+  vendorVerified?: boolean;
+  vendorId?: string;
 }
 
 export interface ProductVariant {

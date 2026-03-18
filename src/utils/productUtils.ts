@@ -79,6 +79,9 @@ export const convertDatabaseProductToProduct = (dbProduct: DatabaseProduct): Pro
     freeShipping: dbProduct.price > 5000,
     unit: deliveryBadge || undefined,
     variants: variants.length > 0 ? variants : undefined,
+    vendorName: dbProduct.vendors?.store_name || undefined,
+    vendorVerified: dbProduct.vendors?.is_verified || false,
+    vendorId: dbProduct.vendors?.id || undefined,
   };
 };
 
