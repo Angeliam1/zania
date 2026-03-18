@@ -105,8 +105,8 @@ export const OrderConfirmationEmail = ({
         <Container style={container}>
           {/* Header with Logo */}
           <Section style={headerSection}>
-            <Text style={logoText}>Digital Den</Text>
-            <Text style={tagline}>The Home of Electronics</Text>
+            <Text style={logoText}>ZANIA</Text>
+            <Text style={tagline}>Your Smart Marketplace</Text>
           </Section>
 
           {/* Status Banner */}
