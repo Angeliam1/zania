@@ -102,7 +102,7 @@ const CareersPage = () => {
         {/* Why Join Us */}
         <section className="mb-16">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4">Why Work at Digital Den?</h2>
+            <h2 className="text-3xl font-bold mb-4">Why Work at ZANIA?</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               We're building something special, and we want you to be part of it.
             </p>
