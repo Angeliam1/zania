@@ -9,6 +9,29 @@ import SearchWithSuggestions from '@/components/SearchWithSuggestions';
 import { useCategories } from '@/hooks/useCategories';
 import zaniaLogo from '@/assets/zania-logo-new.png';
 
+const LogoWithFallback = ({ className }: { className?: string }) => {
+  const [imgError, setImgError] = useState(false);
+  
+  if (imgError) {
+    return (
+      <span className={`font-black tracking-tight text-primary-foreground drop-shadow-md ${className === 'mobile' ? 'text-xl' : 'text-2xl'}`}>
+        ⚡ ZANIA
+      </span>
+    );
+  }
+  
+  return (
+    <img
+      src={zaniaLogo}
+      alt="ZANIA"
+      onError={() => setImgError(true)}
+      className={`object-contain relative z-10 brightness-0 invert drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)] ${
+        className === 'mobile' ? 'h-8 w-auto' : 'h-10 w-auto'
+      }`}
+    />
+  );
+};
+
 const MarketplaceHeader = () => {
   const [cartOpen, setCartOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
