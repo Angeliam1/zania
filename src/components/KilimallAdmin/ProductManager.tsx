@@ -37,6 +37,11 @@ interface ProductFormData {
   category_id: string;
   delivery_badge_text: string;
   is_flash_sale: boolean;
+  brand: string;
+  sku: string;
+  warranty: string;
+  weight: string;
+  dimensions: string;
 }
 
 const MAX_IMAGES = 10;
