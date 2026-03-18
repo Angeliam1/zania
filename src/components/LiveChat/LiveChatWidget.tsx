@@ -209,7 +209,7 @@ const LiveChatWidget = () => {
     
     // Simple auto-responses
     const responses = [
-      "Thank you for contacting Digital Den! I'm here to help you.",
+      "Thank you for contacting ZANIA! I'm here to help you.",
       "I understand your concern. Let me assist you with that.",
       "That's a great question! Let me provide you with the information you need.",
       "I'd be happy to help you with your inquiry.",
