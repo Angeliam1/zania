@@ -19,6 +19,7 @@ export interface Product {
   featured?: boolean;
   freeShipping?: boolean;
   unit?: string;
+  variants?: ProductVariant[];
 }
 
 export interface ProductVariant {
@@ -28,11 +29,12 @@ export interface ProductVariant {
   price: number;
   cost: number;
   stock_quantity: number;
-  attributes: Record<string, string>; // e.g., { "RAM": "4GB", "Storage": "128GB", "Color": "Black" }
+  attributes: Record<string, string>;
   is_default: boolean;
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  image_url?: string;
 }
 
 export interface DatabaseProduct {
@@ -53,8 +55,8 @@ export interface DatabaseProduct {
   created_at: string;
   updated_at: string;
   image_url?: string;
-  image?: string; // For processed primary image
-  features?: string[] | any; // Database features
+  image?: string;
+  features?: string[] | any;
   categories?: {
     id: string;
     name: string;
@@ -72,6 +74,7 @@ export interface DatabaseProduct {
 export interface CartItem {
   product: Product;
   quantity: number;
+  variantId?: string;
 }
 
 export interface User {
