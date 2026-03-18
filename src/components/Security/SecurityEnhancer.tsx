@@ -25,7 +25,7 @@ export const SecurityEnhancer = ({ children }: SecurityEnhancerProps) => {
 
     // Prevent F12 and other dev tools shortcuts in production
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (process.env.NODE_ENV === 'production') {
+      if (import.meta.env.PROD) {
         if (
           e.key === 'F12' ||
           (e.ctrlKey && e.shiftKey && e.key === 'I') ||

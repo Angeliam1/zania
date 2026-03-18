@@ -159,7 +159,7 @@ serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: `You are an AI product recommendation system for Digital Den, a Kenyan electronics store. 
+            content: `You are an AI product recommendation system for ZANIA, a Kenyan electronics marketplace. 
             Analyze user behavior and preferences to recommend the most relevant products.
             
             ${userId ? `The user is authenticated. Consider their order history and wishlist.` : `This is an anonymous visitor. Focus on popular items and the current product context.`}

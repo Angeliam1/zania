@@ -121,7 +121,7 @@ Please restock these items to avoid stockouts.
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            from: "Digital Den <onboarding@resend.dev>",
+            from: "ZANIA <onboarding@resend.dev>",
             to: ["michaelmwangi2@gmail.com"],
             subject: `⚠️ Low Stock Alert: ${alertProducts.length} items need restocking`,
             text: emailBody,

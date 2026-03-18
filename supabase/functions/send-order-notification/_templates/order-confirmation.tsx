@@ -194,9 +194,9 @@ export const OrderConfirmationEmail = ({
           <Hr style={footerDivider} />
 
           <Text style={footer}>
-            Thank you for shopping with Digital Den!<br/>
-            <strong style={{ color: '#D32F2F' }}>Digital Den</strong><br/>
-            The Home of Electronics
+            Thank you for shopping with ZANIA!<br/>
+            <strong style={{ color: '#D32F2F' }}>ZANIA</strong><br/>
+            Your Smart Marketplace
           </Text>
         </Container>
       </Body>

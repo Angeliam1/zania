@@ -61,7 +61,7 @@ serve(async (req) => {
       username,
       to: formattedPhone,
       message,
-      from: 'DigitalDen',
+      from: 'ZANIA',
     });
 
     const res = await fetch('https://api.africastalking.com/version1/messaging', {

@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
           method: "POST",
           headers: { Authorization: `Bearer ${resendApiKey}`, "Content-Type": "application/json" },
           body: JSON.stringify({
-            from: "Digital Den <onboarding@resend.dev>",
+            from: "ZANIA <onboarding@resend.dev>",
             to: cart.email,
             subject: `${name}, your cart is waiting! 🛒`,
             html: emailHtml,
