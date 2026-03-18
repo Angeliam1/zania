@@ -56,14 +56,14 @@ const KilimallProductCard: React.FC<KilimallProductCardProps> = ({ product, comp
     addToCompare(product.id);
   };
 
+  // Only show real discounts from database
   const discountPercent = product.originalPrice && product.originalPrice > product.price
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;
 
-  const rawStockLevel = product.stockLevel ?? Math.floor(Math.random() * 50) + 5;
-  const stockLevel = product.inStock ? rawStockLevel : 0;
+  const stockLevel = product.stockLevel ?? 0;
   const maxStock = 100;
-  const stockPercent = Math.min((stockLevel / maxStock) * 100, 100);
+  const stockPercent = product.inStock ? Math.min((stockLevel / maxStock) * 100, 100) : 0;
   const imageSrc = !imageError && product.image?.trim() ? product.image : '/placeholder.svg';
 
   return (
