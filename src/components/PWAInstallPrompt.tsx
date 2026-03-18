@@ -77,7 +77,7 @@ export const PWAInstallPrompt = () => {
                   />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg text-foreground">Install Digital Den</h3>
+                  <h3 className="font-bold text-lg text-foreground">Install ZANIA</h3>
                   <p className="text-sm text-muted-foreground">Add to your home screen</p>
                 </div>
               </div>
