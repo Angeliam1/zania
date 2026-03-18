@@ -681,12 +681,6 @@ const ProductDetailPage = () => {
           </div>
         </div>
 
-        {/* Reviews */}
-        <section className="py-12">
-          <div className="container mx-auto px-4 max-w-6xl">
-            <EnhancedReviewsList productId={product.id} />
-          </div>
-        </section>
 
         {/* Related */}
         <section className="py-12 bg-muted/30">
