@@ -36,7 +36,7 @@ const AboutPage = () => {
       name: 'Sarah Wanjiku',
       role: 'CEO & Founder',
       image: 'https://images.unsplash.com/photo-1494790108755-2616b612b182?w=400',
-      description: 'Leading Digital Den with vision for democratizing technology access in Kenya.'
+      description: 'Leading ZANIA with vision for democratizing technology access in Kenya.'
     },
     {
       name: 'James Kiprotich',
