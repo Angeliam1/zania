@@ -28,6 +28,9 @@ import FrequentlyBoughtTogether from '@/components/Products/FrequentlyBoughtToge
 import { useProductVariants } from '@/hooks/useProductVariants';
 import VariantSelector from '@/components/Products/VariantSelector';
 import ProductQA from '@/components/Products/ProductQA';
+import ProductStructuredData from '@/components/SEO/ProductStructuredData';
+import BreadcrumbStructuredData from '@/components/SEO/BreadcrumbStructuredData';
+import SEOHead from '@/components/SEO/SEOHead';
 import { ProductVariant } from '@/types';
 
 const ProductDetailPage = () => {
