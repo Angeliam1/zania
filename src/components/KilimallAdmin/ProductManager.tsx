@@ -322,6 +322,11 @@ const ProductManager = () => {
       category_id: product.category_id || '',
       delivery_badge_text: product.delivery_badge_text || 'Fast 1-3 Day Delivery',
       is_flash_sale: product.is_flash_sale || false,
+      brand: (product as any).brand || '',
+      sku: (product as any).sku || '',
+      warranty: (product as any).warranty || '',
+      weight: (product as any).weight?.toString() || '',
+      dimensions: (product as any).dimensions || '',
     });
     const { data: images } = await supabase.from('product_images').select('*').eq('product_id', product.id).order('display_order');
     setProductImages(images?.map(img => ({ id: img.id, url: img.image_url, path: img.image_path, displayOrder: img.display_order, isPrimary: img.is_primary })) || []);
