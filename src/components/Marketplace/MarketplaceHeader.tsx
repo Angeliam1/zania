@@ -63,7 +63,7 @@ const MarketplaceHeader = () => {
         <div className="bg-primary border-b border-primary-foreground/10">
           <div className="max-w-[1280px] mx-auto px-3 md:px-4">
             {/* Mobile layout */}
-            <div className="flex md:hidden items-center gap-2 h-12">
+            <div className="flex md:hidden items-center gap-2 h-14">
               <button onClick={() => setSidebarOpen(true)} className="text-primary-foreground/80 p-1">
                 <Menu className="w-5 h-5" />
               </button>
