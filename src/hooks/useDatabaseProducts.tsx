@@ -33,6 +33,11 @@ export const useDatabaseProducts = () => {
             is_active,
             created_at,
             updated_at
+          ),
+          vendors (
+            id,
+            store_name,
+            is_verified
           )
         `)
         .eq('is_active', true);

@@ -69,6 +69,11 @@ export interface DatabaseProduct {
     alt_text?: string;
   }>;
   product_variants?: ProductVariant[];
+  vendors?: {
+    id: string;
+    store_name: string;
+    is_verified: boolean;
+  } | null;
 }
 
 export interface CartItem {
