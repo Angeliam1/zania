@@ -147,7 +147,7 @@ const OrderTrackingSystem = () => {
       timestamp: confirmedDate.toISOString(),
       status: 'confirmed',
       description: 'Order confirmed and being prepared',
-      location: 'Digital Den Warehouse'
+      location: 'ZANIA Warehouse'
     });
 
     // If order is not pending, add more events
