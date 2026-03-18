@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
 import { Plus, Edit, Trash2, Upload, Package, Loader2, X, Search, Sparkles, Wand2, ImagePlus } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import VariantManager from './VariantManager';
 
 interface ProductImage {
   id?: string;
