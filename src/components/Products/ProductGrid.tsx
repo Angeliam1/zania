@@ -138,6 +138,17 @@ const ProductGrid = () => {
     if (filters.onSale) {
       products = products.filter(product => product.originalPrice && product.originalPrice > product.price);
     }
+
+    // Apply variant attribute filters (Color, RAM, Storage, etc.)
+    if (filters.selectedAttributes && Object.keys(filters.selectedAttributes).length > 0) {
+      products = products.filter(product => {
+        if (!product.variants || product.variants.length === 0) return false;
+        return Object.entries(filters.selectedAttributes).every(([attrKey, values]) => {
+          if (!values || values.length === 0) return true;
+          return product.variants!.some(v => values.includes(v.attributes[attrKey]));
+        });
+      });
+    }
     
     // Apply sorting
     switch (sortBy) {
