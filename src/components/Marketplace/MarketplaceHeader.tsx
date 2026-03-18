@@ -67,8 +67,8 @@ const MarketplaceHeader = () => {
               <button onClick={() => setSidebarOpen(true)} className="text-primary-foreground/80 p-1">
                 <Menu className="w-5 h-5" />
               </button>
-              <Link to="/" className="shrink-0">
-                <img src={zaniaLogo} alt="ZANIA" className="h-6 w-auto object-contain" />
+              <Link to="/" className="shrink-0 relative z-10">
+                <LogoWithFallback className="mobile" />
               </Link>
               <div className="flex-1 mx-1">
                 <SearchWithSuggestions />
