@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
 import { Plus, Edit, Trash2, Upload, Package, Loader2, X, Search, Sparkles, Wand2, ImagePlus } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import VariantManager from './VariantManager';
 
 interface ProductImage {
   id?: string;
@@ -37,6 +38,11 @@ interface ProductFormData {
   category_id: string;
   delivery_badge_text: string;
   is_flash_sale: boolean;
+  brand: string;
+  sku: string;
+  warranty: string;
+  weight: string;
+  dimensions: string;
 }
 
 const MAX_IMAGES = 10;
@@ -171,6 +177,17 @@ const ProductForm = ({
         </div>
       </div>
 
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="brand">Brand</Label>
+          <Input id="brand" autoComplete="off" value={formData.brand} onChange={e => setFormData(prev => ({ ...prev, brand: e.target.value }))} placeholder="e.g. Samsung" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="sku">SKU</Label>
+          <Input id="sku" autoComplete="off" value={formData.sku} onChange={e => setFormData(prev => ({ ...prev, sku: e.target.value }))} placeholder="e.g. SAM-A17-BLK" />
+        </div>
+      </div>
+
       <div className="space-y-2">
         <Label htmlFor="description">Description</Label>
         <Textarea id="description" autoComplete="off" value={formData.description} onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))} rows={3} />
@@ -199,6 +216,21 @@ const ProductForm = ({
         <div className="space-y-2">
           <Label htmlFor="min_stock">Min Stock Level</Label>
           <Input id="min_stock" type="number" autoComplete="off" value={formData.min_stock_level} onChange={e => setFormData(prev => ({ ...prev, min_stock_level: e.target.value }))} />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="warranty">Warranty</Label>
+          <Input id="warranty" autoComplete="off" value={formData.warranty} onChange={e => setFormData(prev => ({ ...prev, warranty: e.target.value }))} placeholder="e.g. 1 Year" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="weight">Weight (kg)</Label>
+          <Input id="weight" type="number" step="0.01" autoComplete="off" value={formData.weight} onChange={e => setFormData(prev => ({ ...prev, weight: e.target.value }))} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="dimensions">Dimensions</Label>
+          <Input id="dimensions" autoComplete="off" value={formData.dimensions} onChange={e => setFormData(prev => ({ ...prev, dimensions: e.target.value }))} placeholder="e.g. 30x20x10 cm" />
         </div>
       </div>
 
@@ -238,6 +270,7 @@ const ProductManager = () => {
     name: '', description: '', price: '', old_price: '', cost: '',
     stock_quantity: '', min_stock_level: '5', category_id: '',
     delivery_badge_text: 'Fast 1-3 Day Delivery', is_flash_sale: false,
+    brand: '', sku: '', warranty: '', weight: '', dimensions: '',
   });
 
   const resetForm = useCallback(() => {
@@ -245,6 +278,7 @@ const ProductManager = () => {
       name: '', description: '', price: '', old_price: '', cost: '',
       stock_quantity: '', min_stock_level: '5', category_id: '',
       delivery_badge_text: 'Fast 1-3 Day Delivery', is_flash_sale: false,
+      brand: '', sku: '', warranty: '', weight: '', dimensions: '',
     });
     setProductImages([]);
     setEditingProduct(null);
@@ -280,6 +314,11 @@ const ProductManager = () => {
         min_stock_level: parseInt(formData.min_stock_level || '5'),
         category_id: formData.category_id || null,
         is_flash_sale: formData.is_flash_sale,
+        brand: formData.brand || null,
+        sku: formData.sku || null,
+        warranty: formData.warranty || null,
+        weight: formData.weight ? parseFloat(formData.weight) : null,
+        dimensions: formData.dimensions || null,
       };
       if (editingProduct) {
         const { error } = await supabase.from('products').update(productData).eq('id', editingProduct.id);
@@ -288,7 +327,7 @@ const ProductManager = () => {
         toast({ title: 'Product updated successfully' });
         setIsEditOpen(false);
       } else {
-        const { data, error } = await supabase.from('products').insert([{ ...productData, sku: '' }]).select().single();
+        const { data, error } = await supabase.from('products').insert([productData]).select().single();
         if (error) throw error;
         await uploadProductImages(data.id);
         toast({ title: 'Product added successfully' });
@@ -314,6 +353,11 @@ const ProductManager = () => {
       category_id: product.category_id || '',
       delivery_badge_text: product.delivery_badge_text || 'Fast 1-3 Day Delivery',
       is_flash_sale: product.is_flash_sale || false,
+      brand: (product as any).brand || '',
+      sku: (product as any).sku || '',
+      warranty: (product as any).warranty || '',
+      weight: (product as any).weight?.toString() || '',
+      dimensions: (product as any).dimensions || '',
     });
     const { data: images } = await supabase.from('product_images').select('*').eq('product_id', product.id).order('display_order');
     setProductImages(images?.map(img => ({ id: img.id, url: img.image_url, path: img.image_path, displayOrder: img.display_order, isPrimary: img.is_primary })) || []);
@@ -454,9 +498,18 @@ const ProductManager = () => {
       </Card>
 
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Edit Product</DialogTitle></DialogHeader>
           <ProductForm {...formProps} />
+          {editingProduct && (
+            <div className="border-t border-border/30 pt-4 mt-4">
+              <VariantManager
+                productId={editingProduct.id}
+                basePrice={parseFloat(formData.price) || 0}
+                onVariantsChanged={() => refetch()}
+              />
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>

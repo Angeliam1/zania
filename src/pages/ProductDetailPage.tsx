@@ -255,12 +255,30 @@ const ProductDetailPage = () => {
         }`}
       >
         <div className="container mx-auto px-4 max-w-6xl">
-          <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide py-0">
+          {/* Product summary row */}
+          <div className="flex items-center gap-3 pt-2 pb-0.5">
+            {product.image && product.image !== '/placeholder.svg' && (
+              <img src={product.image} alt="" className="w-8 h-8 rounded-lg object-cover flex-shrink-0" />
+            )}
+            <p className="text-xs font-bold text-foreground truncate flex-1">{product.name}</p>
+            <span className="text-xs font-black text-primary whitespace-nowrap">KSh {currentPrice.toLocaleString()}</span>
+            <Button
+              onClick={handleAddToCart}
+              disabled={!isInStock}
+              size="sm"
+              className="hidden sm:flex h-7 rounded-lg text-xs font-bold px-3"
+            >
+              <ShoppingCart className="w-3 h-3 mr-1" />
+              Add to Cart
+            </Button>
+          </div>
+          {/* Tabs */}
+          <div className="flex items-center gap-0.5 overflow-x-auto scrollbar-hide">
             {SECTION_IDS.map((sectionId) => (
               <button
                 key={sectionId}
                 onClick={() => scrollToSection(sectionId)}
-                className={`relative whitespace-nowrap px-4 py-3 text-sm font-semibold transition-colors flex-shrink-0 ${
+                className={`relative whitespace-nowrap px-4 py-2.5 text-xs font-semibold transition-colors flex-shrink-0 ${
                   activeSection === sectionId
                     ? 'text-primary'
                     : 'text-muted-foreground hover:text-foreground'
@@ -268,7 +286,7 @@ const ProductDetailPage = () => {
               >
                 {SECTION_LABELS[sectionId]}
                 {activeSection === sectionId && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-primary rounded-full" />
+                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-primary rounded-full" />
                 )}
               </button>
             ))}
