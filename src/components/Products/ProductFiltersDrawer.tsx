@@ -1,14 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Filter, X, Star, SlidersHorizontal } from 'lucide-react';
+import { Filter, X, Star, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { useCategories } from '@/hooks/useCategories';
+import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
+import { convertDatabaseProductToProduct, extractVariantFilters } from '@/utils/productUtils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { ChevronDown } from 'lucide-react';
 
 interface FilterDrawerProps {
   onFiltersChange: (filters: any) => void;
@@ -17,15 +18,22 @@ interface FilterDrawerProps {
 
 const ProductFiltersDrawer: React.FC<FilterDrawerProps> = ({ onFiltersChange, filters }) => {
   const { categories: dbCategories } = useCategories();
+  const { products: dbProducts } = useDatabaseProducts();
   const [open, setOpen] = useState(false);
   const [priceRange, setPriceRange] = useState(filters.priceRange || [0, 200000]);
   const [selectedBrands, setSelectedBrands] = useState<string[]>(filters.selectedBrands || []);
   const [selectedCategories, setSelectedCategories] = useState<string[]>(filters.selectedCategories || []);
+  const [selectedAttributes, setSelectedAttributes] = useState<Record<string, string[]>>(filters.selectedAttributes || {});
   const [rating, setRating] = useState(filters.rating || 0);
   const [inStock, setInStock] = useState(filters.inStock || false);
   const [onSale, setOnSale] = useState(filters.onSale || false);
 
   const brands = ['Apple', 'Samsung', 'LG', 'Sony', 'Dell', 'HP', 'Dyson', 'Ninja', 'Infinix', 'Tecno', 'Redmi', 'Oppo', 'Vivo', 'OnePlus', 'TCL', 'Ramtons'];
+
+  const variantFilters = useMemo(() => {
+    const products = dbProducts.map(convertDatabaseProductToProduct);
+    return extractVariantFilters(products);
+  }, [dbProducts]);
 
   const handleBrandChange = (brand: string, checked: boolean) => {
     setSelectedBrands(prev => checked ? [...prev, brand] : prev.filter(b => b !== brand));
@@ -35,8 +43,20 @@ const ProductFiltersDrawer: React.FC<FilterDrawerProps> = ({ onFiltersChange, fi
     setSelectedCategories(prev => checked ? [...prev, category] : prev.filter(c => c !== category));
   };
 
+  const handleAttributeChange = (attrKey: string, value: string, checked: boolean) => {
+    setSelectedAttributes(prev => {
+      const current = prev[attrKey] || [];
+      const updated = checked ? [...current, value] : current.filter(v => v !== value);
+      if (updated.length === 0) {
+        const { [attrKey]: _, ...rest } = prev;
+        return rest;
+      }
+      return { ...prev, [attrKey]: updated };
+    });
+  };
+
   const applyFilters = () => {
-    onFiltersChange({ priceRange, selectedBrands, selectedCategories, rating, inStock, onSale });
+    onFiltersChange({ priceRange, selectedBrands, selectedCategories, selectedAttributes, rating, inStock, onSale });
     setOpen(false);
   };
 
@@ -44,14 +64,16 @@ const ProductFiltersDrawer: React.FC<FilterDrawerProps> = ({ onFiltersChange, fi
     setPriceRange([0, 200000]);
     setSelectedBrands([]);
     setSelectedCategories([]);
+    setSelectedAttributes({});
     setRating(0);
     setInStock(false);
     setOnSale(false);
-    onFiltersChange({ priceRange: [0, 200000], selectedBrands: [], selectedCategories: [], rating: 0, inStock: false, onSale: false });
+    onFiltersChange({ priceRange: [0, 200000], selectedBrands: [], selectedCategories: [], selectedAttributes: {}, rating: 0, inStock: false, onSale: false });
     setOpen(false);
   };
 
-  const activeFiltersCount = selectedBrands.length + selectedCategories.length + 
+  const attrFilterCount = Object.values(selectedAttributes).reduce((sum, arr) => sum + arr.length, 0);
+  const activeFiltersCount = selectedBrands.length + selectedCategories.length + attrFilterCount +
     (rating > 0 ? 1 : 0) + (inStock ? 1 : 0) + (onSale ? 1 : 0) +
     (priceRange[0] > 0 || priceRange[1] < 200000 ? 1 : 0);
 
@@ -110,6 +132,13 @@ const ProductFiltersDrawer: React.FC<FilterDrawerProps> = ({ onFiltersChange, fi
                   {brand} <X className="h-3 w-3" />
                 </Badge>
               ))}
+              {Object.entries(selectedAttributes).flatMap(([key, vals]) =>
+                vals.map(val => (
+                  <Badge key={`${key}-${val}`} variant="secondary" className="text-xs gap-1 cursor-pointer hover:bg-destructive/10" onClick={() => handleAttributeChange(key, val, false)}>
+                    {val} <X className="h-3 w-3" />
+                  </Badge>
+                ))
+              )}
               {rating > 0 && (
                 <Badge variant="secondary" className="text-xs gap-1 cursor-pointer hover:bg-destructive/10" onClick={() => setRating(0)}>
                   {rating}★+ <X className="h-3 w-3" />
@@ -163,6 +192,27 @@ const ProductFiltersDrawer: React.FC<FilterDrawerProps> = ({ onFiltersChange, fi
           </FilterSection>
           <Separator />
 
+          {/* Dynamic Variant Attribute Filters */}
+          {Object.entries(variantFilters).map(([attrKey, values]) => (
+            <React.Fragment key={attrKey}>
+              <FilterSection title={attrKey}>
+                <div className="space-y-2.5 max-h-48 overflow-y-auto">
+                  {values.map(val => (
+                    <div key={val} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={`drawer-attr-${attrKey}-${val}`}
+                        checked={(selectedAttributes[attrKey] || []).includes(val)}
+                        onCheckedChange={(checked) => handleAttributeChange(attrKey, val, checked as boolean)}
+                      />
+                      <label htmlFor={`drawer-attr-${attrKey}-${val}`} className="text-sm cursor-pointer flex-1">{val}</label>
+                    </div>
+                  ))}
+                </div>
+              </FilterSection>
+              <Separator />
+            </React.Fragment>
+          ))}
+
           <FilterSection title="Minimum Rating">
             <div className="space-y-2.5">
               {[4, 3, 2, 1].map((stars) => (
@@ -197,7 +247,6 @@ const ProductFiltersDrawer: React.FC<FilterDrawerProps> = ({ onFiltersChange, fi
           </FilterSection>
         </div>
 
-        {/* Sticky Apply */}
         <div className="px-6 py-4 border-t border-border bg-card">
           <Button onClick={applyFilters} className="w-full h-11 font-semibold">
             Show Results
