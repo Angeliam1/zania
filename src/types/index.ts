@@ -20,6 +20,9 @@ export interface Product {
   freeShipping?: boolean;
   unit?: string;
   variants?: ProductVariant[];
+  vendorName?: string;
+  vendorVerified?: boolean;
+  vendorId?: string;
 }
 
 export interface ProductVariant {
@@ -69,6 +72,11 @@ export interface DatabaseProduct {
     alt_text?: string;
   }>;
   product_variants?: ProductVariant[];
+  vendors?: {
+    id: string;
+    store_name: string;
+    is_verified: boolean;
+  } | null;
 }
 
 export interface CartItem {

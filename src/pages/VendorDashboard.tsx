@@ -8,10 +8,11 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Store, Package, DollarSign, BarChart3, Plus, Settings, Loader2, CheckCircle, Clock } from 'lucide-react';
+import { Store, Package, DollarSign, BarChart3, Plus, Settings, Loader2, CheckCircle, Clock, Edit } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { toast } from '@/hooks/use-toast';
+import VendorProductForm from '@/components/Vendor/VendorProductForm';
 
 const VendorDashboard = () => {
   const { user } = useAuth();
@@ -21,6 +22,8 @@ const VendorDashboard = () => {
   const [applying, setApplying] = useState(false);
   const [products, setProducts] = useState<any[]>([]);
   const [payouts, setPayouts] = useState<any[]>([]);
+  const [productFormOpen, setProductFormOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<any>(null);
 
   // Application form
   const [form, setForm] = useState({ store_name: '', store_description: '', phone: '', email: '', address: '' });
@@ -34,7 +37,7 @@ const VendorDashboard = () => {
     if (!user) return;
     const { data } = await supabase.from('vendors').select('*').eq('user_id', user.id).maybeSingle();
     setVendor(data);
-    if (data?.status === 'approved') {
+    if (data?.status === 'active') {
       fetchVendorData(data.id);
     }
     setLoading(false);
@@ -146,7 +149,7 @@ const VendorDashboard = () => {
   }
 
   // Pending approval
-  if (vendor.status === 'pending') {
+  if (vendor.status !== 'active') {
     return (
       <div className="min-h-screen flex flex-col bg-background">
         <Header />
@@ -216,11 +219,19 @@ const VendorDashboard = () => {
             <TabsContent value="products" className="mt-4">
               <Card>
                 <CardContent className="p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-bold text-sm">My Products</h3>
+                    <Button size="sm" onClick={() => { setEditingProduct(null); setProductFormOpen(true); }} className="rounded-xl">
+                      <Plus className="w-4 h-4 mr-1" /> Add Product
+                    </Button>
+                  </div>
                   {products.length === 0 ? (
                     <div className="text-center py-8">
                       <Package className="w-10 h-10 mx-auto mb-2 text-muted-foreground/30" />
                       <p className="text-sm text-muted-foreground">No products yet</p>
-                      <p className="text-xs text-muted-foreground mt-1">Contact admin to add products to your store</p>
+                      <Button variant="outline" className="mt-3" onClick={() => { setEditingProduct(null); setProductFormOpen(true); }}>
+                        <Plus className="w-4 h-4 mr-1" /> Add Your First Product
+                      </Button>
                     </div>
                   ) : (
                     <div className="space-y-3">
@@ -233,6 +244,9 @@ const VendorDashboard = () => {
                             <p className="text-sm font-medium">{p.name}</p>
                             <p className="text-xs text-muted-foreground">KSh {p.price.toLocaleString()} · Stock: {p.stock_quantity ?? 0}</p>
                           </div>
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEditingProduct(p); setProductFormOpen(true); }}>
+                            <Edit className="w-4 h-4" />
+                          </Button>
                           <Badge variant={p.is_active ? 'default' : 'secondary'}>{p.is_active ? 'Active' : 'Inactive'}</Badge>
                         </div>
                       ))}
@@ -293,6 +307,13 @@ const VendorDashboard = () => {
         </div>
       </div>
       <Footer />
+      <VendorProductForm
+        open={productFormOpen}
+        onOpenChange={setProductFormOpen}
+        vendorId={vendor.id}
+        product={editingProduct}
+        onSaved={() => fetchVendorData(vendor.id)}
+      />
     </div>
   );
 };
