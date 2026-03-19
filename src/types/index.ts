@@ -28,9 +28,12 @@ export interface Product {
 export interface ProductVariant {
   id: string;
   product_id: string;
+  name: string;
+  value: string;
   sku: string;
   price: number;
   cost: number;
+  price_adjustment: number;
   stock_quantity: number;
   attributes: Record<string, string>;
   is_default: boolean;
