@@ -8,10 +8,11 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Store, Package, DollarSign, BarChart3, Plus, Settings, Loader2, CheckCircle, Clock } from 'lucide-react';
+import { Store, Package, DollarSign, BarChart3, Plus, Settings, Loader2, CheckCircle, Clock, Edit } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { toast } from '@/hooks/use-toast';
+import VendorProductForm from '@/components/Vendor/VendorProductForm';
 
 const VendorDashboard = () => {
   const { user } = useAuth();
