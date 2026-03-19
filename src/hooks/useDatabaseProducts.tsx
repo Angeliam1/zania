@@ -24,9 +24,12 @@ export const useDatabaseProducts = () => {
           product_variants (
             id,
             product_id,
+            name,
+            value,
             sku,
             price,
             cost,
+            price_adjustment,
             stock_quantity,
             attributes,
             is_default,
