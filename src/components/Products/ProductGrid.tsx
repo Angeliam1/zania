@@ -290,7 +290,7 @@ const ProductGrid = () => {
               <>
                 {/* Enhanced Products Grid */}
                 <div className={viewMode === 'grid' 
-                  ? `grid gap-4 md:gap-6 grid-cols-${gridCols} md:grid-cols-2 xl:grid-cols-3`
+                  ? `grid gap-4 md:gap-6 md:grid-cols-2 xl:grid-cols-3 ${gridCols === 2 ? 'grid-cols-2' : gridCols === 3 ? 'grid-cols-3' : 'grid-cols-4'}`
                   : "grid grid-cols-1 gap-4"
                 }>
                   {filteredAndSortedProducts.slice(0, displayLimit).map((product) => (
