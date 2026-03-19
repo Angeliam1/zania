@@ -307,6 +307,13 @@ const VendorDashboard = () => {
         </div>
       </div>
       <Footer />
+      <VendorProductForm
+        open={productFormOpen}
+        onOpenChange={setProductFormOpen}
+        vendorId={vendor.id}
+        product={editingProduct}
+        onSaved={() => fetchVendorData(vendor.id)}
+      />
     </div>
   );
 };
