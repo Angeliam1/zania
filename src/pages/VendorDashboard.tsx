@@ -22,6 +22,8 @@ const VendorDashboard = () => {
   const [applying, setApplying] = useState(false);
   const [products, setProducts] = useState<any[]>([]);
   const [payouts, setPayouts] = useState<any[]>([]);
+  const [productFormOpen, setProductFormOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<any>(null);
 
   // Application form
   const [form, setForm] = useState({ store_name: '', store_description: '', phone: '', email: '', address: '' });
