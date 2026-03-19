@@ -180,6 +180,10 @@ const VendorDashboard = () => {
   const totalStock = products.reduce((sum, p) => sum + (p.stock_quantity || 0), 0);
   const totalVariants = products.reduce((sum, p) => sum + (p.product_variants?.length || 0), 0);
   const pendingOrders = orders.filter(o => o.status === 'pending').length;
+  const commissionRate = vendor.commission_rate || 10;
+  const totalSales = vendor.total_sales || 0;
+  const estimatedEarnings = totalSales * (1 - commissionRate / 100);
+  const platformFee = totalSales * (commissionRate / 100);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -197,10 +201,30 @@ const VendorDashboard = () => {
                 <Badge className="bg-emerald-500/10 text-emerald-600 border-0 text-[10px]">
                   {vendor.is_verified ? '✓ Verified' : 'Active'}
                 </Badge>
-                <span className="text-[10px] text-muted-foreground">{vendor.commission_rate}% commission</span>
+                <span className="text-[10px] text-muted-foreground">{commissionRate}% commission</span>
               </div>
             </div>
           </div>
+
+          {/* Earnings Summary Card */}
+          <Card className="mb-4 bg-gradient-to-r from-primary/5 to-accent/5 border-primary/20">
+            <CardContent className="p-4">
+              <div className="grid grid-cols-3 gap-3 text-center">
+                <div>
+                  <p className="text-[10px] text-muted-foreground font-medium">Total Sales</p>
+                  <p className="text-base md:text-lg font-black text-foreground">KSh {totalSales.toLocaleString()}</p>
+                </div>
+                <div>
+                  <p className="text-[10px] text-muted-foreground font-medium">Your Earnings</p>
+                  <p className="text-base md:text-lg font-black text-emerald-600">KSh {estimatedEarnings.toLocaleString()}</p>
+                </div>
+                <div>
+                  <p className="text-[10px] text-muted-foreground font-medium">Platform Fee</p>
+                  <p className="text-base md:text-lg font-black text-muted-foreground">KSh {platformFee.toLocaleString()}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Stats */}
           <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-4">
@@ -208,7 +232,7 @@ const VendorDashboard = () => {
               { label: 'Products', value: products.length, icon: Package, color: 'text-primary' },
               { label: 'Variants', value: totalVariants, icon: Eye, color: 'text-purple-500' },
               { label: 'Orders', value: orders.length, icon: ShoppingCart, color: 'text-accent' },
-              { label: 'Sales', value: `KSh ${(vendor.total_sales || 0).toLocaleString()}`, icon: TrendingUp, color: 'text-emerald-500' },
+              { label: 'Stock', value: totalStock, icon: TrendingUp, color: 'text-emerald-500' },
               { label: 'Pending', value: pendingOrders, icon: Clock, color: 'text-amber-500' },
             ].map(({ label, value, icon: Icon, color }) => (
               <Card key={label}>
