@@ -32,7 +32,15 @@ export const useProductVariants = (productId?: string) => {
       // Map database variants to ProductVariant type
       const mappedVariants: ProductVariant[] = (data || []).map(v => ({
         ...v,
-        attributes: v.attributes as Record<string, string>
+        sku: v.sku || '',
+        price: v.price || 0,
+        cost: v.cost || 0,
+        price_adjustment: v.price_adjustment || 0,
+        stock_quantity: v.stock_quantity || 0,
+        is_default: v.is_default || false,
+        is_active: v.is_active || true,
+        updated_at: v.updated_at || '',
+        attributes: (v.attributes as Record<string, string>) || {},
       }));
 
       setVariants(mappedVariants);

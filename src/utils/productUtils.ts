@@ -54,6 +54,17 @@ export const convertDatabaseProductToProduct = (dbProduct: DatabaseProduct): Pro
     .filter(v => v.is_active)
     .map(v => ({
       ...v,
+      sku: v.sku || '',
+      price: v.price || dbProduct.price,
+      cost: v.cost || 0,
+      price_adjustment: (v as any).price_adjustment || 0,
+      stock_quantity: v.stock_quantity || 0,
+      name: (v as any).name || '',
+      value: (v as any).value || '',
+      is_default: v.is_default || false,
+      is_active: v.is_active || true,
+      created_at: v.created_at || '',
+      updated_at: v.updated_at || '',
       attributes: (v.attributes as Record<string, string>) || {},
     }));
 

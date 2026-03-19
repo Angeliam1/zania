@@ -164,13 +164,25 @@ const ProductDetailPage = () => {
       return;
     }
     
+    // Build cart product with variant composite ID
+    const cartProduct = {
+      ...product,
+      id: selectedVariant ? `${product.id}__${selectedVariant.id}` : product.id,
+      price: currentPrice,
+      stockLevel: currentStock,
+      inStock: isInStock,
+    };
+    
     for (let i = 0; i < quantity; i++) {
-      const success = addItem(product);
+      const success = addItem(cartProduct);
       if (!success) return;
     }
+    const variantLabel = selectedVariant
+      ? ` (${selectedVariant.name}: ${selectedVariant.value})`
+      : '';
     toast({
       title: "Added to cart",
-      description: `${quantity}x ${product.name} added to your cart.`,
+      description: `${quantity}x ${product.name}${variantLabel} added to your cart.`,
     });
   };
 
