@@ -5,27 +5,25 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Store, Package, DollarSign, BarChart3, Plus, Settings, Loader2, Clock, Edit, ShoppingCart, TrendingUp, Eye } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Store, Package, DollarSign, BarChart3, Plus, Loader2, Clock, Edit, ShoppingCart, TrendingUp, Eye } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { toast } from '@/hooks/use-toast';
 import VendorProductForm from '@/components/Vendor/VendorProductForm';
+import VendorOnboarding from '@/components/Vendor/VendorOnboarding';
 
 const VendorDashboard = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [vendor, setVendor] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [applying, setApplying] = useState(false);
   const [products, setProducts] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
   const [payouts, setPayouts] = useState<any[]>([]);
   const [productFormOpen, setProductFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any>(null);
-  const [form, setForm] = useState({ store_name: '', store_description: '', phone: '', email: '', address: '' });
 
   useEffect(() => {
     if (!user) { navigate('/auth'); return; }
@@ -48,37 +46,17 @@ const VendorDashboard = () => {
     setProducts(prods || []);
     setPayouts(pays || []);
 
-    // Fetch orders containing this vendor's products
     const productIds = (prods || []).map((p: any) => p.id);
     if (productIds.length > 0) {
       const { data: allOrders } = await supabase
-        .from('orders')
-        .select('id, order_number, status, total_amount, items, created_at')
-        .order('created_at', { ascending: false })
-        .limit(50);
-      
+        .from('orders').select('id, order_number, status, total_amount, items, created_at')
+        .order('created_at', { ascending: false }).limit(50);
       const vendorOrders = (allOrders || []).filter((order: any) => {
         const items = Array.isArray(order.items) ? order.items : [];
         return items.some((item: any) => productIds.includes(item.productId || item.product_id));
       });
       setOrders(vendorOrders);
     }
-  };
-
-  const handleApply = async () => {
-    if (!user || !form.store_name.trim()) {
-      toast({ title: "Store name required", variant: "destructive" });
-      return;
-    }
-    setApplying(true);
-    const { error } = await supabase.from('vendors').insert({ user_id: user.id, ...form });
-    if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
-    } else {
-      toast({ title: "Application submitted!", description: "We'll review your store and get back to you." });
-      fetchVendor();
-    }
-    setApplying(false);
   };
 
   if (loading) {
@@ -93,62 +71,14 @@ const VendorDashboard = () => {
     );
   }
 
-  // No vendor profile - application form
+  // No vendor - show onboarding wizard
   if (!vendor) {
     return (
       <div className="min-h-screen flex flex-col bg-background">
         <Header />
-        <div className="flex-1 py-10">
-          <div className="container mx-auto px-4 max-w-lg">
-            <div className="text-center mb-8">
-              <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <Store className="w-8 h-8 text-primary" />
-              </div>
-              <h1 className="text-2xl font-black">Become a Seller</h1>
-              <p className="text-muted-foreground text-sm mt-2">Join ZANIA marketplace and reach thousands of customers</p>
-            </div>
-            <Card>
-              <CardContent className="p-6 space-y-4">
-                <div>
-                  <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Store Name *</label>
-                  <Input value={form.store_name} onChange={e => setForm(f => ({ ...f, store_name: e.target.value }))} placeholder="Your store name" className="mt-1" />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Description</label>
-                  <Textarea value={form.store_description} onChange={e => setForm(f => ({ ...f, store_description: e.target.value }))} placeholder="Tell us about your store..." className="mt-1" />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Phone</label>
-                    <Input value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} placeholder="+254..." className="mt-1" />
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Email</label>
-                    <Input value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} placeholder="seller@email.com" className="mt-1" />
-                  </div>
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Business Address</label>
-                  <Input value={form.address} onChange={e => setForm(f => ({ ...f, address: e.target.value }))} placeholder="Your business location" className="mt-1" />
-                </div>
-                <Button onClick={handleApply} disabled={applying} className="w-full h-12 rounded-xl font-bold">
-                  {applying ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Submitting...</> : 'Apply to Sell'}
-                </Button>
-              </CardContent>
-            </Card>
-            <div className="mt-8 grid grid-cols-3 gap-4 text-center">
-              {[
-                { icon: DollarSign, label: '10% Commission', desc: 'Low marketplace fee' },
-                { icon: Package, label: 'Easy Listings', desc: 'Add products fast' },
-                { icon: BarChart3, label: 'Sales Dashboard', desc: 'Track performance' },
-              ].map(({ icon: Icon, label, desc }) => (
-                <div key={label} className="p-3 bg-card rounded-xl border border-border/30">
-                  <Icon className="w-5 h-5 text-primary mx-auto mb-1" />
-                  <p className="text-xs font-bold">{label}</p>
-                  <p className="text-[10px] text-muted-foreground">{desc}</p>
-                </div>
-              ))}
-            </div>
+        <div className="flex-1 py-6 md:py-10">
+          <div className="container mx-auto px-4">
+            <VendorOnboarding onComplete={fetchVendor} />
           </div>
         </div>
         <Footer />
@@ -156,18 +86,24 @@ const VendorDashboard = () => {
     );
   }
 
-  // Pending
+  // Pending / Rejected
   if (vendor.status !== 'active') {
     return (
       <div className="min-h-screen flex flex-col bg-background">
         <Header />
         <div className="flex-1 flex items-center justify-center py-16">
-          <div className="text-center max-w-sm">
-            <div className="w-16 h-16 bg-amber-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <Clock className="w-8 h-8 text-amber-600" />
+          <div className="text-center max-w-sm px-4">
+            <div className={`w-16 h-16 ${vendor.status === 'rejected' ? 'bg-destructive/10' : 'bg-amber-500/10'} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
+              <Clock className={`w-8 h-8 ${vendor.status === 'rejected' ? 'text-destructive' : 'text-amber-600'}`} />
             </div>
-            <h2 className="text-xl font-black mb-2">Application Under Review</h2>
-            <p className="text-sm text-muted-foreground">Your store "{vendor.store_name}" is being reviewed.</p>
+            <h2 className="text-xl font-black mb-2">
+              {vendor.status === 'rejected' ? 'Application Not Approved' : 'Application Under Review'}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {vendor.status === 'rejected'
+                ? (vendor as any).rejection_reason || 'Your application was not approved. Please contact support for details.'
+                : `Your store "${vendor.store_name}" is being reviewed. You'll be notified within 24-48 hours.`}
+            </p>
             <Button variant="outline" className="mt-6" onClick={() => navigate('/')}>Back to Home</Button>
           </div>
         </div>
@@ -176,7 +112,7 @@ const VendorDashboard = () => {
     );
   }
 
-  // Active vendor stats
+  // Active vendor
   const totalStock = products.reduce((sum, p) => sum + (p.stock_quantity || 0), 0);
   const totalVariants = products.reduce((sum, p) => sum + (p.product_variants?.length || 0), 0);
   const pendingOrders = orders.filter(o => o.status === 'pending').length;
@@ -206,7 +142,7 @@ const VendorDashboard = () => {
             </div>
           </div>
 
-          {/* Earnings Summary Card */}
+          {/* Earnings Summary */}
           <Card className="mb-4 bg-gradient-to-r from-primary/5 to-accent/5 border-primary/20">
             <CardContent className="p-4">
               <div className="grid grid-cols-3 gap-3 text-center">
@@ -255,7 +191,6 @@ const VendorDashboard = () => {
               <TabsTrigger value="settings" className="rounded-lg text-xs font-bold flex-1 md:flex-none">Settings</TabsTrigger>
             </TabsList>
 
-            {/* Products Tab */}
             <TabsContent value="products" className="mt-4">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-bold text-sm">My Products ({products.length})</h3>
@@ -264,15 +199,13 @@ const VendorDashboard = () => {
                 </Button>
               </div>
               {products.length === 0 ? (
-                <Card>
-                  <CardContent className="text-center py-8">
-                    <Package className="w-10 h-10 mx-auto mb-2 text-muted-foreground/30" />
-                    <p className="text-sm text-muted-foreground">No products yet</p>
-                    <Button variant="outline" className="mt-3" onClick={() => { setEditingProduct(null); setProductFormOpen(true); }}>
-                      <Plus className="w-4 h-4 mr-1" /> Add Your First Product
-                    </Button>
-                  </CardContent>
-                </Card>
+                <Card><CardContent className="text-center py-8">
+                  <Package className="w-10 h-10 mx-auto mb-2 text-muted-foreground/30" />
+                  <p className="text-sm text-muted-foreground">No products yet</p>
+                  <Button variant="outline" className="mt-3" onClick={() => { setEditingProduct(null); setProductFormOpen(true); }}>
+                    <Plus className="w-4 h-4 mr-1" /> Add Your First Product
+                  </Button>
+                </CardContent></Card>
               ) : (
                 <div className="space-y-2">
                   {products.map(p => {
@@ -291,9 +224,7 @@ const VendorDashboard = () => {
                               {variants.length > 0 && (
                                 <div className="flex flex-wrap gap-1 mt-1">
                                   <Badge variant="secondary" className="text-[9px] h-4">{variants.length} variants</Badge>
-                                  {variantNames.map((n: string) => (
-                                    <Badge key={n} variant="outline" className="text-[9px] h-4">{n}</Badge>
-                                  ))}
+                                  {variantNames.map((n: string) => <Badge key={n} variant="outline" className="text-[9px] h-4">{n}</Badge>)}
                                 </div>
                               )}
                             </div>
@@ -312,88 +243,81 @@ const VendorDashboard = () => {
               )}
             </TabsContent>
 
-            {/* Orders Tab */}
             <TabsContent value="orders" className="mt-4">
               <h3 className="font-bold text-sm mb-3">My Orders ({orders.length})</h3>
               {orders.length === 0 ? (
-                <Card>
-                  <CardContent className="text-center py-8">
-                    <ShoppingCart className="w-10 h-10 mx-auto mb-2 text-muted-foreground/30" />
-                    <p className="text-sm text-muted-foreground">No orders yet</p>
-                  </CardContent>
-                </Card>
+                <Card><CardContent className="text-center py-8">
+                  <ShoppingCart className="w-10 h-10 mx-auto mb-2 text-muted-foreground/30" />
+                  <p className="text-sm text-muted-foreground">No orders yet</p>
+                </CardContent></Card>
               ) : (
                 <div className="space-y-2">
                   {orders.map(o => (
-                    <Card key={o.id}>
-                      <CardContent className="p-3 flex items-center justify-between">
-                        <div>
-                          <p className="text-sm font-medium">{o.order_number}</p>
-                          <p className="text-xs text-muted-foreground">
-                            KSh {Number(o.total_amount || 0).toLocaleString()} · {new Date(o.created_at).toLocaleDateString()}
-                          </p>
-                        </div>
-                        <Badge variant={o.status === 'delivered' ? 'default' : o.status === 'pending' ? 'secondary' : 'outline'} className="text-[10px]">
-                          {o.status}
-                        </Badge>
-                      </CardContent>
-                    </Card>
+                    <Card key={o.id}><CardContent className="p-3 flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium">{o.order_number}</p>
+                        <p className="text-xs text-muted-foreground">KSh {Number(o.total_amount || 0).toLocaleString()} · {new Date(o.created_at).toLocaleDateString()}</p>
+                      </div>
+                      <Badge variant={o.status === 'delivered' ? 'default' : o.status === 'pending' ? 'secondary' : 'outline'} className="text-[10px]">{o.status}</Badge>
+                    </CardContent></Card>
                   ))}
                 </div>
               )}
             </TabsContent>
 
-            {/* Payouts Tab */}
             <TabsContent value="payouts" className="mt-4">
               <h3 className="font-bold text-sm mb-3">Payouts</h3>
               {payouts.length === 0 ? (
-                <Card>
-                  <CardContent className="text-center py-8">
-                    <DollarSign className="w-10 h-10 mx-auto mb-2 text-muted-foreground/30" />
-                    <p className="text-sm text-muted-foreground">No payouts yet</p>
-                  </CardContent>
-                </Card>
+                <Card><CardContent className="text-center py-8">
+                  <DollarSign className="w-10 h-10 mx-auto mb-2 text-muted-foreground/30" />
+                  <p className="text-sm text-muted-foreground">No payouts yet</p>
+                </CardContent></Card>
               ) : (
                 <div className="space-y-2">
                   {payouts.map(p => (
-                    <Card key={p.id}>
-                      <CardContent className="p-3 flex items-center justify-between">
-                        <div>
-                          <p className="text-sm font-medium">KSh {p.amount.toLocaleString()}</p>
-                          <p className="text-xs text-muted-foreground">{new Date(p.created_at).toLocaleDateString()}</p>
-                        </div>
-                        <Badge variant={p.status === 'completed' ? 'default' : 'secondary'}>{p.status}</Badge>
-                      </CardContent>
-                    </Card>
+                    <Card key={p.id}><CardContent className="p-3 flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium">KSh {p.amount.toLocaleString()}</p>
+                        <p className="text-xs text-muted-foreground">{new Date(p.created_at).toLocaleDateString()}</p>
+                      </div>
+                      <Badge variant={p.status === 'completed' ? 'default' : 'secondary'}>{p.status}</Badge>
+                    </CardContent></Card>
                   ))}
                 </div>
               )}
             </TabsContent>
 
-            {/* Settings Tab */}
             <TabsContent value="settings" className="mt-4">
-              <Card>
-                <CardContent className="p-4 space-y-3">
-                  <h3 className="font-bold text-sm">Store Settings</h3>
-                  <div className="grid gap-3">
+              <Card><CardContent className="p-4 space-y-3">
+                <h3 className="font-bold text-sm">Store Settings</h3>
+                <div className="grid gap-3">
+                  <div>
+                    <label className="text-xs font-semibold text-muted-foreground">Store Name</label>
+                    <Input value={vendor.store_name} disabled className="mt-1" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-xs font-semibold text-muted-foreground">Store Name</label>
-                      <Input value={vendor.store_name} disabled className="mt-1" />
+                      <label className="text-xs font-semibold text-muted-foreground">Email</label>
+                      <Input value={vendor.email || ''} disabled className="mt-1" />
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="text-xs font-semibold text-muted-foreground">Email</label>
-                        <Input value={vendor.email || ''} disabled className="mt-1" />
-                      </div>
-                      <div>
-                        <label className="text-xs font-semibold text-muted-foreground">Phone</label>
-                        <Input value={vendor.phone || ''} disabled className="mt-1" />
-                      </div>
+                    <div>
+                      <label className="text-xs font-semibold text-muted-foreground">Phone</label>
+                      <Input value={vendor.phone || ''} disabled className="mt-1" />
                     </div>
                   </div>
-                  <p className="text-xs text-muted-foreground">Contact admin to update store settings.</p>
-                </CardContent>
-              </Card>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-semibold text-muted-foreground">Payout Method</label>
+                      <Input value={(vendor as any).payout_method === 'bank' ? 'Bank Transfer' : 'M-Pesa'} disabled className="mt-1" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-muted-foreground">Commission Rate</label>
+                      <Input value={`${vendor.commission_rate || 10}%`} disabled className="mt-1" />
+                    </div>
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground">Contact admin to update store settings.</p>
+              </CardContent></Card>
             </TabsContent>
           </Tabs>
         </div>
