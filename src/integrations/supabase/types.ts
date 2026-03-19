@@ -1832,14 +1832,26 @@ export type Database = {
       vendors: {
         Row: {
           address: string | null
+          agreed_at: string | null
+          agreed_to_terms: boolean | null
+          approved_at: string | null
+          approved_by: string | null
+          bank_account_name: string | null
+          bank_account_number: string | null
+          bank_name: string | null
           banner_url: string | null
+          business_registration: string | null
           commission_rate: number | null
           created_at: string
           email: string | null
           id: string
           is_verified: boolean | null
+          kra_pin: string | null
           logo_url: string | null
+          mpesa_number: string | null
+          payout_method: string | null
           phone: string | null
+          rejection_reason: string | null
           status: string
           store_description: string | null
           store_name: string
@@ -1850,14 +1862,26 @@ export type Database = {
         }
         Insert: {
           address?: string | null
+          agreed_at?: string | null
+          agreed_to_terms?: boolean | null
+          approved_at?: string | null
+          approved_by?: string | null
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          bank_name?: string | null
           banner_url?: string | null
+          business_registration?: string | null
           commission_rate?: number | null
           created_at?: string
           email?: string | null
           id?: string
           is_verified?: boolean | null
+          kra_pin?: string | null
           logo_url?: string | null
+          mpesa_number?: string | null
+          payout_method?: string | null
           phone?: string | null
+          rejection_reason?: string | null
           status?: string
           store_description?: string | null
           store_name: string
@@ -1868,14 +1892,26 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          agreed_at?: string | null
+          agreed_to_terms?: boolean | null
+          approved_at?: string | null
+          approved_by?: string | null
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          bank_name?: string | null
           banner_url?: string | null
+          business_registration?: string | null
           commission_rate?: number | null
           created_at?: string
           email?: string | null
           id?: string
           is_verified?: boolean | null
+          kra_pin?: string | null
           logo_url?: string | null
+          mpesa_number?: string | null
+          payout_method?: string | null
           phone?: string | null
+          rejection_reason?: string | null
           status?: string
           store_description?: string | null
           store_name?: string
