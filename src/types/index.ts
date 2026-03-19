@@ -74,7 +74,22 @@ export interface DatabaseProduct {
     is_primary: boolean;
     alt_text?: string;
   }>;
-  product_variants?: ProductVariant[];
+  product_variants?: Array<{
+    id: string;
+    product_id: string;
+    name: string;
+    value: string;
+    sku: string | null;
+    price: number | null;
+    cost: number | null;
+    price_adjustment: number | null;
+    stock_quantity: number | null;
+    attributes: Record<string, string> | any;
+    is_default: boolean | null;
+    is_active: boolean | null;
+    created_at: string;
+    updated_at: string | null;
+  }>;
   vendors?: {
     id: string;
     store_name: string;
