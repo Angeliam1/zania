@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import {
   DollarSign, ShoppingCart, Package, Users, AlertTriangle,
   TrendingUp, Clock, CreditCard, ArrowRight, RefreshCw,
-  Store, Zap, Eye
+  Store
 } from 'lucide-react';
 import { useDashboardStats } from '@/hooks/useDashboardStats';
 import { useEnterpriseStats } from '@/hooks/useEnterpriseStats';
@@ -23,19 +23,17 @@ const AdminDashboardHome = () => {
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold">Dashboard</h1>
-            <p className="text-muted-foreground text-sm">ZANIA Operations Center</p>
-          </div>
+      <div className="space-y-4">
+        <div>
+          <h1 className="text-lg md:text-2xl font-bold">Dashboard</h1>
+          <p className="text-muted-foreground text-xs md:text-sm">ZANIA Operations Center</p>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 gap-2 md:gap-4 md:grid-cols-4">
           {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
             <Card key={i} className="animate-pulse">
-              <CardContent className="p-6">
-                <div className="h-4 bg-muted rounded w-24 mb-2" />
-                <div className="h-8 bg-muted rounded w-16" />
+              <CardContent className="p-3 md:p-6">
+                <div className="h-3 bg-muted rounded w-16 mb-2" />
+                <div className="h-6 bg-muted rounded w-12" />
               </CardContent>
             </Card>
           ))}
@@ -65,7 +63,7 @@ const AdminDashboardHome = () => {
       link: '/admin/orders',
     },
     {
-      label: 'Pending Orders',
+      label: 'Pending',
       value: stats?.pendingOrders || 0,
       icon: Clock,
       color: 'text-amber-600',
@@ -75,7 +73,7 @@ const AdminDashboardHome = () => {
       link: '/admin/orders',
     },
     {
-      label: 'Total Customers',
+      label: 'Customers',
       value: stats?.totalCustomers || 0,
       icon: Users,
       color: 'text-violet-600',
@@ -84,7 +82,7 @@ const AdminDashboardHome = () => {
       link: '/admin/customers',
     },
     {
-      label: 'Total Revenue',
+      label: 'Revenue',
       value: `KSh ${((stats?.totalRevenue || 0) / 1000).toFixed(0)}K`,
       icon: TrendingUp,
       color: 'text-emerald-600',
@@ -112,7 +110,7 @@ const AdminDashboardHome = () => {
       link: '/admin/inventory',
     },
     {
-      label: 'Failed Payments',
+      label: 'Failed Pay',
       value: enterpriseStats?.failedPayments || 0,
       icon: CreditCard,
       color: 'text-red-600',
@@ -124,34 +122,34 @@ const AdminDashboardHome = () => {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">Dashboard</h1>
-          <p className="text-muted-foreground text-sm">ZANIA Operations Center</p>
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="text-lg md:text-2xl font-bold truncate">Dashboard</h1>
+          <p className="text-muted-foreground text-[10px] md:text-sm">ZANIA Operations Center</p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => refetch()}>
-          <RefreshCw className="w-4 h-4 mr-2" />
-          Refresh
+        <Button variant="outline" size="sm" onClick={() => refetch()} className="shrink-0 h-8 text-xs">
+          <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
+          <span className="hidden sm:inline">Refresh</span>
         </Button>
       </div>
 
-      {/* KPI Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* KPI Grid - 2 cols mobile, 4 cols desktop */}
+      <div className="grid grid-cols-2 gap-2 md:gap-4 lg:grid-cols-4">
         {kpiCards.map((card) => (
           <Link key={card.label} to={card.link || '#'}>
             <Card className={`hover:shadow-md transition-all cursor-pointer ${card.border} ${card.alert ? 'ring-1 ring-destructive/30' : ''}`}>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <div className={`p-2 rounded-lg ${card.bg}`}>
-                    <card.icon className={`w-4 h-4 ${card.color}`} />
+              <CardContent className="p-3 md:p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <div className={`p-1.5 md:p-2 rounded-lg ${card.bg}`}>
+                    <card.icon className={`w-3.5 h-3.5 md:w-4 md:h-4 ${card.color}`} />
                   </div>
-                  {card.alert && <Badge variant="destructive" className="text-[10px]">!</Badge>}
+                  {card.alert && <Badge variant="destructive" className="text-[8px] h-4 px-1">!</Badge>}
                 </div>
-                <p className="text-2xl font-bold">{card.value}</p>
-                <p className="text-xs text-muted-foreground mt-1">{card.label}</p>
-                {card.sub && <p className="text-[10px] text-muted-foreground">{card.sub}</p>}
+                <p className="text-lg md:text-2xl font-bold leading-tight">{card.value}</p>
+                <p className="text-[10px] md:text-xs text-muted-foreground mt-0.5 truncate">{card.label}</p>
+                {card.sub && <p className="text-[9px] text-muted-foreground">{card.sub}</p>}
               </CardContent>
             </Card>
           </Link>
@@ -159,23 +157,23 @@ const AdminDashboardHome = () => {
       </div>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
         <RevenueChart />
         <OrdersBreakdown />
       </div>
 
       {/* Vendor Performance + Activity Feed */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
         <VendorPerformance />
         <ActivityFeed />
       </div>
 
       {/* Quick Actions */}
       <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Quick Actions</CardTitle>
+        <CardHeader className="pb-2 pt-4 px-4">
+          <CardTitle className="text-sm md:text-lg">Quick Actions</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <CardContent className="grid grid-cols-2 gap-2 md:gap-3 md:grid-cols-4 px-4 pb-4">
           {[
             { label: 'Add Product', icon: Package, link: '/admin/products' },
             { label: 'Process Orders', icon: ShoppingCart, link: '/admin/orders' },
@@ -183,12 +181,12 @@ const AdminDashboardHome = () => {
             { label: 'View Reports', icon: TrendingUp, link: '/admin/analytics' },
           ].map(action => (
             <Link key={action.label} to={action.link}>
-              <Button variant="outline" className="w-full justify-between h-auto py-3">
-                <span className="flex items-center gap-2">
-                  <action.icon className="w-4 h-4" />
-                  {action.label}
+              <Button variant="outline" className="w-full justify-between h-auto py-2.5 md:py-3 text-xs md:text-sm">
+                <span className="flex items-center gap-1.5">
+                  <action.icon className="w-3.5 h-3.5" />
+                  <span className="truncate">{action.label}</span>
                 </span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               </Button>
             </Link>
           ))}
