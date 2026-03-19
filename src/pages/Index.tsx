@@ -15,6 +15,8 @@ import { TrendingUp, Award, ThumbsUp, Sparkles } from 'lucide-react';
 const FlashSaleBar = lazy(() => import('@/components/Marketplace/FlashSaleBar'));
 const ProductSection = lazy(() => import('@/components/Marketplace/ProductSection'));
 const CategoriesShowcase = lazy(() => import('@/components/Marketplace/CategoriesShowcase'));
+const HowItWorks = lazy(() => import('@/components/Homepage/HowItWorks'));
+const VendorHighlights = lazy(() => import('@/components/Homepage/VendorHighlights'));
 const BrandShowcase = lazy(() => import('@/components/Homepage/BrandShowcase'));
 const TrustBanner = lazy(() => import('@/components/Homepage/TrustBanner'));
 const RecentlyViewed = lazy(() => import('@/components/RecentlyViewed'));
@@ -72,9 +74,11 @@ const Index = () => {
           <LazySection>
             <ProductSection title="Best Sellers" products={bestSellers} viewAllLink="/products" icon={<Award className="w-4 h-4 text-accent" />} />
           </LazySection>
+          <LazySection><HowItWorks /></LazySection>
           <LazySection>
             <ProductSection title="Recommended For You" products={recommended.length > 0 ? recommended : allProducts} viewAllLink="/products" icon={<ThumbsUp className="w-4 h-4 text-accent" />} />
           </LazySection>
+          <LazySection><VendorHighlights /></LazySection>
           <LazySection>
             <ProductSection title="New Arrivals" products={newArrivals} viewAllLink="/products" icon={<Sparkles className="w-4 h-4 text-accent" />} />
           </LazySection>
