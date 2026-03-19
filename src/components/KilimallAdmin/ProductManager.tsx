@@ -437,9 +437,10 @@ const ProductManager = () => {
           <DialogTrigger asChild>
             <Button className="flex items-center gap-2"><Plus className="w-4 h-4" /> Add Product</Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader><DialogTitle>Add New Product</DialogTitle></DialogHeader>
             <ProductForm {...formProps} />
+            <p className="text-xs text-muted-foreground border-t pt-3 mt-2">💡 Save the product first, then edit it to add variants (Color, RAM, Storage, Size).</p>
           </DialogContent>
         </Dialog>
       </div>
