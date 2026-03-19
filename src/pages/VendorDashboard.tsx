@@ -219,11 +219,19 @@ const VendorDashboard = () => {
             <TabsContent value="products" className="mt-4">
               <Card>
                 <CardContent className="p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-bold text-sm">My Products</h3>
+                    <Button size="sm" onClick={() => { setEditingProduct(null); setProductFormOpen(true); }} className="rounded-xl">
+                      <Plus className="w-4 h-4 mr-1" /> Add Product
+                    </Button>
+                  </div>
                   {products.length === 0 ? (
                     <div className="text-center py-8">
                       <Package className="w-10 h-10 mx-auto mb-2 text-muted-foreground/30" />
                       <p className="text-sm text-muted-foreground">No products yet</p>
-                      <p className="text-xs text-muted-foreground mt-1">Contact admin to add products to your store</p>
+                      <Button variant="outline" className="mt-3" onClick={() => { setEditingProduct(null); setProductFormOpen(true); }}>
+                        <Plus className="w-4 h-4 mr-1" /> Add Your First Product
+                      </Button>
                     </div>
                   ) : (
                     <div className="space-y-3">
@@ -236,6 +244,9 @@ const VendorDashboard = () => {
                             <p className="text-sm font-medium">{p.name}</p>
                             <p className="text-xs text-muted-foreground">KSh {p.price.toLocaleString()} · Stock: {p.stock_quantity ?? 0}</p>
                           </div>
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEditingProduct(p); setProductFormOpen(true); }}>
+                            <Edit className="w-4 h-4" />
+                          </Button>
                           <Badge variant={p.is_active ? 'default' : 'secondary'}>{p.is_active ? 'Active' : 'Inactive'}</Badge>
                         </div>
                       ))}
