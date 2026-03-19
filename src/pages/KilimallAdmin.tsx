@@ -172,7 +172,9 @@ const KilimallAdmin = () => {
   return (
     <div className="min-h-screen bg-background flex">
       {/* Desktop Sidebar */}
-      <Sidebar />
+      <div className="hidden md:flex flex-col w-64 flex-shrink-0 fixed left-0 top-0 bottom-0 z-40 overflow-y-auto">
+        <Sidebar />
+      </div>
 
       {/* Mobile Sidebar */}
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
@@ -182,9 +184,9 @@ const KilimallAdmin = () => {
       </Sheet>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col md:ml-64 min-h-screen">
         {/* Mobile Header */}
-        <header className="md:hidden bg-card border-b border-border p-4 flex items-center justify-between">
+        <header className="md:hidden bg-card border-b border-border p-4 flex items-center justify-between sticky top-0 z-30">
           <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(true)}>
             <Menu className="w-5 h-5" />
           </Button>
@@ -192,8 +194,8 @@ const KilimallAdmin = () => {
           <div className="w-10" />
         </header>
 
-        {/* Content */}
-        <main className="flex-1 p-4 md:p-6 overflow-auto">
+        {/* Content — fully scrollable */}
+        <main className="flex-1 p-4 md:p-6 overflow-x-hidden">
           <Routes>
             <Route index element={<DashboardOverview />} />
             <Route path="orders" element={<OrdersAdmin />} />
