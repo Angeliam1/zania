@@ -437,9 +437,10 @@ const ProductManager = () => {
           <DialogTrigger asChild>
             <Button className="flex items-center gap-2"><Plus className="w-4 h-4" /> Add Product</Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader><DialogTitle>Add New Product</DialogTitle></DialogHeader>
             <ProductForm {...formProps} />
+            <p className="text-xs text-muted-foreground border-t pt-3 mt-2">💡 Save the product first, then edit it to add variants (Color, RAM, Storage, Size).</p>
           </DialogContent>
         </Dialog>
       </div>
@@ -455,6 +456,7 @@ const ProductManager = () => {
             <TableHeader>
               <TableRow>
                 <TableHead>Product</TableHead>
+                <TableHead>Variants</TableHead>
                 <TableHead>Price</TableHead>
                 <TableHead>Stock</TableHead>
                 <TableHead>Flash Sale</TableHead>
@@ -463,8 +465,14 @@ const ProductManager = () => {
             </TableHeader>
             <TableBody>
               {filteredProducts.length === 0 ? (
-                <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">No products found</TableCell></TableRow>
-              ) : filteredProducts.map(product => (
+                <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No products found</TableCell></TableRow>
+              ) : filteredProducts.map(product => {
+                const variants = (product as any).product_variants || [];
+                const variantAttrs = variants.reduce((acc: Set<string>, v: any) => {
+                  if (v.name) acc.add(v.name);
+                  return acc;
+                }, new Set<string>());
+                return (
                 <TableRow key={product.id}>
                   <TableCell>
                     <div className="flex items-center gap-3">
@@ -472,8 +480,23 @@ const ProductManager = () => {
                       <div>
                         <p className="font-medium">{product.name}</p>
                         <p className="text-sm text-muted-foreground">{(product as any).categories?.name || 'Uncategorized'}</p>
+                        {(product as any).brand && <p className="text-xs text-muted-foreground">{(product as any).brand}</p>}
                       </div>
                     </div>
+                  </TableCell>
+                  <TableCell>
+                    {variants.length > 0 ? (
+                      <div className="space-y-1">
+                        <Badge variant="secondary" className="text-xs">{variants.length} variant{variants.length > 1 ? 's' : ''}</Badge>
+                        <div className="flex flex-wrap gap-1">
+                          {Array.from(variantAttrs).map((attr: string) => (
+                            <Badge key={attr} variant="outline" className="text-[10px]">{attr}</Badge>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">None</span>
+                    )}
                   </TableCell>
                   <TableCell>
                     <Input type="number" className="w-24" defaultValue={product.price} onBlur={e => handleQuickUpdate(product.id, 'price', parseFloat(e.target.value))} />
@@ -491,7 +514,8 @@ const ProductManager = () => {
                     </div>
                   </TableCell>
                 </TableRow>
-              ))}
+                );
+              })}
             </TableBody>
           </Table>
         </CardContent>
