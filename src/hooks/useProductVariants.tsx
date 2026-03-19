@@ -30,18 +30,25 @@ export const useProductVariants = (productId?: string) => {
       }
 
       // Map database variants to ProductVariant type
-      const mappedVariants: ProductVariant[] = (data || []).map(v => ({
-        ...v,
-        sku: v.sku || '',
-        price: v.price || 0,
-        cost: v.cost || 0,
-        price_adjustment: v.price_adjustment || 0,
-        stock_quantity: v.stock_quantity || 0,
-        is_default: v.is_default || false,
-        is_active: v.is_active || true,
-        updated_at: v.updated_at || '',
-        attributes: (v.attributes as Record<string, string>) || {},
-      }));
+      const mappedVariants: ProductVariant[] = (data || []).map(v => {
+        let attrs = (v.attributes as Record<string, string>) || {};
+        // Auto-populate attributes from name/value if attributes is empty
+        if (Object.keys(attrs).length === 0 && v.name && v.value) {
+          attrs = { [v.name]: v.value };
+        }
+        return {
+          ...v,
+          sku: v.sku || '',
+          price: v.price || 0,
+          cost: v.cost || 0,
+          price_adjustment: v.price_adjustment || 0,
+          stock_quantity: v.stock_quantity || 0,
+          is_default: v.is_default || false,
+          is_active: v.is_active || true,
+          updated_at: v.updated_at || '',
+          attributes: attrs,
+        };
+      });
 
       setVariants(mappedVariants);
       setError('');

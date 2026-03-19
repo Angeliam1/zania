@@ -50,23 +50,31 @@ export const convertDatabaseProductToProduct = (dbProduct: DatabaseProduct): Pro
   const deliveryBadge = (dbProduct as any).badge || (dbProduct as any).delivery_badge_text || null;
 
   // Map variants with proper typing
+  // If attributes JSON is empty but name/value exist, auto-populate attributes
   const variants: ProductVariant[] = (dbProduct.product_variants || [])
     .filter(v => v.is_active)
-    .map(v => ({
-      ...v,
-      sku: v.sku || '',
-      price: v.price || dbProduct.price,
-      cost: v.cost || 0,
-      price_adjustment: (v as any).price_adjustment || 0,
-      stock_quantity: v.stock_quantity || 0,
-      name: (v as any).name || '',
-      value: (v as any).value || '',
-      is_default: v.is_default || false,
-      is_active: v.is_active || true,
-      created_at: v.created_at || '',
-      updated_at: v.updated_at || '',
-      attributes: (v.attributes as Record<string, string>) || {},
-    }));
+    .map(v => {
+      let attrs = (v.attributes as Record<string, string>) || {};
+      // Auto-populate attributes from name/value columns if attributes is empty
+      if (Object.keys(attrs).length === 0 && v.name && v.value) {
+        attrs = { [v.name]: v.value };
+      }
+      return {
+        ...v,
+        sku: v.sku || '',
+        price: v.price || dbProduct.price,
+        cost: v.cost || 0,
+        price_adjustment: (v as any).price_adjustment || 0,
+        stock_quantity: v.stock_quantity || 0,
+        name: v.name || '',
+        value: v.value || '',
+        is_default: v.is_default || false,
+        is_active: v.is_active || true,
+        created_at: v.created_at || '',
+        updated_at: v.updated_at || '',
+        attributes: attrs,
+      };
+    });
 
   return {
     id: dbProduct.id,
