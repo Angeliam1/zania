@@ -164,7 +164,7 @@ const VendorImageUpload: React.FC<VendorImageUploadProps> = ({
                 </Badge>
               )}
               {img.file && (
-                <div className="absolute top-1 right-7 w-2 h-2 bg-amber-400 rounded-full" title="Not yet uploaded" />
+                <div className="absolute top-1 right-7 w-2 h-2 bg-warning rounded-full" title="Not yet uploaded" />
               )}
               <button
                 type="button"

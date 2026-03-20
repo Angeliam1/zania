@@ -251,7 +251,6 @@ const VendorProductForm: React.FC<VendorProductFormProps> = ({ open, onOpenChang
           {/* Image Upload */}
           <div className="border-t border-border pt-4">
             <VendorImageUpload
-              ref={imageUploadRef}
               productId={product?.id}
               images={images}
               onImagesChange={setImages}
