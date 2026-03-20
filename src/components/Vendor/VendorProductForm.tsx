@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,7 +7,9 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
-import { Loader2, Plus, Trash2 } from 'lucide-react';
+import { Loader2, Plus, Trash2, Sparkles } from 'lucide-react';
+import VendorImageUpload, { UploadedImage } from './VendorImageUpload';
+import { useAIProductAutofill } from '@/hooks/useAIProductAutofill';
 
 interface VendorProductFormProps {
   open: boolean;
@@ -23,24 +25,19 @@ interface VariantRow {
   price: number;
   stock_quantity: number;
   sku: string;
-  attributes: Record<string, string>;
 }
 
 const VendorProductForm: React.FC<VendorProductFormProps> = ({ open, onOpenChange, vendorId, product, onSaved }) => {
   const [saving, setSaving] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
   const [form, setForm] = useState({
-    name: '',
-    description: '',
-    price: 0,
-    original_price: 0,
-    stock_quantity: 0,
-    category_id: '',
-    brand: '',
-    sku: '',
-    image_url: '',
+    name: '', description: '', price: 0, original_price: 0,
+    stock_quantity: 0, category_id: '', brand: '', sku: '',
   });
   const [variants, setVariants] = useState<VariantRow[]>([]);
+  const [images, setImages] = useState<UploadedImage[]>([]);
+  const imageUploadRef = useRef<any>(null);
+  const { generateProductData, isGenerating } = useAIProductAutofill();
 
   useEffect(() => {
     supabase.from('categories').select('id, name').order('name').then(({ data }) => {
@@ -51,24 +48,41 @@ const VendorProductForm: React.FC<VendorProductFormProps> = ({ open, onOpenChang
   useEffect(() => {
     if (product) {
       setForm({
-        name: product.name || '',
-        description: product.description || '',
-        price: product.price || 0,
-        original_price: product.original_price || 0,
-        stock_quantity: product.stock_quantity || 0,
-        category_id: product.category_id || '',
-        brand: product.brand || '',
-        sku: product.sku || '',
-        image_url: product.image_url || '',
+        name: product.name || '', description: product.description || '',
+        price: product.price || 0, original_price: product.original_price || 0,
+        stock_quantity: product.stock_quantity || 0, category_id: product.category_id || '',
+        brand: product.brand || '', sku: product.sku || '',
       });
+      // Load existing images
+      if (product.product_images?.length) {
+        setImages(product.product_images.map((img: any) => ({
+          url: img.image_url, storagePath: img.image_path,
+          isPrimary: img.is_primary || false,
+        })));
+      }
     } else {
-      setForm({ name: '', description: '', price: 0, original_price: 0, stock_quantity: 0, category_id: '', brand: '', sku: '', image_url: '' });
+      setForm({ name: '', description: '', price: 0, original_price: 0, stock_quantity: 0, category_id: '', brand: '', sku: '' });
       setVariants([]);
+      setImages([]);
     }
   }, [product, open]);
 
+  const handleAIAutofill = async () => {
+    const categoryName = categories.find(c => c.id === form.category_id)?.name;
+    const data = await generateProductData(form.name, categoryName);
+    if (data) {
+      setForm(f => ({
+        ...f,
+        description: data.description || f.description,
+        price: data.suggested_price || f.price,
+        original_price: data.suggested_old_price || f.original_price,
+        brand: data.brand || f.brand,
+      }));
+    }
+  };
+
   const addVariant = () => {
-    setVariants(prev => [...prev, { name: 'Color', value: '', price: form.price, stock_quantity: 0, sku: '', attributes: {} }]);
+    setVariants(prev => [...prev, { name: 'Color', value: '', price: form.price, stock_quantity: 0, sku: '' }]);
   };
 
   const updateVariant = (index: number, field: string, value: any) => {
@@ -86,62 +100,76 @@ const VendorProductForm: React.FC<VendorProductFormProps> = ({ open, onOpenChang
     }
     setSaving(true);
 
-    const productData = {
-      name: form.name,
-      description: form.description,
-      price: form.price,
-      original_price: form.original_price || null,
-      stock_quantity: form.stock_quantity,
-      category_id: form.category_id || null,
-      brand: form.brand,
-      sku: form.sku,
-      image_url: form.image_url || null,
-      vendor_id: vendorId,
-      is_active: true,
-    };
+    try {
+      const primaryImage = images.find(i => i.isPrimary)?.url || images[0]?.url || null;
 
-    let productId = product?.id;
+      const productData = {
+        name: form.name, description: form.description,
+        price: form.price, original_price: form.original_price || null,
+        stock_quantity: form.stock_quantity, category_id: form.category_id || null,
+        brand: form.brand, sku: form.sku,
+        image_url: primaryImage, vendor_id: vendorId, is_active: true,
+      };
 
-    if (product) {
-      const { error } = await supabase.from('products').update(productData).eq('id', product.id);
-      if (error) {
-        toast({ title: 'Error updating product', description: error.message, variant: 'destructive' });
-        setSaving(false);
-        return;
+      let productId = product?.id;
+
+      if (product) {
+        const { error } = await supabase.from('products').update(productData).eq('id', product.id);
+        if (error) throw error;
+      } else {
+        const { data, error } = await supabase.from('products').insert(productData).select('id').single();
+        if (error) throw error;
+        productId = data.id;
       }
-    } else {
-      const { data, error } = await supabase.from('products').insert(productData).select('id').single();
-      if (error) {
-        toast({ title: 'Error creating product', description: error.message, variant: 'destructive' });
-        setSaving(false);
-        return;
+
+      // Upload images
+      if (productId && images.some(i => i.file)) {
+        const pending = images.filter(i => i.file);
+        for (let i = 0; i < pending.length; i++) {
+          const img = pending[i];
+          if (!img.file) continue;
+          const ext = img.file.name.split('.').pop() || 'jpg';
+          const path = `products/${productId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+
+          const { data: uploadData, error: uploadErr } = await supabase.storage
+            .from('product-images').upload(path, img.file, { cacheControl: '3600' });
+          if (uploadErr) throw uploadErr;
+
+          const { data: urlData } = supabase.storage.from('product-images').getPublicUrl(uploadData.path);
+
+          await supabase.from('product_images').insert({
+            product_id: productId, image_url: urlData.publicUrl,
+            image_path: uploadData.path, display_order: i,
+            is_primary: img.isPrimary,
+          });
+
+          // Update main image_url if primary
+          if (img.isPrimary) {
+            await supabase.from('products').update({ image_url: urlData.publicUrl }).eq('id', productId);
+          }
+        }
       }
-      productId = data.id;
-    }
 
-    // Save variants
-    if (variants.length > 0 && productId) {
-      const variantRows = variants.map((v, i) => ({
-        product_id: productId,
-        name: v.name,
-        value: v.value,
-        price: v.price,
-        stock_quantity: v.stock_quantity,
-        sku: v.sku || `${form.sku}-${i + 1}`,
-        attributes: { [v.name]: v.value },
-        is_default: i === 0,
-        is_active: true,
-      }));
-
-      if (!product) {
+      // Save variants
+      if (variants.length > 0 && productId && !product) {
+        const variantRows = variants.map((v, i) => ({
+          product_id: productId, name: v.name, value: v.value,
+          price: v.price, stock_quantity: v.stock_quantity,
+          sku: v.sku || `${form.sku}-${i + 1}`,
+          attributes: { [v.name]: v.value },
+          is_default: i === 0, is_active: true,
+        }));
         await supabase.from('product_variants').insert(variantRows);
       }
-    }
 
-    toast({ title: product ? 'Product updated' : 'Product created' });
-    onOpenChange(false);
-    onSaved();
-    setSaving(false);
+      toast({ title: product ? 'Product updated' : 'Product created' });
+      onOpenChange(false);
+      onSaved();
+    } catch (err: any) {
+      toast({ title: 'Error saving product', description: err.message, variant: 'destructive' });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -151,14 +179,35 @@ const VendorProductForm: React.FC<VendorProductFormProps> = ({ open, onOpenChang
           <DialogTitle>{product ? 'Edit Product' : 'Add New Product'}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
+          {/* Name + AI */}
           <div>
             <Label>Product Name *</Label>
-            <Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Samsung Galaxy A15" className="mt-1" />
+            <div className="flex gap-2 mt-1">
+              <Input
+                value={form.name}
+                onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+                placeholder="e.g. Samsung Galaxy A15"
+                className="flex-1"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleAIAutofill}
+                disabled={isGenerating || form.name.length < 2}
+                className="shrink-0"
+                title="AI auto-fill description, price, and specs"
+              >
+                {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+              </Button>
+            </div>
           </div>
+
           <div>
             <Label>Description</Label>
             <Textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Product description..." className="mt-1" rows={3} />
           </div>
+
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label>Price (KSh) *</Label>
@@ -169,6 +218,7 @@ const VendorProductForm: React.FC<VendorProductFormProps> = ({ open, onOpenChang
               <Input type="number" value={form.original_price} onChange={e => setForm(f => ({ ...f, original_price: Number(e.target.value) }))} className="mt-1" />
             </div>
           </div>
+
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label>Stock</Label>
@@ -179,9 +229,10 @@ const VendorProductForm: React.FC<VendorProductFormProps> = ({ open, onOpenChang
               <Input value={form.sku} onChange={e => setForm(f => ({ ...f, sku: e.target.value }))} className="mt-1" />
             </div>
           </div>
+
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Brand *</Label>
+              <Label>Brand</Label>
               <Input value={form.brand} onChange={e => setForm(f => ({ ...f, brand: e.target.value }))} placeholder="e.g. Samsung" className="mt-1" />
             </div>
             <div>
@@ -196,18 +247,24 @@ const VendorProductForm: React.FC<VendorProductFormProps> = ({ open, onOpenChang
               </Select>
             </div>
           </div>
-          <div>
-            <Label>Image URL</Label>
-            <Input value={form.image_url} onChange={e => setForm(f => ({ ...f, image_url: e.target.value }))} placeholder="https://..." className="mt-1" />
+
+          {/* Image Upload */}
+          <div className="border-t border-border pt-4">
+            <VendorImageUpload
+              productId={product?.id}
+              images={images}
+              onImagesChange={setImages}
+              maxImages={8}
+            />
           </div>
 
-          {/* Variants section */}
+          {/* Variants */}
           {!product && (
             <div className="border-t border-border pt-4">
               <div className="flex items-center justify-between mb-3">
-                <Label className="text-sm font-bold">Product Variants</Label>
+                <Label className="text-sm font-bold">Variants</Label>
                 <Button type="button" variant="outline" size="sm" onClick={addVariant}>
-                  <Plus className="w-3 h-3 mr-1" /> Add Variant
+                  <Plus className="w-3 h-3 mr-1" /> Add
                 </Button>
               </div>
               {variants.map((v, i) => (
@@ -224,10 +281,9 @@ const VendorProductForm: React.FC<VendorProductFormProps> = ({ open, onOpenChang
                       <Select value={v.name} onValueChange={val => updateVariant(i, 'name', val)}>
                         <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="Color">Color</SelectItem>
-                          <SelectItem value="RAM">RAM</SelectItem>
-                          <SelectItem value="Storage">Storage</SelectItem>
-                          <SelectItem value="Size">Size</SelectItem>
+                          {['Color', 'RAM', 'Storage', 'Size'].map(attr => (
+                            <SelectItem key={attr} value={attr}>{attr}</SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </div>
