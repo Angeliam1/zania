@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { ChevronLeft, ChevronRight, Zap, Tag, Sparkles, Store } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Zap, Tag, Sparkles, Store, ShoppingBag, Truck, Shield } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useBanners } from '@/hooks/useBanners';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -11,19 +11,48 @@ const promoCards = [
   { title: 'Sell on ZANIA', subtitle: 'Open Store', icon: Store, link: '/sell', gradient: 'from-emerald-500/15 to-emerald-500/5' },
 ];
 
+const defaultSlides = [
+  {
+    title: 'Welcome to ZANIA',
+    subtitle: "Kenya's smartest marketplace — shop electronics, fashion & more from trusted vendors",
+    cta: 'Start Shopping',
+    link: '/products',
+    gradient: 'from-primary via-primary/90 to-primary/70',
+    icon: ShoppingBag,
+  },
+  {
+    title: 'Free Delivery Nationwide',
+    subtitle: 'Get your orders delivered within 1–3 business days across Kenya',
+    cta: 'Browse Deals',
+    link: '/deals',
+    gradient: 'from-accent/90 via-accent to-accent/80',
+    icon: Truck,
+  },
+  {
+    title: 'Sell on ZANIA',
+    subtitle: 'Open your store, reach thousands of buyers. Low 10% commission & M-Pesa payouts',
+    cta: 'Start Selling',
+    link: '/sell',
+    gradient: 'from-emerald-600 via-emerald-500 to-emerald-400',
+    icon: Store,
+  },
+];
+
 const HeroWithPromos = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const { banners, loading } = useBanners();
+  const hasBanners = banners.length > 0;
+  const slideCount = hasBanners ? banners.length : defaultSlides.length;
 
   const nextSlide = useCallback(() => {
-    setCurrentSlide((prev) => (prev + 1) % banners.length);
-  }, [banners.length]);
+    setCurrentSlide((prev) => (prev + 1) % slideCount);
+  }, [slideCount]);
 
   useEffect(() => {
-    if (banners.length === 0) return;
+    if (slideCount === 0) return;
     const timer = setInterval(nextSlide, 5000);
     return () => clearInterval(timer);
-  }, [banners.length, nextSlide]);
+  }, [slideCount, nextSlide]);
 
   if (loading) {
     return (
@@ -38,8 +67,6 @@ const HeroWithPromos = () => {
     );
   }
 
-  if (banners.length === 0) return null;
-
   return (
     <div className="max-w-[1280px] mx-auto px-3 md:px-4 mt-2 md:mt-3">
       <div className="grid grid-cols-1 md:grid-cols-[1fr_220px] gap-3">
@@ -49,39 +76,68 @@ const HeroWithPromos = () => {
             className="flex transition-transform duration-500 ease-out"
             style={{ transform: `translateX(-${currentSlide * 100}%)` }}
           >
-            {banners.map((banner) => (
-              <Link key={banner.id} to={banner.link_url || '/'} className="min-w-full block">
-                <div className="relative h-44 sm:h-52 md:h-64 overflow-hidden">
-                  <img src={banner.image_url} alt={banner.title || 'Banner'} className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-                  <div className="absolute bottom-0 left-0 p-4 md:p-6">
-                    {banner.title && (
-                      <h2 className="text-lg md:text-2xl font-black text-white drop-shadow-lg leading-tight">
-                        {banner.title}
-                      </h2>
-                    )}
-                    {banner.subtitle && (
-                      <p className="text-xs md:text-sm text-white/80 mt-0.5">{banner.subtitle}</p>
-                    )}
-                    <div className="mt-2.5 inline-flex bg-accent text-accent-foreground text-[11px] font-bold px-4 py-2 rounded-lg shadow-lg shadow-accent/30 hover:shadow-xl hover:shadow-accent/40 transition-all">
-                      Shop Now →
+            {hasBanners ? (
+              banners.map((banner) => (
+                <Link key={banner.id} to={banner.link_url || '/'} className="min-w-full block">
+                  <div className="relative h-44 sm:h-52 md:h-64 overflow-hidden">
+                    <img src={banner.image_url} alt={banner.title || 'Banner'} className="w-full h-full object-cover" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                    <div className="absolute bottom-0 left-0 p-4 md:p-6">
+                      {banner.title && (
+                        <h2 className="text-lg md:text-2xl font-black text-white drop-shadow-lg leading-tight">
+                          {banner.title}
+                        </h2>
+                      )}
+                      {banner.subtitle && (
+                        <p className="text-xs md:text-sm text-white/80 mt-0.5">{banner.subtitle}</p>
+                      )}
+                      <div className="mt-2.5 inline-flex bg-accent text-accent-foreground text-[11px] font-bold px-4 py-2 rounded-lg shadow-lg shadow-accent/30 hover:shadow-xl hover:shadow-accent/40 transition-all">
+                        Shop Now →
+                      </div>
                     </div>
                   </div>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              ))
+            ) : (
+              defaultSlides.map((slide, idx) => (
+                <Link key={idx} to={slide.link} className="min-w-full block">
+                  <div className={`relative h-44 sm:h-52 md:h-64 bg-gradient-to-r ${slide.gradient} flex items-center`}>
+                    <div className="absolute inset-0 opacity-10">
+                      <div className="absolute top-4 right-4 w-32 h-32 md:w-48 md:h-48 rounded-full border-4 border-white/20" />
+                      <div className="absolute bottom-2 left-8 w-20 h-20 md:w-28 md:h-28 rounded-full border-4 border-white/10" />
+                    </div>
+                    <div className="relative z-10 p-5 md:p-8 flex items-center gap-4 md:gap-8 w-full">
+                      <div className="flex-1">
+                        <h2 className="text-xl md:text-3xl font-black text-white drop-shadow-lg leading-tight">
+                          {slide.title}
+                        </h2>
+                        <p className="text-xs md:text-sm text-white/80 mt-1.5 max-w-md leading-relaxed">
+                          {slide.subtitle}
+                        </p>
+                        <div className="mt-3 inline-flex bg-white text-foreground text-[11px] md:text-sm font-bold px-4 py-2 md:px-6 md:py-2.5 rounded-lg shadow-lg hover:shadow-xl transition-all">
+                          {slide.cta} →
+                        </div>
+                      </div>
+                      <div className="hidden sm:flex w-16 h-16 md:w-24 md:h-24 bg-white/15 rounded-2xl items-center justify-center">
+                        <slide.icon className="w-8 h-8 md:w-12 md:h-12 text-white" />
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              ))
+            )}
           </div>
 
-          {banners.length > 1 && (
+          {slideCount > 1 && (
             <>
-              <button onClick={() => setCurrentSlide((p) => (p - 1 + banners.length) % banners.length)} className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/90 rounded-full flex items-center justify-center shadow-lg hover:bg-white transition hidden sm:flex">
+              <button onClick={() => setCurrentSlide((p) => (p - 1 + slideCount) % slideCount)} className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/90 rounded-full flex items-center justify-center shadow-lg hover:bg-white transition hidden sm:flex">
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button onClick={nextSlide} className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/90 rounded-full flex items-center justify-center shadow-lg hover:bg-white transition hidden sm:flex">
                 <ChevronRight className="w-4 h-4" />
               </button>
               <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex gap-1.5">
-                {banners.map((_, i) => (
+                {Array.from({ length: slideCount }).map((_, i) => (
                   <button key={i} onClick={() => setCurrentSlide(i)} className={`rounded-full transition-all ${i === currentSlide ? 'w-6 h-2 bg-accent shadow-sm' : 'w-2 h-2 bg-white/50'}`} />
                 ))}
               </div>
