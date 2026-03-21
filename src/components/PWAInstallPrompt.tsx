@@ -24,7 +24,7 @@ export const PWAInstallPrompt = () => {
 
     if (isInstalled) return;
 
-    // Show after 2 seconds
+    // Show after 8 seconds so it doesn't block content
     const timer = setTimeout(() => {
       if (isInstallable || (isIOS() && !isInstalled)) {
         setShowPrompt(true);
