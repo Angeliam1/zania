@@ -72,16 +72,6 @@ const ProductGrid = () => {
   const filteredAndSortedProducts = React.useMemo(() => {
     let products = [...allProducts];
     
-    // Debug logging
-    console.log('ProductGrid Debug:', {
-      totalProducts: allProducts.length,
-      searchQuery,
-      categoryParam,
-      decodedCategoryName,
-      subcategoryParam,
-      filters,
-      filteredCount: products.length
-    });
     
     // Apply search filter
     if (searchQuery) {
