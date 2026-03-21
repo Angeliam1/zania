@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Grid3X3, User, ShoppingCart } from 'lucide-react';
+import { Home, Grid3X3, User, ShoppingCart, Store } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import CartDrawer from '@/components/ShoppingCart/CartDrawer';
@@ -21,16 +21,14 @@ const MarketplaceBottomNav = () => {
     <>
       <nav className="fixed bottom-0 left-0 right-0 bg-card border-t border-border/50 z-50 md:hidden">
         <div className="flex items-center justify-around h-12 pb-[env(safe-area-inset-bottom)]">
-          {/* Home */}
-          <Link to="/" className={`flex flex-col items-center gap-0.5 px-3 py-1 ${isActive('/') ? 'text-accent' : 'text-muted-foreground'}`}>
+          <Link to="/" className={`flex flex-col items-center gap-0.5 px-2 py-1 ${isActive('/') ? 'text-accent' : 'text-muted-foreground'}`}>
             <Home className="w-5 h-5" />
             <span className="text-[9px] font-semibold">Home</span>
           </Link>
 
-          {/* Categories */}
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
-              <button className="flex flex-col items-center gap-0.5 px-3 py-1 text-muted-foreground">
+              <button className="flex flex-col items-center gap-0.5 px-2 py-1 text-muted-foreground">
                 <Grid3X3 className="w-5 h-5" />
                 <span className="text-[9px] font-semibold">Categories</span>
               </button>
@@ -61,19 +59,22 @@ const MarketplaceBottomNav = () => {
             </SheetContent>
           </Sheet>
 
-          {/* Cart */}
-          <button onClick={() => setCartOpen(true)} className="flex flex-col items-center gap-0.5 px-3 py-1 text-muted-foreground relative">
+          <Link to="/sell" className={`flex flex-col items-center gap-0.5 px-2 py-1 ${isActive('/sell') ? 'text-accent' : 'text-muted-foreground'}`}>
+            <Store className="w-5 h-5" />
+            <span className="text-[9px] font-semibold">Sell</span>
+          </Link>
+
+          <button onClick={() => setCartOpen(true)} className="flex flex-col items-center gap-0.5 px-2 py-1 text-muted-foreground relative">
             <ShoppingCart className="w-5 h-5" />
             {totalItems > 0 && (
-              <span className="absolute top-0 right-1 bg-accent text-accent-foreground text-[8px] font-black rounded-full h-3.5 min-w-[14px] px-0.5 flex items-center justify-center">
+              <span className="absolute top-0 right-0 bg-accent text-accent-foreground text-[8px] font-black rounded-full h-3.5 min-w-[14px] px-0.5 flex items-center justify-center">
                 {totalItems > 99 ? '99+' : totalItems}
               </span>
             )}
             <span className="text-[9px] font-semibold">Cart</span>
           </button>
 
-          {/* Account */}
-          <Link to={user ? '/profile' : '/auth'} className={`flex flex-col items-center gap-0.5 px-3 py-1 ${isActive('/profile') || isActive('/auth') ? 'text-accent' : 'text-muted-foreground'}`}>
+          <Link to={user ? '/profile' : '/auth'} className={`flex flex-col items-center gap-0.5 px-2 py-1 ${isActive('/profile') || isActive('/auth') ? 'text-accent' : 'text-muted-foreground'}`}>
             <User className="w-5 h-5" />
             <span className="text-[9px] font-semibold">Account</span>
           </Link>
