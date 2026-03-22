@@ -13,11 +13,11 @@ const promoCards = [
 
 const defaultSlides = [
   {
-    title: 'Welcome to ZANIA',
-    subtitle: "Kenya's smartest marketplace — shop electronics, fashion & more from trusted vendors",
-    cta: 'Start Shopping',
-    link: '/products',
-    gradient: 'from-primary via-primary/90 to-primary/70',
+    title: 'Smartphones',
+    subtitle: 'Latest flagship phones from top brands at unbeatable prices',
+    cta: 'Shop Now',
+    link: '/products/category/Smartphones',
+    gradient: 'from-[#1a1a2e] via-[#16213e] to-[#0f3460]',
     icon: ShoppingBag,
   },
   {

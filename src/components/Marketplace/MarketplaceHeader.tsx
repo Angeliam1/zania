@@ -19,7 +19,7 @@ const LogoWithFallback = ({ className }: { className?: string }) => {
         <span className={`font-black tracking-tight text-primary-foreground drop-shadow-md ${isMobile ? 'text-[11vw]' : 'text-3xl'}`}>
           🌍 ZANIA
         </span>
-        <span className={`text-primary-foreground/60 font-medium mt-0.5 ${isMobile ? 'text-[2.5vw]' : 'text-[9px]'}`}>
+        <span className={`text-primary-foreground/70 font-medium mt-0.5 ${isMobile ? 'text-[2.5vw]' : 'text-[9px]'}`}>
           Africa's Choice for Everything
         </span>
       </div>
@@ -32,11 +32,12 @@ const LogoWithFallback = ({ className }: { className?: string }) => {
         src={zaniaLogo}
         alt="ZANIA — Africa's Choice for Everything"
         onError={() => setImgError(true)}
-        className={`object-contain relative z-10 brightness-0 invert drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)] ${
+        className={`object-contain relative z-10 drop-shadow-[0_1px_3px_rgba(0,0,0,0.3)] ${
           isMobile ? 'h-auto w-[70vw] max-w-[280px]' : 'h-12 w-auto max-w-[220px]'
         }`}
+        style={{ filter: 'brightness(0) invert(1)' }}
       />
-      <span className={`text-primary-foreground/70 font-medium tracking-wide leading-none mt-1 ${isMobile ? 'text-[2.5vw]' : 'text-[9px]'}`}>
+      <span className={`text-primary-foreground/80 font-medium tracking-wide leading-none mt-1 ${isMobile ? 'text-[2.8vw]' : 'text-[10px]'}`}>
         Africa's Choice for Everything
       </span>
     </div>
