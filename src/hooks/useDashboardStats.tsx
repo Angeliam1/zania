@@ -32,7 +32,7 @@ export const useDashboardStats = () => {
       ] = await Promise.all([
         supabase.from('products').select('id, stock_quantity, min_stock_level', { count: 'exact' }),
         supabase.from('orders').select('id, total_amount, status, created_at', { count: 'exact' }),
-        supabase.from('profiles').select('id', { count: 'exact' }),
+        supabase.from('customers').select('id', { count: 'exact' }),
         supabase.from('products').select('id').lt('stock_quantity', 10),
         supabase.from('orders').select('id, total_amount').gte('created_at', today.toISOString()),
         supabase.from('orders').select('*, user_id').order('created_at', { ascending: false }).limit(5),

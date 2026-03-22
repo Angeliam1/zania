@@ -124,13 +124,13 @@ const SearchWithSuggestions = () => {
   };
 
   return (
-    <div className="relative w-full">
+    <div className="relative w-full" style={{ zIndex: 40 }}>
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none z-10" />
         <Input
           ref={inputRef}
           type="text"
-          placeholder="Search products..."
+          placeholder="Search products, brands, and categories…"
           value={searchQuery}
           onChange={(e) => {
             setSearchQuery(e.target.value);
@@ -139,13 +139,13 @@ const SearchWithSuggestions = () => {
           }}
           onFocus={() => setIsOpen(true)}
           onKeyDown={handleKeyDown}
-          className="pl-10 pr-10 h-10 text-sm bg-white text-foreground border border-border/50 rounded-sm focus:ring-2 focus:ring-accent/30 placeholder:text-muted-foreground"
+          className="pl-10 pr-10 h-10 w-full text-sm bg-card text-foreground border border-border rounded-md focus:ring-2 focus:ring-accent/30 placeholder:text-muted-foreground cursor-text"
         />
         {searchQuery && (
           <Button
             variant="ghost"
             size="icon"
-            className="absolute right-1 top-1/2 transform -translate-y-1/2 h-6 w-6"
+            className="absolute right-1 top-1/2 transform -translate-y-1/2 h-6 w-6 z-10"
             onClick={clearSearch}
           >
             <X className="h-4 w-4" />
