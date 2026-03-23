@@ -13,6 +13,7 @@ import Footer from '@/components/Footer';
 import { toast } from '@/hooks/use-toast';
 import VendorProductForm from '@/components/Vendor/VendorProductForm';
 import VendorOnboarding from '@/components/Vendor/VendorOnboarding';
+import VendorWallet from '@/components/Vendor/VendorWallet';
 import MarketplaceHeader from '@/components/Marketplace/MarketplaceHeader';
 import MarketplaceBottomNav from '@/components/Marketplace/MarketplaceBottomNav';
 
