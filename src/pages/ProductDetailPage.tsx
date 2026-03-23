@@ -258,7 +258,7 @@ const ProductDetailPage = () => {
         { name: product.category || 'Products', url: `https://zania.co.ke/products/category/${encodeURIComponent(product.category || '')}` },
         { name: product.name, url: productUrl },
       ]} />
-      <Header />
+      <MarketplaceHeader />
 
       {/* Sticky Scroll Navigation */}
       <div
