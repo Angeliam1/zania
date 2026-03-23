@@ -734,7 +734,7 @@ const ProductDetailPage = () => {
           {isInStock ? (
             <Button
               onClick={handleAddToCart}
-              className="h-11 px-6 rounded-xl font-bold text-sm shadow-lg shadow-primary/25"
+              className="h-11 px-6 rounded-xl font-bold text-sm bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/25"
             >
               <ShoppingCart className="w-4 h-4 mr-2" />
               Add to Cart
