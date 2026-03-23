@@ -77,7 +77,7 @@ const VendorDashboard = () => {
   if (!vendor) {
     return (
       <div className="min-h-screen flex flex-col bg-background">
-        <Header />
+        <MarketplaceHeader />
         <div className="flex-1 py-6 md:py-10">
           <div className="container mx-auto px-4">
             <VendorOnboarding onComplete={fetchVendor} />
