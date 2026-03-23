@@ -12,6 +12,7 @@ import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
 import { convertDatabaseProductToProduct } from '@/utils/productUtils';
 import { TrendingUp, Award, ThumbsUp, Sparkles } from 'lucide-react';
 
+const TrustStrip = lazy(() => import('@/components/Homepage/TrustStrip'));
 const FlashSaleBar = lazy(() => import('@/components/Marketplace/FlashSaleBar'));
 const ProductSection = lazy(() => import('@/components/Marketplace/ProductSection'));
 const CategoriesShowcase = lazy(() => import('@/components/Marketplace/CategoriesShowcase'));
@@ -59,6 +60,10 @@ const Index = () => {
       <StructuredData type="WebSite" data={{ name: 'ZANIA', url: 'https://zania.co.ke' }} />
 
       <MarketplaceHeader />
+
+      {/* Trust strip below header */}
+      <Suspense fallback={null}><TrustStrip /></Suspense>
+
       <HeroWithPromos />
 
       {/* Main content with sidebar */}

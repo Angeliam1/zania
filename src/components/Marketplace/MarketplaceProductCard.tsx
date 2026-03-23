@@ -192,7 +192,7 @@ const MarketplaceProductCard: React.FC<Props> = ({ product, compact = false }) =
           {!compact && isInStock && (
             <button
               onClick={handleAdd}
-              className="mt-1.5 w-full bg-accent hover:bg-accent/90 text-accent-foreground text-[11px] font-bold py-1.5 rounded-sm flex items-center justify-center gap-1 transition-colors"
+              className="mt-1.5 w-full bg-accent hover:bg-accent/90 text-accent-foreground text-[11px] font-bold py-2 rounded-md flex items-center justify-center gap-1 transition-colors shadow-sm"
             >
               <ShoppingCart className="w-3 h-3" />
               Add to Cart
