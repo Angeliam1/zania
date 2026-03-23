@@ -325,6 +325,7 @@ const VendorDashboard = () => {
         </div>
       </div>
       <Footer />
+      <MarketplaceBottomNav />
       <VendorProductForm
         open={productFormOpen}
         onOpenChange={setProductFormOpen}
