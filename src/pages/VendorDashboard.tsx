@@ -92,7 +92,7 @@ const VendorDashboard = () => {
   if (vendor.status !== 'active') {
     return (
       <div className="min-h-screen flex flex-col bg-background">
-        <Header />
+        <MarketplaceHeader />
         <div className="flex-1 flex items-center justify-center py-16">
           <div className="text-center max-w-sm px-4">
             <div className={`w-16 h-16 ${vendor.status === 'rejected' ? 'bg-destructive/10' : 'bg-amber-500/10'} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
