@@ -136,7 +136,7 @@ const ProductDetailPage = () => {
   if (!product) {
     return (
       <div className="min-h-screen flex flex-col">
-        <Header />
+        <MarketplaceHeader />
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center space-y-4">
             <div className="w-20 h-20 bg-muted rounded-2xl flex items-center justify-center mx-auto">
