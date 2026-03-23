@@ -269,25 +269,7 @@ const VendorDashboard = () => {
             </TabsContent>
 
             <TabsContent value="payouts" className="mt-4">
-              <h3 className="font-bold text-sm mb-3">Payouts</h3>
-              {payouts.length === 0 ? (
-                <Card><CardContent className="text-center py-8">
-                  <DollarSign className="w-10 h-10 mx-auto mb-2 text-muted-foreground/30" />
-                  <p className="text-sm text-muted-foreground">No payouts yet</p>
-                </CardContent></Card>
-              ) : (
-                <div className="space-y-2">
-                  {payouts.map(p => (
-                    <Card key={p.id}><CardContent className="p-3 flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium">KSh {p.amount.toLocaleString()}</p>
-                        <p className="text-xs text-muted-foreground">{new Date(p.created_at).toLocaleDateString()}</p>
-                      </div>
-                      <Badge variant={p.status === 'completed' ? 'default' : 'secondary'}>{p.status}</Badge>
-                    </CardContent></Card>
-                  ))}
-                </div>
-              )}
+              <VendorWallet vendor={vendor} payouts={payouts} onRefresh={() => fetchVendorData(vendor.id)} />
             </TabsContent>
 
             <TabsContent value="settings" className="mt-4">
