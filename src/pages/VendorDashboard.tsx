@@ -190,7 +190,7 @@ const VendorDashboard = () => {
             <TabsList className="bg-muted/30 rounded-xl p-1 w-full md:w-auto">
               <TabsTrigger value="products" className="rounded-lg text-xs font-bold flex-1 md:flex-none">Products</TabsTrigger>
               <TabsTrigger value="orders" className="rounded-lg text-xs font-bold flex-1 md:flex-none">Orders</TabsTrigger>
-              <TabsTrigger value="payouts" className="rounded-lg text-xs font-bold flex-1 md:flex-none">Payouts</TabsTrigger>
+              <TabsTrigger value="payouts" className="rounded-lg text-xs font-bold flex-1 md:flex-none">Wallet</TabsTrigger>
               <TabsTrigger value="settings" className="rounded-lg text-xs font-bold flex-1 md:flex-none">Settings</TabsTrigger>
             </TabsList>
 
