@@ -124,8 +124,8 @@ const VendorDashboard = () => {
   const platformFee = totalSales * (commissionRate / 100);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header />
+    <div className="min-h-screen flex flex-col bg-background pb-16 md:pb-0">
+      <MarketplaceHeader />
       <div className="flex-1 py-4 md:py-6">
         <div className="container mx-auto px-3 md:px-4 max-w-6xl">
           {/* Store header */}
