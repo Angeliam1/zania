@@ -18,7 +18,8 @@ import { useWishlist } from '@/hooks/useWishlist';
 import { useRecentlyViewed } from '@/hooks/useRecentlyViewed';
 import { useStockNotifications } from '@/hooks/useStockNotifications';
 import { toast } from '@/hooks/use-toast';
-import Header from '@/components/Header';
+import MarketplaceHeader from '@/components/Marketplace/MarketplaceHeader';
+import MarketplaceBottomNav from '@/components/Marketplace/MarketplaceBottomNav';
 import Footer from '@/components/Footer';
 import { ReviewsList } from '@/components/Reviews/ReviewsList';
 import EnhancedReviewsList from '@/components/Reviews/EnhancedReviewsList';
@@ -135,7 +136,7 @@ const ProductDetailPage = () => {
   if (!product) {
     return (
       <div className="min-h-screen flex flex-col">
-        <Header />
+        <MarketplaceHeader />
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center space-y-4">
             <div className="w-20 h-20 bg-muted rounded-2xl flex items-center justify-center mx-auto">
@@ -257,7 +258,7 @@ const ProductDetailPage = () => {
         { name: product.category || 'Products', url: `https://zania.co.ke/products/category/${encodeURIComponent(product.category || '')}` },
         { name: product.name, url: productUrl },
       ]} />
-      <Header />
+      <MarketplaceHeader />
 
       {/* Sticky Scroll Navigation */}
       <div
@@ -541,7 +542,7 @@ const ProductDetailPage = () => {
                   {isInStock ? (
                     <Button
                       onClick={handleAddToCart}
-                      className="flex-1 min-w-[140px] h-12 rounded-xl font-bold text-sm shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all"
+                      className="flex-1 min-w-[140px] h-12 rounded-xl font-bold text-sm bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/25 hover:shadow-xl hover:shadow-accent/30 transition-all"
                     >
                       <ShoppingCart className="w-4 h-4 mr-2" />
                       Add to Cart
@@ -733,7 +734,7 @@ const ProductDetailPage = () => {
           {isInStock ? (
             <Button
               onClick={handleAddToCart}
-              className="h-11 px-6 rounded-xl font-bold text-sm shadow-lg shadow-primary/25"
+              className="h-11 px-6 rounded-xl font-bold text-sm bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/25"
             >
               <ShoppingCart className="w-4 h-4 mr-2" />
               Add to Cart
@@ -753,6 +754,7 @@ const ProductDetailPage = () => {
       </div>
 
       <Footer />
+      <MarketplaceBottomNav />
     </div>
   );
 };

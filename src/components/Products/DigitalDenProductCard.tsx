@@ -344,7 +344,7 @@ const DigitalDenProductCard: React.FC<DigitalDenProductCardProps> = ({ product }
           {/* Add to Cart / Notify */}
           {activeInStock ? (
             <Button
-              className="w-full h-9 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl shadow-sm"
+              className="w-full h-9 text-xs bg-accent hover:bg-accent/90 text-accent-foreground font-semibold rounded-xl shadow-sm"
               onClick={handleAddToCart}
             >
               <ShoppingCart className="h-3.5 w-3.5 mr-1.5" />

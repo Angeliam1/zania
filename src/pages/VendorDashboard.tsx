@@ -13,6 +13,8 @@ import Footer from '@/components/Footer';
 import { toast } from '@/hooks/use-toast';
 import VendorProductForm from '@/components/Vendor/VendorProductForm';
 import VendorOnboarding from '@/components/Vendor/VendorOnboarding';
+import MarketplaceHeader from '@/components/Marketplace/MarketplaceHeader';
+import MarketplaceBottomNav from '@/components/Marketplace/MarketplaceBottomNav';
 
 const VendorDashboard = () => {
   const { user } = useAuth();
@@ -62,7 +64,7 @@ const VendorDashboard = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col">
-        <Header />
+        <MarketplaceHeader />
         <div className="flex-1 flex items-center justify-center">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
@@ -75,7 +77,7 @@ const VendorDashboard = () => {
   if (!vendor) {
     return (
       <div className="min-h-screen flex flex-col bg-background">
-        <Header />
+        <MarketplaceHeader />
         <div className="flex-1 py-6 md:py-10">
           <div className="container mx-auto px-4">
             <VendorOnboarding onComplete={fetchVendor} />
@@ -90,7 +92,7 @@ const VendorDashboard = () => {
   if (vendor.status !== 'active') {
     return (
       <div className="min-h-screen flex flex-col bg-background">
-        <Header />
+        <MarketplaceHeader />
         <div className="flex-1 flex items-center justify-center py-16">
           <div className="text-center max-w-sm px-4">
             <div className={`w-16 h-16 ${vendor.status === 'rejected' ? 'bg-destructive/10' : 'bg-amber-500/10'} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
@@ -122,8 +124,8 @@ const VendorDashboard = () => {
   const platformFee = totalSales * (commissionRate / 100);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header />
+    <div className="min-h-screen flex flex-col bg-background pb-16 md:pb-0">
+      <MarketplaceHeader />
       <div className="flex-1 py-4 md:py-6">
         <div className="container mx-auto px-3 md:px-4 max-w-6xl">
           {/* Store header */}
@@ -323,6 +325,7 @@ const VendorDashboard = () => {
         </div>
       </div>
       <Footer />
+      <MarketplaceBottomNav />
       <VendorProductForm
         open={productFormOpen}
         onOpenChange={setProductFormOpen}
