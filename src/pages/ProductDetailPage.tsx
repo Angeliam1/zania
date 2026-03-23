@@ -754,6 +754,7 @@ const ProductDetailPage = () => {
       </div>
 
       <Footer />
+      <MarketplaceBottomNav />
     </div>
   );
 };
