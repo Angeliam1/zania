@@ -42,9 +42,69 @@ serve(async (req) => {
         metadata: { phone, result_desc: ResultDesc },
       });
 
+      // Commission split: find order and credit vendor wallet
+      // Look up order by matching the checkout request or recent pending orders
+      const { data: recentOrders } = await supabase
+        .from('orders')
+        .select('id, items, total_amount, status')
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      if (recentOrders && recentOrders.length > 0) {
+        // Match by amount
+        const matchedOrder = recentOrders.find((o: any) => Math.abs(Number(o.total_amount) - amount) < 1);
+        
+        if (matchedOrder) {
+          // Update order status to processing
+          await supabase.from('orders').update({ status: 'processing', payment_method: 'mpesa' }).eq('id', matchedOrder.id);
+          
+          // Update payment log with order reference
+          await supabase.from('payment_logs').update({ order_id: matchedOrder.id }).eq('transaction_id', CheckoutRequestID);
+
+          // Split commission to vendors
+          const orderItems = Array.isArray(matchedOrder.items) ? matchedOrder.items : [];
+          const vendorTotals: Record<string, number> = {};
+
+          for (const item of orderItems) {
+            const productId = item.productId || item.product_id;
+            if (!productId) continue;
+
+            const { data: product } = await supabase
+              .from('products')
+              .select('vendor_id, price')
+              .eq('id', productId)
+              .maybeSingle();
+
+            if (product?.vendor_id) {
+              const itemTotal = (item.price || product.price) * (item.quantity || 1);
+              vendorTotals[product.vendor_id] = (vendorTotals[product.vendor_id] || 0) + itemTotal;
+            }
+          }
+
+          // Credit vendor wallets after commission deduction
+          for (const [vendorId, total] of Object.entries(vendorTotals)) {
+            const { data: vendor } = await supabase
+              .from('vendors')
+              .select('commission_rate, wallet_balance, total_sales')
+              .eq('id', vendorId)
+              .maybeSingle();
+
+            if (vendor) {
+              const commissionRate = vendor.commission_rate || 10;
+              const vendorShare = total * (1 - commissionRate / 100);
+              
+              await supabase.from('vendors').update({
+                wallet_balance: (vendor.wallet_balance || 0) + vendorShare,
+                total_sales: (vendor.total_sales || 0) + total,
+              }).eq('id', vendorId);
+            }
+          }
+        }
+      }
+
       console.log(`✅ M-Pesa payment received: ${mpesaReceipt} - KSh ${amount}`);
     } else {
-      // Log failed payment
       await supabase.from('payment_logs').insert({
         amount: 0,
         payment_method: 'mpesa',
