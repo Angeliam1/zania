@@ -13,6 +13,7 @@ import Footer from '@/components/Footer';
 import { toast } from '@/hooks/use-toast';
 import VendorProductForm from '@/components/Vendor/VendorProductForm';
 import VendorOnboarding from '@/components/Vendor/VendorOnboarding';
+import VendorWallet from '@/components/Vendor/VendorWallet';
 import MarketplaceHeader from '@/components/Marketplace/MarketplaceHeader';
 import MarketplaceBottomNav from '@/components/Marketplace/MarketplaceBottomNav';
 
@@ -189,7 +190,7 @@ const VendorDashboard = () => {
             <TabsList className="bg-muted/30 rounded-xl p-1 w-full md:w-auto">
               <TabsTrigger value="products" className="rounded-lg text-xs font-bold flex-1 md:flex-none">Products</TabsTrigger>
               <TabsTrigger value="orders" className="rounded-lg text-xs font-bold flex-1 md:flex-none">Orders</TabsTrigger>
-              <TabsTrigger value="payouts" className="rounded-lg text-xs font-bold flex-1 md:flex-none">Payouts</TabsTrigger>
+              <TabsTrigger value="payouts" className="rounded-lg text-xs font-bold flex-1 md:flex-none">Wallet</TabsTrigger>
               <TabsTrigger value="settings" className="rounded-lg text-xs font-bold flex-1 md:flex-none">Settings</TabsTrigger>
             </TabsList>
 
@@ -268,25 +269,7 @@ const VendorDashboard = () => {
             </TabsContent>
 
             <TabsContent value="payouts" className="mt-4">
-              <h3 className="font-bold text-sm mb-3">Payouts</h3>
-              {payouts.length === 0 ? (
-                <Card><CardContent className="text-center py-8">
-                  <DollarSign className="w-10 h-10 mx-auto mb-2 text-muted-foreground/30" />
-                  <p className="text-sm text-muted-foreground">No payouts yet</p>
-                </CardContent></Card>
-              ) : (
-                <div className="space-y-2">
-                  {payouts.map(p => (
-                    <Card key={p.id}><CardContent className="p-3 flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium">KSh {p.amount.toLocaleString()}</p>
-                        <p className="text-xs text-muted-foreground">{new Date(p.created_at).toLocaleDateString()}</p>
-                      </div>
-                      <Badge variant={p.status === 'completed' ? 'default' : 'secondary'}>{p.status}</Badge>
-                    </CardContent></Card>
-                  ))}
-                </div>
-              )}
+              <VendorWallet vendor={vendor} payouts={payouts} onRefresh={() => fetchVendorData(vendor.id)} />
             </TabsContent>
 
             <TabsContent value="settings" className="mt-4">
