@@ -122,14 +122,15 @@ const AdminDashboardHome = () => {
       link: '/admin/inventory',
     },
     {
-      label: 'Failed Pay',
-      value: enterpriseStats?.failedPayments || 0,
-      icon: CreditCard,
-      color: 'text-red-600',
-      bg: 'bg-red-500/10',
-      border: 'border-red-500/20',
-      alert: (enterpriseStats?.failedPayments || 0) > 0,
-      link: '/admin/payments',
+      label: 'Vendors',
+      value: vendorStats?.total || 0,
+      sub: vendorStats?.pending ? `${vendorStats.pending} pending` : undefined,
+      icon: Store,
+      color: 'text-indigo-600',
+      bg: 'bg-indigo-500/10',
+      border: 'border-indigo-500/20',
+      alert: (vendorStats?.pending || 0) > 0,
+      link: '/admin/vendors',
     },
   ];
 

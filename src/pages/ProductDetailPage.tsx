@@ -693,6 +693,36 @@ const ProductDetailPage = () => {
             </div>
           </section>
 
+          {/* EXPLORE Section — Image & Media Gallery */}
+          <section
+            ref={(el) => { sectionRefs.current.explore = el; }}
+            id="explore"
+            className="mt-10 scroll-mt-20"
+          >
+            <h2 className="text-xl font-black mb-4 text-foreground">Explore</h2>
+            <div className="bg-card rounded-2xl p-6 border border-border/30">
+              {product.images && product.images.length > 1 ? (
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {product.images.map((img, i) => (
+                    <button
+                      key={i}
+                      onClick={() => { setSelectedImageIndex(i); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                      className="aspect-square rounded-xl overflow-hidden border border-border/30 hover:border-accent/50 hover:shadow-lg transition-all group"
+                    >
+                      <img src={img} alt={`${product.name} view ${i + 1}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-12 text-muted-foreground">
+                  <Package className="w-12 h-12 mx-auto mb-3 opacity-30" />
+                  <p className="text-sm font-medium">More images & videos coming soon</p>
+                  <p className="text-xs mt-1">Check back for detailed product media</p>
+                </div>
+              )}
+            </div>
+          </section>
+
           {/* REVIEWS Section */}
           <section
             ref={(el) => { sectionRefs.current.reviews = el; }}
