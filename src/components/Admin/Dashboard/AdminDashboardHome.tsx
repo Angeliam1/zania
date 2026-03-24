@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { useDashboardStats } from '@/hooks/useDashboardStats';
 import { useEnterpriseStats } from '@/hooks/useEnterpriseStats';
+import { supabase } from '@/integrations/supabase/client';
+import { useQuery } from '@tanstack/react-query';
 import { RevenueChart } from './RevenueChart';
 import { OrdersBreakdown } from './OrdersBreakdown';
 import { VendorPerformance } from './VendorPerformance';
