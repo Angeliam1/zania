@@ -20,6 +20,16 @@ import { ActivityFeed } from './ActivityFeed';
 const AdminDashboardHome = () => {
   const { data: stats, isLoading: statsLoading, refetch } = useDashboardStats();
   const { data: enterpriseStats, isLoading: enterpriseLoading } = useEnterpriseStats();
+  const { data: vendorStats } = useQuery({
+    queryKey: ['vendor-stats'],
+    queryFn: async () => {
+      const [{ count: total }, { count: pending }] = await Promise.all([
+        supabase.from('vendors').select('*', { count: 'exact', head: true }),
+        supabase.from('vendors').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+      ]);
+      return { total: total || 0, pending: pending || 0 };
+    },
+  });
 
   const isLoading = statsLoading || enterpriseLoading;
 
