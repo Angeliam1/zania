@@ -36,13 +36,14 @@ import CustomersAlsoBought from '@/components/Products/CustomersAlsoBought';
 import RecentlyViewed from '@/components/RecentlyViewed';
 import { ProductVariant } from '@/types';
 
-const SECTION_IDS = ['overview', 'specifications', 'features', 'reviews'] as const;
+const SECTION_IDS = ['overview', 'specifications', 'features', 'explore', 'reviews'] as const;
 type SectionId = typeof SECTION_IDS[number];
 
 const SECTION_LABELS: Record<SectionId, string> = {
   overview: 'Overview',
   specifications: 'Specifications',
   features: 'Features',
+  explore: 'Explore',
   reviews: 'Reviews',
 };
 
