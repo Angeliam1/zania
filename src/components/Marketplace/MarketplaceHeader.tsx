@@ -28,6 +28,7 @@ const LogoWithFallback = ({ className }: { className?: string }) => {
 
   return (
     <div className="flex flex-col items-center gap-0">
+      {/* Light mode: dark logo, Dark mode: white logo via CSS classes */}
       <img
         src={zaniaLogo}
         alt="ZANIA — Africa's Choice for Everything"

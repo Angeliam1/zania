@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { useDashboardStats } from '@/hooks/useDashboardStats';
 import { useEnterpriseStats } from '@/hooks/useEnterpriseStats';
+import { supabase } from '@/integrations/supabase/client';
+import { useQuery } from '@tanstack/react-query';
 import { RevenueChart } from './RevenueChart';
 import { OrdersBreakdown } from './OrdersBreakdown';
 import { VendorPerformance } from './VendorPerformance';
@@ -18,6 +20,16 @@ import { ActivityFeed } from './ActivityFeed';
 const AdminDashboardHome = () => {
   const { data: stats, isLoading: statsLoading, refetch } = useDashboardStats();
   const { data: enterpriseStats, isLoading: enterpriseLoading } = useEnterpriseStats();
+  const { data: vendorStats } = useQuery({
+    queryKey: ['vendor-stats'],
+    queryFn: async () => {
+      const [{ count: total }, { count: pending }] = await Promise.all([
+        supabase.from('vendors').select('*', { count: 'exact', head: true }),
+        supabase.from('vendors').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+      ]);
+      return { total: total || 0, pending: pending || 0 };
+    },
+  });
 
   const isLoading = statsLoading || enterpriseLoading;
 
@@ -110,14 +122,15 @@ const AdminDashboardHome = () => {
       link: '/admin/inventory',
     },
     {
-      label: 'Failed Pay',
-      value: enterpriseStats?.failedPayments || 0,
-      icon: CreditCard,
-      color: 'text-red-600',
-      bg: 'bg-red-500/10',
-      border: 'border-red-500/20',
-      alert: (enterpriseStats?.failedPayments || 0) > 0,
-      link: '/admin/payments',
+      label: 'Vendors',
+      value: vendorStats?.total || 0,
+      sub: vendorStats?.pending ? `${vendorStats.pending} pending` : undefined,
+      icon: Store,
+      color: 'text-indigo-600',
+      bg: 'bg-indigo-500/10',
+      border: 'border-indigo-500/20',
+      alert: (vendorStats?.pending || 0) > 0,
+      link: '/admin/vendors',
     },
   ];
 
