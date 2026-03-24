@@ -70,6 +70,7 @@ const ProductDetailPage = () => {
     overview: null,
     specifications: null,
     features: null,
+    explore: null,
     reviews: null,
   });
   const navTriggerRef = useRef<HTMLDivElement>(null);
