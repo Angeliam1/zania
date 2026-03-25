@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense } from 'react'; // ZANIA v2 — carousel product sections
 import MarketplaceHeader from '@/components/Marketplace/MarketplaceHeader';
 import HeroWithPromos from '@/components/Marketplace/HeroWithPromos';
 import CategorySidebar from '@/components/Marketplace/CategorySidebar';
