@@ -75,7 +75,7 @@ const MarketplaceProductCard: React.FC<Props> = ({ product, compact = false }) =
 
   return (
     <Link to={`/product/${product.id}`} className="block group">
-      <div className="bg-card border border-border/40 hover:border-accent/30 hover:shadow-lg transition-all duration-200 h-full flex flex-col rounded-sm overflow-hidden">
+      <div className="bg-card border border-border/40 hover:border-accent/30 hover:shadow-lg transition-all duration-200 h-full flex flex-col rounded-lg overflow-hidden">
         {/* Image */}
         <div className="relative bg-white">
           <div className={cn("flex items-center justify-center p-2", compact ? "aspect-square" : "aspect-[4/3]")}>

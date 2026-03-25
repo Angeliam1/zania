@@ -125,7 +125,8 @@ const SearchWithSuggestions = () => {
 
   return (
     <div className="relative w-full" style={{ zIndex: 40 }}>
-      <div className="relative">
+      {/* Clickable wrapper ensures entire bar activates input */}
+      <div className="relative cursor-text" onClick={() => inputRef.current?.focus()}>
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none z-10" />
         <Input
           ref={inputRef}
@@ -139,7 +140,8 @@ const SearchWithSuggestions = () => {
           }}
           onFocus={() => setIsOpen(true)}
           onKeyDown={handleKeyDown}
-          className="pl-10 pr-10 h-10 w-full text-sm bg-card text-foreground border border-border rounded-md focus:ring-2 focus:ring-accent/30 placeholder:text-muted-foreground cursor-text"
+          className="pl-10 pr-10 h-10 w-full text-sm bg-card text-foreground border border-border rounded-lg focus:ring-2 focus:ring-accent/30 placeholder:text-muted-foreground cursor-text"
+          style={{ pointerEvents: 'auto' }}
         />
         {searchQuery && (
           <Button
