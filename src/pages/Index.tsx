@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from 'react'; // ZANIA v2 — carousel product sections
+import React, { lazy, Suspense } from 'react';
 import MarketplaceHeader from '@/components/Marketplace/MarketplaceHeader';
 import HeroWithPromos from '@/components/Marketplace/HeroWithPromos';
 import CategorySidebar from '@/components/Marketplace/CategorySidebar';
@@ -10,7 +10,7 @@ import { LazyLoadSection } from '@/components/Performance/LazyLoadSection';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
 import { convertDatabaseProductToProduct } from '@/utils/productUtils';
-import { TrendingUp, Award, ThumbsUp, Sparkles } from 'lucide-react';
+import { TrendingUp, Award, ThumbsUp, Sparkles, Flame, Star } from 'lucide-react';
 
 const TrustStrip = lazy(() => import('@/components/Homepage/TrustStrip'));
 const FlashSaleBar = lazy(() => import('@/components/Marketplace/FlashSaleBar'));
@@ -26,10 +26,10 @@ const AIChatWidget = lazy(() => import('@/components/AIChat/AIChatWidget'));
 const WhatsAppButton = lazy(() => import('@/components/LiveChat/WhatsAppButton'));
 
 const SectionSkeleton = () => (
-  <div className="mt-3">
-    <Skeleton className="h-8 w-full mb-2 rounded-sm" />
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-      {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-48 rounded-sm" />)}
+  <div className="mt-4">
+    <Skeleton className="h-9 w-48 mb-3 rounded-lg" />
+    <div className="flex gap-3 overflow-hidden">
+      {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-56 w-[180px] rounded-lg shrink-0" />)}
     </div>
   </div>
 );
@@ -48,6 +48,7 @@ const Index = () => {
   const bestSellers = [...allProducts].sort((a, b) => (b.reviews || 0) - (a.reviews || 0));
   const recommended = allProducts.filter(p => p.originalPrice && p.originalPrice > p.price);
   const newArrivals = [...allProducts].slice().reverse();
+  const topRated = [...allProducts].filter(p => (p.rating || 0) >= 4).sort((a, b) => (b.rating || 0) - (a.rating || 0));
 
   return (
     <div className="min-h-screen bg-muted/40 pb-16 md:pb-0">
@@ -60,13 +61,9 @@ const Index = () => {
       <StructuredData type="WebSite" data={{ name: 'ZANIA', url: 'https://zania.co.ke' }} />
 
       <MarketplaceHeader />
-
-      {/* Trust strip below header */}
       <Suspense fallback={null}><TrustStrip /></Suspense>
-
       <HeroWithPromos />
 
-      {/* Main content with sidebar */}
       <div className="max-w-[1280px] mx-auto px-3 md:px-4 flex gap-3 mt-3">
         <CategorySidebar />
 
@@ -79,11 +76,17 @@ const Index = () => {
           <LazySection>
             <ProductSection title="Best Sellers" products={bestSellers} viewAllLink="/products" icon={<Award className="w-4 h-4 text-accent" />} />
           </LazySection>
+          <LazySection>
+            <ProductSection title="Hot Deals" products={recommended.length > 0 ? recommended : allProducts} viewAllLink="/deals" icon={<Flame className="w-4 h-4 text-destructive" />} />
+          </LazySection>
           <LazySection><HowItWorks /></LazySection>
           <LazySection>
             <ProductSection title="Recommended For You" products={recommended.length > 0 ? recommended : allProducts} viewAllLink="/products" icon={<ThumbsUp className="w-4 h-4 text-accent" />} />
           </LazySection>
           <LazySection><VendorHighlights /></LazySection>
+          <LazySection>
+            <ProductSection title="Top Rated" products={topRated.length > 0 ? topRated : allProducts} viewAllLink="/products" icon={<Star className="w-4 h-4 text-warning" />} />
+          </LazySection>
           <LazySection>
             <ProductSection title="New Arrivals" products={newArrivals} viewAllLink="/products" icon={<Sparkles className="w-4 h-4 text-accent" />} />
           </LazySection>
