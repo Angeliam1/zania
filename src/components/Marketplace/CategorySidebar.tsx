@@ -8,7 +8,7 @@ const CategorySidebar = () => {
 
   return (
     <div className="hidden lg:block w-[200px] shrink-0">
-      <div className="bg-card border border-border/40 rounded-sm overflow-hidden sticky top-[110px]">
+      <div className="bg-card border border-border/40 rounded-lg overflow-hidden sticky top-[110px]">
         <div className="bg-primary text-primary-foreground text-[11px] font-bold px-3 py-2 uppercase tracking-wider">
           Categories
         </div>

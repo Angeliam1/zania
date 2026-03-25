@@ -21,7 +21,7 @@ const CategoriesShowcase = () => {
           <Link
             key={cat.id}
             to={`/products/category/${encodeURIComponent(cat.name)}`}
-            className="group flex flex-col items-center gap-2 p-3 bg-card border border-border/30 rounded-xl hover:border-accent/40 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+            className="group flex flex-col items-center gap-2 p-3 bg-card border border-border/30 rounded-lg hover:border-accent/40 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
           >
             {cat.image_url ? (
               <div className="w-12 h-12 rounded-xl overflow-hidden bg-muted/30 shadow-sm">
