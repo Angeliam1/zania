@@ -142,7 +142,6 @@ const VendorImageUpload: React.FC<VendorImageUploadProps> = ({
         type="file"
         accept="image/*"
         multiple
-        capture="environment"
         className="hidden"
         onChange={e => handleFiles(e.target.files)}
       />
@@ -209,6 +208,7 @@ const VendorImageUpload: React.FC<VendorImageUploadProps> = ({
               if (fileInputRef.current) {
                 fileInputRef.current.setAttribute('capture', 'environment');
                 fileInputRef.current.click();
+                setTimeout(() => fileInputRef.current?.removeAttribute('capture'), 100);
               }
             }}
           >

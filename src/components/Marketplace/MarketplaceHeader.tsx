@@ -19,9 +19,6 @@ const LogoWithFallback = ({ className }: { className?: string }) => {
         <span className={`font-black tracking-tight text-primary-foreground drop-shadow-md ${isMobile ? 'text-[11vw]' : 'text-3xl'}`}>
           🌍 ZANIA
         </span>
-        <span className={`text-primary-foreground/70 font-medium mt-0.5 ${isMobile ? 'text-[2.5vw]' : 'text-[9px]'}`}>
-          Africa's Choice for Everything
-        </span>
       </div>
     );
   }
@@ -31,16 +28,13 @@ const LogoWithFallback = ({ className }: { className?: string }) => {
       {/* Light mode: dark logo, Dark mode: white logo via CSS classes */}
       <img
         src={zaniaLogo}
-        alt="ZANIA — Africa's Choice for Everything"
+        alt="ZANIA"
         onError={() => setImgError(true)}
         className={`object-contain relative z-10 drop-shadow-[0_1px_3px_rgba(0,0,0,0.3)] ${
           isMobile ? 'h-auto w-[70vw] max-w-[280px]' : 'h-12 w-auto max-w-[220px]'
         }`}
         style={{ filter: 'brightness(0) invert(1)' }}
       />
-      <span className={`text-primary-foreground/80 font-medium tracking-wide leading-none mt-1 ${isMobile ? 'text-[2.8vw]' : 'text-[10px]'}`}>
-        Africa's Choice for Everything
-      </span>
     </div>
   );
 };
@@ -178,7 +172,7 @@ const MarketplaceHeader = () => {
               <div>
                 <p className="text-xs text-primary-foreground/60">Welcome to</p>
                 <p className="font-bold text-sm">ZANIA</p>
-                <p className="text-[9px] text-primary-foreground/50">Africa's Choice for Everything</p>
+                
               </div>
               <button onClick={() => setSidebarOpen(false)}>
                 <X className="w-5 h-5 text-primary-foreground/60" />
