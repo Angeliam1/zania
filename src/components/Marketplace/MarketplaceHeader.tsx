@@ -25,13 +25,13 @@ const LogoWithFallback = ({ className }: { className?: string }) => {
 
   return (
     <div className="flex flex-col items-center gap-0">
-      {/* Light mode: dark logo, Dark mode: white logo via CSS classes */}
+      {/* Logo: always white on the dark primary header */}
       <img
         src={zaniaLogo}
         alt="ZANIA"
         onError={() => setImgError(true)}
-        className={`object-contain relative z-10 drop-shadow-[0_1px_3px_rgba(0,0,0,0.3)] ${
-          isMobile ? 'h-auto w-[70vw] max-w-[280px]' : 'h-12 w-auto max-w-[220px]'
+        className={`object-contain relative z-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.4)] ${
+          isMobile ? 'h-auto w-[60vw] max-w-[240px]' : 'h-12 w-auto max-w-[220px]'
         }`}
         style={{ filter: 'brightness(0) invert(1)' }}
       />

@@ -18,6 +18,7 @@ import VendorProductForm from '@/components/Vendor/VendorProductForm';
 import VendorOnboarding from '@/components/Vendor/VendorOnboarding';
 import MarketplaceHeader from '@/components/Marketplace/MarketplaceHeader';
 import MarketplaceBottomNav from '@/components/Marketplace/MarketplaceBottomNav';
+import EmptyState from '@/components/Marketplace/EmptyState';
 import { cn } from '@/lib/utils';
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
@@ -101,8 +102,11 @@ const VendorDashboard = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0B0F1A]">
-        <Loader2 className="w-8 h-8 animate-spin text-accent" />
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <Loader2 className="w-8 h-8 animate-spin text-accent mx-auto" />
+          <p className="text-sm text-muted-foreground mt-3">Loading dashboard...</p>
+        </div>
       </div>
     );
   }
@@ -125,10 +129,10 @@ const VendorDashboard = () => {
         <MarketplaceHeader />
         <div className="flex-1 flex items-center justify-center py-16">
           <div className="text-center max-w-sm px-4">
-            <div className={`w-16 h-16 ${vendor.status === 'rejected' ? 'bg-destructive/10' : 'bg-amber-500/10'} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
-              <Clock className={`w-8 h-8 ${vendor.status === 'rejected' ? 'text-destructive' : 'text-amber-600'}`} />
+            <div className={`w-16 h-16 ${vendor.status === 'rejected' ? 'bg-destructive/10' : 'bg-warning/10'} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
+              <Clock className={`w-8 h-8 ${vendor.status === 'rejected' ? 'text-destructive' : 'text-warning'}`} />
             </div>
-            <h2 className="text-xl font-black mb-2">
+            <h2 className="text-xl font-black text-foreground mb-2">
               {vendor.status === 'rejected' ? 'Application Not Approved' : 'Application Under Review'}
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -150,9 +154,7 @@ const VendorDashboard = () => {
   const availableBalance = Math.max(0, walletBalance - totalWithdrawn);
   const pendingOrders = orders.filter(o => o.status === 'pending').length;
   const completedOrders = orders.filter(o => o.status === 'delivered').length;
-  const totalVariants = products.reduce((sum, p) => sum + (p.product_variants?.length || 0), 0);
 
-  // Mock chart data (derived from orders)
   const salesChartData = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() - (6 - i));
     const dayOrders = orders.filter(o => new Date(o.created_at).toDateString() === d.toDateString());
@@ -161,22 +163,21 @@ const VendorDashboard = () => {
 
   const topProducts = [...products].sort((a, b) => (b.stock_quantity || 0) - (a.stock_quantity || 0)).slice(0, 5);
 
-  // Workflow steps
   const workflowSteps = [
-    { title: 'Signup & Setup', items: ['Register Account', 'Complete Profile', 'KYC Verification'], color: 'from-blue-500 to-blue-600', icon: UserCheck },
-    { title: 'Product Management', items: ['Upload Products', 'Manage Inventory'], color: 'from-accent to-orange-600', icon: Upload },
-    { title: 'Order Processing', items: ['Receive Orders', 'Update Status', 'Complete Delivery'], color: 'from-emerald-500 to-emerald-600', icon: ShoppingCart },
-    { title: 'Payout & Support', items: ['Withdraw Earnings', 'Track Payments', 'Get Help'], color: 'from-purple-500 to-purple-600', icon: Headphones },
+    { title: 'Signup & Setup', items: ['Register Account', 'Complete Profile', 'KYC Verification'], color: 'from-info/20 to-info/5', borderColor: 'border-info/30', icon: UserCheck, iconColor: 'text-info' },
+    { title: 'Product Management', items: ['Upload Products', 'Manage Inventory'], color: 'from-accent/20 to-accent/5', borderColor: 'border-accent/30', icon: Upload, iconColor: 'text-accent' },
+    { title: 'Order Processing', items: ['Receive Orders', 'Update Status', 'Complete Delivery'], color: 'from-success/20 to-success/5', borderColor: 'border-success/30', icon: ShoppingCart, iconColor: 'text-success' },
+    { title: 'Payout & Support', items: ['Withdraw Earnings', 'Track Payments', 'Get Help'], color: 'from-purple-500/20 to-purple-500/5', borderColor: 'border-purple-500/30', icon: Headphones, iconColor: 'text-purple-400' },
   ];
 
   const Sidebar = () => (
-    <div className="flex flex-col h-full bg-[#0d1117] text-white">
-      <div className="p-5 border-b border-white/10">
+    <div className="flex flex-col h-full bg-card border-r border-border">
+      <div className="p-5 border-b border-border">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-accent to-orange-600 flex items-center justify-center font-bold text-white text-lg">Z</div>
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-accent to-orange-600 flex items-center justify-center font-bold text-accent-foreground text-lg">Z</div>
           <div>
-            <p className="font-bold text-sm">ZANIA Vendor</p>
-            <p className="text-[10px] text-gray-400">{vendor.store_name}</p>
+            <p className="font-bold text-sm text-foreground">ZANIA Vendor</p>
+            <p className="text-[10px] text-muted-foreground">{vendor.store_name}</p>
           </div>
         </div>
       </div>
@@ -187,7 +188,7 @@ const VendorDashboard = () => {
             onClick={() => { setActiveTab(item.id); setSidebarOpen(false); }}
             className={cn(
               'w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all',
-              activeTab === item.id ? 'bg-accent text-white shadow-lg shadow-accent/30' : 'text-gray-400 hover:bg-white/5 hover:text-white'
+              activeTab === item.id ? 'bg-accent text-accent-foreground shadow-lg shadow-accent/20' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             )}
           >
             <item.icon className="w-4 h-4" />
@@ -195,8 +196,8 @@ const VendorDashboard = () => {
           </button>
         ))}
       </nav>
-      <div className="p-3 border-t border-white/10">
-        <button onClick={logout} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-gray-400 hover:text-red-400 hover:bg-red-500/10 transition-all">
+      <div className="p-3 border-t border-border">
+        <button onClick={logout} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all">
           <LogOut className="w-4 h-4" /> Sign Out
         </button>
       </div>
@@ -204,7 +205,7 @@ const VendorDashboard = () => {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#0B0F1A] text-white">
+    <div className="min-h-screen flex bg-background text-foreground">
       {/* Desktop sidebar */}
       <div className="hidden lg:flex flex-col w-60 fixed left-0 top-0 bottom-0 z-40">
         <Sidebar />
@@ -221,17 +222,17 @@ const VendorDashboard = () => {
       {/* Main content */}
       <div className="flex-1 lg:ml-60 min-h-screen flex flex-col">
         {/* Top header */}
-        <header className="sticky top-0 z-30 bg-[#0d1117]/90 backdrop-blur-xl border-b border-white/10 px-4 py-3 flex items-center justify-between">
+        <header className="sticky top-0 z-30 bg-card/90 backdrop-blur-xl border-b border-border px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button className="lg:hidden" onClick={() => setSidebarOpen(true)}>
-              <Menu className="w-5 h-5 text-gray-400" />
+              <Menu className="w-5 h-5 text-muted-foreground" />
             </button>
-            <h1 className="font-bold text-base">
+            <h1 className="font-bold text-base text-foreground">
               {sidebarItems.find(s => s.id === activeTab)?.label || 'Dashboard'}
             </h1>
           </div>
           <div className="flex items-center gap-3">
-            <Badge className="bg-emerald-500/20 text-emerald-400 border-0 text-[10px]">
+            <Badge className="bg-success/20 text-success border-0 text-[10px]">
               {vendor.is_verified ? '✓ Verified' : 'Active'}
             </Badge>
             <div className="w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center">
@@ -247,20 +248,20 @@ const VendorDashboard = () => {
               {/* KPI Cards */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                  { label: "Today's Sales", value: `KSh ${totalSales.toLocaleString()}`, icon: DollarSign, gradient: 'from-accent/20 to-orange-500/10', iconColor: 'text-accent', borderColor: 'border-accent/30' },
-                  { label: 'Pending Orders', value: pendingOrders, icon: Clock, gradient: 'from-amber-500/20 to-yellow-500/10', iconColor: 'text-amber-400', borderColor: 'border-amber-500/30' },
-                  { label: 'Completed', value: completedOrders, icon: CheckCircle, gradient: 'from-emerald-500/20 to-green-500/10', iconColor: 'text-emerald-400', borderColor: 'border-emerald-500/30' },
-                  { label: 'Total Revenue', value: `KSh ${walletBalance.toLocaleString()}`, icon: TrendingUp, gradient: 'from-blue-500/20 to-cyan-500/10', iconColor: 'text-blue-400', borderColor: 'border-blue-500/30' },
+                  { label: "Today's Sales", value: `KSh ${totalSales.toLocaleString()}`, icon: DollarSign, gradient: 'from-accent/20 to-accent/5', iconColor: 'text-accent', borderColor: 'border-accent/30' },
+                  { label: 'Pending Orders', value: pendingOrders, icon: Clock, gradient: 'from-warning/20 to-warning/5', iconColor: 'text-warning', borderColor: 'border-warning/30' },
+                  { label: 'Completed', value: completedOrders, icon: CheckCircle, gradient: 'from-success/20 to-success/5', iconColor: 'text-success', borderColor: 'border-success/30' },
+                  { label: 'Total Revenue', value: `KSh ${walletBalance.toLocaleString()}`, icon: TrendingUp, gradient: 'from-info/20 to-info/5', iconColor: 'text-info', borderColor: 'border-info/30' },
                 ].map(({ label, value, icon: Icon, gradient, iconColor, borderColor }) => (
-                  <Card key={label} className={cn('bg-gradient-to-br border', gradient, borderColor, 'bg-[#111827]')}>
+                  <Card key={label} className={cn('bg-gradient-to-br border', gradient, borderColor)}>
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between mb-3">
-                        <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center bg-white/5')}>
+                        <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-background/50">
                           <Icon className={cn('w-5 h-5', iconColor)} />
                         </div>
                       </div>
-                      <p className="text-xl md:text-2xl font-black text-white">{value}</p>
-                      <p className="text-xs text-gray-400 mt-1">{label}</p>
+                      <p className="text-xl md:text-2xl font-black text-foreground">{value}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{label}</p>
                     </CardContent>
                   </Card>
                 ))}
@@ -268,35 +269,35 @@ const VendorDashboard = () => {
 
               {/* Charts row */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <Card className="bg-[#111827] border-white/10">
+                <Card className="border-border">
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-bold text-white">Sales Overview</CardTitle>
+                    <CardTitle className="text-sm font-bold text-foreground">Sales Overview</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <ResponsiveContainer width="100%" height={200}>
                       <LineChart data={salesChartData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" />
-                        <XAxis dataKey="day" tick={{ fill: '#9ca3af', fontSize: 11 }} />
-                        <YAxis tick={{ fill: '#9ca3af', fontSize: 11 }} />
-                        <Tooltip contentStyle={{ background: '#1f2937', border: 'none', borderRadius: 8, color: '#fff' }} />
-                        <Line type="monotone" dataKey="sales" stroke="#FF6A00" strokeWidth={2} dot={{ fill: '#FF6A00', r: 4 }} />
+                        <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                        <XAxis dataKey="day" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
+                        <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
+                        <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8, color: 'hsl(var(--foreground))' }} />
+                        <Line type="monotone" dataKey="sales" stroke="hsl(var(--accent))" strokeWidth={2} dot={{ fill: 'hsl(var(--accent))', r: 4 }} />
                       </LineChart>
                     </ResponsiveContainer>
                   </CardContent>
                 </Card>
 
-                <Card className="bg-[#111827] border-white/10">
+                <Card className="border-border">
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-bold text-white">Top Products</CardTitle>
+                    <CardTitle className="text-sm font-bold text-foreground">Top Products</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <ResponsiveContainer width="100%" height={200}>
                       <BarChart data={topProducts.map(p => ({ name: p.name?.slice(0, 12), stock: p.stock_quantity || 0 }))}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" />
-                        <XAxis dataKey="name" tick={{ fill: '#9ca3af', fontSize: 10 }} />
-                        <YAxis tick={{ fill: '#9ca3af', fontSize: 11 }} />
-                        <Tooltip contentStyle={{ background: '#1f2937', border: 'none', borderRadius: 8, color: '#fff' }} />
-                        <Bar dataKey="stock" fill="#3b82f6" radius={[6, 6, 0, 0]} />
+                        <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                        <XAxis dataKey="name" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
+                        <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
+                        <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8, color: 'hsl(var(--foreground))' }} />
+                        <Bar dataKey="stock" fill="hsl(var(--info))" radius={[6, 6, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </CardContent>
@@ -305,37 +306,36 @@ const VendorDashboard = () => {
 
               {/* Actions + Orders + Workflow */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                {/* Quick actions + recent orders */}
                 <div className="lg:col-span-2 space-y-4">
                   <div className="flex gap-3">
-                    <Button onClick={() => { setEditingProduct(null); setProductFormOpen(true); }} className="bg-accent hover:bg-accent/90 text-white rounded-xl gap-2 flex-1">
+                    <Button onClick={() => { setEditingProduct(null); setProductFormOpen(true); }} className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl gap-2 flex-1">
                       <Plus className="w-4 h-4" /> Add Product
                     </Button>
-                    <Button onClick={() => setActiveTab('wallet')} variant="outline" className="rounded-xl gap-2 flex-1 border-white/10 text-white hover:bg-white/5">
+                    <Button onClick={() => setActiveTab('wallet')} variant="outline" className="rounded-xl gap-2 flex-1">
                       <ArrowDownToLine className="w-4 h-4" /> Request Payout
                     </Button>
                   </div>
 
-                  <Card className="bg-[#111827] border-white/10">
+                  <Card className="border-border">
                     <CardHeader className="pb-2">
-                      <CardTitle className="text-sm font-bold text-white">Recent Orders</CardTitle>
+                      <CardTitle className="text-sm font-bold text-foreground">Recent Orders</CardTitle>
                     </CardHeader>
                     <CardContent>
                       {orders.length === 0 ? (
-                        <p className="text-sm text-gray-500 text-center py-6">No orders yet</p>
+                        <EmptyState variant="empty" title="No orders yet" message="Orders will appear here when customers purchase your products." />
                       ) : (
                         <div className="space-y-2">
                           {orders.slice(0, 5).map(o => (
-                            <div key={o.id} className="flex items-center justify-between bg-white/5 rounded-xl p-3">
+                            <div key={o.id} className="flex items-center justify-between bg-muted/50 rounded-xl p-3">
                               <div>
-                                <p className="text-sm font-medium text-white">{o.order_number}</p>
-                                <p className="text-[10px] text-gray-400">KSh {Number(o.total_amount || 0).toLocaleString()}</p>
+                                <p className="text-sm font-medium text-foreground">{o.order_number}</p>
+                                <p className="text-[10px] text-muted-foreground">KSh {Number(o.total_amount || 0).toLocaleString()}</p>
                               </div>
                               <Badge className={cn('text-[10px] border-0',
-                                o.status === 'delivered' ? 'bg-emerald-500/20 text-emerald-400' :
-                                o.status === 'shipped' ? 'bg-blue-500/20 text-blue-400' :
-                                o.status === 'pending' ? 'bg-amber-500/20 text-amber-400' :
-                                'bg-gray-500/20 text-gray-400'
+                                o.status === 'delivered' ? 'bg-success/20 text-success' :
+                                o.status === 'shipped' ? 'bg-info/20 text-info' :
+                                o.status === 'pending' ? 'bg-warning/20 text-warning' :
+                                'bg-muted text-muted-foreground'
                               )}>{o.status}</Badge>
                             </div>
                           ))}
@@ -344,10 +344,9 @@ const VendorDashboard = () => {
                     </CardContent>
                   </Card>
 
-                  {/* Earnings snapshot */}
-                  <Card className="bg-[#111827] border-white/10">
+                  <Card className="border-border">
                     <CardHeader className="pb-2">
-                      <CardTitle className="text-sm font-bold text-white">Earnings & Payout</CardTitle>
+                      <CardTitle className="text-sm font-bold text-foreground">Earnings & Payout</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
                       <div className="grid grid-cols-3 gap-3">
@@ -356,9 +355,9 @@ const VendorDashboard = () => {
                           { label: 'Commission Fee', value: `${commissionRate}%` },
                           { label: 'Available', value: `KSh ${availableBalance.toLocaleString()}` },
                         ].map(s => (
-                          <div key={s.label} className="bg-white/5 rounded-xl p-3 text-center">
-                            <p className="text-[10px] text-gray-400">{s.label}</p>
-                            <p className="text-sm font-bold text-white mt-1">{s.value}</p>
+                          <div key={s.label} className="bg-muted/50 rounded-xl p-3 text-center">
+                            <p className="text-[10px] text-muted-foreground">{s.label}</p>
+                            <p className="text-sm font-bold text-foreground mt-1">{s.value}</p>
                           </div>
                         ))}
                       </div>
@@ -367,20 +366,20 @@ const VendorDashboard = () => {
                 </div>
 
                 {/* Workflow panel */}
-                <Card className="bg-[#111827] border-white/10">
+                <Card className="border-border">
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-bold text-white">Vendor Workflow</CardTitle>
+                    <CardTitle className="text-sm font-bold text-foreground">Vendor Workflow</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     {workflowSteps.map((step) => (
-                      <div key={step.title} className={cn('rounded-xl p-3 bg-gradient-to-r', step.color, 'bg-opacity-10')}>
+                      <div key={step.title} className={cn('rounded-xl p-3 bg-gradient-to-r border', step.color, step.borderColor)}>
                         <div className="flex items-center gap-2 mb-2">
-                          <step.icon className="w-4 h-4 text-white" />
-                          <p className="text-xs font-bold text-white">{step.title}</p>
+                          <step.icon className={cn('w-4 h-4', step.iconColor)} />
+                          <p className="text-xs font-bold text-foreground">{step.title}</p>
                         </div>
                         <div className="space-y-1">
                           {step.items.map(item => (
-                            <div key={item} className="flex items-center gap-2 text-[11px] text-white/80">
+                            <div key={item} className="flex items-center gap-2 text-[11px] text-muted-foreground">
                               <ChevronRight className="w-3 h-3" />
                               {item}
                             </div>
@@ -397,35 +396,39 @@ const VendorDashboard = () => {
           {activeTab === 'products' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="font-bold text-sm text-white">My Products ({products.length})</h3>
-                <Button size="sm" onClick={() => { setEditingProduct(null); setProductFormOpen(true); }} className="rounded-xl bg-accent hover:bg-accent/90">
+                <h3 className="font-bold text-sm text-foreground">My Products ({products.length})</h3>
+                <Button size="sm" onClick={() => { setEditingProduct(null); setProductFormOpen(true); }} className="rounded-xl bg-accent hover:bg-accent/90 text-accent-foreground">
                   <Plus className="w-4 h-4 mr-1" /> Add Product
                 </Button>
               </div>
               {products.length === 0 ? (
-                <Card className="bg-[#111827] border-white/10"><CardContent className="text-center py-8">
-                  <Package className="w-10 h-10 mx-auto mb-2 text-gray-600" />
-                  <p className="text-sm text-gray-400">No products yet</p>
-                  <Button variant="outline" className="mt-3 border-white/10 text-white" onClick={() => { setEditingProduct(null); setProductFormOpen(true); }}>
-                    <Plus className="w-4 h-4 mr-1" /> Add Your First Product
-                  </Button>
-                </CardContent></Card>
+                <Card className="border-border">
+                  <CardContent className="py-2">
+                    <EmptyState
+                      variant="empty"
+                      title="No products yet"
+                      message="Start selling by adding your first product."
+                      actionLabel="Add Product"
+                      onAction={() => { setEditingProduct(null); setProductFormOpen(true); }}
+                    />
+                  </CardContent>
+                </Card>
               ) : (
                 <div className="space-y-2">
                   {products.map(p => {
                     const variants = p.product_variants || [];
                     return (
-                      <Card key={p.id} className="bg-[#111827] border-white/10">
+                      <Card key={p.id} className="border-border">
                         <CardContent className="p-3 flex gap-3 items-center">
-                          <div className="w-14 h-14 bg-white/5 rounded-lg overflow-hidden flex items-center justify-center shrink-0">
-                            {p.image_url ? <img src={p.image_url} alt={p.name} className="w-full h-full object-cover" /> : <Package className="w-5 h-5 text-gray-600" />}
+                          <div className="w-14 h-14 bg-muted rounded-lg overflow-hidden flex items-center justify-center shrink-0">
+                            {p.image_url ? <img src={p.image_url} alt={p.name} className="w-full h-full object-cover" /> : <Package className="w-5 h-5 text-muted-foreground" />}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-white line-clamp-1">{p.name}</p>
-                            <p className="text-xs text-gray-400">KSh {p.price.toLocaleString()} · Stock: {p.stock_quantity ?? 0}</p>
+                            <p className="text-sm font-medium text-foreground line-clamp-1">{p.name}</p>
+                            <p className="text-xs text-muted-foreground">KSh {p.price.toLocaleString()} · Stock: {p.stock_quantity ?? 0}</p>
                             {variants.length > 0 && <Badge className="text-[9px] bg-accent/20 text-accent border-0 mt-1">{variants.length} variants</Badge>}
                           </div>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-400 hover:text-white" onClick={() => { setEditingProduct(p); setProductFormOpen(true); }}>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground" onClick={() => { setEditingProduct(p); setProductFormOpen(true); }}>
                             <Edit className="w-4 h-4" />
                           </Button>
                         </CardContent>
@@ -439,39 +442,40 @@ const VendorDashboard = () => {
 
           {activeTab === 'orders' && (
             <div className="space-y-4">
-              <h3 className="font-bold text-sm text-white">Orders ({orders.length})</h3>
+              <h3 className="font-bold text-sm text-foreground">Orders ({orders.length})</h3>
               {orders.length === 0 ? (
-                <Card className="bg-[#111827] border-white/10"><CardContent className="text-center py-8">
-                  <ShoppingCart className="w-10 h-10 mx-auto mb-2 text-gray-600" />
-                  <p className="text-sm text-gray-400">No orders yet</p>
-                </CardContent></Card>
+                <Card className="border-border">
+                  <CardContent className="py-2">
+                    <EmptyState variant="empty" title="No orders yet" message="Orders from customers will appear here." />
+                  </CardContent>
+                </Card>
               ) : (
-                <Card className="bg-[#111827] border-white/10">
+                <Card className="border-border">
                   <CardContent className="p-0">
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm">
                         <thead>
-                          <tr className="border-b border-white/10">
-                            <th className="text-left p-3 text-xs text-gray-400 font-medium">Order ID</th>
-                            <th className="text-left p-3 text-xs text-gray-400 font-medium">Amount</th>
-                            <th className="text-left p-3 text-xs text-gray-400 font-medium">Status</th>
-                            <th className="text-left p-3 text-xs text-gray-400 font-medium">Date</th>
+                          <tr className="border-b border-border">
+                            <th className="text-left p-3 text-xs text-muted-foreground font-medium">Order ID</th>
+                            <th className="text-left p-3 text-xs text-muted-foreground font-medium">Amount</th>
+                            <th className="text-left p-3 text-xs text-muted-foreground font-medium">Status</th>
+                            <th className="text-left p-3 text-xs text-muted-foreground font-medium">Date</th>
                           </tr>
                         </thead>
                         <tbody>
                           {orders.map(o => (
-                            <tr key={o.id} className="border-b border-white/5 hover:bg-white/5">
-                              <td className="p-3 text-white font-medium">{o.order_number}</td>
-                              <td className="p-3 text-white">KSh {Number(o.total_amount || 0).toLocaleString()}</td>
+                            <tr key={o.id} className="border-b border-border/50 hover:bg-muted/30">
+                              <td className="p-3 text-foreground font-medium">{o.order_number}</td>
+                              <td className="p-3 text-foreground">KSh {Number(o.total_amount || 0).toLocaleString()}</td>
                               <td className="p-3">
                                 <Badge className={cn('text-[10px] border-0',
-                                  o.status === 'delivered' ? 'bg-emerald-500/20 text-emerald-400' :
-                                  o.status === 'shipped' ? 'bg-blue-500/20 text-blue-400' :
-                                  o.status === 'pending' ? 'bg-amber-500/20 text-amber-400' :
-                                  'bg-gray-500/20 text-gray-400'
+                                  o.status === 'delivered' ? 'bg-success/20 text-success' :
+                                  o.status === 'shipped' ? 'bg-info/20 text-info' :
+                                  o.status === 'pending' ? 'bg-warning/20 text-warning' :
+                                  'bg-muted text-muted-foreground'
                                 )}>{o.status}</Badge>
                               </td>
-                              <td className="p-3 text-gray-400 text-xs">{new Date(o.created_at).toLocaleDateString()}</td>
+                              <td className="p-3 text-muted-foreground text-xs">{new Date(o.created_at).toLocaleDateString()}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -485,71 +489,68 @@ const VendorDashboard = () => {
 
           {activeTab === 'wallet' && (
             <div className="space-y-4">
-              {/* Balance cards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <Card className="bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 border-emerald-500/30 bg-[#111827]">
+                <Card className="bg-gradient-to-br from-success/20 to-success/5 border-success/30">
                   <CardContent className="p-4 text-center">
-                    <Wallet className="w-6 h-6 mx-auto mb-2 text-emerald-400" />
-                    <p className="text-[10px] text-gray-400">Available Balance</p>
-                    <p className="text-2xl font-black text-emerald-400">KSh {availableBalance.toLocaleString()}</p>
+                    <Wallet className="w-6 h-6 mx-auto mb-2 text-success" />
+                    <p className="text-[10px] text-muted-foreground">Available Balance</p>
+                    <p className="text-2xl font-black text-success">KSh {availableBalance.toLocaleString()}</p>
                   </CardContent>
                 </Card>
-                <Card className="bg-[#111827] border-white/10">
+                <Card className="border-border">
                   <CardContent className="p-4 text-center">
-                    <p className="text-[10px] text-gray-400">Total Earned</p>
-                    <p className="text-lg font-bold text-white">KSh {walletBalance.toLocaleString()}</p>
-                    <p className="text-[9px] text-gray-500">After {commissionRate}% commission</p>
+                    <p className="text-[10px] text-muted-foreground">Total Earned</p>
+                    <p className="text-lg font-bold text-foreground">KSh {walletBalance.toLocaleString()}</p>
+                    <p className="text-[9px] text-muted-foreground">After {commissionRate}% commission</p>
                   </CardContent>
                 </Card>
-                <Card className="bg-[#111827] border-white/10">
+                <Card className="border-border">
                   <CardContent className="p-4 text-center">
-                    <p className="text-[10px] text-gray-400">Total Withdrawn</p>
-                    <p className="text-lg font-bold text-white">KSh {totalWithdrawn.toLocaleString()}</p>
+                    <p className="text-[10px] text-muted-foreground">Total Withdrawn</p>
+                    <p className="text-lg font-bold text-foreground">KSh {totalWithdrawn.toLocaleString()}</p>
                   </CardContent>
                 </Card>
               </div>
 
-              {/* Withdraw form */}
-              <Card className="bg-[#111827] border-white/10">
+              <Card className="border-border">
                 <CardContent className="p-4 space-y-3">
-                  <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                  <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
                     <ArrowDownToLine className="w-4 h-4" /> Request Withdrawal
                   </h4>
-                  <div className="flex items-center gap-2 text-xs text-gray-400 bg-white/5 rounded-xl p-3">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 rounded-xl p-3">
                     {vendor.payout_method === 'bank'
                       ? <><Building className="w-4 h-4" /> Bank Transfer</>
                       : <><Smartphone className="w-4 h-4" /> M-Pesa to {vendor.payout_phone || vendor.phone}</>
                     }
                   </div>
                   <div className="flex gap-2">
-                    <Input type="number" placeholder="Amount (min KSh 100)" value={withdrawAmount} onChange={(e) => setWithdrawAmount(e.target.value)} className="flex-1 bg-white/5 border-white/10 text-white" />
-                    <Button onClick={handleWithdraw} disabled={withdrawing} className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">
+                    <Input type="number" placeholder="Amount (min KSh 100)" value={withdrawAmount} onChange={(e) => setWithdrawAmount(e.target.value)} className="flex-1" />
+                    <Button onClick={handleWithdraw} disabled={withdrawing} className="rounded-xl bg-success hover:bg-success/90 text-success-foreground">
                       {withdrawing ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Withdraw'}
                     </Button>
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Payout history */}
-              <Card className="bg-[#111827] border-white/10">
+              <Card className="border-border">
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-bold text-white">Payout History</CardTitle>
+                  <CardTitle className="text-sm font-bold text-foreground">Payout History</CardTitle>
                 </CardHeader>
                 <CardContent>
                   {payouts.length === 0 ? (
-                    <p className="text-sm text-gray-500 text-center py-6">No payouts yet</p>
+                    <EmptyState variant="empty" title="No payouts yet" message="Your payout history will appear here after your first withdrawal." />
                   ) : (
                     <div className="space-y-2">
                       {payouts.map((p: any) => (
-                        <div key={p.id} className="flex items-center justify-between bg-white/5 rounded-xl p-3">
+                        <div key={p.id} className="flex items-center justify-between bg-muted/50 rounded-xl p-3">
                           <div>
-                            <p className="text-sm font-medium text-white">KSh {Number(p.amount).toLocaleString()}</p>
-                            <p className="text-[10px] text-gray-400">{new Date(p.created_at).toLocaleDateString()}</p>
+                            <p className="text-sm font-medium text-foreground">KSh {Number(p.amount).toLocaleString()}</p>
+                            <p className="text-[10px] text-muted-foreground">{new Date(p.created_at).toLocaleDateString()}</p>
                           </div>
                           <Badge className={cn('text-[10px] border-0',
-                            p.status === 'completed' ? 'bg-emerald-500/20 text-emerald-400' :
-                            p.status === 'failed' ? 'bg-red-500/20 text-red-400' :
-                            'bg-amber-500/20 text-amber-400'
+                            p.status === 'completed' ? 'bg-success/20 text-success' :
+                            p.status === 'failed' ? 'bg-destructive/20 text-destructive' :
+                            'bg-warning/20 text-warning'
                           )}>{p.status}</Badge>
                         </div>
                       ))}
@@ -561,9 +562,9 @@ const VendorDashboard = () => {
           )}
 
           {activeTab === 'settings' && (
-            <Card className="bg-[#111827] border-white/10">
+            <Card className="border-border">
               <CardContent className="p-4 space-y-3">
-                <h3 className="font-bold text-sm text-white">Store Settings</h3>
+                <h3 className="font-bold text-sm text-foreground">Store Settings</h3>
                 <div className="grid gap-3">
                   {[
                     { label: 'Store Name', value: vendor.store_name },
@@ -573,12 +574,12 @@ const VendorDashboard = () => {
                     { label: 'Commission Rate', value: `${commissionRate}%` },
                   ].map(f => (
                     <div key={f.label}>
-                      <label className="text-xs font-semibold text-gray-400">{f.label}</label>
-                      <Input value={f.value} disabled className="mt-1 bg-white/5 border-white/10 text-white" />
+                      <label className="text-xs font-semibold text-muted-foreground">{f.label}</label>
+                      <Input value={f.value} disabled className="mt-1" />
                     </div>
                   ))}
                 </div>
-                <p className="text-xs text-gray-500">Contact admin to update store settings.</p>
+                <p className="text-xs text-muted-foreground">Contact admin to update store settings.</p>
               </CardContent>
             </Card>
           )}
