@@ -42,6 +42,7 @@ const LogoWithFallback = ({ className }: { className?: string }) => {
 const MarketplaceHeader = () => {
   const [cartOpen, setCartOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
   const { items } = useCart();
   const { user } = useAuth();
   const { categories } = useCategories();
@@ -179,24 +180,77 @@ const MarketplaceHeader = () => {
               </button>
             </div>
             <div className="py-2">
-              <p className="px-4 py-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Categories</p>
-              {categories.map((cat) => (
-                <Link
-                  key={cat.id}
-                  to={`/products/category/${encodeURIComponent(cat.name)}`}
-                  onClick={() => setSidebarOpen(false)}
-                  className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 transition-colors"
-                >
-                  {cat.image_url ? (
-                    <img src={cat.image_url} alt={cat.name} className="w-7 h-7 rounded-md object-cover" />
+              {activeCategoryId ? (
+                <>
+                  <button
+                    onClick={() => setActiveCategoryId(null)}
+                    className="flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-accent hover:bg-muted/50 w-full"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" /> All Categories
+                  </button>
+                  <p className="px-4 py-1.5 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                    {categories.find(c => c.id === activeCategoryId)?.name}
+                  </p>
+                  {categories.filter(c => c.parent_id === activeCategoryId).length > 0 ? (
+                    categories.filter(c => c.parent_id === activeCategoryId).map((sub) => (
+                      <Link
+                        key={sub.id}
+                        to={`/products/category/${encodeURIComponent(sub.name)}`}
+                        onClick={() => { setSidebarOpen(false); setActiveCategoryId(null); }}
+                        className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 transition-colors"
+                      >
+                        {sub.image_url ? (
+                          <img src={sub.image_url} alt={sub.name} className="w-7 h-7 rounded-md object-cover" />
+                        ) : (
+                          <div className="w-7 h-7 bg-muted rounded-md flex items-center justify-center">
+                            <Grid3X3 className="w-3.5 h-3.5 text-muted-foreground" />
+                          </div>
+                        )}
+                        <span className="text-xs font-medium text-foreground">{sub.name}</span>
+                      </Link>
+                    ))
                   ) : (
-                    <div className="w-7 h-7 bg-muted rounded-md flex items-center justify-center">
-                      <Grid3X3 className="w-3.5 h-3.5 text-muted-foreground" />
-                    </div>
+                    <Link
+                      to={`/products/category/${encodeURIComponent(categories.find(c => c.id === activeCategoryId)?.name || '')}`}
+                      onClick={() => { setSidebarOpen(false); setActiveCategoryId(null); }}
+                      className="px-4 py-2.5 text-xs text-muted-foreground block"
+                    >
+                      Browse all →
+                    </Link>
                   )}
-                  <span className="text-xs font-medium text-foreground">{cat.name}</span>
-                </Link>
-              ))}
+                </>
+              ) : (
+                <>
+                  <p className="px-4 py-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Categories</p>
+                  {categories.filter(c => !c.parent_id).map((cat) => {
+                    const hasSubs = categories.some(c => c.parent_id === cat.id);
+                    return (
+                      <button
+                        key={cat.id}
+                        onClick={() => {
+                          if (hasSubs) {
+                            setActiveCategoryId(cat.id);
+                          } else {
+                            window.location.href = `/products/category/${encodeURIComponent(cat.name)}`;
+                            setSidebarOpen(false);
+                          }
+                        }}
+                        className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 transition-colors w-full text-left"
+                      >
+                        {cat.image_url ? (
+                          <img src={cat.image_url} alt={cat.name} className="w-7 h-7 rounded-md object-cover" />
+                        ) : (
+                          <div className="w-7 h-7 bg-muted rounded-md flex items-center justify-center">
+                            <Grid3X3 className="w-3.5 h-3.5 text-muted-foreground" />
+                          </div>
+                        )}
+                        <span className="text-xs font-medium text-foreground flex-1">{cat.name}</span>
+                        {hasSubs && <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />}
+                      </button>
+                    );
+                  })}
+                </>
+              )}
             </div>
             <div className="border-t border-border/50 py-2">
               <Link to="/sell" onClick={() => setSidebarOpen(false)} className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 text-xs font-medium text-accent">
