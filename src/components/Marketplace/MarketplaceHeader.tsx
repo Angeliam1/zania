@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShoppingCart, User, Package, HelpCircle, Menu, X, Grid3X3, Store } from 'lucide-react';
+import { ShoppingCart, User, Package, HelpCircle, Menu, X, Grid3X3, Store, ChevronRight, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
