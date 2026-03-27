@@ -77,6 +77,20 @@ const CartSyncRunner = ({ children }: { children: React.ReactNode }) => {
 };
 
 
+// Dynamic import error recovery — reload once on chunk mismatch
+if (typeof window !== 'undefined') {
+  window.addEventListener('error', (e) => {
+    if (e.message?.includes('dynamically imported module') || e.message?.includes('Failed to fetch')) {
+      if (!sessionStorage.getItem('module_retry')) {
+        sessionStorage.setItem('module_retry', '1');
+        window.location.reload();
+      }
+    }
+  });
+  // Clear retry flag on successful load
+  window.addEventListener('load', () => sessionStorage.removeItem('module_retry'));
+}
+
 const App = () => {
   useSecurityHeaders();
   

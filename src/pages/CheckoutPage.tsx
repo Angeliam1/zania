@@ -155,7 +155,7 @@ const CheckoutPage = () => {
         ? { ...contactInfo, delivery_method: 'home_delivery', ...addressInfo }
         : { ...contactInfo, delivery_method: 'pickup', pickup_location_name: selectedPickupLocation?.name, pickup_location_address: selectedPickupLocation?.address };
 
-      const orderItems = cartState.items.map(item => ({ name: item.product.name, price: item.product.price, quantity: item.quantity, image: item.product.image }));
+      const orderItems = cartState.items.map(item => ({ name: item.product.name, price: item.product.price, quantity: item.quantity, image: item.product.image, product_id: item.product.id?.split('__')[0], vendor_id: item.product.vendorId || null }));
       const orderId = crypto.randomUUID();
       const order: any = {
         id: orderId, order_number: orderNumber, status: 'pending',
@@ -176,8 +176,24 @@ const CheckoutPage = () => {
             })
             .select()
             .single();
-          if (!dbError && dbOrder) order.id = dbOrder.id;
-        } catch { /* fallback to local */ }
+          if (!dbError && dbOrder) {
+            order.id = dbOrder.id;
+            // Fire notifications for admin, vendor(s), and customer
+            try {
+              await supabase.rpc('notify_order_placed', {
+                p_order_id: dbOrder.id,
+                p_order_number: orderNumber,
+                p_user_id: user.id,
+                p_items: orderItems,
+              });
+            } catch { /* non-blocking */ }
+          }
+          if (dbError) {
+            console.error('Order DB insert failed:', dbError);
+          }
+        } catch (err) {
+          console.error('Order DB insert exception:', err);
+        }
       }
 
       saveOrderLocally(order);
