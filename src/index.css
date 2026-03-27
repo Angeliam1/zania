@@ -164,3 +164,17 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
+
+/* Chrome / PWA rendering stability */
+#root {
+  -webkit-overflow-scrolling: touch;
+  will-change: scroll-position;
+  transform: translateZ(0);
+}
+
+/* Prevent compositor layer thrashing */
+.scrollbar-hide,
+[data-radix-scroll-area-viewport] {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}

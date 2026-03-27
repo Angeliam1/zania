@@ -52,6 +52,21 @@ const VendorDashboard = () => {
     fetchVendor();
   }, [user]);
 
+  // Real-time order subscription
+  useEffect(() => {
+    if (!vendor || vendor.status !== 'active') return;
+    const channel = supabase
+      .channel('vendor-orders')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, () => {
+        fetchVendorData(vendor.id);
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, () => {
+        fetchVendorData(vendor.id);
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [vendor?.id, vendor?.status]);
+
   const fetchVendor = async () => {
     if (!user) return;
     const { data } = await supabase.from('vendors').select('*').eq('user_id', user.id).maybeSingle();

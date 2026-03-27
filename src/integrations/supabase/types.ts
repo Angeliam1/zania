@@ -2301,6 +2301,15 @@ export type Database = {
         }
         Returns: string
       }
+      notify_order_placed: {
+        Args: {
+          p_items: Json
+          p_order_id: string
+          p_order_number: string
+          p_user_id: string
+        }
+        Returns: undefined
+      }
       validate_coupon: {
         Args: { p_code: string; p_order_amount?: number }
         Returns: {
