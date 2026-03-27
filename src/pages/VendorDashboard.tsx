@@ -67,6 +67,14 @@ const VendorDashboard = () => {
     return () => { supabase.removeChannel(channel); };
   }, [vendor?.id, vendor?.status]);
 
+  const fetchVendor = async () => {
+    if (!user) return;
+    const { data } = await supabase.from('vendors').select('*').eq('user_id', user.id).maybeSingle();
+    setVendor(data);
+    if (data?.status === 'active') fetchVendorData(data.id);
+    setLoading(false);
+  };
+
   const fetchVendorData = async (vendorId: string) => {
     const [{ data: prods }, { data: pays }] = await Promise.all([
       supabase.from('products').select('*, product_variants(id, name, value, price, stock_quantity, attributes)').eq('vendor_id', vendorId).order('created_at', { ascending: false }),
