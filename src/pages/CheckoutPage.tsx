@@ -180,7 +180,7 @@ const CheckoutPage = () => {
             order.id = dbOrder.id;
             // Fire notifications for admin, vendor(s), and customer
             try {
-              await supabase.rpc('notify_order_placed', {
+              await supabase.rpc('notify_order_placed' as any, {
                 p_order_id: dbOrder.id,
                 p_order_number: orderNumber,
                 p_user_id: user.id,
