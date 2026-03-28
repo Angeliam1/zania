@@ -38,6 +38,7 @@ const CheckoutDialog = () => {
   const { state: cartState, clearCart, removeItem } = useCart();
   const { user, profile, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const { createOrder } = useOrders();
   const [orderConfirmed, setOrderConfirmed] = useState(false);
   const [confirmedOrderNumber, setConfirmedOrderNumber] = useState('');
   const [showGuestPrompt, setShowGuestPrompt] = useState(true);
