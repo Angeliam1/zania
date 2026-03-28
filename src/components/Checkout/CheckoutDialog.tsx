@@ -194,9 +194,6 @@ const CheckoutDialog = () => {
     setIsProcessing(true);
 
     try {
-      // Generate order number & save locally
-      const orderNumber = generateOrderNumber();
-
       const shippingInfo = deliveryMethod === 'home_delivery'
         ? { name: contactInfo.name, phone: contactInfo.phone, email: contactInfo.email, delivery_method: 'home_delivery', county: addressInfo.county, city: addressInfo.city, address: addressInfo.address, landmarks: addressInfo.landmarks }
         : { name: contactInfo.name, phone: contactInfo.phone, email: contactInfo.email, delivery_method: 'pickup', pickup_location_name: selectedPickupLocation?.name, pickup_location_address: selectedPickupLocation?.address };
@@ -206,61 +203,27 @@ const CheckoutDialog = () => {
         price: item.product.price,
         quantity: item.quantity,
         image: item.product.image,
+        product_id: item.product.id?.split('__')[0],
+        vendor_id: item.product.vendorId || null,
       }));
 
-      const order: any = {
-        order_number: orderNumber,
-        status: 'pending',
+      // Use unified createOrder — handles DB, stock, notifications
+      const dbOrder = await createOrder({
         items: orderItems,
         subtotal: cartState.total,
         delivery_fee: finalDeliveryFee,
         total_amount: totalAmount,
         payment_method: paymentMethod,
         shipping_info: shippingInfo,
-        created_at: new Date().toISOString(),
-      };
+      });
 
-      // Always save locally as fallback
-      saveOrderLocally(order);
-
-      // Save to database for all authenticated users (including anonymous)
-      if (user) {
-        try {
-          const { data: dbOrder, error: dbError } = await supabase
-            .from('orders')
-            .insert({
-              order_number: orderNumber,
-              status: 'pending',
-              items: orderItems as any,
-              subtotal: cartState.total,
-              delivery_fee: finalDeliveryFee,
-              total_amount: totalAmount,
-              payment_method: paymentMethod,
-              shipping_info: shippingInfo as any,
-              user_id: user.id,
-            })
-            .select()
-            .single();
-
-          if (dbError) {
-            console.error('Failed to save order to database:', dbError);
-          } else {
-            console.log('✅ Order saved to database:', dbOrder.id);
-            order.id = dbOrder.id;
-          }
-        } catch (dbErr) {
-          console.error('Database save error:', dbErr);
-        }
-      }
-
-      // Send email notification to shop owner
+      // Send shop owner email (non-blocking)
       const deliveryAddr = deliveryMethod === 'home_delivery'
         ? `${addressInfo.address}, ${addressInfo.city}, ${addressInfo.county}`
         : `Pickup: ${selectedPickupLocation?.name}`;
-
       try {
-        const emailSent = await sendOrderNotificationEmail({
-          orderNumber,
+        await sendOrderNotificationEmail({
+          orderNumber: dbOrder.order_number,
           customerName: contactInfo.name,
           customerPhone: contactInfo.phone,
           customerEmail: contactInfo.email,
@@ -269,51 +232,16 @@ const CheckoutDialog = () => {
           deliveryAddress: deliveryAddr,
           paymentMethod,
         });
-        
-        if (emailSent) {
-          console.log('✅ Order notification email sent to shop owner');
-        } else {
-          console.warn('⚠️ Email notification failed silently');
-        }
-      } catch (emailError) {
-        console.error('❌ Email notification error:', emailError);
-      }
+      } catch { /* non-blocking */ }
 
-      // Send order confirmation to buyer via edge function
-      if (contactInfo.email) {
-        try {
-          await supabase.functions.invoke('send-order-notification', {
-            body: {
-              customerEmail: contactInfo.email,
-              customerName: contactInfo.name,
-              orderNumber,
-              orderStatus: 'confirmed',
-              orderItems: orderItems.map(item => ({
-                name: item.name,
-                quantity: item.quantity,
-                price: item.price,
-              })),
-              totalAmount,
-              shippingAddress: deliveryAddr,
-              trackingUrl: `${window.location.origin}/track-order`,
-            },
-          });
-          console.log('✅ Buyer confirmation email sent');
-        } catch (buyerEmailErr) {
-          console.error('Buyer email failed:', buyerEmailErr);
-        }
-      }
-
-      // Build WhatsApp link (optional fallback for customer)
-      const message = buildWhatsAppMessage(orderNumber);
-      const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
-      setWhatsappUrl(waUrl);
+      const message = buildWhatsAppMessage(dbOrder.order_number);
+      setWhatsappUrl(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`);
 
       clearCart();
-      setConfirmedOrderNumber(orderNumber);
+      setConfirmedOrderNumber(dbOrder.order_number);
       setOrderConfirmed(true);
 
-      toast({ title: "Order placed! 🎉", description: `Order #${orderNumber} confirmed. We'll contact you shortly.` });
+      toast({ title: "Order placed! 🎉", description: `Order #${dbOrder.order_number} confirmed.` });
     } catch (error) {
       console.error('Checkout error:', error);
       toast({ title: "Order failed", description: error instanceof Error ? error.message : "Something went wrong.", variant: "destructive" });
