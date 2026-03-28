@@ -54,11 +54,6 @@ const OrdersAdmin = () => {
       setLoading(false);
     }
   }, []);
-      setUsingLocalFallback(localOrders.length > 0);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
 
   React.useEffect(() => {
     fetchAllOrders();
