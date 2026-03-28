@@ -28,15 +28,7 @@ const steps = [
 // WhatsApp business number – update to your actual number
 const WHATSAPP_NUMBER = '254725333337';
 
-const generateOrderNumber = () => {
-  return `ZN-${Date.now()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
-};
-
-const saveOrderLocally = (order: any) => {
-  const existing = JSON.parse(localStorage.getItem('dd_orders') || '[]');
-  existing.unshift(order);
-  localStorage.setItem('dd_orders', JSON.stringify(existing));
-};
+// Removed: generateOrderNumber and saveOrderLocally — unified in useOrders
 
 const CheckoutDialog = () => {
   const [isOpen, setIsOpen] = useState(false);
