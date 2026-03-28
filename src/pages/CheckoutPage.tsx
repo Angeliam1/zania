@@ -143,91 +143,53 @@ const CheckoutPage = () => {
     }
     setIsProcessing(true);
     try {
-      const orderNumber = generateOrderNumber();
       const shippingInfo = deliveryMethod === 'home_delivery'
         ? { ...contactInfo, delivery_method: 'home_delivery', ...addressInfo }
         : { ...contactInfo, delivery_method: 'pickup', pickup_location_name: selectedPickupLocation?.name, pickup_location_address: selectedPickupLocation?.address };
 
-      const orderItems = cartState.items.map(item => ({ name: item.product.name, price: item.product.price, quantity: item.quantity, image: item.product.image, product_id: item.product.id?.split('__')[0], vendor_id: item.product.vendorId || null }));
-      const orderId = crypto.randomUUID();
-      const order: any = {
-        id: orderId, order_number: orderNumber, status: 'pending',
+      const orderItems = cartState.items.map(item => ({
+        name: item.product.name,
+        price: item.product.price,
+        quantity: item.quantity,
+        image: item.product.image,
+        product_id: item.product.id?.split('__')[0],
+        vendor_id: item.product.vendorId || null,
+      }));
+
+      // Use the unified createOrder — handles DB insert, stock deduction, and notifications
+      const dbOrder = await createOrder({
         items: orderItems,
-        subtotal: cartState.total, delivery_fee: 0, total_amount: totalAmount,
-        payment_method: paymentMethod, shipping_info: shippingInfo, created_at: new Date().toISOString(),
-      };
+        subtotal: cartState.total,
+        delivery_fee: 0,
+        total_amount: totalAmount,
+        payment_method: paymentMethod,
+        shipping_info: shippingInfo,
+      });
 
-      // Save to database if authenticated
-      if (user) {
-        try {
-          const { data: dbOrder, error: dbError } = await supabase
-            .from('orders')
-            .insert({
-              order_number: orderNumber, status: 'pending', items: orderItems as any,
-              subtotal: cartState.total, delivery_fee: 0, total_amount: totalAmount,
-              payment_method: paymentMethod, shipping_info: shippingInfo as any, user_id: user.id,
-            })
-            .select()
-            .single();
-          if (!dbError && dbOrder) {
-            order.id = dbOrder.id;
-            // Fire notifications for admin, vendor(s), and customer
-            try {
-              await supabase.rpc('notify_order_placed' as any, {
-                p_order_id: dbOrder.id,
-                p_order_number: orderNumber,
-                p_user_id: user.id,
-                p_items: orderItems,
-              });
-            } catch { /* non-blocking */ }
-          }
-          if (dbError) {
-            console.error('Order DB insert failed:', dbError);
-          }
-        } catch (err) {
-          console.error('Order DB insert exception:', err);
-        }
-      }
-
-      saveOrderLocally(order);
+      const order = { ...dbOrder, items: orderItems, shipping_info: shippingInfo };
       setConfirmedOrder(order);
 
-      // Auto-generate receipt and send emails (non-blocking)
+      // Auto-generate receipt (non-blocking)
       const receiptData = buildReceiptData(order);
       try {
         await sendOrderNotificationEmail({
-          orderNumber, customerName: contactInfo.name, customerPhone: contactInfo.phone, customerEmail: contactInfo.email,
+          orderNumber: dbOrder.order_number, customerName: contactInfo.name, customerPhone: contactInfo.phone, customerEmail: contactInfo.email,
           items: order.items, totalAmount,
           deliveryAddress: deliveryMethod === 'home_delivery' ? `${addressInfo.address}, ${addressInfo.city}, ${addressInfo.county}` : `Pickup: ${selectedPickupLocation?.name}`,
           paymentMethod,
         });
       } catch { /* non-blocking */ }
 
-      // Send receipt email to customer
-      try {
-        if (contactInfo.email) {
-          await sendReceiptEmail(receiptData, contactInfo.email);
-        }
-      } catch { /* non-blocking */ }
+      try { if (contactInfo.email) await sendReceiptEmail(receiptData, contactInfo.email); } catch {}
+      try { if (order.id) await saveReceiptToDatabase(order.id, receiptData); } catch {}
+      try { await awardPointsForPurchase(totalAmount, dbOrder.order_number); } catch {}
+      try { await sendOrderSMS(contactInfo.phone, dbOrder.order_number, 'pending'); } catch {}
 
-      // Save receipt to database (non-blocking)
-      try {
-        if (order.id) {
-          await saveReceiptToDatabase(order.id, receiptData);
-        }
-      } catch { /* non-blocking */ }
-
-      // Award loyalty points (non-blocking)
-      try { await awardPointsForPurchase(totalAmount, orderNumber); } catch {}
-
-      // Send order SMS notification (non-blocking)
-      try { await sendOrderSMS(contactInfo.phone, orderNumber, 'pending'); } catch {}
-
-      setWhatsappUrl(`https://wa.me/${WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(orderNumber)}`);
+      setWhatsappUrl(`https://wa.me/${WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(dbOrder.order_number)}`);
       clearCart();
-      setConfirmedOrderNumber(orderNumber);
+      setConfirmedOrderNumber(dbOrder.order_number);
       setOrderConfirmed(true);
-      toast({ title: "Order placed! 🎉", description: `Order #${orderNumber} confirmed.` });
+      toast({ title: "Order placed! 🎉", description: `Order #${dbOrder.order_number} confirmed.` });
     } catch (error) {
       toast({ title: "Order failed", description: error instanceof Error ? error.message : "Something went wrong.", variant: "destructive" });
     } finally {
