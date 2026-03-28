@@ -63,18 +63,7 @@ const OrderStatusUpdater: React.FC<OrderStatusUpdaterProps> = ({ order, onUpdate
 
         if (error) throw error;
       } else {
-        // Update local storage order
-        try {
-          const localOrders = JSON.parse(localStorage.getItem('dd_orders') || '[]');
-          const idx = localOrders.findIndex((o: any) => o.order_number === order.order_number);
-          if (idx !== -1) {
-            localOrders[idx].status = newStatus;
-            localOrders[idx].updated_at = new Date().toISOString();
-            localStorage.setItem('dd_orders', JSON.stringify(localOrders));
-          }
-        } catch (e) {
-          console.error('Failed to update local order:', e);
-        }
+        // Database is the single source of truth — no localStorage updates needed
       }
 
       // Send email notification to customer
