@@ -28,7 +28,7 @@ import { useLoyaltyRewards } from '@/hooks/useLoyaltyRewards';
 import BNPLSelector from '@/components/Checkout/BNPLSelector';
 import MpesaPayment from '@/components/Checkout/MpesaPayment';
 import { sendOrderSMS } from '@/utils/smsNotifications';
-import { supabase } from '@/integrations/supabase/client';
+import { useOrders } from '@/hooks/useOrders';
 
 const WHATSAPP_NUMBER = '254725333337';
 
@@ -38,19 +38,12 @@ const steps = [
   { id: 3, name: 'Payment', shortName: 'Pay', icon: CreditCard },
 ];
 
-const generateOrderNumber = () => `ZN-${Date.now()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
-
-const saveOrderLocally = (order: any) => {
-  const existing = JSON.parse(localStorage.getItem('dd_orders') || '[]');
-  existing.unshift(order);
-  localStorage.setItem('dd_orders', JSON.stringify(existing));
-};
-
 const CheckoutPage = () => {
   const { state: cartState, clearCart, removeItem, updateQuantity } = useCart();
   const { user, profile } = useAuth();
   const navigate = useNavigate();
   const { awardPointsForPurchase } = useLoyaltyRewards();
+  const { createOrder } = useOrders();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [isProcessing, setIsProcessing] = useState(false);

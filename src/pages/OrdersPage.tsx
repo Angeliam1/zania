@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Package, Search, Plus } from 'lucide-react';
-import { useLocalOrders } from '@/hooks/useLocalOrders';
+import { useOrders } from '@/hooks/useOrders';
 import { toast } from '@/hooks/use-toast';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -12,7 +12,7 @@ import OrderSummaryCard from '@/components/Orders/OrderSummaryCard';
 import OrderDetailModal from '@/components/Orders/OrderDetailModal';
 
 const OrdersPage = () => {
-  const { orders, loading, getOrderByNumber } = useLocalOrders();
+  const { orders, loading, getOrderByNumber } = useOrders();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -33,30 +33,30 @@ const OrdersPage = () => {
   };
 
   const handleTrackOrder = async (order: any) => {
-    toast({
-      title: "Tracking Update",
-      description: `Your order ${order.order_number} is being tracked`,
-    });
+    toast({ title: "Tracking Update", description: `Your order ${order.order_number} is being tracked` });
   };
 
   const handleContactSupport = () => {
     window.open('https://wa.me/254725333337', '_blank');
   };
 
-  const handleTrackByNumber = () => {
+  const handleTrackByNumber = async () => {
     if (!trackingNumber.trim()) {
       toast({ title: "Enter Order Number", description: "Please enter an order number to track", variant: "destructive" });
       return;
     }
-
     setIsTracking(true);
-    const order = getOrderByNumber(trackingNumber);
-    if (order) {
-      setSelectedOrder(order as any);
-      setIsDetailModalOpen(true);
-      setTrackingNumber('');
-    } else {
-      toast({ title: "Order Not Found", description: "No order found with that number. Try contacting us on WhatsApp.", variant: "destructive" });
+    try {
+      const order = await getOrderByNumber(trackingNumber);
+      if (order) {
+        setSelectedOrder(order as any);
+        setIsDetailModalOpen(true);
+        setTrackingNumber('');
+      } else {
+        toast({ title: "Order Not Found", description: "No order found with that number.", variant: "destructive" });
+      }
+    } catch {
+      toast({ title: "Error", description: "Failed to look up order.", variant: "destructive" });
     }
     setIsTracking(false);
   };
@@ -64,7 +64,6 @@ const OrdersPage = () => {
   return (
     <div className="min-h-screen">
       <Header />
-      
       <div className="py-8">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8">
@@ -72,7 +71,6 @@ const OrdersPage = () => {
             <p className="text-muted-foreground">Track and manage your orders</p>
           </div>
 
-          {/* Track Order by Number */}
           <Card className="mb-8">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -82,7 +80,7 @@ const OrdersPage = () => {
             <CardContent>
               <div className="flex gap-3">
                 <Input
-                  placeholder="Enter order number (e.g., DD-1234567890-ABCD)"
+                  placeholder="Enter order number (e.g., ZN-1234567890-ABCD)"
                   value={trackingNumber}
                   onChange={(e) => setTrackingNumber(e.target.value)}
                   className="flex-1"
@@ -94,7 +92,6 @@ const OrdersPage = () => {
             </CardContent>
           </Card>
 
-          {/* Filters */}
           <Card className="mb-6">
             <CardContent className="pt-6">
               <div className="flex gap-4">
@@ -122,7 +119,6 @@ const OrdersPage = () => {
             </CardContent>
           </Card>
 
-          {/* Orders List */}
           {loading ? (
             <div className="text-center py-8">
               <Package className="h-12 w-12 mx-auto text-muted-foreground mb-4 animate-spin" />
@@ -158,9 +154,7 @@ const OrdersPage = () => {
           )}
         </div>
       </div>
-
       <Footer />
-
       <OrderDetailModal
         order={selectedOrder}
         isOpen={isDetailModalOpen}
