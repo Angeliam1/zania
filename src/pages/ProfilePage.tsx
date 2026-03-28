@@ -10,7 +10,7 @@ import { User, MapPin, Phone, Mail, Package, Heart, Settings, Shield, CreditCard
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useWishlist } from '@/hooks/useWishlist';
-import { useLocalOrders } from '@/hooks/useLocalOrders';
+import { useOrders } from '@/hooks/useOrders';
 import { useCart } from '@/context/CartContext';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
@@ -25,7 +25,7 @@ const ProfilePage = () => {
   const { user, profile, logout, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const { wishlistItems, removeFromWishlist } = useWishlist();
-  const { orders, fetchOrders } = useLocalOrders();
+  const { orders, fetchOrders } = useOrders();
   const { addItem } = useCart();
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
