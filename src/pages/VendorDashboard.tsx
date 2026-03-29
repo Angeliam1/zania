@@ -10,7 +10,7 @@ import {
   Store, Package, DollarSign, BarChart3, Plus, Loader2, Clock, Edit,
   ShoppingCart, TrendingUp, Eye, Wallet, ArrowDownToLine, Smartphone,
   Building, CheckCircle, User, Settings, LayoutDashboard, FileText,
-  ChevronRight, UserCheck, Upload, Headphones, CreditCard, LogOut, Menu, X
+  ChevronRight, UserCheck, Upload, Headphones, CreditCard, LogOut, Menu, X, Truck
 } from 'lucide-react';
 import Footer from '@/components/Footer';
 import { toast } from '@/hooks/use-toast';
