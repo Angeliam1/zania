@@ -83,17 +83,20 @@ const VendorDashboard = () => {
     setProducts(prods || []);
     setPayouts(pays || []);
 
-    const productIds = (prods || []).map((p: any) => p.id);
-    if (productIds.length > 0) {
-      const { data: allOrders } = await supabase
-        .from('orders').select('id, order_number, status, total_amount, items, created_at')
-        .order('created_at', { ascending: false }).limit(50);
-      const vendorOrders = (allOrders || []).filter((order: any) => {
-        const items = Array.isArray(order.items) ? order.items : [];
-        return items.some((item: any) => productIds.includes(item.productId || item.product_id));
-      });
-      setOrders(vendorOrders);
-    }
+    // RLS already filters orders to those containing this vendor's products
+    const { data: vendorOrders } = await supabase
+      .from('orders')
+      .select('id, order_number, status, total_amount, items, shipping_info, created_at')
+      .order('created_at', { ascending: false })
+      .limit(100);
+
+    // Further filter to only show this vendor's items within each order
+    const filtered = (vendorOrders || []).map((order: any) => {
+      const items = Array.isArray(order.items) ? order.items : [];
+      const vendorItems = items.filter((item: any) => item.vendor_id === vendorId);
+      return { ...order, items: vendorItems.length > 0 ? vendorItems : items };
+    });
+    setOrders(filtered);
   };
 
   const handleWithdraw = async () => {

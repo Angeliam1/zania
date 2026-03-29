@@ -20,7 +20,7 @@ const OrderStatusUpdater: React.FC<OrderStatusUpdaterProps> = ({ order, onUpdate
   const [newStatus, setNewStatus] = useState(order.status);
   const { sendStatusChangeNotification } = useEmailNotifications();
 
-  const statusOptions = [
+  const allStatuses = [
     { value: 'pending', label: 'Pending', color: 'bg-yellow-100 text-yellow-800', icon: Clock },
     { value: 'confirmed', label: 'Confirmed', color: 'bg-blue-100 text-blue-800', icon: CheckCircle },
     { value: 'processing', label: 'Processing', color: 'bg-purple-100 text-purple-800', icon: Package },
@@ -29,6 +29,19 @@ const OrderStatusUpdater: React.FC<OrderStatusUpdaterProps> = ({ order, onUpdate
     { value: 'delivered', label: 'Delivered', color: 'bg-green-100 text-green-800', icon: CheckCircle },
     { value: 'cancelled', label: 'Cancelled', color: 'bg-red-100 text-red-800', icon: X },
   ];
+
+  const validTransitions: Record<string, string[]> = {
+    pending: ['confirmed', 'cancelled'],
+    confirmed: ['processing', 'cancelled'],
+    processing: ['shipped', 'cancelled'],
+    shipped: ['out_for_delivery', 'delivered'],
+    out_for_delivery: ['delivered'],
+    delivered: [],
+    cancelled: [],
+  };
+
+  const allowedNext = validTransitions[order.status] || [];
+  const statusOptions = allStatuses.filter(s => s.value === order.status || allowedNext.includes(s.value));
 
   const currentStatusOption = statusOptions.find(option => option.value === order.status);
   const StatusIcon = currentStatusOption?.icon || Clock;
