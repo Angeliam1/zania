@@ -175,29 +175,35 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {Array.isArray(order.items) ? order.items.map((item: any, index: number) => (
+                {Array.isArray(order.items) ? order.items.map((item: any, index: number) => {
+                  const itemName = item.name || item.product?.name || 'Unknown Product';
+                  const itemPrice = item.price || item.product?.price || 0;
+                  const itemImage = item.image || item.product?.image || '/placeholder.svg';
+                  const itemQty = item.quantity || 1;
+                  return (
                   <div key={index} className="flex items-center gap-4 p-3 border rounded-lg">
                     <img 
-                      src={item.product?.image || '/placeholder.svg'} 
-                      alt={item.product?.name || 'Product'} 
+                      src={itemImage} 
+                      alt={itemName} 
                       className="w-16 h-16 object-cover rounded"
                     />
                     <div className="flex-1">
-                      <h4 className="font-medium">{item.product?.name || 'Unknown Product'}</h4>
+                      <h4 className="font-medium">{itemName}</h4>
                       <p className="text-sm text-muted-foreground">
-                        Quantity: {item.quantity}
+                        Quantity: {itemQty}
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Price: KSh {(item.product?.price || 0).toLocaleString()} each
+                        Price: KSh {itemPrice.toLocaleString()} each
                       </p>
                     </div>
                     <div className="text-right">
                       <p className="font-semibold">
-                        KSh {((item.product?.price || 0) * (item.quantity || 0)).toLocaleString()}
+                        KSh {(itemPrice * itemQty).toLocaleString()}
                       </p>
                     </div>
                   </div>
-                )) : (
+                  );
+                }) : (
                   <p className="text-muted-foreground">No items found</p>
                 )}
               </div>

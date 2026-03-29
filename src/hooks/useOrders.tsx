@@ -85,7 +85,7 @@ export const useOrders = () => {
    * All checkout flows must call this.
    */
   const createOrder = async (input: CreateOrderInput): Promise<Order> => {
-    if (!user) throw new Error('Please sign in or create an account to place your order');
+    // Allow guest checkout — user_id will be null for guests
 
     const orderNumber = `ZN-${Date.now()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
 
@@ -116,7 +116,7 @@ export const useOrders = () => {
         total_amount: input.total_amount,
         payment_method: input.payment_method,
         shipping_info: input.shipping_info as any,
-        user_id: user.id,
+        user_id: user?.id || null,
       })
       .select()
       .single();
@@ -136,14 +136,16 @@ export const useOrders = () => {
     }
 
     // Fire in-app notifications via DB function (non-blocking)
-    try {
-      await supabase.rpc('notify_order_placed' as any, {
-        p_order_id: dbOrder.id,
-        p_order_number: orderNumber,
-        p_user_id: user.id,
-        p_items: input.items,
-      });
-    } catch { /* non-blocking */ }
+    if (user?.id) {
+      try {
+        await supabase.rpc('notify_order_placed' as any, {
+          p_order_id: dbOrder.id,
+          p_order_number: orderNumber,
+          p_user_id: user.id,
+          p_items: input.items,
+        });
+      } catch { /* non-blocking */ }
+    }
 
     // Send email via edge function (non-blocking)
     try {

@@ -452,7 +452,7 @@ const CheckoutPage = () => {
                       <MpesaPayment
                         phone={contactInfo.phone}
                         amount={selectedBnplPlan ? Math.ceil((totalAmount * (1 + (selectedBnplPlan.interest_rate || 0) / 100)) / selectedBnplPlan.installments) : totalAmount}
-                        orderNumber={`DD-Preview`}
+                        orderNumber={`ZN-Preview`}
                         onSuccess={(receipt) => toast({ title: "Payment received!", description: `M-Pesa receipt: ${receipt}` })}
                         onError={(err) => console.warn('M-Pesa error:', err)}
                       />

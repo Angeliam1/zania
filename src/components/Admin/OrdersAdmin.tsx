@@ -168,26 +168,32 @@ const OrdersAdmin = () => {
               <Label>Order Items</Label>
               <div className="mt-2 space-y-3">
                 {selectedOrder.items && Array.isArray(selectedOrder.items) ? 
-                  selectedOrder.items.map((item: any, index: number) => (
+                  selectedOrder.items.map((item: any, index: number) => {
+                    const itemName = item.name || item.product?.name || 'Unknown Product';
+                    const itemPrice = item.price || item.product?.price || 0;
+                    const itemImage = item.image || item.product?.image || '/placeholder.svg';
+                    const itemQty = item.quantity || 1;
+                    return (
                     <div key={index} className="flex items-center gap-3 p-3 bg-muted rounded-lg">
                       <img 
-                        src={item.product?.image || '/placeholder.svg'} 
-                        alt={item.product?.name || 'Product'} 
+                        src={itemImage} 
+                        alt={itemName} 
                         className="w-12 h-12 object-cover rounded"
                       />
                       <div className="flex-1">
-                        <h4 className="font-medium">{item.product?.name || 'Unknown Product'}</h4>
+                        <h4 className="font-medium">{itemName}</h4>
                         <p className="text-sm text-muted-foreground">
-                          Quantity: {item.quantity} × KES {item.product?.price?.toLocaleString() || '0'}
+                          Quantity: {itemQty} × KES {itemPrice.toLocaleString()}
                         </p>
                       </div>
                       <div className="text-right">
                         <p className="font-medium">
-                          KES {((item.product?.price || 0) * (item.quantity || 0)).toLocaleString()}
+                          KES {(itemPrice * itemQty).toLocaleString()}
                         </p>
                       </div>
                     </div>
-                  )) : (
+                    );
+                  }) : (
                     <p className="text-muted-foreground">No items information</p>
                   )
                 }

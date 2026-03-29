@@ -10,7 +10,7 @@ import {
   Store, Package, DollarSign, BarChart3, Plus, Loader2, Clock, Edit,
   ShoppingCart, TrendingUp, Eye, Wallet, ArrowDownToLine, Smartphone,
   Building, CheckCircle, User, Settings, LayoutDashboard, FileText,
-  ChevronRight, UserCheck, Upload, Headphones, CreditCard, LogOut, Menu, X
+  ChevronRight, UserCheck, Upload, Headphones, CreditCard, LogOut, Menu, X, Truck
 } from 'lucide-react';
 import Footer from '@/components/Footer';
 import { toast } from '@/hooks/use-toast';
@@ -465,39 +465,94 @@ const VendorDashboard = () => {
                   </CardContent>
                 </Card>
               ) : (
-                <Card className="border-border">
-                  <CardContent className="p-0">
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead>
-                          <tr className="border-b border-border">
-                            <th className="text-left p-3 text-xs text-muted-foreground font-medium">Order ID</th>
-                            <th className="text-left p-3 text-xs text-muted-foreground font-medium">Amount</th>
-                            <th className="text-left p-3 text-xs text-muted-foreground font-medium">Status</th>
-                            <th className="text-left p-3 text-xs text-muted-foreground font-medium">Date</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {orders.map(o => (
-                            <tr key={o.id} className="border-b border-border/50 hover:bg-muted/30">
-                              <td className="p-3 text-foreground font-medium">{o.order_number}</td>
-                              <td className="p-3 text-foreground">KSh {Number(o.total_amount || 0).toLocaleString()}</td>
-                              <td className="p-3">
-                                <Badge className={cn('text-[10px] border-0',
-                                  o.status === 'delivered' ? 'bg-success/20 text-success' :
-                                  o.status === 'shipped' ? 'bg-info/20 text-info' :
-                                  o.status === 'pending' ? 'bg-warning/20 text-warning' :
-                                  'bg-muted text-muted-foreground'
-                                )}>{o.status}</Badge>
-                              </td>
-                              <td className="p-3 text-muted-foreground text-xs">{new Date(o.created_at).toLocaleDateString()}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </CardContent>
-                </Card>
+                <div className="space-y-3">
+                  {orders.map(o => {
+                    const vendorItems = (Array.isArray(o.items) ? o.items : []).filter(
+                      (item: any) => products.some(p => p.id === (item.product_id || item.productId))
+                    );
+                    return (
+                      <Card key={o.id} className="border-border">
+                        <CardContent className="p-4 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="text-sm font-bold text-foreground">{o.order_number}</p>
+                              <p className="text-[10px] text-muted-foreground">{new Date(o.created_at).toLocaleDateString()}</p>
+                            </div>
+                            <Badge className={cn('text-[10px] border-0',
+                              o.status === 'delivered' ? 'bg-success/20 text-success' :
+                              o.status === 'shipped' ? 'bg-info/20 text-info' :
+                              o.status === 'processing' ? 'bg-purple-500/20 text-purple-400' :
+                              o.status === 'confirmed' ? 'bg-info/20 text-info' :
+                              o.status === 'pending' ? 'bg-warning/20 text-warning' :
+                              o.status === 'cancelled' ? 'bg-destructive/20 text-destructive' :
+                              'bg-muted text-muted-foreground'
+                            )}>{o.status}</Badge>
+                          </div>
+
+                          {/* Vendor's items in this order */}
+                          <div className="space-y-1">
+                            {vendorItems.map((item: any, idx: number) => (
+                              <div key={idx} className="flex justify-between text-xs bg-muted/30 rounded-lg p-2">
+                                <span className="text-foreground">{item.name || 'Product'} × {item.quantity || 1}</span>
+                                <span className="font-medium text-foreground">KSh {((item.price || 0) * (item.quantity || 1)).toLocaleString()}</span>
+                              </div>
+                            ))}
+                          </div>
+
+                          <p className="text-xs text-muted-foreground">
+                            Your items total: KSh {vendorItems.reduce((s: number, i: any) => s + (i.price || 0) * (i.quantity || 1), 0).toLocaleString()}
+                          </p>
+
+                          {/* Status action buttons */}
+                          <div className="flex flex-wrap gap-2">
+                            {o.status === 'pending' && (
+                              <Button size="sm" className="rounded-lg text-xs bg-info hover:bg-info/90 text-info-foreground" onClick={async () => {
+                                await supabase.from('orders').update({ status: 'confirmed' }).eq('id', o.id);
+                                toast({ title: 'Order confirmed' });
+                                fetchVendorData(vendor.id);
+                              }}>
+                                <CheckCircle className="w-3 h-3 mr-1" /> Confirm
+                              </Button>
+                            )}
+                            {o.status === 'confirmed' && (
+                              <Button size="sm" className="rounded-lg text-xs bg-purple-600 hover:bg-purple-700 text-white" onClick={async () => {
+                                await supabase.from('orders').update({ status: 'processing' }).eq('id', o.id);
+                                toast({ title: 'Order set to processing' });
+                                fetchVendorData(vendor.id);
+                              }}>
+                                <Package className="w-3 h-3 mr-1" /> Processing
+                              </Button>
+                            )}
+                            {o.status === 'processing' && (
+                              <Button size="sm" className="rounded-lg text-xs bg-accent hover:bg-accent/90 text-accent-foreground" onClick={async () => {
+                                await supabase.from('orders').update({ status: 'shipped' }).eq('id', o.id);
+                                toast({ title: 'Order marked as shipped' });
+                                fetchVendorData(vendor.id);
+                              }}>
+                                <Truck className="w-3 h-3 mr-1" /> Ship
+                              </Button>
+                            )}
+                            {o.status === 'shipped' && (
+                              <Button size="sm" className="rounded-lg text-xs bg-success hover:bg-success/90 text-success-foreground" onClick={async () => {
+                                await supabase.from('orders').update({ status: 'delivered' }).eq('id', o.id);
+                                toast({ title: 'Order marked as delivered' });
+                                fetchVendorData(vendor.id);
+                              }}>
+                                <CheckCircle className="w-3 h-3 mr-1" /> Delivered
+                              </Button>
+                            )}
+                            <Button size="sm" variant="outline" className="rounded-lg text-xs" onClick={() => {
+                              const items = vendorItems.map((i: any) => `${i.name} x${i.quantity}`).join(', ');
+                              window.open(`https://wa.me/${o.shipping_info?.phone || ''}?text=${encodeURIComponent(`Order ${o.order_number}: ${items}`)}`, '_blank');
+                            }}>
+                              Contact Customer
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
               )}
             </div>
           )}
