@@ -70,13 +70,23 @@ export const useOrders = () => {
     }
   }, [user]);
 
-  const getOrderByNumber = useCallback(async (orderNumber: string): Promise<Order | null> => {
+  const getOrderByNumber = useCallback(async (orderNumber: string, verificationEmail?: string): Promise<Order | null> => {
     const { data, error } = await supabase
       .from('orders')
       .select('*')
       .eq('order_number', orderNumber)
       .maybeSingle();
     if (error) throw error;
+    if (!data) return null;
+
+    // For guest orders (no user_id), require email verification
+    if (!data.user_id && verificationEmail) {
+      const shippingInfo = data.shipping_info as Record<string, unknown> | null;
+      const orderEmail = (shippingInfo?.email as string)?.toLowerCase();
+      if (orderEmail !== verificationEmail.toLowerCase()) {
+        throw new Error('Email does not match order records');
+      }
+    }
     return data;
   }, []);
 
