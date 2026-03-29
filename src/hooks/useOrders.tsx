@@ -136,14 +136,16 @@ export const useOrders = () => {
     }
 
     // Fire in-app notifications via DB function (non-blocking)
-    try {
-      await supabase.rpc('notify_order_placed' as any, {
-        p_order_id: dbOrder.id,
-        p_order_number: orderNumber,
-        p_user_id: user.id,
-        p_items: input.items,
-      });
-    } catch { /* non-blocking */ }
+    if (user?.id) {
+      try {
+        await supabase.rpc('notify_order_placed' as any, {
+          p_order_id: dbOrder.id,
+          p_order_number: orderNumber,
+          p_user_id: user.id,
+          p_items: input.items,
+        });
+      } catch { /* non-blocking */ }
+    }
 
     // Send email via edge function (non-blocking)
     try {
