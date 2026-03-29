@@ -43,7 +43,7 @@ const OrderStatusUpdater: React.FC<OrderStatusUpdaterProps> = ({ order, onUpdate
   const allowedNext = validTransitions[order.status] || [];
   const statusOptions = allStatuses.filter(s => s.value === order.status || allowedNext.includes(s.value));
 
-  const currentStatusOption = statusOptions.find(option => option.value === order.status);
+  const currentStatusOption = allStatuses.find(option => option.value === order.status);
   const StatusIcon = currentStatusOption?.icon || Clock;
 
   const handleUpdateStatus = async () => {
