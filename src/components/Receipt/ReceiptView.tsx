@@ -25,6 +25,9 @@ const STORE = {
   support: 'WhatsApp: +254 725 333 337',
 };
 
+const esc = (s?: string | null): string =>
+  (s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
 const buildReceiptHTML = (data: ReceiptData, variant: 'digital' | 'thermal', qrValue: string): string => {
   const isThermal = variant === 'thermal';
   const isInvoice = data.invoiceType === 'tax_invoice';
@@ -34,12 +37,12 @@ const buildReceiptHTML = (data: ReceiptData, variant: 'digital' | 'thermal', qrV
   const itemRows = data.items.map((item) => {
     if (isThermal) {
       return `<tr style="border-bottom:1px solid #f0f0f0;">
-        <td style="padding:4px 2px;">${item.name}${item.variant ? `<br><span style="color:#999;font-size:9px;">${item.variant}</span>` : ''}</td>
+        <td style="padding:4px 2px;">${esc(item.name)}${item.variant ? `<br><span style="color:#999;font-size:9px;">${esc(item.variant)}</span>` : ''}</td>
         <td style="padding:4px 2px;text-align:right;font-weight:500;">${item.quantity}×${item.unitPrice.toLocaleString()}</td>
       </tr>`;
     }
     return `<tr style="border-bottom:1px solid #f0f0f0;">
-      <td style="padding:6px 4px;">${item.name}${item.variant ? `<br><span style="color:#999;font-size:10px;">${item.variant}</span>` : ''}</td>
+      <td style="padding:6px 4px;">${esc(item.name)}${item.variant ? `<br><span style="color:#999;font-size:10px;">${esc(item.variant)}</span>` : ''}</td>
       <td style="padding:6px 4px;text-align:center;">${item.quantity}</td>
       <td style="padding:6px 4px;text-align:right;">KSh ${item.unitPrice.toLocaleString()}</td>
       <td style="padding:6px 4px;text-align:right;font-weight:500;">KSh ${item.subtotal.toLocaleString()}</td>
