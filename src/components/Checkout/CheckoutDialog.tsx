@@ -41,7 +41,6 @@ const CheckoutDialog = () => {
   const { createOrder } = useOrders();
   const [orderConfirmed, setOrderConfirmed] = useState(false);
   const [confirmedOrderNumber, setConfirmedOrderNumber] = useState('');
-  const [showGuestPrompt, setShowGuestPrompt] = useState(true);
   const [whatsappUrl, setWhatsappUrl] = useState('');
 
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('home_delivery');
@@ -92,7 +91,6 @@ const CheckoutDialog = () => {
       setValidationErrors({});
       setOrderConfirmed(false);
       setCurrentStep(1);
-      setShowGuestPrompt(true);
     }
   }, [isOpen, profile, user]);
 

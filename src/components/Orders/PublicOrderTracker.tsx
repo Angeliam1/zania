@@ -153,11 +153,6 @@ const PublicOrderTracker = () => {
       setError('Please enter your order number');
       return;
     }
-    
-    if (!phoneNumber.trim()) {
-      setError('Please enter your phone number for verification');
-      return;
-    }
 
     setError('');
     setLoading(true);
