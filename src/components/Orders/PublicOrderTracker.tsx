@@ -50,7 +50,6 @@ interface TrackingStep {
 const PublicOrderTracker = () => {
   const { toast } = useToast();
   const [orderNumber, setOrderNumber] = useState('');
-  const [phoneNumber, setPhoneNumber] = useState('');
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<Order | null>(null);
   const [trackingSteps, setTrackingSteps] = useState<TrackingStep[]>([]);
@@ -159,29 +158,15 @@ const PublicOrderTracker = () => {
     setOrder(null);
 
     try {
-      // Search for the order
+      // RLS ensures only order owner can see their order
       const { data, error: fetchError } = await supabase
         .from('orders')
         .select('*')
         .eq('order_number', orderNumber.trim())
-        .single();
+        .maybeSingle();
 
       if (fetchError || !data) {
-        setError('Order not found. Please check your order number.');
-        return;
-      }
-
-      // Verify phone number matches
-      const shippingInfo = data.shipping_info as Record<string, unknown> | null;
-      const orderPhone = (shippingInfo?.phone as string)?.replace(/\D/g, '') || '';
-      const inputPhone = phoneNumber.replace(/\D/g, '');
-      
-      // Check if the last 9 digits match (to handle country code differences)
-      const orderPhoneLast9 = orderPhone?.slice(-9);
-      const inputPhoneLast9 = inputPhone.slice(-9);
-      
-      if (orderPhoneLast9 !== inputPhoneLast9) {
-        setError('Phone number does not match our records. Please check and try again.');
+        setError('Order not found. Please check your order number and ensure you are signed in.');
         return;
       }
 
@@ -269,33 +254,20 @@ const PublicOrderTracker = () => {
           </div>
           <CardTitle className="text-2xl">Track Your Order</CardTitle>
           <CardDescription>
-            Enter your order number and phone number to see your delivery status
+            Enter your order number to see your delivery status (you must be signed in)
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="orderNumber">Order Number</Label>
               <Input
                 id="orderNumber"
-                placeholder="e.g., ORD-2024-XXXXX"
+                placeholder="e.g., ZN-1234567890-ABCD"
                 value={orderNumber}
                 onChange={(e) => setOrderNumber(e.target.value)}
                 className="text-center font-mono"
               />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
-              <div className="relative">
-                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  id="phone"
-                  placeholder="e.g., 0712345678"
-                  value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
             </div>
           </div>
           
