@@ -72,19 +72,19 @@ const buildReceiptHTML = (data: ReceiptData, variant: 'digital' | 'thermal', qrV
 
       <!-- Receipt & Order Info -->
       <div style="display:grid;${isThermal ? 'grid-template-columns:1fr;gap:4px;' : 'grid-template-columns:1fr 1fr;gap:8px;'}font-size:11px;margin-bottom:12px;">
-        <div><span style="color:#888;">${isInvoice ? 'Invoice' : 'Receipt'} #:</span> <span style="font-weight:600;">${data.receiptNumber}</span></div>
-        <div><span style="color:#888;">Order #:</span> <span style="font-weight:600;">${data.orderNumber}</span></div>
-        <div><span style="color:#888;">Date:</span> ${orderDate}</div>
-        <div><span style="color:#888;">Payment:</span> <span style="text-transform:capitalize;">${data.paymentMethod}</span></div>
+        <div><span style="color:#888;">${isInvoice ? 'Invoice' : 'Receipt'} #:</span> <span style="font-weight:600;">${esc(data.receiptNumber)}</span></div>
+        <div><span style="color:#888;">Order #:</span> <span style="font-weight:600;">${esc(data.orderNumber)}</span></div>
+        <div><span style="color:#888;">Date:</span> ${esc(orderDate)}</div>
+        <div><span style="color:#888;">Payment:</span> <span style="text-transform:capitalize;">${esc(data.paymentMethod)}</span></div>
       </div>
 
       ${isInvoice && data.businessName ? `
         ${separator}
         <div style="font-size:11px;margin-bottom:12px;">
           <p style="font-weight:600;color:#888;text-transform:uppercase;font-size:10px;margin:0 0 4px;">Bill To (Business)</p>
-          <p style="font-weight:500;margin:0;">${data.businessName}</p>
-          ${data.businessTaxId ? `<p style="margin:0;">Tax ID: ${data.businessTaxId}</p>` : ''}
-          ${data.vatNumber ? `<p style="margin:0;">VAT #: ${data.vatNumber}</p>` : ''}
+          <p style="font-weight:500;margin:0;">${esc(data.businessName)}</p>
+          ${data.businessTaxId ? `<p style="margin:0;">Tax ID: ${esc(data.businessTaxId)}</p>` : ''}
+          ${data.vatNumber ? `<p style="margin:0;">VAT #: ${esc(data.vatNumber)}</p>` : ''}
         </div>
       ` : ''}
 
@@ -93,10 +93,10 @@ const buildReceiptHTML = (data: ReceiptData, variant: 'digital' | 'thermal', qrV
       <!-- Customer -->
       <div style="font-size:11px;margin-bottom:12px;">
         <p style="font-weight:600;color:#888;text-transform:uppercase;font-size:10px;margin:0 0 4px;">Customer</p>
-        <p style="font-weight:500;margin:0;">${data.customer.name}</p>
-        ${data.customer.phone ? `<p style="margin:0;">${data.customer.phone}</p>` : ''}
-        ${data.customer.email ? `<p style="margin:0;">${data.customer.email}</p>` : ''}
-        ${data.customer.address ? `<p style="margin:0;">${data.customer.address}${data.customer.city ? `, ${data.customer.city}` : ''}${data.customer.county ? `, ${data.customer.county}` : ''}</p>` : ''}
+        <p style="font-weight:500;margin:0;">${esc(data.customer.name)}</p>
+        ${data.customer.phone ? `<p style="margin:0;">${esc(data.customer.phone)}</p>` : ''}
+        ${data.customer.email ? `<p style="margin:0;">${esc(data.customer.email)}</p>` : ''}
+        ${data.customer.address ? `<p style="margin:0;">${esc(data.customer.address)}${data.customer.city ? `, ${esc(data.customer.city)}` : ''}${data.customer.county ? `, ${esc(data.customer.county)}` : ''}</p>` : ''}
       </div>
 
       ${separator}

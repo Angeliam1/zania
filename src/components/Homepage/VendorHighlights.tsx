@@ -10,10 +10,11 @@ const VendorHighlights = () => {
     queryKey: ['featured-vendors'],
     queryFn: async () => {
       const { data } = await supabase
-        .from('public_vendors' as any)
+        .from('vendors')
         .select('id, store_name, is_verified, logo_url')
+        .eq('status', 'active')
         .limit(6);
-      return data || [];
+      return (data || []) as Array<{ id: string; store_name: string; is_verified: boolean; logo_url: string | null }>;
     },
     staleTime: 5 * 60 * 1000,
   });
