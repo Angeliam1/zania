@@ -25,6 +25,9 @@ const STORE = {
   support: 'WhatsApp: +254 725 333 337',
 };
 
+const esc = (s?: string | null): string =>
+  (s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
 const buildReceiptHTML = (data: ReceiptData, variant: 'digital' | 'thermal', qrValue: string): string => {
   const isThermal = variant === 'thermal';
   const isInvoice = data.invoiceType === 'tax_invoice';
@@ -34,12 +37,12 @@ const buildReceiptHTML = (data: ReceiptData, variant: 'digital' | 'thermal', qrV
   const itemRows = data.items.map((item) => {
     if (isThermal) {
       return `<tr style="border-bottom:1px solid #f0f0f0;">
-        <td style="padding:4px 2px;">${item.name}${item.variant ? `<br><span style="color:#999;font-size:9px;">${item.variant}</span>` : ''}</td>
+        <td style="padding:4px 2px;">${esc(item.name)}${item.variant ? `<br><span style="color:#999;font-size:9px;">${esc(item.variant)}</span>` : ''}</td>
         <td style="padding:4px 2px;text-align:right;font-weight:500;">${item.quantity}×${item.unitPrice.toLocaleString()}</td>
       </tr>`;
     }
     return `<tr style="border-bottom:1px solid #f0f0f0;">
-      <td style="padding:6px 4px;">${item.name}${item.variant ? `<br><span style="color:#999;font-size:10px;">${item.variant}</span>` : ''}</td>
+      <td style="padding:6px 4px;">${esc(item.name)}${item.variant ? `<br><span style="color:#999;font-size:10px;">${esc(item.variant)}</span>` : ''}</td>
       <td style="padding:6px 4px;text-align:center;">${item.quantity}</td>
       <td style="padding:6px 4px;text-align:right;">KSh ${item.unitPrice.toLocaleString()}</td>
       <td style="padding:6px 4px;text-align:right;font-weight:500;">KSh ${item.subtotal.toLocaleString()}</td>
@@ -69,19 +72,19 @@ const buildReceiptHTML = (data: ReceiptData, variant: 'digital' | 'thermal', qrV
 
       <!-- Receipt & Order Info -->
       <div style="display:grid;${isThermal ? 'grid-template-columns:1fr;gap:4px;' : 'grid-template-columns:1fr 1fr;gap:8px;'}font-size:11px;margin-bottom:12px;">
-        <div><span style="color:#888;">${isInvoice ? 'Invoice' : 'Receipt'} #:</span> <span style="font-weight:600;">${data.receiptNumber}</span></div>
-        <div><span style="color:#888;">Order #:</span> <span style="font-weight:600;">${data.orderNumber}</span></div>
-        <div><span style="color:#888;">Date:</span> ${orderDate}</div>
-        <div><span style="color:#888;">Payment:</span> <span style="text-transform:capitalize;">${data.paymentMethod}</span></div>
+        <div><span style="color:#888;">${isInvoice ? 'Invoice' : 'Receipt'} #:</span> <span style="font-weight:600;">${esc(data.receiptNumber)}</span></div>
+        <div><span style="color:#888;">Order #:</span> <span style="font-weight:600;">${esc(data.orderNumber)}</span></div>
+        <div><span style="color:#888;">Date:</span> ${esc(orderDate)}</div>
+        <div><span style="color:#888;">Payment:</span> <span style="text-transform:capitalize;">${esc(data.paymentMethod)}</span></div>
       </div>
 
       ${isInvoice && data.businessName ? `
         ${separator}
         <div style="font-size:11px;margin-bottom:12px;">
           <p style="font-weight:600;color:#888;text-transform:uppercase;font-size:10px;margin:0 0 4px;">Bill To (Business)</p>
-          <p style="font-weight:500;margin:0;">${data.businessName}</p>
-          ${data.businessTaxId ? `<p style="margin:0;">Tax ID: ${data.businessTaxId}</p>` : ''}
-          ${data.vatNumber ? `<p style="margin:0;">VAT #: ${data.vatNumber}</p>` : ''}
+          <p style="font-weight:500;margin:0;">${esc(data.businessName)}</p>
+          ${data.businessTaxId ? `<p style="margin:0;">Tax ID: ${esc(data.businessTaxId)}</p>` : ''}
+          ${data.vatNumber ? `<p style="margin:0;">VAT #: ${esc(data.vatNumber)}</p>` : ''}
         </div>
       ` : ''}
 
@@ -90,10 +93,10 @@ const buildReceiptHTML = (data: ReceiptData, variant: 'digital' | 'thermal', qrV
       <!-- Customer -->
       <div style="font-size:11px;margin-bottom:12px;">
         <p style="font-weight:600;color:#888;text-transform:uppercase;font-size:10px;margin:0 0 4px;">Customer</p>
-        <p style="font-weight:500;margin:0;">${data.customer.name}</p>
-        ${data.customer.phone ? `<p style="margin:0;">${data.customer.phone}</p>` : ''}
-        ${data.customer.email ? `<p style="margin:0;">${data.customer.email}</p>` : ''}
-        ${data.customer.address ? `<p style="margin:0;">${data.customer.address}${data.customer.city ? `, ${data.customer.city}` : ''}${data.customer.county ? `, ${data.customer.county}` : ''}</p>` : ''}
+        <p style="font-weight:500;margin:0;">${esc(data.customer.name)}</p>
+        ${data.customer.phone ? `<p style="margin:0;">${esc(data.customer.phone)}</p>` : ''}
+        ${data.customer.email ? `<p style="margin:0;">${esc(data.customer.email)}</p>` : ''}
+        ${data.customer.address ? `<p style="margin:0;">${esc(data.customer.address)}${data.customer.city ? `, ${esc(data.customer.city)}` : ''}${data.customer.county ? `, ${esc(data.customer.county)}` : ''}</p>` : ''}
       </div>
 
       ${separator}
