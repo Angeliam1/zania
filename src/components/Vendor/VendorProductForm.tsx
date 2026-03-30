@@ -101,8 +101,36 @@ const VendorProductForm: React.FC<VendorProductFormProps> = ({ open, onOpenChang
     setSaving(true);
 
     try {
-      const primaryImage = images.find(i => i.isPrimary)?.url || images[0]?.url || null;
+      // Step 1: Upload images FIRST (before product insert)
+      const uploadedImages: { url: string; path: string; isPrimary: boolean }[] = [];
 
+      const pendingFiles = images.filter(i => i.file);
+      for (const img of pendingFiles) {
+        if (!img.file) continue;
+        const ext = img.file.name.split('.').pop() || 'jpg';
+        const path = `products/${vendorId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+
+        const { data: uploadData, error: uploadErr } = await supabase.storage
+          .from('product-images').upload(path, img.file, { cacheControl: '3600' });
+
+        if (uploadErr) {
+          console.error('SUPABASE ERROR:', uploadErr);
+          toast({ title: 'Image upload failed', description: uploadErr.message, variant: 'destructive' });
+          throw new Error('Image upload failed');
+        }
+
+        const { data: urlData } = supabase.storage.from('product-images').getPublicUrl(uploadData.path);
+        uploadedImages.push({ url: urlData.publicUrl, path: uploadData.path, isPrimary: img.isPrimary });
+      }
+
+      // Existing images (already uploaded)
+      const existingImages = images.filter(i => !i.file);
+
+      // Determine primary image URL
+      const allImages = [...existingImages.map(i => ({ url: i.url, path: i.storagePath || '', isPrimary: i.isPrimary })), ...uploadedImages];
+      const primaryImage = allImages.find(i => i.isPrimary)?.url || allImages[0]?.url || null;
+
+      // Step 2: Insert/update product
       const productData = {
         name: form.name, description: form.description,
         price: form.price, original_price: form.original_price || null,
@@ -115,42 +143,33 @@ const VendorProductForm: React.FC<VendorProductFormProps> = ({ open, onOpenChang
 
       if (product) {
         const { error } = await supabase.from('products').update(productData).eq('id', product.id);
-        if (error) throw error;
+        if (error) {
+          console.error('SUPABASE ERROR:', error);
+          throw error;
+        }
       } else {
         const { data, error } = await supabase.from('products').insert(productData).select('id').single();
-        if (error) throw error;
+        if (error) {
+          console.error('SUPABASE ERROR:', error);
+          throw error;
+        }
         productId = data.id;
       }
 
-      // Upload images
-      if (productId && images.some(i => i.file)) {
-        const pending = images.filter(i => i.file);
-        for (let i = 0; i < pending.length; i++) {
-          const img = pending[i];
-          if (!img.file) continue;
-          const ext = img.file.name.split('.').pop() || 'jpg';
-          const path = `products/${productId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-
-          const { data: uploadData, error: uploadErr } = await supabase.storage
-            .from('product-images').upload(path, img.file, { cacheControl: '3600' });
-          if (uploadErr) throw uploadErr;
-
-          const { data: urlData } = supabase.storage.from('product-images').getPublicUrl(uploadData.path);
-
-          await supabase.from('product_images').insert({
-            product_id: productId, image_url: urlData.publicUrl,
-            image_path: uploadData.path, display_order: i,
+      // Step 3: Link uploaded images to product_images table
+      if (productId && uploadedImages.length > 0) {
+        for (let i = 0; i < uploadedImages.length; i++) {
+          const img = uploadedImages[i];
+          const { error: imgError } = await supabase.from('product_images').insert({
+            product_id: productId, image_url: img.url,
+            image_path: img.path, display_order: i,
             is_primary: img.isPrimary,
           });
-
-          // Update main image_url if primary
-          if (img.isPrimary) {
-            await supabase.from('products').update({ image_url: urlData.publicUrl }).eq('id', productId);
-          }
+          if (imgError) console.error('SUPABASE ERROR (product_images):', imgError);
         }
       }
 
-      // Save variants
+      // Step 4: Save variants
       if (variants.length > 0 && productId && !product) {
         const variantRows = variants.map((v, i) => ({
           product_id: productId, name: v.name, value: v.value,
@@ -159,10 +178,11 @@ const VendorProductForm: React.FC<VendorProductFormProps> = ({ open, onOpenChang
           attributes: { [v.name]: v.value },
           is_default: i === 0, is_active: true,
         }));
-        await supabase.from('product_variants').insert(variantRows);
+        const { error: varError } = await supabase.from('product_variants').insert(variantRows);
+        if (varError) console.error('SUPABASE ERROR (variants):', varError);
       }
 
-      // Reset all state immediately
+      // Step 5: Reset state and close
       setForm({ name: '', description: '', price: 0, original_price: 0, stock_quantity: 0, category_id: '', brand: '', sku: '' });
       setVariants([]);
       setImages([]);
@@ -171,6 +191,7 @@ const VendorProductForm: React.FC<VendorProductFormProps> = ({ open, onOpenChang
       onOpenChange(false);
       onSaved();
     } catch (err: any) {
+      console.error('SUPABASE ERROR:', err);
       toast({ title: 'Error saving product', description: err.message, variant: 'destructive' });
     } finally {
       setSaving(false);
