@@ -510,7 +510,12 @@ const VendorDashboard = () => {
                           <div className="flex flex-wrap gap-2">
                             {o.status === 'pending' && (
                               <Button size="sm" className="rounded-lg text-xs bg-info hover:bg-info/90 text-info-foreground" onClick={async () => {
-                                await supabase.from('orders').update({ status: 'confirmed' }).eq('id', o.id);
+                                const { error } = await supabase.from('orders').update({ status: 'confirmed' }).eq('id', o.id);
+                                if (error) {
+                                  console.error('SUPABASE ERROR:', error);
+                                  toast({ title: 'Update failed', description: error.message, variant: 'destructive' });
+                                  return;
+                                }
                                 toast({ title: 'Order confirmed' });
                                 fetchVendorData(vendor.id);
                               }}>
@@ -519,7 +524,12 @@ const VendorDashboard = () => {
                             )}
                             {o.status === 'confirmed' && (
                               <Button size="sm" className="rounded-lg text-xs bg-purple-600 hover:bg-purple-700 text-white" onClick={async () => {
-                                await supabase.from('orders').update({ status: 'processing' }).eq('id', o.id);
+                                const { error } = await supabase.from('orders').update({ status: 'processing' }).eq('id', o.id);
+                                if (error) {
+                                  console.error('SUPABASE ERROR:', error);
+                                  toast({ title: 'Update failed', description: error.message, variant: 'destructive' });
+                                  return;
+                                }
                                 toast({ title: 'Order set to processing' });
                                 fetchVendorData(vendor.id);
                               }}>
@@ -529,12 +539,6 @@ const VendorDashboard = () => {
                             {o.status === 'processing' && (
                               <p className="text-xs text-muted-foreground italic">Admin will handle shipping from here</p>
                             )}
-                            <Button size="sm" variant="outline" className="rounded-lg text-xs" onClick={() => {
-                              const items = vendorItems.map((i: any) => `${i.name} x${i.quantity}`).join(', ');
-                              window.open(`https://wa.me/${o.shipping_info?.phone || ''}?text=${encodeURIComponent(`Order ${o.order_number}: ${items}`)}`, '_blank');
-                            }}>
-                              Contact Customer
-                            </Button>
                           </div>
                         </CardContent>
                       </Card>
