@@ -179,6 +179,13 @@ const CheckoutDialog = () => {
   };
 
   const handlePlaceOrder = async () => {
+    if (!user) {
+      toast({ title: "Sign in required", description: "Please sign in to place an order.", variant: "destructive" });
+      setIsOpen(false);
+      navigate('/auth');
+      return;
+    }
+
     const contactErrors = validateContactInfo();
     const deliveryErrors = validateDeliveryInfo();
     const allErrors = { ...contactErrors, ...deliveryErrors };
@@ -263,25 +270,20 @@ const CheckoutDialog = () => {
 
   const renderStep1 = () => (
     <div className="space-y-5">
-      {(!user || user?.is_anonymous) && showGuestPrompt && (
-        <div className="bg-muted/30 border rounded-2xl p-4 space-y-3">
+      {!user && (
+        <div className="bg-destructive/5 border border-destructive/20 rounded-2xl p-4 space-y-3">
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
-              <LogIn className="h-4 w-4 text-primary" />
+            <div className="w-9 h-9 bg-destructive/10 rounded-xl flex items-center justify-center flex-shrink-0">
+              <LogIn className="h-4 w-4 text-destructive" />
             </div>
             <div>
-              <p className="font-bold text-sm">Have an account?</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Sign in for faster checkout with saved details</p>
+              <p className="font-bold text-sm">Sign in required</p>
+              <p className="text-xs text-muted-foreground mt-0.5">You must be signed in to place an order</p>
             </div>
           </div>
-          <div className="flex gap-2">
-            <Button size="sm" variant="default" onClick={() => { setIsOpen(false); navigate('/auth'); }}>
-              <LogIn className="h-3.5 w-3.5 mr-1" /> Sign In
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setShowGuestPrompt(false)}>
-              Continue as Guest
-            </Button>
-          </div>
+          <Button size="sm" variant="default" onClick={() => { setIsOpen(false); navigate('/auth'); }}>
+            <LogIn className="h-3.5 w-3.5 mr-1" /> Sign In
+          </Button>
         </div>
       )}
 

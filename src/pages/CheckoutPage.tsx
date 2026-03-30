@@ -135,6 +135,11 @@ const CheckoutPage = () => {
   };
 
   const handlePlaceOrder = async () => {
+    if (!user) {
+      toast({ title: "Sign in required", description: "Please sign in to place an order.", variant: "destructive" });
+      navigate('/auth');
+      return;
+    }
     const allErrors = { ...validateContact(), ...validateDelivery() };
     if (Object.keys(allErrors).length > 0) {
       setValidationErrors(allErrors);
@@ -317,13 +322,13 @@ const CheckoutPage = () => {
                   <CardContent className="p-6 space-y-6">
                     <h2 className="text-lg font-bold">Contact & Delivery</h2>
 
-                    {!user && (
-                      <div className="bg-muted/30 border rounded-2xl p-4 flex items-center justify-between">
+                     {!user && (
+                      <div className="bg-destructive/5 border border-destructive/20 rounded-2xl p-4 flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <LogIn className="h-4 w-4 text-primary" />
+                          <LogIn className="h-4 w-4 text-destructive" />
                           <div>
-                            <p className="font-bold text-sm">Have an account?</p>
-                            <p className="text-xs text-muted-foreground">Sign in for faster checkout</p>
+                            <p className="font-bold text-sm">Sign in required</p>
+                            <p className="text-xs text-muted-foreground">You must be signed in to place an order</p>
                           </div>
                         </div>
                         <Button size="sm" onClick={() => navigate('/auth')}>Sign In</Button>

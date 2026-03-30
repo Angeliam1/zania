@@ -470,8 +470,8 @@ const VendorDashboard = () => {
               ) : (
                 <div className="space-y-3">
                   {orders.map(o => {
-                    const vendorItems = (Array.isArray(o.items) ? o.items : []).filter(
-                      (item: any) => products.some(p => p.id === (item.product_id || item.productId))
+                     const vendorItems = (Array.isArray(o.items) ? o.items : []).filter(
+                      (item: any) => item.vendor_id === vendor.id
                     );
                     return (
                       <Card key={o.id} className="border-border">
@@ -527,22 +527,7 @@ const VendorDashboard = () => {
                               </Button>
                             )}
                             {o.status === 'processing' && (
-                              <Button size="sm" className="rounded-lg text-xs bg-accent hover:bg-accent/90 text-accent-foreground" onClick={async () => {
-                                await supabase.from('orders').update({ status: 'shipped' }).eq('id', o.id);
-                                toast({ title: 'Order marked as shipped' });
-                                fetchVendorData(vendor.id);
-                              }}>
-                                <Truck className="w-3 h-3 mr-1" /> Ship
-                              </Button>
-                            )}
-                            {o.status === 'shipped' && (
-                              <Button size="sm" className="rounded-lg text-xs bg-success hover:bg-success/90 text-success-foreground" onClick={async () => {
-                                await supabase.from('orders').update({ status: 'delivered' }).eq('id', o.id);
-                                toast({ title: 'Order marked as delivered' });
-                                fetchVendorData(vendor.id);
-                              }}>
-                                <CheckCircle className="w-3 h-3 mr-1" /> Delivered
-                              </Button>
+                              <p className="text-xs text-muted-foreground italic">Admin will handle shipping from here</p>
                             )}
                             <Button size="sm" variant="outline" className="rounded-lg text-xs" onClick={() => {
                               const items = vendorItems.map((i: any) => `${i.name} x${i.quantity}`).join(', ');
