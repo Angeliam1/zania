@@ -162,7 +162,12 @@ const VendorProductForm: React.FC<VendorProductFormProps> = ({ open, onOpenChang
         await supabase.from('product_variants').insert(variantRows);
       }
 
-      toast({ title: product ? 'Product updated' : 'Product created' });
+      // Reset all state immediately
+      setForm({ name: '', description: '', price: 0, original_price: 0, stock_quantity: 0, category_id: '', brand: '', sku: '' });
+      setVariants([]);
+      setImages([]);
+      
+      toast({ title: product ? 'Product updated' : 'Product created successfully', description: product ? 'Changes saved.' : 'Your product has been listed.' });
       onOpenChange(false);
       onSaved();
     } catch (err: any) {
