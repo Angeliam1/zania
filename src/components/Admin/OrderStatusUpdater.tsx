@@ -30,6 +30,7 @@ const OrderStatusUpdater: React.FC<OrderStatusUpdaterProps> = ({ order, onUpdate
     { value: 'cancelled', label: 'Cancelled', color: 'bg-red-100 text-red-800', icon: X },
   ];
 
+  // Full state machine — admin sees all valid transitions
   const validTransitions: Record<string, string[]> = {
     pending: ['confirmed', 'cancelled'],
     confirmed: ['processing', 'cancelled'],

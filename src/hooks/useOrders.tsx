@@ -70,32 +70,25 @@ export const useOrders = () => {
     }
   }, [user]);
 
-  const getOrderByNumber = useCallback(async (orderNumber: string, verificationEmail?: string): Promise<Order | null> => {
+  const getOrderByNumber = useCallback(async (orderNumber: string): Promise<Order | null> => {
+    if (!user) throw new Error('You must be signed in to track orders');
+
+    // RLS ensures only the order owner (or admin/vendor) can see it
     const { data, error } = await supabase
       .from('orders')
       .select('*')
       .eq('order_number', orderNumber)
       .maybeSingle();
     if (error) throw error;
-    if (!data) return null;
-
-    // For guest orders (no user_id), require email verification
-    if (!data.user_id && verificationEmail) {
-      const shippingInfo = data.shipping_info as Record<string, unknown> | null;
-      const orderEmail = (shippingInfo?.email as string)?.toLowerCase();
-      if (orderEmail !== verificationEmail.toLowerCase()) {
-        throw new Error('Email does not match order records');
-      }
-    }
     return data;
-  }, []);
+  }, [user]);
 
   /**
    * THE single order creation function.
    * All checkout flows must call this.
    */
   const createOrder = async (input: CreateOrderInput): Promise<Order> => {
-    // Allow guest checkout — user_id will be null for guests
+    if (!user) throw new Error('You must be signed in to place an order');
 
     const orderNumber = `ZN-${Date.now()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
 
@@ -126,7 +119,7 @@ export const useOrders = () => {
         total_amount: input.total_amount,
         payment_method: input.payment_method,
         shipping_info: input.shipping_info as any,
-        user_id: user?.id || null,
+        user_id: user.id,
       })
       .select()
       .single();
@@ -146,16 +139,14 @@ export const useOrders = () => {
     }
 
     // Fire in-app notifications via DB function (non-blocking)
-    if (user?.id) {
-      try {
+    try {
         await supabase.rpc('notify_order_placed' as any, {
           p_order_id: dbOrder.id,
           p_order_number: orderNumber,
           p_user_id: user.id,
           p_items: input.items,
         });
-      } catch { /* non-blocking */ }
-    }
+    } catch { /* non-blocking */ }
 
     // Send email via edge function (non-blocking)
     try {
