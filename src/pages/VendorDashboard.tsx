@@ -90,12 +90,18 @@ const VendorDashboard = () => {
       .order('created_at', { ascending: false })
       .limit(100);
 
-    // Further filter to only show this vendor's items within each order
-    const filtered = (vendorOrders || []).map((order: any) => {
-      const items = Array.isArray(order.items) ? order.items : [];
-      const vendorItems = items.filter((item: any) => item.vendor_id === vendorId);
-      return { ...order, items: vendorItems.length > 0 ? vendorItems : items };
-    });
+    // Filter to only show this vendor's items within each order
+    const vendorProductIds = new Set((prods || []).map((p: any) => p.id));
+    const filtered = (vendorOrders || [])
+      .map((order: any) => {
+        const items = Array.isArray(order.items) ? order.items : [];
+        const vendorItems = items.filter((item: any) =>
+          item.vendor_id === vendorId || vendorProductIds.has(item.product_id)
+        );
+        if (vendorItems.length === 0) return null;
+        return { ...order, items: vendorItems };
+      })
+      .filter(Boolean);
     setOrders(filtered);
   };
 
