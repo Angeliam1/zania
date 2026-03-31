@@ -529,6 +529,7 @@ const ProductsAdmin = () => {
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
+                  <TableHead>Vendor</TableHead>
                   <TableHead>Category</TableHead>
                   <TableHead>Price</TableHead>
                   <TableHead>Stock</TableHead>
@@ -545,6 +546,17 @@ const ProductsAdmin = () => {
                         <p className="text-sm text-muted-foreground truncate max-w-xs">
                           {product.description}
                         </p>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="text-sm">
+                        {(product as any).vendors?.store_name ? (
+                          <Badge variant="outline" className="text-xs">
+                            {(product as any).vendors.store_name}
+                          </Badge>
+                        ) : (
+                          <span className="text-muted-foreground text-xs">Platform</span>
+                        )}
                       </div>
                     </TableCell>
                     <TableCell>
