@@ -138,6 +138,22 @@ export const useOrders = () => {
       }
     }
 
+    // Record transaction (non-blocking)
+    try {
+      await supabase.from('customer_transactions').insert({
+        user_id: user.id,
+        transaction_type: 'purchase',
+        type: 'purchase',
+        amount: input.total_amount,
+        description: `Order #${orderNumber}`,
+        reference_id: dbOrder.id,
+        order_id: dbOrder.id,
+        balance_after: 0,
+      });
+    } catch (txErr) {
+      console.error('Transaction record failed (non-blocking):', txErr);
+    }
+
     // Fire in-app notifications via DB function (non-blocking)
     try {
         await supabase.rpc('notify_order_placed' as any, {
