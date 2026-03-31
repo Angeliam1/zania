@@ -549,6 +549,17 @@ const ProductsAdmin = () => {
                       </div>
                     </TableCell>
                     <TableCell>
+                      <div className="text-sm">
+                        {(product as any).vendors?.store_name ? (
+                          <Badge variant="outline" className="text-xs">
+                            {(product as any).vendors.store_name}
+                          </Badge>
+                        ) : (
+                          <span className="text-muted-foreground text-xs">Platform</span>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell>
                       {categories?.find(c => c.id === product.category_id)?.name || 'Uncategorized'}
                     </TableCell>
                     <TableCell>KSh {product.price.toLocaleString()}</TableCell>
