@@ -75,10 +75,11 @@ const CategoryManager = () => {
     setIsLoading(true);
 
     try {
-      const categoryData = {
+      const categoryData: any = {
         name,
         description: description || null,
         parent_id: parentId === 'none' ? null : parentId,
+        sort_order: sortOrder,
       };
 
       if (editingCategory) {
