@@ -139,6 +139,7 @@ const CategoryManager = () => {
     setName(category.name);
     setDescription(category.description || '');
     setParentId((category as any).parent_id || 'none');
+    setSortOrder((category as any).sort_order || 0);
     setImagePreview(category.image_url || null);
     setIsEditOpen(true);
   };
