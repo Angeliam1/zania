@@ -216,7 +216,7 @@ const ProductsAdmin = () => {
       
       // Refetch products to get updated data immediately
       await refetch();
-      queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-products'] });
       
       console.log(`Product ${productId} images uploaded and synced successfully`);
       
