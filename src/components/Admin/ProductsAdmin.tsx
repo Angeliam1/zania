@@ -143,7 +143,7 @@ const ProductsAdmin = () => {
       resetForm();
       setEditingProduct(null);
       await refetch();
-      queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-products'] });
     } catch (error) {
       console.error('Product save error:', error);
       toast({
