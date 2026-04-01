@@ -223,6 +223,11 @@ const VendorsManager = () => {
                           <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => openEdit(vendor)} title="Edit">
                             <Edit className="w-4 h-4" />
                           </Button>
+                          {vendor.status === 'active' && (
+                            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => { setSelectedVendor(vendor); setMessageOpen(true); }} title="Send message">
+                              <MessageCircle className="w-4 h-4" />
+                            </Button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>
