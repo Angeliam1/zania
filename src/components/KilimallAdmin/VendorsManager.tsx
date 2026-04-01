@@ -24,6 +24,8 @@ const VendorsManager = () => {
   const [detailOpen, setDetailOpen] = useState(false);
   const [editForm, setEditForm] = useState({ status: '', commission_rate: 10, is_verified: false, rejection_reason: '' });
   const [saving, setSaving] = useState(false);
+  const [messageOpen, setMessageOpen] = useState(false);
+  const [messageText, setMessageText] = useState('');
 
   const fetchVendors = async () => {
     setLoading(true);
