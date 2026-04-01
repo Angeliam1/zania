@@ -43,6 +43,7 @@ const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
 const WishlistPage = lazy(() => import("./pages/WishlistPage"));
 const StaffPortal = lazy(() => import("./pages/StaffPortal"));
 const VendorDashboard = lazy(() => import("./pages/VendorDashboard"));
+const VendorStorePage = lazy(() => import("./pages/VendorStorePage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient({
