@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Store, Search, Edit, CheckCircle, XCircle, Eye, Users, DollarSign, Phone, Mail, MapPin, FileText, Building2, CreditCard, Shield, AlertTriangle } from 'lucide-react';
+import { Store, Search, Edit, CheckCircle, XCircle, Eye, Users, DollarSign, Phone, Mail, MapPin, FileText, Building2, CreditCard, Shield, AlertTriangle, MessageCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
