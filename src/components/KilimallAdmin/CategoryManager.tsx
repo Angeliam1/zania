@@ -37,6 +37,7 @@ const CategoryManager = () => {
     setName('');
     setDescription('');
     setParentId('none');
+    setSortOrder(0);
     setSelectedImage(null);
     setImagePreview(null);
     setEditingCategory(null);
