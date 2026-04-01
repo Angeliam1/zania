@@ -273,7 +273,7 @@ const ProductsAdmin = () => {
         description: "Product deleted successfully",
       });
       await refetch();
-      queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-products'] });
     } catch (error) {
       toast({
         title: "Error",
