@@ -31,11 +31,13 @@ const CategoryManager = () => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [parentId, setParentId] = useState<string>('none');
+  const [sortOrder, setSortOrder] = useState(0);
 
   const resetForm = () => {
     setName('');
     setDescription('');
     setParentId('none');
+    setSortOrder(0);
     setSelectedImage(null);
     setImagePreview(null);
     setEditingCategory(null);
@@ -73,10 +75,11 @@ const CategoryManager = () => {
     setIsLoading(true);
 
     try {
-      const categoryData = {
+      const categoryData: any = {
         name,
         description: description || null,
         parent_id: parentId === 'none' ? null : parentId,
+        sort_order: sortOrder,
       };
 
       if (editingCategory) {
@@ -136,6 +139,7 @@ const CategoryManager = () => {
     setName(category.name);
     setDescription(category.description || '');
     setParentId((category as any).parent_id || 'none');
+    setSortOrder((category as any).sort_order || 0);
     setImagePreview(category.image_url || null);
     setIsEditOpen(true);
   };
@@ -234,6 +238,17 @@ const CategoryManager = () => {
               ))}
           </SelectContent>
         </Select>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="cat-sort">Sort Order (lower = first)</Label>
+        <Input
+          id="cat-sort"
+          type="number"
+          value={sortOrder}
+          onChange={e => setSortOrder(Number(e.target.value))}
+          placeholder="0"
+        />
       </div>
 
       <div className="flex justify-end gap-2 pt-4">

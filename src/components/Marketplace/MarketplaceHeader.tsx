@@ -145,18 +145,35 @@ const MarketplaceHeader = () => {
           </div>
         </div>
 
-        {/* Desktop category nav */}
+        {/* Desktop category nav — hierarchical */}
         <div className="hidden md:block bg-card border-b border-border/50">
           <div className="max-w-[1280px] mx-auto px-4 flex items-center gap-0 overflow-x-auto scrollbar-hide h-9">
-            {categories.slice(0, 8).map((cat) => (
-              <Link
-                key={cat.id}
-                to={`/products/category/${encodeURIComponent(cat.name)}`}
-                className="whitespace-nowrap px-3 text-[12px] font-medium text-foreground/70 hover:text-accent transition-colors h-full flex items-center border-b-2 border-transparent hover:border-accent"
-              >
-                {cat.name}
-              </Link>
-            ))}
+            {categories.filter(c => !c.parent_id).slice(0, 10).map((cat) => {
+              const subcats = categories.filter(c => c.parent_id === cat.id);
+              return (
+                <div key={cat.id} className="relative group h-full">
+                  <Link
+                    to={`/products/category/${encodeURIComponent(cat.name)}`}
+                    className="whitespace-nowrap px-3 text-[12px] font-medium text-foreground/70 hover:text-accent transition-colors h-full flex items-center border-b-2 border-transparent hover:border-accent"
+                  >
+                    {cat.name}
+                  </Link>
+                  {subcats.length > 0 && (
+                    <div className="absolute left-0 top-full bg-card border border-border rounded-b-lg shadow-lg min-w-[200px] py-1 z-50 hidden group-hover:block">
+                      {subcats.map((sub) => (
+                        <Link
+                          key={sub.id}
+                          to={`/products/category/${encodeURIComponent(sub.name)}`}
+                          className="block px-4 py-2 text-xs text-foreground/80 hover:bg-muted hover:text-accent transition-colors"
+                        >
+                          {sub.name}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
             <Link to="/deals" className="whitespace-nowrap px-3 text-[12px] font-bold text-accent h-full flex items-center">
               🔥 Deals
             </Link>

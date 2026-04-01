@@ -17,6 +17,7 @@ const fetchCategories = async (): Promise<Category[]> => {
   const { data, error } = await supabase
     .from('categories')
     .select('*')
+    .order('sort_order', { ascending: true })
     .order('name');
 
   if (error) throw error;

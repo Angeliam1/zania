@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Store, Search, Edit, CheckCircle, XCircle, Eye, Users, DollarSign, Phone, Mail, MapPin, FileText, Building2, CreditCard, Shield, AlertTriangle } from 'lucide-react';
+import { Store, Search, Edit, CheckCircle, XCircle, Eye, Users, DollarSign, Phone, Mail, MapPin, FileText, Building2, CreditCard, Shield, AlertTriangle, MessageCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
@@ -24,6 +24,8 @@ const VendorsManager = () => {
   const [detailOpen, setDetailOpen] = useState(false);
   const [editForm, setEditForm] = useState({ status: '', commission_rate: 10, is_verified: false, rejection_reason: '' });
   const [saving, setSaving] = useState(false);
+  const [messageOpen, setMessageOpen] = useState(false);
+  const [messageText, setMessageText] = useState('');
 
   const fetchVendors = async () => {
     setLoading(true);
@@ -91,6 +93,26 @@ const VendorsManager = () => {
       toast({ title: action === 'approve' ? 'Vendor approved' : 'Vendor rejected' });
       fetchVendors();
     }
+  };
+
+  const sendMessage = async () => {
+    if (!selectedVendor || !messageText.trim()) return;
+    setSaving(true);
+    const { error } = await supabase.from('notifications').insert({
+      user_id: selectedVendor.user_id,
+      title: 'Message from ZANIA Admin',
+      message: messageText.trim(),
+      type: 'info',
+    });
+    if (error) {
+      console.error('NOTIFICATION INSERT ERROR:', error);
+      toast({ title: 'Failed to send', description: error.message, variant: 'destructive' });
+    } else {
+      toast({ title: 'Message sent to ' + selectedVendor.store_name });
+      setMessageOpen(false);
+      setMessageText('');
+    }
+    setSaving(false);
   };
 
   const stats = {
@@ -221,6 +243,11 @@ const VendorsManager = () => {
                           <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => openEdit(vendor)} title="Edit">
                             <Edit className="w-4 h-4" />
                           </Button>
+                          {vendor.status === 'active' && (
+                            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => { setSelectedVendor(vendor); setMessageOpen(true); }} title="Send message">
+                              <MessageCircle className="w-4 h-4" />
+                            </Button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>
@@ -347,6 +374,26 @@ const VendorsManager = () => {
             </div>
             <Button onClick={handleSave} disabled={saving} className="w-full">
               {saving ? 'Saving...' : 'Update Vendor'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Send Message Modal */}
+      <Dialog open={messageOpen} onOpenChange={setMessageOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <MessageCircle className="w-5 h-5 text-primary" /> Message: {selectedVendor?.store_name}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Message</Label>
+              <Textarea value={messageText} onChange={e => setMessageText(e.target.value)} placeholder="Type your message to the vendor..." rows={4} className="mt-1" />
+            </div>
+            <Button onClick={sendMessage} disabled={saving || !messageText.trim()} className="w-full">
+              {saving ? 'Sending...' : 'Send Notification'}
             </Button>
           </div>
         </DialogContent>
