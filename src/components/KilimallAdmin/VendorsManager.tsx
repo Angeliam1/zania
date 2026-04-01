@@ -115,7 +115,7 @@ const VendorsManager = () => {
     setSaving(false);
   };
 
-
+  const stats = {
     total: vendors.length,
     active: vendors.filter(v => v.status === 'active').length,
     pending: vendors.filter(v => v.status === 'pending').length,

@@ -240,6 +240,17 @@ const CategoryManager = () => {
         </Select>
       </div>
 
+      <div className="space-y-2">
+        <Label htmlFor="cat-sort">Sort Order (lower = first)</Label>
+        <Input
+          id="cat-sort"
+          type="number"
+          value={sortOrder}
+          onChange={e => setSortOrder(Number(e.target.value))}
+          placeholder="0"
+        />
+      </div>
+
       <div className="flex justify-end gap-2 pt-4">
         <Button
           type="button"
