@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Plus, Edit, Trash2, Package, Sparkles, Loader2 } from 'lucide-react';
-import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
+import { useAdminProducts } from '@/hooks/useAdminProducts';
 import { useCategories } from '@/hooks/useCategories';
 import { useProductImageSync } from '@/hooks/useProductImageSync';
 import { toast } from '@/hooks/use-toast';
@@ -51,7 +51,7 @@ const ProductsAdmin = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [productImages, setProductImages] = useState<any[]>([]);
   
-  const { products, loading: productsLoading, refetch } = useDatabaseProducts();
+  const { products, loading: productsLoading, refetch } = useAdminProducts();
   const { categories } = useCategories();
   const { syncPrimaryImage, ensurePrimaryImage } = useProductImageSync();
   const { generateProductData, isGenerating: isGeneratingAI } = useAIProductAutofill();
@@ -143,7 +143,7 @@ const ProductsAdmin = () => {
       resetForm();
       setEditingProduct(null);
       await refetch();
-      queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-products'] });
     } catch (error) {
       console.error('Product save error:', error);
       toast({
@@ -216,7 +216,7 @@ const ProductsAdmin = () => {
       
       // Refetch products to get updated data immediately
       await refetch();
-      queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-products'] });
       
       console.log(`Product ${productId} images uploaded and synced successfully`);
       
@@ -273,7 +273,7 @@ const ProductsAdmin = () => {
         description: "Product deleted successfully",
       });
       await refetch();
-      queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-products'] });
     } catch (error) {
       toast({
         title: "Error",
