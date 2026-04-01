@@ -51,7 +51,7 @@ const ProductsAdmin = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [productImages, setProductImages] = useState<any[]>([]);
   
-  const { products, loading: productsLoading, refetch } = useDatabaseProducts();
+  const { products, loading: productsLoading, refetch } = useAdminProducts();
   const { categories } = useCategories();
   const { syncPrimaryImage, ensurePrimaryImage } = useProductImageSync();
   const { generateProductData, isGenerating: isGeneratingAI } = useAIProductAutofill();

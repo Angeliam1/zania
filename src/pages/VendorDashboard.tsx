@@ -476,8 +476,9 @@ const VendorDashboard = () => {
               ) : (
                 <div className="space-y-3">
                   {orders.map(o => {
+                     const vendorProductIds = new Set((products || []).map((p: any) => p.id));
                      const vendorItems = (Array.isArray(o.items) ? o.items : []).filter(
-                      (item: any) => item.vendor_id === vendor.id
+                      (item: any) => item.vendor_id === vendor.id || vendorProductIds.has(item.product_id)
                     );
                     return (
                       <Card key={o.id} className="border-border">
