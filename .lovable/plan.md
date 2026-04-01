@@ -1,124 +1,122 @@
 
 
-# Plan: Fix Critical ZANIA Issues — Orders, Sync, Rendering, Notifications
+# Plan: Marketplace Overhaul — Parallel Execution
 
 ## Summary
-
-Six critical issues need resolution: vendor order visibility, URL protocol handling, Chrome rendering bugs, dynamic module errors, frontend-backend sync, and notifications. This plan addresses each systematically.
-
----
-
-## Issue Analysis
-
-### 1. Vendor Orders Missing
-**Root cause**: CheckoutPage stores order items as `{name, price, quantity, image}` — no `product_id` or `vendor_id` is saved. VendorDashboard filters orders by matching `item.productId || item.product_id` against vendor product IDs, but these fields don't exist in the stored items.
-
-**Fix**: Include `product_id` and `vendor_id` in each order item during checkout. Update VendorDashboard to also subscribe to real-time order changes.
-
-### 2. Unsupported Protocol Error (Facebook/WhatsApp)
-**Root cause**: Likely invisible Unicode characters in shared URLs or missing/incorrect canonical URL. The current canonical is `https://zania.co.ke/` which is correct, but sharing from social apps may hit redirect issues.
-
-**Fix**: Clean up `index.html` meta tags, ensure all OG URLs use clean ASCII, add proper redirect handling in the published domain config.
-
-### 3. Chrome/PWA Rendering Bug (Shaking/Flickering)
-**Root cause**: The PWA `selfDestroying: true` config plus `clearStaleCaches()` in main.tsx aggressively clear caches on every load, which can cause re-render thrashing. Also, CSS `backdrop-filter` on `.glass` class can cause compositor layer issues in Chrome.
-
-**Fix**: Add `will-change: transform` to scrolling containers, use `transform: translateZ(0)` for hardware acceleration on key elements, and optimize the glass morphism CSS.
-
-### 4. Dynamic Module Error
-**Root cause**: Stale service worker caches serving outdated chunk hashes after deployments. The `clearStaleCaches` in main.tsx should handle this, but it runs after the app already tries to load modules.
-
-**Fix**: Add a global error handler that catches dynamic import failures and forces a page reload (one-time retry pattern).
-
-### 5. Frontend-Backend Sync
-**Root cause**: CheckoutPage silently falls back to localStorage on DB errors (`catch { /* fallback to local */ }`). Orders page and admin may read from different sources.
-
-**Fix**: Make the database insert the primary path (throw on failure for authenticated users), ensure customer profiles are created via the existing `handle_new_user` trigger, and add real-time subscriptions where missing.
-
-### 6. Notifications System
-**Root cause**: The `notifications` table exists and has RLS policies, but no code inserts notifications on order creation. The edge function `send-order-notification` handles email but not in-app notifications.
-
-**Fix**: Insert notifications for admin, vendor, and customer when orders are created. Add a notification bell to the vendor dashboard.
+Five workstreams executed in parallel: (1) DB schema additions for categories ordering + vendor store pages, (2) Admin panel full visibility fixes, (3) Vendor public store pages, (4) Category navigation drill-down with sort ordering, (5) Mobile menu fixes.
 
 ---
 
-## Implementation Steps
+## Current State Assessment
 
-### Step 1: Fix Order Items to Include Product & Vendor IDs
-**Files**: `src/pages/CheckoutPage.tsx`, `src/components/Checkout/CheckoutDialog.tsx`
+- **Stock**: Already uses `products.stock_quantity` as single source. No duplicates found — this is already correct.
+- **Admin product visibility**: `useDatabaseProducts` filters `is_active = true` — admin sees all active products with vendor joins. Already has Vendor column. Working.
+- **Categories**: `parent_id` field exists. Mobile sidebar already implements drill-down (MarketplaceHeader lines 183-253, MarketplaceBottomNav). Desktop nav shows flat list (top 8 only). Missing: `sort_order` column for manual ordering.
+- **Mobile menu**: Already uses `fixed` positioning with z-index 60-61. Sidebar slides from left. Working correctly.
+- **Vendor store page**: Does NOT exist. No `/vendor/:slug` route. This is a new feature.
+- **Admin powers**: Vendor management exists in KilimallAdmin (VendorsManager). Product edit/delete works. Orders visible. Analytics present.
 
-- Update `orderItems` mapping to include `product_id` and `vendor_id` from the cart items
-- Cart items already contain `item.product` with full product data including `id` and `vendor_id`
-- Change: `orderItems = cartState.items.map(item => ({ name: item.product.name, price: item.product.price, quantity: item.quantity, image: item.product.image, product_id: item.product.id, vendor_id: item.product.vendor_id }))`
+---
 
-### Step 2: Add Real-time Order Subscription to Vendor Dashboard
-**Files**: `src/pages/VendorDashboard.tsx`
+## Workstream 1: Database — Categories Sort Order
 
-- Subscribe to `postgres_changes` on `orders` table
-- On new order, check if any item's `product_id` matches vendor's products
-- Update orders list in real-time
+**Migration:**
+- Add `sort_order INTEGER DEFAULT 0` to `categories` table
+- Update `useCategories` hook to order by `sort_order ASC, name ASC`
 
-### Step 3: Fix Dynamic Module Import Error
-**Files**: `src/App.tsx`
+**Files:**
+- New migration SQL
+- `src/hooks/useCategories.tsx` — change `.order('name')` to `.order('sort_order').order('name')`
 
-- Add a global `window.addEventListener('error')` handler that detects "Failed to fetch dynamically imported module" and triggers `window.location.reload()` once (using sessionStorage flag to prevent infinite loops)
+---
 
-### Step 4: Fix Chrome Rendering/Flickering
-**Files**: `src/index.css`
+## Workstream 2: Admin Category Sort Management
 
-- Add `transform: translateZ(0)` to scrolling containers
-- Add `-webkit-overflow-scrolling: touch` for mobile
-- Reduce backdrop-filter usage to prevent compositor issues
-- Add `will-change: scroll-position` to main scroll containers
+**In `CategoryManager.tsx` (KilimallAdmin):**
+- Add sort_order input field to category create/edit forms
+- Allow admin to set display order per category
 
-### Step 5: Fix Frontend-Backend Sync
-**Files**: `src/pages/CheckoutPage.tsx`
+**Files:**
+- `src/components/KilimallAdmin/CategoryManager.tsx`
 
-- Remove silent catch that swallows DB errors for authenticated users
-- Ensure order creation fails visibly if DB insert fails (don't silently fall back to localStorage for logged-in users)
-- Keep localStorage as backup copy, not primary
+---
 
-### Step 6: Implement In-App Notifications on Order Creation
-**Files**: `src/pages/CheckoutPage.tsx`, `src/pages/VendorDashboard.tsx`
+## Workstream 3: Vendor Public Store Page (New Feature)
 
-- After successful order creation, insert notification records:
-  - Admin notification: "New order #XYZ placed"
-  - Vendor notification (for each vendor with items in the order): "New order for your product"
-  - Customer notification: "Your order #XYZ has been confirmed"
-- Use a server-side approach via the existing `send-order-notification` edge function to insert notifications (avoids RLS issues since only admins can insert notifications)
-- Alternative: Create a new DB function `notify_order_placed` that runs as security definer
+**Create `/vendor/:vendorId` route** that displays:
+- Vendor profile header (store_name, logo, verified badge, description)
+- Product grid filtered by `vendor_id`
+- Category filters within vendor's products
+- Reviews/ratings summary
 
-### Step 7: Fix URL Protocol Issue
-**Files**: `index.html`
+**Files:**
+- New: `src/pages/VendorStorePage.tsx`
+- `src/App.tsx` — add route `/vendor/:vendorId`
+- Update product cards to link vendor name to `/vendor/:vendorId`
 
-- Clean any invisible Unicode characters from meta tag URLs
-- Ensure all `og:url`, `canonical`, and `twitter:` meta tags use clean `https://zania.co.ke` URLs
-- Remove any zero-width characters that may have been introduced
+---
+
+## Workstream 4: Desktop Category Nav — Hierarchical
+
+**Current:** Desktop nav bar shows flat list of first 8 categories.
+**Fix:** Show only top-level categories. On hover, show dropdown with subcategories.
+
+**Files:**
+- `src/components/Marketplace/MarketplaceHeader.tsx` — lines 148-164, replace flat list with hover dropdown menus showing subcategories
+
+---
+
+## Workstream 5: Admin Communication to Vendors
+
+**Add simple messaging/notification capability:**
+- Admin can send announcement notifications to all vendors or specific vendor
+- Uses existing `notifications` table with vendor's `user_id`
+
+**Files:**
+- `src/components/KilimallAdmin/VendorsManager.tsx` — add "Send Message" button per vendor
+- Insert into `notifications` table targeting vendor's `user_id`
 
 ---
 
 ## Technical Details
 
-**Database changes needed**:
-- Create a security definer function `notify_order_placed(order_id, order_number, user_id, items)` that inserts notifications for admin, vendor(s), and customer
-
-**Edge function updates**:
-- Update `send-order-notification` to also insert in-app notification records
-
-**CSS performance fixes**:
-- Hardware-accelerated scrolling layers
-- Reduced compositor layer count from backdrop-filter
-
-**Error recovery pattern**:
-```typescript
-// Dynamic import error recovery
-window.addEventListener('error', (e) => {
-  if (e.message?.includes('dynamically imported module')) {
-    if (!sessionStorage.getItem('module_retry')) {
-      sessionStorage.setItem('module_retry', '1');
-      window.location.reload();
-    }
-  }
-});
+### Database Migration
+```sql
+ALTER TABLE public.categories 
+ADD COLUMN IF NOT EXISTS sort_order integer DEFAULT 0;
 ```
+
+### Category Hook Update
+```typescript
+// useCategories.tsx
+.order('sort_order')
+.order('name');
+```
+
+### Vendor Store Page (key structure)
+```typescript
+// VendorStorePage.tsx
+const { vendorId } = useParams();
+// Fetch vendor profile
+const { data: vendor } = await supabase.from('vendors')
+  .select('store_name, store_description, logo_url, is_verified')
+  .eq('id', vendorId).single();
+// Fetch vendor products
+const { data: products } = await supabase.from('products')
+  .select('*, product_images(*), categories(*)')
+  .eq('vendor_id', vendorId).eq('is_active', true);
+```
+
+### Desktop Category Dropdown
+Replace the flat category list with a hover-triggered dropdown that shows subcategories for each parent, reusing the same `parent_id` hierarchy already in the database.
+
+---
+
+## Validation Checklist
+
+1. **Stock**: Same `stock_quantity` value shown in admin, vendor dashboard, and frontend product cards
+2. **Admin Panel**: All vendor products visible with vendor name column; edit/delete functional
+3. **Categories**: Sort by `sort_order`; desktop shows dropdown subcategories on hover; mobile drill-down unchanged
+4. **Vendor Stores**: `/vendor/:id` resolves; shows correct products, stock, and profile
+5. **Mobile Menu**: Opens from left, fixed position, fully scrollable
 
