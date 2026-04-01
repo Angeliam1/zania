@@ -95,7 +95,27 @@ const VendorsManager = () => {
     }
   };
 
-  const stats = {
+  const sendMessage = async () => {
+    if (!selectedVendor || !messageText.trim()) return;
+    setSaving(true);
+    const { error } = await supabase.from('notifications').insert({
+      user_id: selectedVendor.user_id,
+      title: 'Message from ZANIA Admin',
+      message: messageText.trim(),
+      type: 'info',
+    });
+    if (error) {
+      console.error('NOTIFICATION INSERT ERROR:', error);
+      toast({ title: 'Failed to send', description: error.message, variant: 'destructive' });
+    } else {
+      toast({ title: 'Message sent to ' + selectedVendor.store_name });
+      setMessageOpen(false);
+      setMessageText('');
+    }
+    setSaving(false);
+  };
+
+
     total: vendors.length,
     active: vendors.filter(v => v.status === 'active').length,
     pending: vendors.filter(v => v.status === 'pending').length,
