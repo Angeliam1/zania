@@ -136,6 +136,7 @@ const App = () => {
                               <Route path="/reset-password" element={<ResetPasswordPage />} />
                               <Route path="/staff" element={<StaffPortal />} />
                               <Route path="/sell" element={<VendorDashboard />} />
+                              <Route path="/vendor/:vendorId" element={<VendorStorePage />} />
                               <Route path="*" element={<NotFound />} />
                             </Routes>
                           </Suspense>

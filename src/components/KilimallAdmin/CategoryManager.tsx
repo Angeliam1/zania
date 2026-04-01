@@ -31,6 +31,7 @@ const CategoryManager = () => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [parentId, setParentId] = useState<string>('none');
+  const [sortOrder, setSortOrder] = useState(0);
 
   const resetForm = () => {
     setName('');
