@@ -358,6 +358,26 @@ const VendorsManager = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Send Message Modal */}
+      <Dialog open={messageOpen} onOpenChange={setMessageOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <MessageCircle className="w-5 h-5 text-primary" /> Message: {selectedVendor?.store_name}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Message</Label>
+              <Textarea value={messageText} onChange={e => setMessageText(e.target.value)} placeholder="Type your message to the vendor..." rows={4} className="mt-1" />
+            </div>
+            <Button onClick={sendMessage} disabled={saving || !messageText.trim()} className="w-full">
+              {saving ? 'Sending...' : 'Send Notification'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
