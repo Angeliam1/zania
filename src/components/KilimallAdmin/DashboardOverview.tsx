@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAdminBanners } from '@/hooks/useBanners';
 import { useAdminFlashSales } from '@/hooks/useFlashSales';
-import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
+import { useAdminProducts } from '@/hooks/useAdminProducts';
 import { useAdminIconGrid } from '@/hooks/useIconGrid';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
