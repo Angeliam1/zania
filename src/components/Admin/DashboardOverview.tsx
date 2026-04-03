@@ -20,7 +20,7 @@ import RecentOrdersWidget from '@/components/Admin/RecentOrdersWidget';
 import RevenueTrendWidget from '@/components/Admin/RevenueTrendWidget';
 
 const DashboardOverview = () => {
-  const { products, loading: productsLoading } = useDatabaseProducts();
+  const { products, loading: productsLoading } = useAdminProducts();
   const { data: stats, isLoading: statsLoading } = useDashboardStats();
 
   const loading = productsLoading || statsLoading;
