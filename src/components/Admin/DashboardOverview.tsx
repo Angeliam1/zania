@@ -13,14 +13,14 @@ import {
   CheckCircle,
   Clock
 } from 'lucide-react';
-import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
+import { useAdminProducts } from '@/hooks/useAdminProducts';
 import { useDashboardStats } from '@/hooks/useDashboardStats';
 import AdminNotifications from '@/components/Admin/AdminNotifications';
 import RecentOrdersWidget from '@/components/Admin/RecentOrdersWidget';
 import RevenueTrendWidget from '@/components/Admin/RevenueTrendWidget';
 
 const DashboardOverview = () => {
-  const { products, loading: productsLoading } = useDatabaseProducts();
+  const { products, loading: productsLoading } = useAdminProducts();
   const { data: stats, isLoading: statsLoading } = useDashboardStats();
 
   const loading = productsLoading || statsLoading;

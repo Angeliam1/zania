@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
-import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
+import { useAdminProducts } from '@/hooks/useAdminProducts';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface UploadState {
@@ -28,7 +28,7 @@ interface UploadState {
 }
 
 const BulkImageUpload = () => {
-  const { products, loading, refetch } = useDatabaseProducts();
+  const { products, loading, refetch } = useAdminProducts();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [imageFilter, setImageFilter] = useState<'all' | 'missing' | 'has'>('missing');

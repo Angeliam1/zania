@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAdminFlashSales } from '@/hooks/useFlashSales';
-import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
+import { useAdminProducts } from '@/hooks/useAdminProducts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,7 +15,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 const FlashSaleManager = () => {
   const { flashSales, loading, updateFlashSale, createFlashSale, refetch } = useAdminFlashSales();
-  const { products, refetch: refetchProducts } = useDatabaseProducts();
+  const { products, refetch: refetchProducts } = useAdminProducts();
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isProductsOpen, setIsProductsOpen] = useState(false);
   const [newSale, setNewSale] = useState({ title: 'Flash Sale', end_time: '' });

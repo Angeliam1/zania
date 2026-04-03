@@ -4,10 +4,10 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Progress } from '@/components/ui/progress';
 import { AlertTriangle, TrendingDown, Package } from 'lucide-react';
-import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
+import { useAdminProducts } from '@/hooks/useAdminProducts';
 
 const InventoryAdmin = () => {
-  const { products, loading } = useDatabaseProducts();
+  const { products, loading } = useAdminProducts();
 
   if (loading) {
     return <div>Loading inventory...</div>;

@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
+import { useAdminProducts } from '@/hooks/useAdminProducts';
 import { useCategories } from '@/hooks/useCategories';
 
 interface BulkUpdateResult {
@@ -31,7 +31,7 @@ interface BulkUpdateResult {
 }
 
 const BulkOperations = () => {
-  const { products, refetch } = useDatabaseProducts();
+  const { products, refetch } = useAdminProducts();
   const { categories } = useCategories();
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);

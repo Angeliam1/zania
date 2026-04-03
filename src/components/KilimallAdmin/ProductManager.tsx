@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef } from 'react';
-import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
+import { useAdminProducts } from '@/hooks/useAdminProducts';
 import { useCategories } from '@/hooks/useCategories';
 import { useAIProductAutofill, useAIImageEnhance } from '@/hooks/useAIProductAutofill';
 import { supabase } from '@/integrations/supabase/client';
@@ -309,7 +309,7 @@ const ProductCard = ({ product, onEdit, onDelete, onQuickUpdate }: {
 
 // ─── Main ProductManager ───
 const ProductManager = () => {
-  const { products, loading, refetch } = useDatabaseProducts();
+  const { products, loading, refetch } = useAdminProducts();
   const { categories } = useCategories();
   const { generateProductData, isGenerating } = useAIProductAutofill();
   const { enhanceImage, isEnhancing } = useAIImageEnhance();
