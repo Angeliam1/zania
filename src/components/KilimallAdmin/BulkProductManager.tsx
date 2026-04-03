@@ -13,7 +13,7 @@ import { toast } from '@/hooks/use-toast';
 import { Search, FolderInput, Loader2, Package, CheckSquare } from 'lucide-react';
 
 const BulkProductManager = () => {
-  const { products, loading, refetch } = useDatabaseProducts();
+  const { products, loading, refetch } = useAdminProducts();
   const { categories } = useCategories();
   const [selectedProducts, setSelectedProducts] = useState<Set<string>>(new Set());
   const [targetCategoryId, setTargetCategoryId] = useState<string>('');
