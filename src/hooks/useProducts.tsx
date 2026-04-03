@@ -1,85 +1,92 @@
-import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Product } from '@/types';
 
+/**
+ * Public storefront hook — queries products table directly.
+ * Only shows active products. NO legacy public_products view.
+ */
 export function useProducts() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchProducts = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const { data: productsData, error: productsError } = await supabase
-        .from('public_products')
+  const query = useQuery({
+    queryKey: ['public-products'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('products')
         .select(`
           *,
           categories (
+            id,
             name
+          ),
+          product_images (
+            id,
+            image_url,
+            display_order,
+            is_primary,
+            alt_text
+          ),
+          vendors (
+            id,
+            store_name,
+            is_verified
           )
-        `);
+        `)
+        .eq('is_active', true)
+        .order('created_at', { ascending: false });
 
-      if (productsError) {
-        console.error('Error fetching from database:', productsError);
-        setError(productsError.message);
-        setProducts([]);
-        setFeaturedProducts([]);
-        setLoading(false);
-        return;
+      if (error) {
+        console.error('SUPABASE ERROR (public products):', error);
+        throw error;
       }
 
-      // Only use database products - no fallback to static data
-      if (productsData && productsData.length > 0) {
-        const transformedProducts: Product[] = productsData.map(item => ({
+      if (!data || data.length === 0) {
+        return [] as Product[];
+      }
+
+      const transformedProducts: Product[] = data.map(item => {
+        const primaryImage = item.product_images?.find((img: any) => img.is_primary);
+        const mainImage = primaryImage?.image_url || item.image_url || item.image || '/placeholder.svg';
+        const allImages = item.product_images?.length
+          ? item.product_images
+              .sort((a: any, b: any) => (a.display_order || 0) - (b.display_order || 0))
+              .map((img: any) => img.image_url)
+          : [mainImage];
+
+        return {
           id: item.id,
           name: item.name,
           price: typeof item.price === 'string' ? parseFloat(item.price) : item.price,
-          image: item.image_url || '/placeholder.svg',
-          images: Array.isArray(item.images) && item.images.length > 0 ? item.images.map(img => String(img)) : [item.image_url || '/placeholder.svg'],
-          rating: 4.5, // Default rating
-          reviews: Math.floor(Math.random() * 200) + 50, // Random reviews for demo
-          category: item.categories?.name || 'General',
-          brand: 'Generic', // Add brand to database later if needed
+          originalPrice: item.original_price ? Number(item.original_price) : undefined,
+          image: mainImage,
+          images: allImages,
+          rating: item.rating || 4.5,
+          reviews: item.reviews_count || 0,
+          category: item.categories?.name || item.category || 'General',
+          brand: item.brand || 'Generic',
           description: item.description || '',
-          features: [], // Add features to database later if needed
-          inStock: item.in_stock,
-          stockLevel: 0, // Hidden from public view for security
+          features: [],
+          inStock: (item.stock_quantity ?? 0) > 0,
+          stockLevel: item.stock_quantity ?? 0,
           isNew: false,
-          isFeatured: false,
-        }));
+          isFeatured: item.featured || false,
+          featured: item.featured || false,
+          vendorName: item.vendors?.store_name,
+          vendorVerified: item.vendors?.is_verified || false,
+          vendorId: item.vendor_id || undefined,
+        };
+      });
 
-        setProducts(transformedProducts);
-        setFeaturedProducts(transformedProducts.filter(p => p.isFeatured));
-        
-        console.log(`Loaded ${transformedProducts.length} products from database`);
-      } else {
-        // No database products - show empty state
-        console.log('No products found in database');
-        setProducts([]);
-        setFeaturedProducts([]);
-      }
-    } catch (err) {
-      console.error('Error fetching products:', err);
-      setError('Failed to load products');
-      setProducts([]);
-      setFeaturedProducts([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchProducts();
-  }, []);
+      return transformedProducts;
+    },
+    retry: 1,
+    staleTime: 5 * 60 * 1000,
+  });
 
   return {
-    products,
-    featuredProducts,
-    loading,
-    error,
-    refetch: fetchProducts,
+    products: query.data ?? [],
+    featuredProducts: (query.data ?? []).filter(p => p.isFeatured),
+    loading: query.isLoading,
+    error: query.error ? (query.error as Error).message : null,
+    refetch: query.refetch,
   };
 }

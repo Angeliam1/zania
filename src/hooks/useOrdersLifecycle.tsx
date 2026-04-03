@@ -33,7 +33,7 @@ export const useOrdersLifecycle = () => {
           order_timeline (
             id,
             status,
-            notes,
+            note,
             created_at
           ),
           order_notes (
