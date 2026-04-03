@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 const DashboardOverview = () => {
   const { banners } = useAdminBanners();
   const { flashSales } = useAdminFlashSales();
-  const { products, loading } = useDatabaseProducts();
+  const { products, loading } = useAdminProducts();
   const { items: icons } = useAdminIconGrid();
 
   const activeBanners = banners.filter(b => b.is_active).length;

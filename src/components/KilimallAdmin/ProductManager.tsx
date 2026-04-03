@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef } from 'react';
-import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
+import { useAdminProducts } from '@/hooks/useAdminProducts';
 import { useCategories } from '@/hooks/useCategories';
 import { useAIProductAutofill, useAIImageEnhance } from '@/hooks/useAIProductAutofill';
 import { supabase } from '@/integrations/supabase/client';

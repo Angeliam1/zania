@@ -31,7 +31,7 @@ interface BulkUpdateResult {
 }
 
 const BulkOperations = () => {
-  const { products, refetch } = useDatabaseProducts();
+  const { products, refetch } = useAdminProducts();
   const { categories } = useCategories();
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);

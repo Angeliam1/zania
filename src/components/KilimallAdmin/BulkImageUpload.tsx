@@ -28,7 +28,7 @@ interface UploadState {
 }
 
 const BulkImageUpload = () => {
-  const { products, loading, refetch } = useDatabaseProducts();
+  const { products, loading, refetch } = useAdminProducts();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [imageFilter, setImageFilter] = useState<'all' | 'missing' | 'has'>('missing');

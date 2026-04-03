@@ -7,7 +7,7 @@ import { AlertTriangle, TrendingDown, Package } from 'lucide-react';
 import { useAdminProducts } from '@/hooks/useAdminProducts';
 
 const InventoryAdmin = () => {
-  const { products, loading } = useDatabaseProducts();
+  const { products, loading } = useAdminProducts();
 
   if (loading) {
     return <div>Loading inventory...</div>;
