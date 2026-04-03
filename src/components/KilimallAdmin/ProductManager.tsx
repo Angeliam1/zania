@@ -309,7 +309,7 @@ const ProductCard = ({ product, onEdit, onDelete, onQuickUpdate }: {
 
 // ─── Main ProductManager ───
 const ProductManager = () => {
-  const { products, loading, refetch } = useDatabaseProducts();
+  const { products, loading, refetch } = useAdminProducts();
   const { categories } = useCategories();
   const { generateProductData, isGenerating } = useAIProductAutofill();
   const { enhanceImage, isEnhancing } = useAIImageEnhance();
