@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAdminFlashSales } from '@/hooks/useFlashSales';
-import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
+import { useAdminProducts } from '@/hooks/useAdminProducts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
