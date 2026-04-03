@@ -13,7 +13,7 @@ import {
   CheckCircle,
   Clock
 } from 'lucide-react';
-import { useDatabaseProducts } from '@/hooks/useDatabaseProducts';
+import { useAdminProducts } from '@/hooks/useAdminProducts';
 import { useDashboardStats } from '@/hooks/useDashboardStats';
 import AdminNotifications from '@/components/Admin/AdminNotifications';
 import RecentOrdersWidget from '@/components/Admin/RecentOrdersWidget';
