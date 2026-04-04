@@ -32,11 +32,24 @@ export const useDashboardStats = () => {
       ] = await Promise.all([
         supabase.from('products').select('id, stock_quantity, min_stock_level', { count: 'exact' }),
         supabase.from('orders').select('id, total_amount, status, created_at', { count: 'exact' }),
-        supabase.from('customers').select('id', { count: 'exact' }),
+        supabase.from('profiles').select('id', { count: 'exact', head: true }),
         supabase.from('products').select('id').lt('stock_quantity', 10),
         supabase.from('orders').select('id, total_amount').gte('created_at', today.toISOString()),
         supabase.from('orders').select('*, user_id').order('created_at', { ascending: false }).limit(5),
       ]);
+
+      const statsError =
+        productsRes.error ||
+        ordersRes.error ||
+        customersRes.error ||
+        lowStockRes.error ||
+        todayOrdersRes.error ||
+        recentOrdersRes.error;
+
+      if (statsError) {
+        console.error('SUPABASE ERROR:', statsError);
+        throw statsError;
+      }
 
       const totalProducts = productsRes.count || 0;
       const totalOrders = ordersRes.count || 0;
@@ -50,11 +63,16 @@ export const useDashboardStats = () => {
       const todayRevenue = todayOrdersRes.data?.reduce((sum, o) => sum + Number(o.total_amount || 0), 0) || 0;
 
       // Get top products by fetching order items
-      const { data: topProductsData } = await supabase
+      const { data: topProductsData, error: topProductsError } = await supabase
         .from('products')
         .select('id, name, price, stock_quantity, image_url')
         .order('stock_quantity', { ascending: true })
         .limit(5);
+
+      if (topProductsError) {
+        console.error('SUPABASE ERROR:', topProductsError);
+        throw topProductsError;
+      }
 
       return {
         totalProducts,

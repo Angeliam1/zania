@@ -32,11 +32,10 @@ const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({ customer, isO
     
     setLoading(true);
     try {
-      // Fetch orders
       const { data: ordersData, error: ordersError } = await supabase
         .from('orders')
         .select('*')
-        .ilike('shipping_info->>email', customer.email)
+        .eq('user_id', customer.user_id || customer.id)
         .order('created_at', { ascending: false });
 
       if (ordersError) throw ordersError;
@@ -150,7 +149,7 @@ const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({ customer, isO
               </div>
               <div className="flex items-center gap-3">
                 <Mail className="h-4 w-4 text-muted-foreground" />
-                <span>{customer.email}</span>
+                <span>{customer.email || 'No email on file'}</span>
               </div>
               {customer.phone && (
                 <div className="flex items-center gap-3">
