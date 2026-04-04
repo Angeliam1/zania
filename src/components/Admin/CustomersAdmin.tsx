@@ -14,6 +14,20 @@ import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
 import CustomerDetailModal from './CustomerDetailModal';
 
+const getDerivedTier = (totalSpent: number) => {
+  if (totalSpent >= 100000) return 'platinum';
+  if (totalSpent >= 50000) return 'gold';
+  if (totalSpent >= 15000) return 'silver';
+  return 'bronze';
+};
+
+const getDerivedStatus = (totalOrders: number, totalSpent: number) => {
+  if (totalSpent >= 100000 || totalOrders >= 10) return 'VIP';
+  if (totalSpent >= 50000 || totalOrders >= 5) return 'Loyal';
+  if (totalOrders > 0) return 'Regular';
+  return 'New';
+};
+
 const CustomersAdmin = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [tierFilter, setTierFilter] = useState('all');
@@ -41,23 +55,87 @@ const CustomersAdmin = () => {
   const fetchCustomers = useCallback(async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('customer_analytics')
-        .select('*')
-        .order('created_at', { ascending: false });
-      
-      if (!error && data) {
-        setCustomers(data);
-      } else if (error) {
-        console.error('Error fetching customers:', error);
+      const [{ data: profiles, error: profilesError }, { data: orders, error: ordersError }] = await Promise.all([
+        supabase
+          .from('profiles')
+          .select('id, created_at, first_name, last_name, phone, address, city, county'),
+        supabase
+          .from('orders')
+          .select('id, user_id, total_amount, created_at, shipping_info'),
+      ]);
+
+      if (profilesError || ordersError) {
+        const error = profilesError || ordersError;
+        console.error('SUPABASE ERROR:', error);
         toast({
           title: "Error",
           description: "Failed to load customers. Please try again.",
           variant: "destructive",
         });
+        return;
       }
+
+      const orderMetrics = (orders || []).reduce((acc, order) => {
+        if (!order.user_id) return acc;
+
+        const shippingInfo = (order.shipping_info as Record<string, unknown> | null) || null;
+        const current = acc[order.user_id] || {
+          total_orders: 0,
+          total_spent: 0,
+          last_order_date: null,
+          email: '',
+        };
+
+        acc[order.user_id] = {
+          total_orders: current.total_orders + 1,
+          total_spent: current.total_spent + Number(order.total_amount || 0),
+          last_order_date:
+            !current.last_order_date || new Date(order.created_at) > new Date(current.last_order_date)
+              ? order.created_at
+              : current.last_order_date,
+          email:
+            typeof shippingInfo?.email === 'string' && shippingInfo.email.length > 0
+              ? shippingInfo.email
+              : current.email,
+        };
+
+        return acc;
+      }, {} as Record<string, { total_orders: number; total_spent: number; last_order_date: string | null; email: string }>);
+
+      const mappedCustomers = (profiles || [])
+        .map((profile) => {
+          const fullName = [profile.first_name, profile.last_name].filter(Boolean).join(' ').trim() || 'Registered User';
+          const metrics = orderMetrics[profile.id] || {
+            total_orders: 0,
+            total_spent: 0,
+            last_order_date: null,
+            email: '',
+          };
+          const tier = getDerivedTier(metrics.total_spent);
+
+          return {
+            id: profile.id,
+            user_id: profile.id,
+            company_name: fullName,
+            contact_person: fullName,
+            email: metrics.email,
+            phone: profile.phone || '',
+            address: [profile.address, profile.city, profile.county].filter(Boolean).join(', '),
+            tax_id: '',
+            credit_limit: 0,
+            tier,
+            customer_status: getDerivedStatus(metrics.total_orders, metrics.total_spent),
+            total_orders: metrics.total_orders,
+            total_spent: metrics.total_spent,
+            created_at: profile.created_at,
+            last_order_date: metrics.last_order_date,
+          };
+        })
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+      setCustomers(mappedCustomers);
     } catch (error) {
-      console.error('Error fetching customers:', error);
+      console.error('SUPABASE ERROR:', error);
       toast({
         title: "Error", 
         description: "Failed to load customers. Please try again.",
