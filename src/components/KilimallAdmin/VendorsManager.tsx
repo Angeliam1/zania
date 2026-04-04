@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,12 +10,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Store, Search, Edit, CheckCircle, XCircle, Eye, Users, DollarSign, Phone, Mail, MapPin, FileText, Building2, CreditCard, Shield, AlertTriangle, MessageCircle } from 'lucide-react';
+import { Store, Search, Edit, CheckCircle, XCircle, Eye, Users, DollarSign, Phone, Mail, MapPin, FileText, Building2, CreditCard, Shield, AlertTriangle, MessageCircle, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 
 const VendorsManager = () => {
+  const queryClient = useQueryClient();
   const [vendors, setVendors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -30,11 +32,27 @@ const VendorsManager = () => {
   const fetchVendors = async () => {
     setLoading(true);
     const { data, error } = await supabase.from('vendors').select('*').order('created_at', { ascending: false });
-    if (!error && data) setVendors(data);
+    if (error) {
+      console.error('SUPABASE ERROR:', error);
+      toast({ title: 'Failed to load vendors', description: error.message, variant: 'destructive' });
+      setVendors([]);
+      setLoading(false);
+      return;
+    }
+
+    if (data) setVendors(data);
     setLoading(false);
   };
 
   useEffect(() => { fetchVendors(); }, []);
+
+  const refreshVendorData = async () => {
+    await fetchVendors();
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] }),
+      queryClient.invalidateQueries({ queryKey: ['vendors'] }),
+    ]);
+  };
 
   const filtered = vendors.filter(v => {
     const matchesSearch = v.store_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -62,36 +80,94 @@ const VendorsManager = () => {
   const handleSave = async () => {
     if (!selectedVendor) return;
     setSaving(true);
-    const updates: any = {
-      status: editForm.status,
-      commission_rate: editForm.commission_rate,
-      is_verified: editForm.is_verified,
-    };
-    if (editForm.status === 'rejected') {
-      updates.rejection_reason = editForm.rejection_reason;
-    }
-    if (editForm.status === 'active' && selectedVendor.status !== 'active') {
-      updates.approved_at = new Date().toISOString();
-    }
-    const { error } = await supabase.from('vendors').update(updates).eq('id', selectedVendor.id);
-    if (error) {
-      toast({ title: 'Update failed', description: error.message, variant: 'destructive' });
-    } else {
+    try {
+      const updates: any = {
+        status: editForm.status,
+        commission_rate: editForm.commission_rate,
+        is_verified: editForm.is_verified,
+        rejection_reason: editForm.status === 'rejected' ? editForm.rejection_reason : null,
+      };
+
+      if (editForm.status === 'active' && selectedVendor.status !== 'active') {
+        updates.approved_at = new Date().toISOString();
+      }
+
+      const { error } = await supabase
+        .from('vendors')
+        .update(updates)
+        .eq('id', selectedVendor.id);
+
+      if (error) {
+        console.error('SUPABASE ERROR:', error);
+        toast({ title: 'Update failed', description: error.message, variant: 'destructive' });
+        return;
+      }
+
       toast({ title: editForm.status === 'active' ? 'Vendor approved!' : 'Vendor updated' });
       setEditOpen(false);
-      fetchVendors();
+      await refreshVendorData();
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   };
 
   const quickAction = async (vendorId: string, action: 'approve' | 'reject') => {
-    const updates: any = action === 'approve'
-      ? { status: 'active', approved_at: new Date().toISOString() }
-      : { status: 'rejected', rejection_reason: 'Application did not meet requirements' };
-    const { error } = await supabase.from('vendors').update(updates).eq('id', vendorId);
-    if (!error) {
+    setSaving(true);
+    try {
+      const updates: any = action === 'approve'
+        ? { status: 'active', approved_at: new Date().toISOString(), rejection_reason: null }
+        : { status: 'rejected', rejection_reason: 'Application did not meet requirements' };
+
+      const { error } = await supabase
+        .from('vendors')
+        .update(updates)
+        .eq('id', vendorId);
+
+      if (error) {
+        console.error('SUPABASE ERROR:', error);
+        toast({
+          title: action === 'approve' ? 'Approval failed' : 'Rejection failed',
+          description: error.message,
+          variant: 'destructive',
+        });
+        return;
+      }
+
       toast({ title: action === 'approve' ? 'Vendor approved' : 'Vendor rejected' });
-      fetchVendors();
+      await refreshVendorData();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (vendorId: string) => {
+    if (!confirm('Are you sure you want to delete this vendor?')) return;
+
+    setSaving(true);
+
+    try {
+      const { error } = await supabase
+        .from('vendors')
+        .delete()
+        .eq('id', vendorId);
+
+      if (error) {
+        console.error('SUPABASE ERROR:', error);
+        toast({ title: 'Delete failed', description: error.message, variant: 'destructive' });
+        return;
+      }
+
+      toast({ title: 'Vendor deleted' });
+
+      if (selectedVendor?.id === vendorId) {
+        setSelectedVendor(null);
+        setDetailOpen(false);
+        setEditOpen(false);
+      }
+
+      await refreshVendorData();
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -242,6 +318,9 @@ const VendorsManager = () => {
                           )}
                           <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => openEdit(vendor)} title="Edit">
                             <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => handleDelete(vendor.id)} title="Delete vendor">
+                            <Trash2 className="w-4 h-4" />
                           </Button>
                           {vendor.status === 'active' && (
                             <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => { setSelectedVendor(vendor); setMessageOpen(true); }} title="Send message">

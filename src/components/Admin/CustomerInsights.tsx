@@ -38,41 +38,85 @@ const CustomerInsights: React.FC = () => {
     try {
       setLoading(true);
 
-      // Get customer analytics data
-      const { data: customers, error: customersError } = await supabase
-        .from('customer_analytics')
-        .select('*');
+      const [{ data: profiles, error: profilesError }, { data: orders, error: ordersError }] = await Promise.all([
+        supabase
+          .from('profiles')
+          .select('id, created_at, first_name, last_name, phone, city, county'),
+        supabase
+          .from('orders')
+          .select('id, user_id, total_amount, created_at'),
+      ]);
 
-      if (customersError) throw customersError;
+      if (profilesError || ordersError) {
+        const error = profilesError || ordersError;
+        console.error('SUPABASE ERROR:', error);
+        throw error;
+      }
 
-      // Calculate insights
-      const totalCustomers = customers?.length || 0;
+      const ordersByUser = (orders || []).reduce<Record<string, { total_spent: number; total_orders: number }>>((acc, order) => {
+        if (!order.user_id) return acc;
+
+        const current = acc[order.user_id] || { total_spent: 0, total_orders: 0 };
+        acc[order.user_id] = {
+          total_spent: current.total_spent + Number(order.total_amount || 0),
+          total_orders: current.total_orders + 1,
+        };
+
+        return acc;
+      }, {});
+
+      const customers = (profiles || []).map((profile) => {
+        const metrics = ordersByUser[profile.id] || { total_spent: 0, total_orders: 0 };
+        const fullName = [profile.first_name, profile.last_name].filter(Boolean).join(' ').trim() || 'Customer';
+        const contactPerson = profile.phone || [profile.city, profile.county].filter(Boolean).join(', ') || 'No contact details';
+
+        let customerStatus = 'New';
+        if (metrics.total_spent >= 50000 || metrics.total_orders >= 10) {
+          customerStatus = 'VIP';
+        } else if (metrics.total_spent >= 15000 || metrics.total_orders >= 5) {
+          customerStatus = 'Loyal';
+        } else if (metrics.total_orders > 0) {
+          customerStatus = 'Regular';
+        }
+
+        return {
+          id: profile.id,
+          company_name: fullName,
+          contact_person: contactPerson,
+          total_spent: metrics.total_spent,
+          total_orders: metrics.total_orders,
+          customer_status: customerStatus,
+          created_at: profile.created_at,
+        };
+      });
+
+      const totalCustomers = customers.length;
       const currentMonth = new Date().getMonth();
       const currentYear = new Date().getFullYear();
       
-      const newCustomersThisMonth = customers?.filter(customer => {
+      const newCustomersThisMonth = customers.filter(customer => {
         const createdDate = new Date(customer.created_at);
         return createdDate.getMonth() === currentMonth && 
                createdDate.getFullYear() === currentYear;
-      }).length || 0;
+      }).length;
 
-      const totalRevenue = customers?.reduce((sum, customer) => 
-        sum + (customer.total_spent || 0), 0) || 0;
+      const totalRevenue = customers.reduce((sum, customer) => 
+        sum + (customer.total_spent || 0), 0);
 
-      const totalOrders = customers?.reduce((sum, customer) => 
-        sum + (customer.total_orders || 0), 0) || 0;
+      const totalOrders = customers.reduce((sum, customer) => 
+        sum + (customer.total_orders || 0), 0);
 
       const averageOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
 
-      const segments = customers?.reduce((acc, customer) => {
+      const segments = customers.reduce((acc, customer) => {
         const status = customer.customer_status?.toLowerCase() || 'new';
         acc[status] = (acc[status] || 0) + 1;
         return acc;
-      }, { new: 0, regular: 0, loyal: 0, vip: 0 }) || { new: 0, regular: 0, loyal: 0, vip: 0 };
+      }, { new: 0, regular: 0, loyal: 0, vip: 0 });
 
       const topCustomers = customers
-        ?.sort((a, b) => (b.total_spent || 0) - (a.total_spent || 0))
-        .slice(0, 5) || [];
+        .sort((a, b) => (b.total_spent || 0) - (a.total_spent || 0))
+        .slice(0, 5);
 
       setInsights({
         total_customers: totalCustomers,
