@@ -1,26 +1,50 @@
-// Function to calculate dashboard statistics
-export const useDashboardStats = (orders) => {
-    // Ensure orders is not null or undefined
-    if (!orders || !Array.isArray(orders)) return {};
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
-    // Add status field to orders query
-    const pendingOrders = orders.filter(order => order.status === 'pending');
+export const useDashboardStats = () => {
+  return useQuery({
+    queryKey: ['dashboard-stats'],
+    queryFn: async () => {
+      const [
+        { count: totalCustomers },
+        { data: orders },
+        { count: totalProducts },
+        { data: lowStockData },
+      ] = await Promise.all([
+        supabase.from('profiles').select('*', { count: 'exact', head: true }),
+        supabase.from('orders').select('id, total_amount, created_at, status'),
+        supabase.from('products').select('*', { count: 'exact', head: true }),
+        supabase.from('products').select('id').lt('stock_quantity', 5),
+      ]);
 
-    // Use UTC dates consistently to avoid timezone issues
-    const now = new Date();
-    const startOfDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-    const endOfDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+      const allOrders = orders || [];
+      const today = new Date().toISOString().slice(0, 10);
 
-    // Calculate metrics based on orders within the UTC date range
-    const totalOrders = orders.length;
-    const completedOrders = orders.filter(order => order.date >= startOfDay && order.date < endOfDay && order.status === 'completed').length;
-    const canceledOrders = orders.filter(order => order.status === 'canceled').length;
+      const todayOrders = allOrders.filter(
+        (o) => o.created_at?.slice(0, 10) === today
+      );
+      const totalRevenue = allOrders.reduce(
+        (sum, o) => sum + (o.total_amount || 0),
+        0
+      );
+      const todayRevenue = todayOrders.reduce(
+        (sum, o) => sum + (o.total_amount || 0),
+        0
+      );
+      const pendingOrders = allOrders.filter(
+        (o) => o.status === 'pending'
+      ).length;
 
-    return {
-        totalOrders,
-        pendingOrders: pendingOrders.length,
-        completedOrders,
-        canceledOrders,
-        // Additional metrics or calculations can be added here
-    };
+      return {
+        totalCustomers: totalCustomers || 0,
+        totalRevenue,
+        todayRevenue,
+        totalOrders: allOrders.length,
+        todayOrders: todayOrders.length,
+        pendingOrders,
+        totalProducts: totalProducts || 0,
+        lowStockProducts: lowStockData?.length || 0,
+      };
+    },
+  });
 };
