@@ -280,31 +280,9 @@ const ReportsAnalytics = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {stats?.topProducts?.slice(0, 10).map((product: any, index: number) => (
-                  <div key={product.id} className="flex items-center gap-4">
-                    <span className="text-2xl font-bold text-muted-foreground w-8">
-                      #{index + 1}
-                    </span>
-                    <img 
-                      src={product.image_url || '/placeholder.svg'} 
-                      alt={product.name}
-                      className="w-12 h-12 rounded object-cover"
-                    />
-                    <div className="flex-1">
-                      <p className="font-medium">{product.name}</p>
-                      <p className="text-sm text-muted-foreground">
-                        Stock: {product.stock_quantity}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-bold">KSh {product.price?.toLocaleString()}</p>
-                      <p className="text-sm text-muted-foreground">{product.orders_count || 0} sold</p>
-                    </div>
-                  </div>
-                ))}
-                {(!stats?.topProducts || stats.topProducts.length === 0) && (
-                  <p className="text-center text-muted-foreground py-8">No product data available</p>
-                )}
+                <p className="text-center text-muted-foreground py-8">
+                  View top products in the Products tab
+                </p>
               </div>
             </CardContent>
           </Card>

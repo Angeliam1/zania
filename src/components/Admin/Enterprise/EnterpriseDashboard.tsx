@@ -261,23 +261,9 @@ const EnterpriseDashboard = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {stats?.topProducts?.slice(0, 3).map((product: any) => (
-                <div key={product.id} className="flex items-center gap-3 p-2 rounded-lg bg-muted/50">
-                  <img 
-                    src={product.image_url || '/placeholder.svg'} 
-                    alt={product.name}
-                    className="w-10 h-10 rounded object-cover"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium truncate text-sm">{product.name}</p>
-                    <p className="text-xs text-muted-foreground">Stock: {product.stock_quantity}</p>
-                  </div>
-                  <p className="text-sm font-medium">KSh {product.price?.toLocaleString()}</p>
-                </div>
-              ))}
-              {(!stats?.topProducts || stats.topProducts.length === 0) && (
-                <p className="text-sm text-muted-foreground text-center py-4">No recent products</p>
-              )}
+              <p className="text-sm text-muted-foreground text-center py-4">
+                View products in the Products tab
+              </p>
             </div>
           </CardContent>
         </Card>
