@@ -13,21 +13,18 @@ export const useAuditLog = () => {
     if (!user) return;
 
     try {
-      const enhancedMetadata = {
-        ...metadata,
-        user_agent: navigator.userAgent,
-        timestamp: new Date().toISOString(),
-        url: window.location.href,
-      };
-
       await supabase
-        .from('security_audit_logs')
+        .from('audit_logs')
         .insert({
           user_id: user.id,
           action,
-          resource_type: resourceType,
-          resource_id: resourceId,
-          metadata: enhancedMetadata,
+          entity_type: resourceType,
+          entity_id: resourceId || null,
+          new_values: metadata ? {
+            ...metadata,
+            timestamp: new Date().toISOString(),
+            url: window.location.href,
+          } : null,
           user_agent: navigator.userAgent,
         });
     } catch (error) {
