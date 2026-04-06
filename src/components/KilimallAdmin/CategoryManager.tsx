@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { Plus, Edit, Trash2, Upload, FolderTree, Loader2, Image as ImageIcon, ChevronRight } from 'lucide-react';
+import { Plus, Edit, Trash2, Upload, FolderTree, Loader2, Image as ImageIcon, ChevronRight, ArrowUp, ArrowDown } from 'lucide-react';
 
 interface CategoryWithParent extends Category {
   parent_id?: string | null;
