@@ -328,23 +328,24 @@ const CategoryManager = () => {
           <Button variant="outline" size="sm" onClick={reassignAllSortOrders}>
             Re-number Order
           </Button>
-        <Dialog open={isAddOpen} onOpenChange={(open) => { 
-          setIsAddOpen(open); 
-          if (!open) resetForm(); 
-        }}>
-          <DialogTrigger asChild>
-            <Button className="flex items-center gap-2">
-              <Plus className="w-4 h-4" />
-              Add Category
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle>Add New Category</DialogTitle>
-            </DialogHeader>
-            <CategoryForm />
-          </DialogContent>
-        </Dialog>
+          <Dialog open={isAddOpen} onOpenChange={(open) => { 
+            setIsAddOpen(open); 
+            if (!open) resetForm(); 
+          }}>
+            <DialogTrigger asChild>
+              <Button className="flex items-center gap-2">
+                <Plus className="w-4 h-4" />
+                Add Category
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Add New Category</DialogTitle>
+              </DialogHeader>
+              <CategoryForm />
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       {/* Edit Dialog */}
