@@ -380,11 +380,12 @@ const CategoryManager = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {parentCategories.map((category: CategoryWithParent) => {
+                {parentCategories.map((category: CategoryWithParent, idx: number) => {
                   const subcats = getSubcategories(category.id);
                   return (
                     <React.Fragment key={category.id}>
                       <TableRow>
+                        <TableCell className="text-muted-foreground text-xs">{idx + 1}</TableCell>
                         <TableCell>
                           {category.image_url ? (
                             <img src={category.image_url} alt={category.name} className="w-12 h-12 object-cover rounded" />
@@ -404,6 +405,28 @@ const CategoryManager = () => {
                         </TableCell>
                         <TableCell>
                           <Badge variant="secondary">{subcats.length} subcategories</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
+                              disabled={idx === 0}
+                              onClick={() => moveCategory(category.id, 'up')}
+                            >
+                              <ArrowUp className="w-3.5 h-3.5" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
+                              disabled={idx === parentCategories.length - 1}
+                              onClick={() => moveCategory(category.id, 'down')}
+                            >
+                              <ArrowDown className="w-3.5 h-3.5" />
+                            </Button>
+                          </div>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
