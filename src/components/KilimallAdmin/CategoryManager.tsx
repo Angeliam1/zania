@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { Plus, Edit, Trash2, Upload, FolderTree, Loader2, Image as ImageIcon, ChevronRight } from 'lucide-react';
+import { Plus, Edit, Trash2, Upload, FolderTree, Loader2, Image as ImageIcon, ChevronRight, ArrowUp, ArrowDown } from 'lucide-react';
 
 interface CategoryWithParent extends Category {
   parent_id?: string | null;
@@ -172,6 +172,44 @@ const CategoryManager = () => {
   const getSubcategories = (parentId: string) => 
     categories?.filter((c: any) => c.parent_id === parentId) || [];
 
+  const moveCategory = async (categoryId: string, direction: 'up' | 'down') => {
+    const index = parentCategories.findIndex((c: any) => c.id === categoryId);
+    if (index < 0) return;
+    if (direction === 'up' && index === 0) return;
+    if (direction === 'down' && index === parentCategories.length - 1) return;
+
+    const swapIndex = direction === 'up' ? index - 1 : index + 1;
+    const current = parentCategories[index] as any;
+    const swap = parentCategories[swapIndex] as any;
+
+    // Assign position-based sort orders
+    const currentOrder = current.sort_order ?? index;
+    const swapOrder = swap.sort_order ?? swapIndex;
+
+    try {
+      await Promise.all([
+        supabase.from('categories').update({ sort_order: swapOrder }).eq('id', current.id),
+        supabase.from('categories').update({ sort_order: currentOrder }).eq('id', swap.id),
+      ]);
+      refetch();
+    } catch (error: any) {
+      toast({ title: 'Error moving category', description: error.message, variant: 'destructive' });
+    }
+  };
+
+  const reassignAllSortOrders = async () => {
+    try {
+      const updates = parentCategories.map((cat: any, i: number) =>
+        supabase.from('categories').update({ sort_order: (i + 1) * 10 }).eq('id', cat.id)
+      );
+      await Promise.all(updates);
+      toast({ title: 'Sort orders reassigned' });
+      refetch();
+    } catch (error: any) {
+      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+    }
+  };
+
   const CategoryForm = () => (
     <form onSubmit={handleSubmit} className="space-y-4">
       <input
@@ -283,26 +321,31 @@ const CategoryManager = () => {
             <FolderTree className="w-6 h-6" />
             Category Manager
           </h1>
-          <p className="text-muted-foreground">Manage categories and subcategories</p>
+          <p className="text-muted-foreground">Manage categories and subcategories. Use ↑↓ arrows to reorder.</p>
         </div>
 
-        <Dialog open={isAddOpen} onOpenChange={(open) => { 
-          setIsAddOpen(open); 
-          if (!open) resetForm(); 
-        }}>
-          <DialogTrigger asChild>
-            <Button className="flex items-center gap-2">
-              <Plus className="w-4 h-4" />
-              Add Category
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle>Add New Category</DialogTitle>
-            </DialogHeader>
-            <CategoryForm />
-          </DialogContent>
-        </Dialog>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={reassignAllSortOrders}>
+            Re-number Order
+          </Button>
+          <Dialog open={isAddOpen} onOpenChange={(open) => { 
+            setIsAddOpen(open); 
+            if (!open) resetForm(); 
+          }}>
+            <DialogTrigger asChild>
+              <Button className="flex items-center gap-2">
+                <Plus className="w-4 h-4" />
+                Add Category
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Add New Category</DialogTitle>
+              </DialogHeader>
+              <CategoryForm />
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       {/* Edit Dialog */}
@@ -333,18 +376,21 @@ const CategoryManager = () => {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-12">#</TableHead>
                   <TableHead>Image</TableHead>
                   <TableHead>Name</TableHead>
                   <TableHead>Subcategories</TableHead>
+                  <TableHead>Order</TableHead>
                   <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {parentCategories.map((category: CategoryWithParent) => {
+                {parentCategories.map((category: CategoryWithParent, idx: number) => {
                   const subcats = getSubcategories(category.id);
                   return (
                     <React.Fragment key={category.id}>
                       <TableRow>
+                        <TableCell className="text-muted-foreground text-xs">{idx + 1}</TableCell>
                         <TableCell>
                           {category.image_url ? (
                             <img src={category.image_url} alt={category.name} className="w-12 h-12 object-cover rounded" />
@@ -364,6 +410,28 @@ const CategoryManager = () => {
                         </TableCell>
                         <TableCell>
                           <Badge variant="secondary">{subcats.length} subcategories</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
+                              disabled={idx === 0}
+                              onClick={() => moveCategory(category.id, 'up')}
+                            >
+                              <ArrowUp className="w-3.5 h-3.5" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
+                              disabled={idx === parentCategories.length - 1}
+                              onClick={() => moveCategory(category.id, 'down')}
+                            >
+                              <ArrowDown className="w-3.5 h-3.5" />
+                            </Button>
+                          </div>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
