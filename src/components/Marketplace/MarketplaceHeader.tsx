@@ -48,6 +48,16 @@ const MarketplaceHeader = () => {
   const { categories } = useCategories();
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
 
+  // Lock body scroll when sidebar is open
+  useEffect(() => {
+    if (sidebarOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => { document.body.style.overflow = ''; };
+  }, [sidebarOpen]);
+
   return (
     <>
       <header className="sticky top-0 z-50">
