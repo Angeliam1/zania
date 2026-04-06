@@ -11,6 +11,7 @@ export interface Category {
   updated_at?: string;
   business_id?: string;
   parent_id?: string | null;
+  sort_order?: number;
 }
 
 const fetchCategories = async (): Promise<Category[]> => {
