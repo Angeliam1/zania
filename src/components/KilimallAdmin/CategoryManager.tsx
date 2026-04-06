@@ -321,9 +321,13 @@ const CategoryManager = () => {
             <FolderTree className="w-6 h-6" />
             Category Manager
           </h1>
-          <p className="text-muted-foreground">Manage categories and subcategories</p>
+          <p className="text-muted-foreground">Manage categories and subcategories. Use ↑↓ arrows to reorder.</p>
         </div>
 
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={reassignAllSortOrders}>
+            Re-number Order
+          </Button>
         <Dialog open={isAddOpen} onOpenChange={(open) => { 
           setIsAddOpen(open); 
           if (!open) resetForm(); 
