@@ -185,18 +185,17 @@ const MarketplaceHeader = () => {
       {sidebarOpen && (
         <>
           <div className="fixed inset-0 bg-black/50 z-[60]" onClick={() => setSidebarOpen(false)} />
-          <div className="fixed left-0 top-0 bottom-0 w-72 bg-card z-[61] overflow-y-auto animate-fade-in-up">
-            <div className="p-4 bg-primary text-primary-foreground flex items-center justify-between">
+          <div className="fixed left-0 top-0 h-full w-72 bg-card z-[61] flex flex-col" style={{ maxHeight: '100dvh' }}>
+            <div className="p-4 bg-primary text-primary-foreground flex items-center justify-between shrink-0">
               <div>
                 <p className="text-xs text-primary-foreground/60">Welcome to</p>
                 <p className="font-bold text-sm">ZANIA</p>
-                
               </div>
               <button onClick={() => setSidebarOpen(false)}>
                 <X className="w-5 h-5 text-primary-foreground/60" />
               </button>
             </div>
-            <div className="py-2">
+            <div className="flex-1 overflow-y-auto overscroll-contain py-2">
               {activeCategoryId ? (
                 <>
                   <button
@@ -269,7 +268,7 @@ const MarketplaceHeader = () => {
                 </>
               )}
             </div>
-            <div className="border-t border-border/50 py-2">
+            <div className="border-t border-border/50 py-2 shrink-0">
               <Link to="/sell" onClick={() => setSidebarOpen(false)} className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 text-xs font-medium text-accent">
                 <Store className="w-4 h-4" /> Sell on ZANIA
               </Link>
