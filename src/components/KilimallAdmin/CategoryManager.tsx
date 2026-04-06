@@ -172,6 +172,44 @@ const CategoryManager = () => {
   const getSubcategories = (parentId: string) => 
     categories?.filter((c: any) => c.parent_id === parentId) || [];
 
+  const moveCategory = async (categoryId: string, direction: 'up' | 'down') => {
+    const index = parentCategories.findIndex((c: any) => c.id === categoryId);
+    if (index < 0) return;
+    if (direction === 'up' && index === 0) return;
+    if (direction === 'down' && index === parentCategories.length - 1) return;
+
+    const swapIndex = direction === 'up' ? index - 1 : index + 1;
+    const current = parentCategories[index] as any;
+    const swap = parentCategories[swapIndex] as any;
+
+    // Assign position-based sort orders
+    const currentOrder = current.sort_order ?? index;
+    const swapOrder = swap.sort_order ?? swapIndex;
+
+    try {
+      await Promise.all([
+        supabase.from('categories').update({ sort_order: swapOrder }).eq('id', current.id),
+        supabase.from('categories').update({ sort_order: currentOrder }).eq('id', swap.id),
+      ]);
+      refetch();
+    } catch (error: any) {
+      toast({ title: 'Error moving category', description: error.message, variant: 'destructive' });
+    }
+  };
+
+  const reassignAllSortOrders = async () => {
+    try {
+      const updates = parentCategories.map((cat: any, i: number) =>
+        supabase.from('categories').update({ sort_order: (i + 1) * 10 }).eq('id', cat.id)
+      );
+      await Promise.all(updates);
+      toast({ title: 'Sort orders reassigned' });
+      refetch();
+    } catch (error: any) {
+      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+    }
+  };
+
   const CategoryForm = () => (
     <form onSubmit={handleSubmit} className="space-y-4">
       <input
