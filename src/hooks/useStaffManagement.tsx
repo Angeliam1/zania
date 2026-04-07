@@ -111,7 +111,7 @@ export const useStaffManagement = () => {
   };
 
   const updateStaff = async (staffId: string, data: Partial<Staff> & { role_ids?: string[] }) => {
-    const { role_ids, ...staffData } = data;
+    const { role_ids, staff_roles, ...staffData } = data as any;
 
     if (Object.keys(staffData).length > 0) {
       const { error } = await supabase

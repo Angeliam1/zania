@@ -44,22 +44,19 @@ export const DeliveryConfirmation = ({ order, onConfirm }: DeliveryConfirmationP
       // Create delivery confirmation record
       const { error: confirmError } = await supabase
         .from('delivery_confirmations')
-        .insert({
+        .insert([{
           order_id: order.id,
           confirmed_by: order.user_id,
-          delivery_code: deliveryCode,
+          confirmation_code: deliveryCode,
           notes: notes.trim() || null
-        });
+        }]);
 
       if (confirmError) throw confirmError;
 
       // Update order status to delivered
       const { error: updateError } = await supabase
         .from('orders')
-        .update({ 
-          status: 'delivered',
-          delivery_confirmed_at: new Date().toISOString()
-        })
+        .update({ status: 'delivered' })
         .eq('id', order.id);
 
       if (updateError) throw updateError;

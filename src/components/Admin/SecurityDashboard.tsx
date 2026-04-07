@@ -147,12 +147,12 @@ const SecurityDashboard = () => {
   };
 
   const updateTicketStatus = async (ticketId: string, newStatus: string) => {
-    const updates: Record<string, unknown> = { status: newStatus };
-    if (newStatus === 'resolved') updates.resolved_at = new Date().toISOString();
+    const updatePayload: { status: string; resolution_notes?: string } = { status: newStatus };
+    if (newStatus === 'resolved') updatePayload.resolution_notes = `Resolved at ${new Date().toISOString()}`;
 
     const { error } = await supabase
       .from('security_fix_tickets')
-      .update(updates)
+      .update(updatePayload)
       .eq('id', ticketId);
 
     if (error) {

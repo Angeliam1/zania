@@ -61,7 +61,7 @@ export const usePaymentLogs = () => {
       // In a real implementation, this would trigger a retry with the payment provider
       const { error } = await supabase
         .from('payment_logs')
-        .update({ status: 'pending', updated_at: new Date().toISOString() })
+        .update({ status: 'pending' })
         .eq('id', paymentId);
 
       if (error) throw error;
@@ -76,10 +76,7 @@ export const usePaymentLogs = () => {
     try {
       const { error } = await supabase
         .from('payment_logs')
-        .update({ 
-          status: 'success', 
-          updated_at: new Date().toISOString() 
-        })
+        .update({ status: 'success' })
         .eq('id', paymentId);
 
       if (error) throw error;
@@ -102,10 +99,7 @@ export const usePaymentLogs = () => {
     try {
       const { error } = await supabase
         .from('payment_logs')
-        .update({ 
-          status: 'refunded', 
-          updated_at: new Date().toISOString() 
-        })
+        .update({ status: 'refunded' })
         .eq('id', paymentId);
 
       if (error) throw error;

@@ -36,17 +36,12 @@ const VendorWallet: React.FC<VendorWalletProps> = ({ vendor, payouts, onRefresh 
 
     setWithdrawing(true);
     try {
-      const { error } = await supabase.from('vendor_payouts').insert({
+      const { error } = await supabase.from('vendor_payouts').insert([{
         vendor_id: vendor.id,
         amount,
-        payout_method: vendor.payout_method || 'mpesa',
-        payout_details: {
-          phone: vendor.payout_phone || vendor.phone,
-          bank_name: vendor.bank_name,
-          bank_account: vendor.bank_account,
-        },
+        payment_method: vendor.payout_method || 'mpesa',
         status: 'pending',
-      });
+      }]);
       if (error) throw error;
       toast({ title: 'Withdrawal requested', description: `KSh ${amount.toLocaleString()} will be processed within 24-48 hours.` });
       setWithdrawAmount('');

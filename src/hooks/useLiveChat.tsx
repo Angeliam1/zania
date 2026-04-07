@@ -41,17 +41,16 @@ export const useLiveChat = () => {
       // Allow anonymous conversations
       const conversationData = {
         user_id: user?.id || null,
-        user_email: userEmail || user?.email || 'anonymous@guest.com',
-        user_name: userName || 'Guest User',
-        subject: subject || 'Live Chat Support',
-        status: 'active'
+        guest_email: userEmail || user?.email || 'anonymous@guest.com',
+        guest_name: userName || 'Guest User',
+        status: 'open' as const,
       };
 
       console.log('Conversation data:', conversationData);
       
       const { data, error } = await supabase
         .from('chat_conversations')
-        .insert(conversationData)
+        .insert([conversationData])
         .select()
         .single();
 

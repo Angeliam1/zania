@@ -7,13 +7,11 @@ interface ProductImage {
   product_id: string;
   image_url: string;
   image_path: string;
+  storage_path?: string;
   display_order: number;
   is_primary: boolean;
   alt_text?: string;
-  file_size?: number;
-  mime_type?: string;
-  width?: number;
-  height?: number;
+  business_id?: string;
 }
 
 export const useProductImages = (productId?: string) => {
@@ -56,7 +54,7 @@ export const useProductImages = (productId?: string) => {
     try {
       const { data, error } = await supabase
         .from('product_images')
-        .insert(imageData)
+        .insert([imageData])
         .select()
         .single();
 
