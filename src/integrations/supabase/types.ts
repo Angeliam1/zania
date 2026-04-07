@@ -401,6 +401,7 @@ export type Database = {
           code: string
           created_at: string
           current_uses: number | null
+          description: string | null
           discount_type: string
           discount_value: number
           expires_at: string | null
@@ -408,11 +409,13 @@ export type Database = {
           is_active: boolean | null
           max_uses: number | null
           min_order_amount: number | null
+          starts_at: string | null
         }
         Insert: {
           code: string
           created_at?: string
           current_uses?: number | null
+          description?: string | null
           discount_type?: string
           discount_value: number
           expires_at?: string | null
@@ -420,11 +423,13 @@ export type Database = {
           is_active?: boolean | null
           max_uses?: number | null
           min_order_amount?: number | null
+          starts_at?: string | null
         }
         Update: {
           code?: string
           created_at?: string
           current_uses?: number | null
+          description?: string | null
           discount_type?: string
           discount_value?: number
           expires_at?: string | null
@@ -432,6 +437,7 @@ export type Database = {
           is_active?: boolean | null
           max_uses?: number | null
           min_order_amount?: number | null
+          starts_at?: string | null
         }
         Relationships: []
       }
