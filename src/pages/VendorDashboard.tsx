@@ -112,11 +112,10 @@ const VendorDashboard = () => {
     if (amount > available) { toast({ title: 'Insufficient balance', variant: 'destructive' }); return; }
     setWithdrawing(true);
     try {
-      await supabase.from('vendor_payouts').insert({
-        vendor_id: vendor.id, amount, payout_method: vendor.payout_method || 'mpesa',
-        payout_details: { phone: vendor.payout_phone || vendor.phone },
+      await supabase.from('vendor_payouts').insert([{
+        vendor_id: vendor.id, amount, payment_method: vendor.payout_method || 'mpesa',
         status: 'pending',
-      });
+      }]);
       toast({ title: 'Withdrawal requested' });
       setWithdrawAmount('');
       fetchVendorData(vendor.id);

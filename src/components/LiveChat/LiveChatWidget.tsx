@@ -95,17 +95,16 @@ const LiveChatWidget = () => {
       console.log('Starting new conversation...');
       const conversationData = {
         user_id: user?.id || null,
-        user_name: user?.user_metadata?.full_name || 'Guest',
-        user_email: user?.email || 'guest@example.com',
-        subject: 'Customer Support',
-        status: 'active'
+        guest_name: user?.user_metadata?.full_name || 'Guest',
+        guest_email: user?.email || 'guest@example.com',
+        status: 'open' as const,
       };
 
       console.log('Conversation data:', conversationData);
 
       const { data, error } = await supabase
         .from('chat_conversations')
-        .insert(conversationData)
+        .insert([conversationData])
         .select()
         .single();
 

@@ -45,9 +45,10 @@ export const useCoupons = () => {
 
   const createCoupon = useMutation({
     mutationFn: async (coupon: Omit<Coupon, 'id' | 'current_uses' | 'created_at'>) => {
+      const { description, starts_at, ...rest } = coupon;
       const { data, error } = await supabase
         .from('coupons')
-        .insert([{ ...coupon, code: coupon.code.toUpperCase() }])
+        .insert([{ ...rest, code: rest.code.toUpperCase(), description, starts_at } as any])
         .select()
         .single();
       
@@ -67,7 +68,7 @@ export const useCoupons = () => {
     mutationFn: async ({ id, ...updates }: Partial<Coupon> & { id: string }) => {
       const { data, error } = await supabase
         .from('coupons')
-        .update(updates)
+        .update(updates as any)
         .eq('id', id)
         .select()
         .single();

@@ -186,18 +186,15 @@ const ProductsAdmin = () => {
         // Save to database
         const { data: dbData, error: dbError } = await supabase
           .from('product_images')
-          .insert({
+          .insert([{
             product_id: productId,
             image_url: urlData.publicUrl,
             image_path: uploadData.path,
+            storage_path: uploadData.path,
             display_order: image.displayOrder,
             is_primary: image.isPrimary,
             alt_text: image.altText || image.file?.name,
-            file_size: image.fileSize,
-            mime_type: image.mimeType,
-            width: image.width,
-            height: image.height
-          })
+          }])
           .select()
           .single();
 

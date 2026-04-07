@@ -439,7 +439,7 @@ const ProductManager = () => {
 
   const handleQuickUpdate = async (id: string, field: string, value: any) => {
     try {
-      await supabase.from('products').update({ [field]: value }).eq('id', id);
+      await supabase.from('products').update({ [field]: value } as any).eq('id', id);
       refetch();
     } catch {
       toast({ title: 'Error', variant: 'destructive' });
