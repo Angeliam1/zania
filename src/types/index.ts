@@ -61,7 +61,7 @@ export interface DatabaseProduct {
   created_at: string;
   updated_at: string;
   image_url?: string;
-  image?: string;
+  
   features?: string[] | any;
   categories?: {
     id: string;

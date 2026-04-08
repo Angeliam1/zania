@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/context/AuthContext';
-import { useStockSync } from './useStockSync';
 import { toast } from '@/hooks/use-toast';
 
 export interface Order {
@@ -37,14 +36,13 @@ export interface CreateOrderInput {
 
 /**
  * Single source of truth for all order operations.
- * Every checkout path MUST use createOrder from this hook.
+ * Uses create_order_atomic DB function for race-condition-free ordering.
  */
 export const useOrders = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
-  const { updateStockForOrder, checkStockAvailability } = useStockSync();
 
   const fetchOrders = useCallback(async () => {
     if (!user) {
@@ -73,7 +71,6 @@ export const useOrders = () => {
   const getOrderByNumber = useCallback(async (orderNumber: string): Promise<Order | null> => {
     if (!user) throw new Error('You must be signed in to track orders');
 
-    // RLS ensures only the order owner (or admin/vendor) can see it
     const { data, error } = await supabase
       .from('orders')
       .select('*')
@@ -84,92 +81,64 @@ export const useOrders = () => {
   }, [user]);
 
   /**
-   * THE single order creation function.
-   * All checkout flows must call this.
+   * Atomic order creation via DB function.
+   * Row-locks products, validates stock, inserts order + order_items, decrements stock.
+   * Full rollback on any failure — no overselling possible.
    */
   const createOrder = async (input: CreateOrderInput): Promise<Order> => {
     if (!user) throw new Error('You must be signed in to place an order');
 
-    const orderNumber = `ZN-${Date.now()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
+    // Call atomic DB function
+    const { data, error: rpcError } = await supabase.rpc('create_order_atomic' as any, {
+      p_user_id: user.id,
+      p_items: input.items,
+      p_payment_method: input.payment_method,
+      p_shipping_info: input.shipping_info,
+      p_subtotal: input.subtotal,
+      p_delivery_fee: input.delivery_fee || 0,
+    });
 
-    // Check stock availability
-    const stockItems = input.items
-      .filter(item => item.product_id)
-      .map(item => ({ id: item.product_id!, quantity: item.quantity }));
-
-    if (stockItems.length > 0) {
-      const stockCheck = await checkStockAvailability(stockItems);
-      if (!stockCheck.allAvailable) {
-        const reasons = stockCheck.unavailableItems
-          .map((i: any) => `${i.name || 'Product'}: ${i.reason}`)
-          .join(', ');
-        throw new Error(`Some items are out of stock: ${reasons}`);
-      }
+    if (rpcError) {
+      console.error('Atomic order creation failed:', rpcError);
+      throw new Error(rpcError.message || 'Failed to create order');
     }
 
-    // Insert order into database
-    const { data: dbOrder, error: dbError } = await supabase
-      .from('orders')
-      .insert({
-        order_number: orderNumber,
-        status: 'pending',
-        items: input.items as any,
-        subtotal: input.subtotal,
-        delivery_fee: input.delivery_fee || 0,
-        total_amount: input.total_amount,
-        payment_method: input.payment_method,
-        shipping_info: input.shipping_info as any,
-        user_id: user.id,
-      })
-      .select()
-      .single();
-
-    if (dbError) {
-      console.error('Order DB insert failed:', dbError);
-      throw new Error(dbError.message || 'Failed to save order');
-    }
-
-    // Deduct stock (non-blocking)
-    if (stockItems.length > 0) {
-      try {
-        await updateStockForOrder(stockItems);
-      } catch (stockErr) {
-        console.error('Stock deduction failed (non-blocking):', stockErr);
-      }
-    }
+    const orderResult = data as any;
+    const orderNumber = orderResult.order_number;
+    const orderId = orderResult.id;
 
     // Record transaction (non-blocking)
     try {
-      await supabase.from('customer_transactions').insert({
+      await supabase.from('customer_transactions').insert([{
         user_id: user.id,
         transaction_type: 'purchase',
         type: 'purchase',
         amount: input.total_amount,
         description: `Order #${orderNumber}`,
-        reference_id: dbOrder.id,
-        order_id: dbOrder.id,
+        reference_id: orderId,
+        order_id: orderId,
         balance_after: 0,
-      });
+      }]);
     } catch (txErr) {
       console.error('Transaction record failed (non-blocking):', txErr);
     }
 
-    // Fire in-app notifications via DB function (non-blocking)
+    // Fire in-app notifications (non-blocking)
     try {
-        await supabase.rpc('notify_order_placed' as any, {
-          p_order_id: dbOrder.id,
-          p_order_number: orderNumber,
-          p_user_id: user.id,
-          p_items: input.items,
-        });
+      await supabase.rpc('notify_order_placed' as any, {
+        p_order_id: orderId,
+        p_order_number: orderNumber,
+        p_user_id: user.id,
+        p_items: input.items,
+      });
     } catch { /* non-blocking */ }
 
-    // Send email via edge function (non-blocking)
+    // Send email (non-blocking)
     try {
       if (input.shipping_info?.email) {
         await supabase.functions.invoke('send-order-notification', {
           body: {
-            orderId: dbOrder.id,
+            orderId,
             newStatus: 'confirmed',
             customerEmail: input.shipping_info.email,
             customerPhone: input.shipping_info.phone,
@@ -180,10 +149,33 @@ export const useOrders = () => {
       }
     } catch { /* non-blocking */ }
 
-    // Refresh local state
-    setOrders(prev => [dbOrder as Order, ...prev]);
+    // Fetch the full order for local state
+    const { data: fullOrder } = await supabase
+      .from('orders')
+      .select('*')
+      .eq('id', orderId)
+      .single();
 
-    return dbOrder as Order;
+    if (fullOrder) {
+      setOrders(prev => [fullOrder as Order, ...prev]);
+      return fullOrder as Order;
+    }
+
+    // Fallback: return minimal order object
+    return {
+      id: orderId,
+      user_id: user.id,
+      order_number: orderNumber,
+      status: 'pending',
+      items: input.items,
+      subtotal: input.subtotal,
+      delivery_fee: input.delivery_fee || 0,
+      total_amount: orderResult.total_amount,
+      payment_method: input.payment_method,
+      shipping_info: input.shipping_info,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    } as Order;
   };
 
   const updateOrderStatus = async (orderId: string, status: string) => {
