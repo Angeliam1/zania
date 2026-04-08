@@ -141,8 +141,8 @@ const MegaMenu = () => {
                               onClick={() => setIsOpen(false)}
                             >
                               <div className="aspect-square mb-2 rounded-lg overflow-hidden bg-background flex items-center justify-center">
-                                {p.image_url || p.image ? (
-                                  <img src={p.image_url || p.image || ''} alt={p.name} className="w-full h-full object-contain p-1" />
+                                {p.image_url ? (
+                                  <img src={p.image_url} alt={p.name} className="w-full h-full object-contain p-1" />
                                 ) : (
                                   <span className="text-2xl">📦</span>
                                 )}
