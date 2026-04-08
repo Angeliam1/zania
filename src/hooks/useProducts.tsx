@@ -45,7 +45,7 @@ export function useProducts() {
 
       const transformedProducts: Product[] = data.map(item => {
         const primaryImage = item.product_images?.find((img: any) => img.is_primary);
-        const mainImage = primaryImage?.image_url || item.image_url || item.image || '/placeholder.svg';
+        const mainImage = primaryImage?.image_url || item.image_url || '/placeholder.svg';
         const allImages = item.product_images?.length
           ? item.product_images
               .sort((a: any, b: any) => (a.display_order || 0) - (b.display_order || 0))
@@ -61,7 +61,7 @@ export function useProducts() {
           images: allImages,
           rating: item.rating || 4.5,
           reviews: item.reviews_count || 0,
-          category: item.categories?.name || item.category || 'General',
+          category: item.categories?.name || 'General',
           brand: item.brand || 'Generic',
           description: item.description || '',
           features: [],

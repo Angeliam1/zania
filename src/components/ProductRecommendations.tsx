@@ -67,7 +67,7 @@ const ProductRecommendations: React.FC<ProductRecommendationsProps> = ({
   const fetchFallback = async () => {
     try {
       let query = supabase.from('products').select('*').eq('is_active', true);
-      if (category) query = query.eq('category', category);
+      if (category) query = query.eq('category_id', category);
       if (productId) query = query.neq('id', productId);
 
       const { data } = await query.limit(8).order('created_at', { ascending: false });
@@ -78,11 +78,11 @@ const ProductRecommendations: React.FC<ProductRecommendationsProps> = ({
           name: p.name,
           price: p.price,
           description: p.description || '',
-          image: p.image_url || p.image || '/placeholder.svg',
-          images: p.image ? [p.image] : [],
+          image: p.image_url || '/placeholder.svg',
+          images: p.image_url ? [p.image_url] : [],
           rating: p.rating ?? 4.2,
           reviews: p.reviews_count ?? 0,
-          category: p.category || 'Electronics',
+          category: 'Electronics',
           brand: p.brand || 'ZANIA',
           inStock: (p.stock_quantity ?? 0) > 0,
           originalPrice: p.original_price ?? undefined,
