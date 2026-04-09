@@ -123,7 +123,6 @@ const OrderTracking = () => {
                         </div>
                       ))}
                     </div>
-                    </div>
                   </div>
 
                   <Separator />
