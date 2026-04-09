@@ -96,7 +96,7 @@ const OrderTracking = () => {
                     <div className="text-right">
                       <p className="font-semibold">KSh {order.total_amount.toLocaleString()}</p>
                       <p className="text-sm text-muted-foreground">
-                        {Array.isArray(order.items) ? order.items.length : 0} items
+                        {(order.order_items?.length || 0)} items
                       </p>
                     </div>
                   </div>
@@ -107,21 +107,22 @@ const OrderTracking = () => {
                   <div>
                     <h4 className="font-medium mb-3">Items Ordered</h4>
                     <div className="space-y-3">
-                      {Array.isArray(order.items) ? order.items.map((item: any) => (
-                        <div key={item.product.id} className="flex items-center gap-4">
+                      {(order.order_items || []).map((item: any) => (
+                        <div key={item.id} className="flex items-center gap-4">
                           <img
-                            src={item.product.image}
-                            alt={item.product.name}
+                            src={item.product_image || '/placeholder.svg'}
+                            alt={item.product_name}
                             className="w-12 h-12 object-cover rounded"
                           />
                           <div className="flex-1">
-                            <p className="font-medium text-sm">{item.product.name}</p>
+                            <p className="font-medium text-sm">{item.product_name}</p>
                             <p className="text-xs text-muted-foreground">
-                              Qty: {item.quantity} × KSh {item.product.price.toLocaleString()}
+                              Qty: {item.quantity} × KSh {(item.price || 0).toLocaleString()}
                             </p>
                           </div>
                         </div>
-                      )) : <p>No items</p>}
+                      ))}
+                    </div>
                     </div>
                   </div>
 

@@ -432,21 +432,21 @@ const PublicOrderTracker = () => {
           {/* Order Items */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Order Items ({order.items.length})</CardTitle>
+              <CardTitle className="text-lg">Order Items ({order.order_items.length})</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {order.items.map((item, index) => (
+                {order.order_items.map((item, index) => (
                   <div key={index} className="flex items-center gap-4 p-3 bg-muted/30 rounded-lg">
                     <div className="w-16 h-16 bg-background rounded-lg flex items-center justify-center overflow-hidden">
-                      {item.image ? (
-                        <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                      {item.product_image ? (
+                        <img src={item.product_image} alt={item.product_name} className="w-full h-full object-cover" />
                       ) : (
                         <Package className="w-8 h-8 text-muted-foreground" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-medium truncate">{item.name}</h4>
+                      <h4 className="font-medium truncate">{item.product_name}</h4>
                       <p className="text-sm text-muted-foreground">
                         Qty: {item.quantity} × KSh {item.price?.toLocaleString()}
                       </p>

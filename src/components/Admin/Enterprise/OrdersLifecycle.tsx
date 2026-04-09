@@ -167,7 +167,7 @@ const OrdersLifecycle = () => {
                           </div>
                         </TableCell>
                         <TableCell>
-                          {Array.isArray(order.items) ? order.items.length : 0} items
+                          {(order.order_items?.length || 0)} items
                         </TableCell>
                         <TableCell className="font-bold">
                           KSh {order.total_amount.toLocaleString()}
