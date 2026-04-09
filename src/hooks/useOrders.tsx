@@ -1,14 +1,25 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/context/AuthContext';
-import { toast } from '@/hooks/use-toast';
+
+export interface OrderItem {
+  id: string;
+  order_id: string;
+  product_id: string | null;
+  vendor_id: string | null;
+  product_name: string;
+  product_image: string | null;
+  price: number;
+  quantity: number;
+  line_total: number | null;
+  created_at: string;
+}
 
 export interface Order {
   id: string;
   user_id: string;
   order_number: string;
   status: string;
-  items: any;
   subtotal: number;
   delivery_fee: number;
   total_amount: number;
@@ -16,6 +27,7 @@ export interface Order {
   shipping_info: any;
   created_at: string;
   updated_at: string;
+  order_items?: OrderItem[];
 }
 
 export interface CreateOrderInput {
@@ -34,10 +46,6 @@ export interface CreateOrderInput {
   shipping_info: any;
 }
 
-/**
- * Single source of truth for all order operations.
- * Uses create_order_atomic DB function for race-condition-free ordering.
- */
 export const useOrders = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,12 +63,12 @@ export const useOrders = () => {
       setError(null);
       const { data, error: fetchErr } = await supabase
         .from('orders')
-        .select('*')
+        .select(`*, order_items(*)`)
         .eq('user_id', user.id)
         .order('created_at', { ascending: false });
 
       if (fetchErr) throw fetchErr;
-      setOrders(data || []);
+      setOrders((data as any) || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch orders');
     } finally {
@@ -73,22 +81,16 @@ export const useOrders = () => {
 
     const { data, error } = await supabase
       .from('orders')
-      .select('*')
+      .select(`*, order_items(*)`)
       .eq('order_number', orderNumber)
       .maybeSingle();
     if (error) throw error;
-    return data;
+    return data as any;
   }, [user]);
 
-  /**
-   * Atomic order creation via DB function.
-   * Row-locks products, validates stock, inserts order + order_items, decrements stock.
-   * Full rollback on any failure — no overselling possible.
-   */
   const createOrder = async (input: CreateOrderInput): Promise<Order> => {
     if (!user) throw new Error('You must be signed in to place an order');
 
-    // Call atomic DB function
     const { data, error: rpcError } = await supabase.rpc('create_order_atomic' as any, {
       p_user_id: user.id,
       p_items: input.items,
@@ -123,7 +125,7 @@ export const useOrders = () => {
       console.error('Transaction record failed (non-blocking):', txErr);
     }
 
-    // Fire in-app notifications (non-blocking)
+    // Fire notifications (non-blocking)
     try {
       await supabase.rpc('notify_order_placed' as any, {
         p_order_id: orderId,
@@ -149,25 +151,23 @@ export const useOrders = () => {
       }
     } catch { /* non-blocking */ }
 
-    // Fetch the full order for local state
+    // Fetch the full order with items
     const { data: fullOrder } = await supabase
       .from('orders')
-      .select('*')
+      .select(`*, order_items(*)`)
       .eq('id', orderId)
       .single();
 
     if (fullOrder) {
-      setOrders(prev => [fullOrder as Order, ...prev]);
-      return fullOrder as Order;
+      setOrders(prev => [fullOrder as any, ...prev]);
+      return fullOrder as any;
     }
 
-    // Fallback: return minimal order object
     return {
       id: orderId,
       user_id: user.id,
       order_number: orderNumber,
       status: 'pending',
-      items: input.items,
       subtotal: input.subtotal,
       delivery_fee: input.delivery_fee || 0,
       total_amount: orderResult.total_amount,
@@ -175,6 +175,7 @@ export const useOrders = () => {
       shipping_info: input.shipping_info,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
+      order_items: [],
     } as Order;
   };
 
@@ -187,7 +188,6 @@ export const useOrders = () => {
     await fetchOrders();
   };
 
-  // Real-time subscription
   useEffect(() => {
     fetchOrders();
     if (!user) return;
@@ -197,18 +197,7 @@ export const useOrders = () => {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'orders', filter: `user_id=eq.${user.id}` },
-        (payload) => {
-          if (payload.eventType === 'INSERT') {
-            setOrders(prev => {
-              if (prev.some(o => o.id === (payload.new as Order).id)) return prev;
-              return [payload.new as Order, ...prev];
-            });
-          } else if (payload.eventType === 'UPDATE') {
-            setOrders(prev => prev.map(o => o.id === payload.new.id ? (payload.new as Order) : o));
-          } else if (payload.eventType === 'DELETE') {
-            setOrders(prev => prev.filter(o => o.id !== payload.old.id));
-          }
-        }
+        () => fetchOrders()
       )
       .subscribe();
 

@@ -32,7 +32,7 @@ const OrderEditor: React.FC<OrderEditorProps> = ({ order, onUpdated }) => {
 
   if (!isPending) return null;
 
-  const items = editingItems || (Array.isArray(order.items) ? order.items : []);
+  const items: any[] = editingItems || (Array.isArray(order.order_items) ? order.order_items : []);
 
   const handleQuantityChange = (index: number, newQty: number) => {
     if (newQty < 1) return;
@@ -54,9 +54,14 @@ const OrderEditor: React.FC<OrderEditorProps> = ({ order, onUpdated }) => {
     }
     setIsSaving(true);
     try {
-      const newSubtotal = editingItems.reduce((sum: number, item: any) => sum + (item.product?.price || 0) * item.quantity, 0);
+      // Update order_items quantities individually
+      for (const item of editingItems) {
+        if (item.id) {
+          await supabase.from('order_items').update({ quantity: item.quantity, line_total: (item.price || 0) * item.quantity }).eq('id', item.id);
+        }
+      }
+      const newSubtotal = editingItems.reduce((sum: number, item: any) => sum + (item.price || 0) * item.quantity, 0);
       const { error } = await supabase.from('orders').update({
-        items: editingItems,
         subtotal: newSubtotal,
         total_amount: newSubtotal + (order.delivery_fee || 0),
       }).eq('id', order.id);
@@ -123,10 +128,10 @@ const OrderEditor: React.FC<OrderEditorProps> = ({ order, onUpdated }) => {
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Items</p>
           {items.map((item: any, idx: number) => (
             <div key={idx} className="flex items-center gap-3 bg-background rounded-lg p-2 border">
-              <img src={item.product?.image || '/placeholder.svg'} alt="" className="w-10 h-10 rounded object-cover" />
+              <img src={item.product_image || '/placeholder.svg'} alt="" className="w-10 h-10 rounded object-cover" />
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium truncate">{item.product?.name}</p>
-                <p className="text-xs text-muted-foreground">KSh {(item.product?.price || 0).toLocaleString()}</p>
+                <p className="text-xs font-medium truncate">{item.product_name}</p>
+                <p className="text-xs text-muted-foreground">KSh {(item.price || 0).toLocaleString()}</p>
               </div>
               <div className="flex items-center gap-1">
                 <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => handleQuantityChange(idx, item.quantity - 1)}>-</Button>

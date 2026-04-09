@@ -4,6 +4,7 @@ import { FileDown } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 interface OrderItem {
+  product_name?: string;
   name?: string;
   price?: number;
   quantity?: number;
@@ -18,15 +19,17 @@ interface Props {
     delivery_fee?: number;
     subtotal?: number;
     payment_method?: string;
-    items: OrderItem[];
+    order_items?: OrderItem[];
+    items?: OrderItem[];
     shipping_info?: any;
   };
 }
 
 const InvoiceDownload: React.FC<Props> = ({ order }) => {
   const handleDownload = () => {
-    const items = (Array.isArray(order.items) ? order.items : []).map((item: any) => {
-      const name = item.name || item.product?.name || 'Unknown';
+    const rawItems = order.order_items || order.items || [];
+    const items = rawItems.map((item: any) => {
+      const name = item.product_name || item.name || item.product?.name || 'Unknown';
       const price = item.price || item.product?.price || 0;
       const qty = item.quantity || 1;
       return { name, price, qty, total: price * qty };

@@ -236,7 +236,7 @@ const ProfilePage = () => {
                             <div>
                               <p className="font-bold">KSh {order.total_amount.toLocaleString()}</p>
                               <p className="text-xs text-muted-foreground">
-                                {Array.isArray(order.items) ? order.items.length : 0} item(s) · {order.payment_method}
+                                {(order.order_items?.length || 0)} item(s) · {order.payment_method}
                               </p>
                             </div>
                           </div>
@@ -244,17 +244,17 @@ const ProfilePage = () => {
 
                         {/* Items preview */}
                         <div className="space-y-2 mb-4">
-                          {(Array.isArray(order.items) ? order.items : []).slice(0, 3).map((item: any, idx: number) => (
+                          {(order.order_items || []).slice(0, 3).map((item: any, idx: number) => (
                             <div key={idx} className="flex items-center gap-3 text-sm">
-                              <img src={item.product?.image || '/placeholder.svg'} alt="" className="w-10 h-10 rounded object-cover border" />
+                              <img src={item.product_image || '/placeholder.svg'} alt="" className="w-10 h-10 rounded object-cover border" />
                               <div className="flex-1 min-w-0">
-                                <p className="truncate font-medium text-xs">{item.product?.name}</p>
-                                <p className="text-xs text-muted-foreground">Qty: {item.quantity} × KSh {(item.product?.price || 0).toLocaleString()}</p>
+                                <p className="truncate font-medium text-xs">{item.product_name}</p>
+                                <p className="text-xs text-muted-foreground">Qty: {item.quantity} × KSh {(item.price || 0).toLocaleString()}</p>
                               </div>
                             </div>
                           ))}
-                          {Array.isArray(order.items) && order.items.length > 3 && (
-                            <p className="text-xs text-muted-foreground">+{order.items.length - 3} more items</p>
+                          {(order.order_items?.length || 0) > 3 && (
+                            <p className="text-xs text-muted-foreground">+{(order.order_items?.length || 0) - 3} more items</p>
                           )}
                         </div>
 
@@ -281,8 +281,8 @@ const ProfilePage = () => {
                         {/* Reorder button for delivered/cancelled */}
                         {(order.status === 'delivered' || order.status === 'cancelled') && (
                           <Button variant="outline" size="sm" className="w-full" onClick={() => {
-                            (Array.isArray(order.items) ? order.items : []).forEach((item: any) => {
-                              if (item.product) handleAddToCart(item);
+                            (order.order_items || []).forEach((item: any) => {
+                              handleAddToCart(item);
                             });
                             toast({ title: 'Items added to cart', description: 'You can now proceed to checkout.' });
                           }}>

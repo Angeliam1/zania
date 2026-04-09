@@ -12,9 +12,9 @@ export interface OrderWithTimeline {
   total_amount: number;
   payment_method: string;
   shipping_info: any;
-  items: any;
   created_at: string;
   updated_at: string;
+  order_items?: any[];
   order_timeline?: any[];
   order_notes?: any[];
 }
@@ -30,23 +30,14 @@ export const useOrdersLifecycle = () => {
         .from('orders')
         .select(`
           *,
-          order_timeline (
-            id,
-            status,
-            note,
-            created_at
-          ),
-          order_notes (
-            id,
-            note,
-            is_internal,
-            created_at
-          )
+          order_items(*),
+          order_timeline (id, status, note, created_at),
+          order_notes (id, note, is_internal, created_at)
         `)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setOrders(data || []);
+      setOrders((data as any) || []);
     } catch (error: any) {
       console.error('Error fetching orders:', error);
       toast({ title: 'Error', description: 'Failed to load orders', variant: 'destructive' });
@@ -57,48 +48,31 @@ export const useOrdersLifecycle = () => {
 
   useEffect(() => {
     fetchOrders();
-
-    // Set up realtime subscription
     const channel = supabase
       .channel('orders-admin')
-      .on('postgres_changes', 
-        { event: '*', schema: 'public', table: 'orders' },
-        () => fetchOrders()
-      )
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => fetchOrders())
       .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    return () => { supabase.removeChannel(channel); };
   }, [fetchOrders]);
 
-  const stats = useMemo(() => {
-    return {
-      total: orders.length,
-      pending: orders.filter(o => o.status === 'pending').length,
-      processing: orders.filter(o => o.status === 'processing').length,
-      shipped: orders.filter(o => o.status === 'shipped').length,
-      delivered: orders.filter(o => o.status === 'delivered').length,
-      cancelled: orders.filter(o => o.status === 'cancelled').length,
-      totalRevenue: orders
-        .filter(o => o.status === 'delivered')
-        .reduce((sum, o) => sum + o.total_amount, 0),
-    };
-  }, [orders]);
+  const stats = useMemo(() => ({
+    total: orders.length,
+    pending: orders.filter(o => o.status === 'pending').length,
+    processing: orders.filter(o => o.status === 'processing').length,
+    shipped: orders.filter(o => o.status === 'shipped').length,
+    delivered: orders.filter(o => o.status === 'delivered').length,
+    cancelled: orders.filter(o => o.status === 'cancelled').length,
+    totalRevenue: orders.filter(o => o.status === 'delivered').reduce((sum, o) => sum + o.total_amount, 0),
+  }), [orders]);
 
   const updateStatus = async (orderId: string, newStatus: string, notes?: string) => {
     try {
       const { error } = await supabase
         .from('orders')
-        .update({ 
-          status: newStatus, 
-          updated_at: new Date().toISOString() 
-        })
+        .update({ status: newStatus, updated_at: new Date().toISOString() })
         .eq('id', orderId);
-
       if (error) throw error;
 
-      // Log audit event
       await supabase.rpc('log_audit_event', {
         p_action: 'order_status_update',
         p_entity_type: 'order',
@@ -117,12 +91,7 @@ export const useOrdersLifecycle = () => {
     try {
       const { error } = await supabase
         .from('order_notes')
-        .insert([{
-          order_id: orderId,
-          note,
-          is_internal: isInternal,
-        }]);
-
+        .insert([{ order_id: orderId, note, is_internal: isInternal }]);
       if (error) throw error;
       toast({ title: 'Note added' });
       fetchOrders();
@@ -131,12 +100,5 @@ export const useOrdersLifecycle = () => {
     }
   };
 
-  return {
-    orders,
-    stats,
-    loading,
-    updateStatus,
-    addNote,
-    refetch: fetchOrders,
-  };
+  return { orders, stats, loading, updateStatus, addNote, refetch: fetchOrders };
 };

@@ -23,6 +23,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { format, addDays } from 'date-fns';
 
+interface OrderItem {
+  product_name: string;
+  price: number;
+  quantity: number;
+  product_image?: string;
+}
+
 interface Order {
   id: string;
   order_number: string;
@@ -32,7 +39,7 @@ interface Order {
   updated_at: string;
   payment_method: string;
   shipping_info: any;
-  items: any[];
+  order_items: OrderItem[];
   delivery_code?: string;
 }
 
@@ -170,11 +177,17 @@ const PublicOrderTracker = () => {
         return;
       }
 
+      // Fetch order items separately
+      const { data: orderItemsData } = await supabase
+        .from('order_items')
+        .select('product_name, price, quantity, product_image')
+        .eq('order_id', data.id);
+
       const transformedOrder = {
         ...data,
-        items: Array.isArray(data.items) ? data.items : [],
+        order_items: orderItemsData || [],
         shipping_info: data.shipping_info || {}
-      };
+      } as any;
 
       setOrder(transformedOrder);
       setTrackingSteps(generateTrackingSteps(transformedOrder));
@@ -213,8 +226,8 @@ const PublicOrderTracker = () => {
           console.log('Order update received:', payload);
           const updatedOrder = {
             ...payload.new,
-            items: Array.isArray(payload.new.items) ? payload.new.items : [],
-            shipping_info: payload.new.shipping_info || {}
+            order_items: order?.order_items || [],
+            shipping_info: (payload.new as any).shipping_info || {}
           } as Order;
           
           setOrder(updatedOrder);
@@ -419,21 +432,21 @@ const PublicOrderTracker = () => {
           {/* Order Items */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Order Items ({order.items.length})</CardTitle>
+              <CardTitle className="text-lg">Order Items ({order.order_items.length})</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {order.items.map((item, index) => (
+                {order.order_items.map((item, index) => (
                   <div key={index} className="flex items-center gap-4 p-3 bg-muted/30 rounded-lg">
                     <div className="w-16 h-16 bg-background rounded-lg flex items-center justify-center overflow-hidden">
-                      {item.image ? (
-                        <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                      {item.product_image ? (
+                        <img src={item.product_image} alt={item.product_name} className="w-full h-full object-cover" />
                       ) : (
                         <Package className="w-8 h-8 text-muted-foreground" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-medium truncate">{item.name}</h4>
+                      <h4 className="font-medium truncate">{item.product_name}</h4>
                       <p className="text-sm text-muted-foreground">
                         Qty: {item.quantity} × KSh {item.price?.toLocaleString()}
                       </p>
