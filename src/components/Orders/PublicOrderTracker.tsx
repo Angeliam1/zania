@@ -23,6 +23,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { format, addDays } from 'date-fns';
 
+interface OrderItem {
+  product_name: string;
+  price: number;
+  quantity: number;
+  product_image?: string;
+}
+
 interface Order {
   id: string;
   order_number: string;
@@ -32,7 +39,7 @@ interface Order {
   updated_at: string;
   payment_method: string;
   shipping_info: any;
-  items: any[];
+  order_items: OrderItem[];
   delivery_code?: string;
 }
 
@@ -170,11 +177,17 @@ const PublicOrderTracker = () => {
         return;
       }
 
+      // Fetch order items separately
+      const { data: orderItemsData } = await supabase
+        .from('order_items')
+        .select('product_name, price, quantity, product_image')
+        .eq('order_id', data.id);
+
       const transformedOrder = {
         ...data,
-        items: Array.isArray(data.items) ? data.items : [],
+        order_items: orderItemsData || [],
         shipping_info: data.shipping_info || {}
-      };
+      } as any;
 
       setOrder(transformedOrder);
       setTrackingSteps(generateTrackingSteps(transformedOrder));
@@ -213,8 +226,8 @@ const PublicOrderTracker = () => {
           console.log('Order update received:', payload);
           const updatedOrder = {
             ...payload.new,
-            items: Array.isArray(payload.new.items) ? payload.new.items : [],
-            shipping_info: payload.new.shipping_info || {}
+            order_items: order?.order_items || [],
+            shipping_info: (payload.new as any).shipping_info || {}
           } as Order;
           
           setOrder(updatedOrder);

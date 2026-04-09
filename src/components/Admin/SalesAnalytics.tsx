@@ -64,21 +64,24 @@ const SalesAnalytics = () => {
 
       const productSales: Record<string, { quantity: number; revenue: number }> = {};
       const categorySales: Record<string, number> = {};
-      
-      orders?.forEach(order => {
-        const items = Array.isArray(order.items) ? order.items : [];
-        items.forEach((item: any) => {
-          const name = item.product?.name || 'Unknown';
-          const catId = item.product?.category_id;
-          const rev = item.quantity * (item.product?.price || 0);
-          if (!productSales[name]) productSales[name] = { quantity: 0, revenue: 0 };
-          productSales[name].quantity += item.quantity;
-          productSales[name].revenue += rev;
-          if (catId) {
-            const catName = categories?.find(c => c.id === catId)?.name || 'Other';
-            categorySales[catName] = (categorySales[catName] || 0) + rev;
-          }
-        });
+
+      // Fetch order items for analytics
+      const orderIds = orders?.map(o => o.id) || [];
+      let allOrderItems: any[] = [];
+      if (orderIds.length > 0) {
+        const { data: oi } = await supabase
+          .from('order_items')
+          .select('order_id, product_name, price, quantity, product_id')
+          .in('order_id', orderIds);
+        allOrderItems = oi || [];
+      }
+
+      allOrderItems.forEach((item: any) => {
+        const name = item.product_name || 'Unknown';
+        const rev = (item.price || 0) * (item.quantity || 1);
+        if (!productSales[name]) productSales[name] = { quantity: 0, revenue: 0 };
+        productSales[name].quantity += item.quantity || 1;
+        productSales[name].revenue += rev;
       });
 
       const topProducts = Object.entries(productSales)
