@@ -893,7 +893,6 @@ export type Database = {
           created_at: string
           delivery_fee: number | null
           id: string
-          items: Json
           order_number: string
           payment_method: string | null
           shipping_info: Json | null
@@ -907,7 +906,6 @@ export type Database = {
           created_at?: string
           delivery_fee?: number | null
           id?: string
-          items: Json
           order_number: string
           payment_method?: string | null
           shipping_info?: Json | null
@@ -921,7 +919,6 @@ export type Database = {
           created_at?: string
           delivery_fee?: number | null
           id?: string
-          items?: Json
           order_number?: string
           payment_method?: string | null
           shipping_info?: Json | null
