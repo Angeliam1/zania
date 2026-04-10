@@ -65,7 +65,8 @@ export const useOrders = () => {
         .from('orders')
         .select(`*, order_items(*)`)
         .eq('user_id', user.id)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .range(0, 99);
 
       if (fetchErr) throw fetchErr;
       setOrders((data as any) || []);
