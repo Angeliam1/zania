@@ -20,7 +20,7 @@ const VendorStorePage = () => {
     const load = async () => {
       setLoading(true);
       const [vendorRes, productsRes] = await Promise.all([
-        supabase.from('vendors').select('*').eq('id', vendorId).single(),
+        supabase.from('public_vendors' as any).select('*').eq('id', vendorId).single(),
         supabase.from('products').select('*, product_images(*)').eq('vendor_id', vendorId).eq('is_active', true).order('created_at', { ascending: false }),
       ]);
       if (vendorRes.data) setVendor(vendorRes.data);
