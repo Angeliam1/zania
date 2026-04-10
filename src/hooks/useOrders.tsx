@@ -109,21 +109,7 @@ export const useOrders = () => {
     const orderNumber = orderResult.order_number;
     const orderId = orderResult.id;
 
-    // Record transaction (non-blocking)
-    try {
-      await supabase.from('customer_transactions').insert([{
-        user_id: user.id,
-        transaction_type: 'purchase',
-        type: 'purchase',
-        amount: input.total_amount,
-        description: `Order #${orderNumber}`,
-        reference_id: orderId,
-        order_id: orderId,
-        balance_after: 0,
-      }]);
-    } catch (txErr) {
-      console.error('Transaction record failed (non-blocking):', txErr);
-    }
+    // Transaction recording removed — handled server-side only to prevent balance inflation
 
     // Fire notifications (non-blocking)
     try {
