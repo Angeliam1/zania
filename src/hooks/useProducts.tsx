@@ -32,7 +32,8 @@ export function useProducts() {
           )
         `)
         .eq('is_active', true)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .range(0, 199);
 
       if (error) {
         console.error('SUPABASE ERROR (public products):', error);

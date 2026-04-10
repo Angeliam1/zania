@@ -72,9 +72,9 @@ const ProfilePage = () => {
     if (item.product) {
       addItem({
         id: item.product.id, name: item.product.name, price: item.product.price,
-        image: item.product.image || '/placeholder.svg', rating: 4.5, reviews: 0,
-        category: 'Electronics', brand: 'Generic', description: item.product.description || '',
-        features: [], inStock: item.product.is_active,
+        image: item.product.image_url || '/placeholder.svg', rating: item.product.rating || 0, reviews: item.product.reviews_count || 0,
+        category: 'General', brand: item.product.brand || 'Generic', description: item.product.description || '',
+        features: [], inStock: (item.product.stock_quantity ?? 0) > 0,
       });
       toast({ title: 'Added to cart', description: `${item.product.name} added.` });
     }

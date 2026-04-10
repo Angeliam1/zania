@@ -47,14 +47,14 @@ const WishlistPage = () => {
         id: item.product.id,
         name: item.product.name,
         price: item.product.price,
-        image: item.product.image_url || item.product.image || '/placeholder.svg',
-        rating: item.product.rating || 4.5,
+        image: item.product.image_url || '/placeholder.svg',
+        rating: item.product.rating || 0,
         reviews: item.product.reviews_count || 0,
-        category: item.product.category || 'General',
+        category: 'General',
         brand: item.product.brand || 'Generic',
         description: item.product.description || '',
         features: [],
-        inStock: item.product.in_stock !== false,
+        inStock: (item.product.stock_quantity ?? 0) > 0,
       });
       toast({ title: 'Added to cart', description: `${item.product.name} added.` });
     }

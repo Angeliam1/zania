@@ -47,7 +47,8 @@ export const useAdminProducts = () => {
             is_verified
           )
         `)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .range(0, 499);
 
       if (fetchError) {
         console.error('SUPABASE ERROR (admin products):', fetchError);
