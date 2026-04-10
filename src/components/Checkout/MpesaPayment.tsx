@@ -9,11 +9,12 @@ interface MpesaPaymentProps {
   phone: string;
   amount: number;
   orderNumber: string;
+  orderId?: string;
   onSuccess: (receipt: string) => void;
   onError: (error: string) => void;
 }
 
-const MpesaPayment: React.FC<MpesaPaymentProps> = ({ phone, amount, orderNumber, onSuccess, onError }) => {
+const MpesaPayment: React.FC<MpesaPaymentProps> = ({ phone, amount, orderNumber, orderId, onSuccess, onError }) => {
   const [status, setStatus] = useState<'idle' | 'sending' | 'waiting' | 'success' | 'error'>('idle');
   const [statusMessage, setStatusMessage] = useState('');
 
@@ -28,6 +29,7 @@ const MpesaPayment: React.FC<MpesaPaymentProps> = ({ phone, amount, orderNumber,
           amount: Math.ceil(amount),
           accountReference: orderNumber,
           transactionDesc: `Payment for ${orderNumber}`,
+          orderId,
         },
       });
 
