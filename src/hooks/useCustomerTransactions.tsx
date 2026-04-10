@@ -45,43 +45,8 @@ export const useCustomerTransactions = () => {
     }
   };
 
-  const addTransaction = async (
-    type: 'credit' | 'debit' | 'refund' | 'purchase',
-    amount: number,
-    description?: string,
-    referenceId?: string
-  ) => {
-    if (!user) throw new Error('User not authenticated');
-
-    // Get current balance
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('balance')
-      .eq('id', user.id)
-      .single();
-
-    const currentBalance = profile?.balance || 0;
-    const balanceChange = type === 'credit' || type === 'refund' ? amount : -amount;
-    const newBalance = currentBalance + balanceChange;
-
-    const { data, error } = await supabase
-      .from('customer_transactions')
-      .insert({
-        user_id: user.id,
-        transaction_type: type,
-        amount,
-        description,
-        reference_id: referenceId,
-        balance_after: newBalance,
-      })
-      .select()
-      .single();
-
-    if (error) throw error;
-    
-    setTransactions(prev => [data as CustomerTransaction, ...prev]);
-    return data;
-  };
+  // addTransaction removed - transactions are now admin/server-side only
+  // to prevent users from inflating their own balances
 
   useEffect(() => {
     fetchTransactions();
