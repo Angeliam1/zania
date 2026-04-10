@@ -56,7 +56,6 @@ export const useCustomerTransactions = () => {
     transactions,
     loading,
     error,
-    addTransaction,
     refetch: fetchTransactions,
   };
 };
