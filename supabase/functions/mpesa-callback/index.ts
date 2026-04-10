@@ -26,63 +26,80 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     );
 
+    // IDEMPOTENCY CHECK: If we already processed this CheckoutRequestID, skip
+    const { data: existingLog } = await supabase
+      .from('payment_logs')
+      .select('id, status')
+      .eq('transaction_id', CheckoutRequestID)
+      .in('status', ['completed', 'failed'])
+      .maybeSingle();
+
+    if (existingLog) {
+      console.log(`⏭ Duplicate callback for ${CheckoutRequestID}, already ${existingLog.status}. Skipping.`);
+      return new Response(JSON.stringify({ success: true, duplicate: true }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     if (ResultCode === 0 && CallbackMetadata) {
       const items = CallbackMetadata.Item;
       const amount = items.find((i: any) => i.Name === 'Amount')?.Value;
       const mpesaReceipt = items.find((i: any) => i.Name === 'MpesaReceiptNumber')?.Value;
       const phone = items.find((i: any) => i.Name === 'PhoneNumber')?.Value;
 
-      // Log successful payment
-      await supabase.from('payment_logs').insert({
-        amount,
-        payment_method: 'mpesa',
-        status: 'completed',
-        mpesa_receipt: mpesaReceipt,
-        transaction_id: CheckoutRequestID,
-        metadata: { phone, result_desc: ResultDesc },
-      });
-
-      // Commission split: find order and credit vendor wallet
-      // Look up order by matching the checkout request or recent pending orders
-      const { data: recentOrders } = await supabase
-        .from('orders')
-        .select('id, items, total_amount, status')
+      // Look up the pending payment_log by CheckoutRequestID to find the order_id
+      const { data: pendingLog } = await supabase
+        .from('payment_logs')
+        .select('id, order_id')
+        .eq('transaction_id', CheckoutRequestID)
         .eq('status', 'pending')
-        .order('created_at', { ascending: false })
-        .limit(10);
+        .maybeSingle();
 
-      if (recentOrders && recentOrders.length > 0) {
-        // Match by amount
-        const matchedOrder = recentOrders.find((o: any) => Math.abs(Number(o.total_amount) - amount) < 1);
-        
-        if (matchedOrder) {
-          // Update order status to processing
-          await supabase.from('orders').update({ status: 'processing', payment_method: 'mpesa' }).eq('id', matchedOrder.id);
-          
-          // Update payment log with order reference
-          await supabase.from('payment_logs').update({ order_id: matchedOrder.id }).eq('transaction_id', CheckoutRequestID);
+      const orderId = pendingLog?.order_id;
 
-          // Split commission to vendors
-          const orderItems = Array.isArray(matchedOrder.items) ? matchedOrder.items : [];
+      if (pendingLog) {
+        // Update existing pending log to completed
+        await supabase.from('payment_logs').update({
+          status: 'completed',
+          amount,
+          mpesa_receipt: mpesaReceipt,
+          metadata: { phone, result_desc: ResultDesc },
+        }).eq('id', pendingLog.id);
+      } else {
+        // No pending log found — create one (fallback)
+        await supabase.from('payment_logs').insert([{
+          amount,
+          payment_method: 'mpesa',
+          status: 'completed',
+          mpesa_receipt: mpesaReceipt,
+          transaction_id: CheckoutRequestID,
+          order_id: orderId,
+          metadata: { phone, result_desc: ResultDesc },
+        }]);
+      }
+
+      if (orderId) {
+        // Confirm the order
+        await supabase.from('orders').update({
+          status: 'confirmed',
+          payment_method: 'mpesa',
+        }).eq('id', orderId).eq('status', 'pending');
+
+        // Commission split using order_items (relational, not JSONB)
+        const { data: orderItems } = await supabase
+          .from('order_items')
+          .select('product_id, vendor_id, price, quantity, line_total')
+          .eq('order_id', orderId);
+
+        if (orderItems && orderItems.length > 0) {
           const vendorTotals: Record<string, number> = {};
-
           for (const item of orderItems) {
-            const productId = item.productId || item.product_id;
-            if (!productId) continue;
-
-            const { data: product } = await supabase
-              .from('products')
-              .select('vendor_id, price')
-              .eq('id', productId)
-              .maybeSingle();
-
-            if (product?.vendor_id) {
-              const itemTotal = (item.price || product.price) * (item.quantity || 1);
-              vendorTotals[product.vendor_id] = (vendorTotals[product.vendor_id] || 0) + itemTotal;
+            if (item.vendor_id) {
+              const itemTotal = item.line_total || (item.price * item.quantity);
+              vendorTotals[item.vendor_id] = (vendorTotals[item.vendor_id] || 0) + itemTotal;
             }
           }
 
-          // Credit vendor wallets after commission deduction
           for (const [vendorId, total] of Object.entries(vendorTotals)) {
             const { data: vendor } = await supabase
               .from('vendors')
@@ -93,7 +110,7 @@ serve(async (req) => {
             if (vendor) {
               const commissionRate = vendor.commission_rate || 10;
               const vendorShare = total * (1 - commissionRate / 100);
-              
+
               await supabase.from('vendors').update({
                 wallet_balance: (vendor.wallet_balance || 0) + vendorShare,
                 total_sales: (vendor.total_sales || 0) + total,
@@ -103,22 +120,42 @@ serve(async (req) => {
         }
       }
 
-      console.log(`✅ M-Pesa payment received: ${mpesaReceipt} - KSh ${amount}`);
+      console.log(`✅ M-Pesa payment received: ${mpesaReceipt} - KSh ${amount} - Order: ${orderId || 'unlinked'}`);
     } else {
-      await supabase.from('payment_logs').insert({
-        amount: 0,
-        payment_method: 'mpesa',
-        status: 'failed',
-        transaction_id: CheckoutRequestID,
-        metadata: { result_code: ResultCode, result_desc: ResultDesc },
-      });
+      // Payment failed
+      const { data: pendingLog } = await supabase
+        .from('payment_logs')
+        .select('id')
+        .eq('transaction_id', CheckoutRequestID)
+        .eq('status', 'pending')
+        .maybeSingle();
+
+      if (pendingLog) {
+        await supabase.from('payment_logs').update({
+          status: 'failed',
+          metadata: { result_code: ResultCode, result_desc: ResultDesc },
+        }).eq('id', pendingLog.id);
+      } else {
+        await supabase.from('payment_logs').insert([{
+          amount: 0,
+          payment_method: 'mpesa',
+          status: 'failed',
+          transaction_id: CheckoutRequestID,
+          metadata: { result_code: ResultCode, result_desc: ResultDesc },
+        }]);
+      }
 
       console.log(`❌ M-Pesa payment failed: ${ResultDesc}`);
     }
 
-    return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    return new Response(JSON.stringify({ success: true }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   } catch (error) {
     console.error('Callback error:', error);
-    return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: corsHeaders });
+    return new Response(JSON.stringify({ error: 'Internal server error' }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 });
