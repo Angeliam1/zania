@@ -59,6 +59,7 @@ const ProductDetailPage = () => {
   const { addToRecentlyViewed } = useRecentlyViewed();
   const { subscribeToBackInStock } = useStockNotifications();
   const { variants } = useProductVariants(id);
+  const { stats: reviewStats } = useProductReviews(id);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
