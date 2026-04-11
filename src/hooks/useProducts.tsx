@@ -60,7 +60,7 @@ export function useProducts() {
           originalPrice: item.original_price ? Number(item.original_price) : undefined,
           image: mainImage,
           images: allImages,
-          rating: item.rating || 4.5,
+          rating: item.rating || 0,
           reviews: item.reviews_count || 0,
           category: item.categories?.name || 'General',
           brand: item.brand || 'Generic',
