@@ -1,12 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Star, ThumbsUp, CheckCircle, MessageSquare, Image as ImageIcon } from 'lucide-react';
-import { useReviews } from '@/hooks/useReviews';
+import { Star, ThumbsUp, ShieldCheck, MessageSquare } from 'lucide-react';
+import { useProductReviews } from '@/hooks/useProductReviews';
 import { useLanguage } from '@/context/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
-import EnhancedReviewForm from './EnhancedReviewForm';
+import VerifiedReviewForm from './VerifiedReviewForm';
 
 interface EnhancedReviewsListProps {
   productId: string;
@@ -14,42 +13,16 @@ interface EnhancedReviewsListProps {
 }
 
 const EnhancedReviewsList: React.FC<EnhancedReviewsListProps> = ({ productId, showForm = true }) => {
-  const { reviews, loading, fetchReviews } = useReviews(productId);
-  const averageRating = reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0;
-  const totalReviews = reviews.length;
+  const { reviews, stats, loading, fetchReviews } = useProductReviews(productId);
   const { t } = useLanguage();
   const [showReviewForm, setShowReviewForm] = useState(false);
-  const [reviewImages, setReviewImages] = useState<Record<string, string[]>>({});
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
-
-  // Fetch images for all reviews
-  useEffect(() => {
-    const loadImages = async () => {
-      if (reviews.length === 0) return;
-      const reviewIds = reviews.map(r => r.id);
-      const { data } = await supabase
-        .from('review_images' as any)
-        .select('review_id, image_url')
-        .in('review_id', reviewIds);
-
-      if (data) {
-        const grouped: Record<string, string[]> = {};
-        (data as any[]).forEach((img: any) => {
-          if (!grouped[img.review_id]) grouped[img.review_id] = [];
-          grouped[img.review_id].push(img.image_url);
-        });
-        setReviewImages(grouped);
-      }
-    };
-    loadImages();
-  }, [reviews]);
 
   const renderStars = (rating: number, size: 'sm' | 'md' | 'lg' = 'sm') => {
     const sizeClass = { sm: 'w-3 h-3', md: 'w-4 h-4', lg: 'w-5 h-5' }[size];
     return (
       <div className="flex items-center">
         {[...Array(5)].map((_, i) => (
-          <Star key={i} className={`${sizeClass} ${i < Math.floor(rating) ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`} />
+          <Star key={i} className={`${sizeClass} ${i < Math.floor(rating) ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/30'}`} />
         ))}
       </div>
     );
@@ -58,17 +31,17 @@ const EnhancedReviewsList: React.FC<EnhancedReviewsListProps> = ({ productId, sh
   const RatingDistribution = () => {
     const distribution = [5, 4, 3, 2, 1].map(star => ({
       star,
-      count: reviews.filter(r => Math.floor(r.rating) === star).length,
-      percentage: totalReviews > 0 ? (reviews.filter(r => Math.floor(r.rating) === star).length / totalReviews) * 100 : 0
+      count: reviews.filter(r => r.rating === star).length,
+      percentage: reviews.length > 0 ? (reviews.filter(r => r.rating === star).length / reviews.length) * 100 : 0
     }));
     return (
       <div className="space-y-2">
         {distribution.map(({ star, count, percentage }) => (
           <div key={star} className="flex items-center gap-2 text-sm">
             <span className="w-2">{star}</span>
-            <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+            <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
             <div className="flex-1 bg-muted rounded-full h-2">
-              <div className="bg-yellow-400 h-2 rounded-full transition-all duration-300" style={{ width: `${percentage}%` }} />
+              <div className="bg-amber-400 h-2 rounded-full transition-all duration-300" style={{ width: `${percentage}%` }} />
             </div>
             <span className="text-muted-foreground w-8">{count}</span>
           </div>
@@ -88,34 +61,27 @@ const EnhancedReviewsList: React.FC<EnhancedReviewsListProps> = ({ productId, sh
 
   return (
     <div className="space-y-6">
-      {/* Image lightbox */}
-      {selectedImage && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onClick={() => setSelectedImage(null)}>
-          <img src={selectedImage} alt="Review" className="max-w-full max-h-[90vh] rounded-lg object-contain" />
-        </div>
-      )}
-
       {/* Summary */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><MessageSquare className="w-5 h-5" /> {t('reviews.title')}</CardTitle>
+          <CardTitle className="flex items-center gap-2"><MessageSquare className="w-5 h-5" /> Verified Reviews</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="grid md:grid-cols-2 gap-6">
             <div className="text-center space-y-2">
-              <div className="text-4xl font-bold text-foreground">{averageRating.toFixed(1)}</div>
-              {renderStars(averageRating, 'lg')}
-              <p className="text-muted-foreground">{totalReviews} {totalReviews === 1 ? t('product.review') : t('product.reviews')}</p>
+              <div className="text-4xl font-bold text-foreground">{stats.avg_rating.toFixed(1)}</div>
+              {renderStars(stats.avg_rating, 'lg')}
+              <p className="text-muted-foreground">{stats.review_count} verified {stats.review_count === 1 ? 'review' : 'reviews'}</p>
             </div>
             <div>
-              <h4 className="font-semibold mb-3">{t('product.rating')} Distribution</h4>
+              <h4 className="font-semibold mb-3">Rating Distribution</h4>
               <RatingDistribution />
             </div>
           </div>
           {showForm && (
             <div className="pt-4 border-t">
               <Button onClick={() => setShowReviewForm(!showReviewForm)} className="w-full sm:w-auto">
-                {showReviewForm ? t('general.cancel') : t('reviews.write')}
+                {showReviewForm ? 'Cancel' : 'Write a Review'}
               </Button>
             </div>
           )}
@@ -125,14 +91,14 @@ const EnhancedReviewsList: React.FC<EnhancedReviewsListProps> = ({ productId, sh
       {/* Form */}
       {showReviewForm && (
         <Card>
-          <CardHeader><CardTitle>{t('reviews.write')}</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Write a Review</CardTitle></CardHeader>
           <CardContent>
-            <EnhancedReviewForm productId={productId} onSuccess={() => { setShowReviewForm(false); fetchReviews(); }} />
+            <VerifiedReviewForm productId={productId} onSuccess={() => { setShowReviewForm(false); fetchReviews(); }} />
           </CardContent>
         </Card>
       )}
 
-      {/* Reviews */}
+      {/* Reviews list */}
       <div className="space-y-4">
         {reviews.length === 0 ? (
           <Card><CardContent className="p-6 text-center text-muted-foreground">
@@ -142,48 +108,27 @@ const EnhancedReviewsList: React.FC<EnhancedReviewsListProps> = ({ productId, sh
         ) : (
           reviews.map((review) => (
             <Card key={review.id} className="overflow-hidden">
-              <CardContent className="p-6 space-y-4">
+              <CardContent className="p-6 space-y-3">
                 <div className="flex items-start justify-between">
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <div className="flex items-center gap-2">
                       {renderStars(review.rating, 'sm')}
                       <span className="text-sm font-medium">{review.rating}/5</span>
                       {review.verified_purchase && (
-                        <Badge variant="secondary" className="text-xs bg-success/10 text-success border-success/20">
-                          <CheckCircle className="w-3 h-3 mr-1" /> {t('reviews.verified')}
+                        <Badge variant="secondary" className="text-xs bg-emerald-500/10 text-emerald-600 border-emerald-500/20">
+                          <ShieldCheck className="w-3 h-3 mr-1" /> Verified Purchase
                         </Badge>
                       )}
                     </div>
-                    {review.title && <h4 className="font-semibold text-foreground">{review.title}</h4>}
                   </div>
-                  <div className="text-sm text-muted-foreground text-right">
-                    <div>Customer</div>
-                    <div>{new Date(review.created_at).toLocaleDateString()}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {new Date(review.created_at).toLocaleDateString()}
                   </div>
                 </div>
 
-                {review.comment && <div className="text-muted-foreground leading-relaxed">{review.comment}</div>}
-
-                {/* Review Photos */}
-                {reviewImages[review.id] && reviewImages[review.id].length > 0 && (
-                  <div className="flex gap-2 flex-wrap">
-                    {reviewImages[review.id].map((url, i) => (
-                      <button key={i} onClick={() => setSelectedImage(url)}
-                        className="w-16 h-16 rounded-lg overflow-hidden border hover:ring-2 hover:ring-primary transition-all">
-                        <img src={url} alt={`Review photo ${i + 1}`} className="w-full h-full object-cover" />
-                      </button>
-                    ))}
-                    <Badge variant="outline" className="self-center text-xs">
-                      <ImageIcon className="w-3 h-3 mr-1" /> {reviewImages[review.id].length} photo{reviewImages[review.id].length > 1 ? 's' : ''}
-                    </Badge>
-                  </div>
+                {review.comment && (
+                  <p className="text-sm text-muted-foreground leading-relaxed">{review.comment}</p>
                 )}
-
-                <div className="flex items-center gap-4 pt-2">
-                  <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
-                    <ThumbsUp className="w-4 h-4 mr-1" /> {t('reviews.helpful')} ({review.helpful_count || 0})
-                  </Button>
-                </div>
               </CardContent>
             </Card>
           ))
