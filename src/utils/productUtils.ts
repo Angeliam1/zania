@@ -27,21 +27,9 @@ export const convertDatabaseProductToProduct = (dbProduct: DatabaseProduct): Pro
   const isNew = dbProduct.created_at ?
     (Date.now() - new Date(dbProduct.created_at).getTime()) < (30 * 24 * 60 * 60 * 1000) : false;
 
-  const hashCode = dbProduct.id.split('').reduce((acc, ch) => ((acc << 5) - acc + ch.charCodeAt(0)) | 0, 0);
-  const baseReviews = (dbProduct as any).reviews_count || (Math.abs(hashCode % 200) + 50);
-  const baseRating = (dbProduct as any).rating || (3.5 + ((Math.abs(hashCode >> 8) % 15) / 10));
-
-  const generateFeatures = (category: string): string[] => {
-    const commonFeatures = ['High Quality Build', 'Reliable Performance', 'Easy to Use'];
-    const categoryFeatures: Record<string, string[]> = {
-      'Electronics': ['Energy Efficient', 'Latest Technology', 'Wireless Connectivity'],
-      'Kitchen Appliances': ['Stainless Steel', 'Easy Clean', 'Multiple Settings'],
-      'Computers & Laptops': ['Fast Processor', 'Large Storage', 'HD Display'],
-      'Mobile Phones': ['Long Battery Life', 'High Resolution Camera', '4G/5G Ready'],
-      'Home & Garden': ['Durable Materials', 'Weather Resistant', 'Easy Assembly']
-    };
-    return [...commonFeatures, ...(categoryFeatures[category] || categoryFeatures['Electronics'])];
-  };
+  // Use ONLY real DB values — no fake generated ratings or features
+  const baseReviews = (dbProduct as any).reviews_count || 0;
+  const baseRating = (dbProduct as any).rating || 0;
 
   const originalPrice = (dbProduct as any).original_price && (dbProduct as any).original_price > dbProduct.price
     ? (dbProduct as any).original_price
@@ -83,14 +71,14 @@ export const convertDatabaseProductToProduct = (dbProduct: DatabaseProduct): Pro
     originalPrice,
     image: imageUrl,
     images: allImages,
-    rating: Math.round(baseRating * 10) / 10,
+    rating: baseRating,
     reviews: baseReviews,
     category: dbProduct.categories?.name || 'General',
-    brand: (dbProduct as any).brand || extractBrandFromName(dbProduct.name) || 'ZANIA',
-    description: dbProduct.description || `Premium ${dbProduct.name} available at ZANIA.`,
+    brand: (dbProduct as any).brand || extractBrandFromName(dbProduct.name) || '',
+    description: dbProduct.description || '',
     features: dbProduct.features && Array.isArray(dbProduct.features) && dbProduct.features.length > 0
       ? dbProduct.features
-      : generateFeatures(dbProduct.categories?.name || 'General'),
+      : [],
     inStock: dbProduct.stock_quantity > 0,
     stockLevel: dbProduct.stock_quantity,
     isNew,

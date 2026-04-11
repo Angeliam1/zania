@@ -82,7 +82,7 @@ const MarketplaceHeader = () => {
           <div className="max-w-[1280px] mx-auto px-3 md:px-4">
             {/* Mobile layout */}
             <div className="flex md:hidden items-center justify-between h-16 px-0.5">
-              <button onClick={() => setSidebarOpen(true)} className="text-primary-foreground/80 p-1 shrink-0">
+              <button onClick={() => setSidebarOpen(true)} className="text-primary-foreground/80 p-2.5 -ml-2 shrink-0 relative z-[51] touch-manipulation" style={{ touchAction: 'manipulation' }}>
                 <Menu className="w-5 h-5" />
               </button>
               <Link to="/" className="flex-1 flex justify-center px-1 relative z-10 min-w-0">
