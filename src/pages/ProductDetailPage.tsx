@@ -425,14 +425,14 @@ const ProductDetailPage = () => {
               
               <h1 className="text-2xl md:text-3xl font-black tracking-tight leading-tight text-foreground">{product.name}</h1>
               
-              {/* Rating */}
+              {/* Rating — from real verified reviews */}
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-0.5">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
                       key={i}
                       className={`w-4 h-4 ${
-                        i < Math.floor(product.rating)
+                        i < Math.floor(reviewStats.avg_rating)
                           ? 'fill-amber-400 text-amber-400'
                           : 'text-muted-foreground/20'
                       }`}
@@ -440,7 +440,9 @@ const ProductDetailPage = () => {
                   ))}
                 </div>
                 <span className="text-sm text-muted-foreground font-medium">
-                  {product.rating} · {product.reviews} reviews
+                  {reviewStats.review_count > 0
+                    ? `${reviewStats.avg_rating} · ${reviewStats.review_count} verified review${reviewStats.review_count !== 1 ? 's' : ''}`
+                    : 'No reviews yet'}
                 </span>
               </div>
 
