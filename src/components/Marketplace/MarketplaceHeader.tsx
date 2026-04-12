@@ -15,27 +15,22 @@ const LogoWithFallback = ({ className }: { className?: string }) => {
 
   if (imgError) {
     return (
-      <div className="flex flex-col items-center">
-        <span className={`font-black tracking-tight text-primary-foreground drop-shadow-md ${isMobile ? 'text-[11vw]' : 'text-3xl'}`}>
-          🌍 ZANIA
-        </span>
-      </div>
+      <span className={`font-black tracking-tight text-primary-foreground drop-shadow-md ${isMobile ? 'text-2xl' : 'text-3xl'}`}>
+        🌍 ZANIA
+      </span>
     );
   }
 
   return (
-    <div className="flex flex-col items-center gap-0">
-      {/* Logo: always white on the dark primary header */}
-      <img
-        src={zaniaLogo}
-        alt="ZANIA"
-        onError={() => setImgError(true)}
-        className={`object-contain relative z-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.4)] ${
-          isMobile ? 'h-auto w-[60vw] max-w-[240px]' : 'h-12 w-auto max-w-[220px]'
-        }`}
-        style={{ filter: 'brightness(0) invert(1)' }}
-      />
-    </div>
+    <img
+      src={zaniaLogo}
+      alt="ZANIA"
+      onError={() => setImgError(true)}
+      className={`object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.4)] ${
+        isMobile ? 'h-7 w-auto' : 'h-12 w-auto max-w-[220px]'
+      }`}
+      style={{ filter: 'brightness(0) invert(1)' }}
+    />
   );
 };
 
@@ -48,7 +43,6 @@ const MarketplaceHeader = () => {
   const { categories } = useCategories();
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
 
-  // Lock body scroll when sidebar is open
   useEffect(() => {
     if (sidebarOpen) {
       document.body.style.overflow = 'hidden';
@@ -64,9 +58,7 @@ const MarketplaceHeader = () => {
         {/* Top strip - desktop only */}
         <div className="hidden md:block bg-primary text-primary-foreground/70 text-[11px]">
           <div className="max-w-[1280px] mx-auto px-4 flex items-center justify-between h-8">
-            <div className="flex items-center gap-4">
-              <span className="font-medium text-primary-foreground/50">Welcome to ZANIA — Kenya's Smart Marketplace</span>
-            </div>
+            <span className="font-medium text-primary-foreground/50">Welcome to ZANIA — Kenya's Smart Marketplace</span>
             <div className="flex items-center gap-4">
               <Link to="/faq" className="hover:text-accent transition-colors flex items-center gap-1">
                 <HelpCircle className="w-3 h-3" /> Help
@@ -77,28 +69,36 @@ const MarketplaceHeader = () => {
           </div>
         </div>
 
-        {/* Main header */}
-        <div className="bg-primary border-b border-primary-foreground/10">
-          <div className="max-w-[1280px] mx-auto px-3 md:px-4">
-            {/* Mobile layout */}
-            <div className="flex md:hidden items-center justify-between h-16 px-0.5">
-              <button onClick={() => setSidebarOpen(true)} className="text-primary-foreground/80 p-2.5 -ml-2 shrink-0 relative z-[51] touch-manipulation" style={{ touchAction: 'manipulation' }}>
+        {/* Main header — compact on mobile */}
+        <div className="bg-primary">
+          <div className="max-w-[1280px] mx-auto px-2 md:px-4">
+            {/* Mobile: single compact row */}
+            <div className="flex md:hidden items-center gap-2 h-12">
+              <button
+                onClick={() => setSidebarOpen(true)}
+                className="text-primary-foreground/90 p-2 shrink-0 relative z-[51] touch-manipulation active:scale-90 transition-transform"
+                style={{ touchAction: 'manipulation' }}
+              >
                 <Menu className="w-5 h-5" />
               </button>
-              <Link to="/" className="flex-1 flex justify-center px-1 relative z-10 min-w-0">
+              <Link to="/" className="shrink-0">
                 <LogoWithFallback className="mobile" />
               </Link>
-              <button onClick={() => setCartOpen(true)} className="text-primary-foreground/80 p-1 relative shrink-0">
+              <div className="flex-1 min-w-0" />
+              <button
+                onClick={() => setCartOpen(true)}
+                className="text-primary-foreground/90 p-2 relative shrink-0 touch-manipulation active:scale-90 transition-transform"
+              >
                 <ShoppingCart className="w-5 h-5" />
                 {totalItems > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-accent text-accent-foreground text-[9px] font-black rounded-full h-4 min-w-[16px] px-0.5 flex items-center justify-center">
+                  <span className="absolute top-0.5 right-0 bg-accent text-accent-foreground text-[8px] font-black rounded-full h-4 min-w-[16px] px-0.5 flex items-center justify-center animate-in zoom-in-50">
                     {totalItems > 99 ? '99+' : totalItems}
                   </span>
                 )}
               </button>
             </div>
             {/* Mobile: Search row */}
-            <div className="flex md:hidden pb-2 px-1">
+            <div className="flex md:hidden pb-2 px-0.5">
               <div className="flex-1">
                 <SearchWithSuggestions />
               </div>
@@ -109,11 +109,9 @@ const MarketplaceHeader = () => {
               <Link to="/" className="shrink-0 relative z-10">
                 <LogoWithFallback className="desktop" />
               </Link>
-
               <div className="flex-1 max-w-xl">
                 <SearchWithSuggestions />
               </div>
-
               <div className="flex items-center gap-0.5 shrink-0">
                 <Link to={user ? '/profile' : '/auth'}>
                   <Button variant="ghost" size="sm" className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10 gap-1 h-9 px-2.5 text-[11px]">
@@ -155,7 +153,7 @@ const MarketplaceHeader = () => {
           </div>
         </div>
 
-        {/* Desktop category nav — hierarchical */}
+        {/* Desktop category nav */}
         <div className="hidden md:block bg-card border-b border-border/50">
           <div className="max-w-[1280px] mx-auto px-4 flex items-center gap-0 overflow-x-auto scrollbar-hide h-9">
             {categories.filter(c => !c.parent_id).slice(0, 10).map((cat) => {
@@ -191,17 +189,17 @@ const MarketplaceHeader = () => {
         </div>
       </header>
 
-      {/* Mobile sidebar overlay */}
+      {/* Mobile sidebar */}
       {sidebarOpen && (
         <>
-          <div className="fixed inset-0 bg-black/50 z-[60]" onClick={() => setSidebarOpen(false)} />
-          <div className="fixed left-0 top-0 h-full w-72 bg-card z-[61] flex flex-col" style={{ maxHeight: '100dvh' }}>
+          <div className="fixed inset-0 bg-black/50 z-[60] backdrop-blur-[2px]" onClick={() => setSidebarOpen(false)} />
+          <div className="fixed left-0 top-0 h-full w-[75vw] max-w-[300px] bg-card z-[61] flex flex-col animate-in slide-in-from-left duration-200" style={{ maxHeight: '100dvh' }}>
             <div className="p-4 bg-primary text-primary-foreground flex items-center justify-between shrink-0">
               <div>
-                <p className="text-xs text-primary-foreground/60">Welcome to</p>
+                <p className="text-[10px] text-primary-foreground/60">Welcome to</p>
                 <p className="font-bold text-sm">ZANIA</p>
               </div>
-              <button onClick={() => setSidebarOpen(false)}>
+              <button onClick={() => setSidebarOpen(false)} className="p-1 active:scale-90 transition-transform">
                 <X className="w-5 h-5 text-primary-foreground/60" />
               </button>
             </div>
@@ -223,7 +221,7 @@ const MarketplaceHeader = () => {
                         key={sub.id}
                         to={`/products/category/${encodeURIComponent(sub.name)}`}
                         onClick={() => { setSidebarOpen(false); setActiveCategoryId(null); }}
-                        className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 transition-colors"
+                        className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 transition-colors active:bg-muted"
                       >
                         {sub.image_url ? (
                           <img src={sub.image_url} alt={sub.name} className="w-7 h-7 rounded-md object-cover" />
@@ -261,7 +259,7 @@ const MarketplaceHeader = () => {
                             setSidebarOpen(false);
                           }
                         }}
-                        className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 transition-colors w-full text-left"
+                        className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 active:bg-muted transition-colors w-full text-left"
                       >
                         {cat.image_url ? (
                           <img src={cat.image_url} alt={cat.name} className="w-7 h-7 rounded-md object-cover" />
@@ -279,16 +277,16 @@ const MarketplaceHeader = () => {
               )}
             </div>
             <div className="border-t border-border/50 py-2 shrink-0">
-              <Link to="/sell" onClick={() => setSidebarOpen(false)} className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 text-xs font-medium text-accent">
+              <Link to="/sell" onClick={() => setSidebarOpen(false)} className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 active:bg-muted text-xs font-medium text-accent">
                 <Store className="w-4 h-4" /> Sell on ZANIA
               </Link>
-              <Link to={user ? '/profile' : '/auth'} onClick={() => setSidebarOpen(false)} className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 text-xs font-medium text-foreground">
+              <Link to={user ? '/profile' : '/auth'} onClick={() => setSidebarOpen(false)} className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 active:bg-muted text-xs font-medium text-foreground">
                 <User className="w-4 h-4" /> {user ? 'My Account' : 'Sign In / Register'}
               </Link>
-              <Link to="/orders" onClick={() => setSidebarOpen(false)} className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 text-xs font-medium text-foreground">
+              <Link to="/orders" onClick={() => setSidebarOpen(false)} className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 active:bg-muted text-xs font-medium text-foreground">
                 <Package className="w-4 h-4" /> My Orders
               </Link>
-              <Link to="/faq" onClick={() => setSidebarOpen(false)} className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 text-xs font-medium text-foreground">
+              <Link to="/faq" onClick={() => setSidebarOpen(false)} className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 active:bg-muted text-xs font-medium text-foreground">
                 <HelpCircle className="w-4 h-4" /> Help Center
               </Link>
             </div>

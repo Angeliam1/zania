@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, ShoppingCart, Truck, Store, Check } from 'lucide-react';
+import { Star, ShoppingCart, Check, Store } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { toast } from '@/hooks/use-toast';
 import { Product, ProductVariant } from '@/types';
@@ -21,6 +21,7 @@ const colorMap: Record<string, string> = {
 const MarketplaceProductCard: React.FC<Props> = ({ product, compact = false }) => {
   const { addItem } = useCart();
   const [imgErr, setImgErr] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
     product.variants?.find(v => v.is_default) || product.variants?.[0] || null
   );
@@ -52,7 +53,8 @@ const MarketplaceProductCard: React.FC<Props> = ({ product, compact = false }) =
   const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!isInStock) return;
+    if (!isInStock || adding) return;
+    setAdding(true);
     const cartProduct = {
       ...product,
       id: selectedVariant ? `${product.id}__${selectedVariant.id}` : product.id,
@@ -62,8 +64,9 @@ const MarketplaceProductCard: React.FC<Props> = ({ product, compact = false }) =
     };
     if (addItem(cartProduct)) {
       const label = selectedVariant ? ` (${selectedVariant.name}: ${selectedVariant.value})` : '';
-      toast({ title: "Added to cart", description: `${product.name}${label}` });
+      toast({ title: "✓ Added to cart", description: `${product.name}${label}` });
     }
+    setTimeout(() => setAdding(false), 600);
   };
 
   const discount = product.originalPrice && product.originalPrice > currentPrice
@@ -74,10 +77,10 @@ const MarketplaceProductCard: React.FC<Props> = ({ product, compact = false }) =
 
   return (
     <Link to={`/product/${product.id}`} className="block group h-full">
-      <div className="bg-card border border-border/30 hover:border-accent/30 hover:shadow-xl transition-all duration-200 h-full flex flex-col rounded-xl overflow-hidden">
-        {/* Image */}
+      <div className="bg-card border border-border/20 hover:border-accent/30 transition-all duration-200 h-full flex flex-col rounded-2xl overflow-hidden shadow-sm hover:shadow-lg">
+        {/* Image — larger, cleaner */}
         <div className="relative bg-white">
-          <div className={cn("flex items-center justify-center p-2.5", compact ? "aspect-square" : "aspect-[4/3]")}>
+          <div className="aspect-square flex items-center justify-center p-3">
             <img
               src={imgSrc}
               alt={product.name}
@@ -87,20 +90,20 @@ const MarketplaceProductCard: React.FC<Props> = ({ product, compact = false }) =
             />
           </div>
           {discount > 0 && (
-            <div className="absolute top-2 left-2 bg-destructive text-destructive-foreground text-[10px] font-black px-2 py-0.5 rounded-md shadow-sm">
+            <div className="absolute top-2 left-2 bg-destructive text-destructive-foreground text-[10px] font-black px-2.5 py-1 rounded-lg shadow-sm">
               -{discount}%
             </div>
           )}
           {!isInStock && (
-            <div className="absolute inset-0 bg-background/50 flex items-center justify-center">
-              <span className="text-xs font-bold text-foreground bg-card/90 px-3 py-1 rounded-md">Out of Stock</span>
+            <div className="absolute inset-0 bg-background/60 backdrop-blur-[2px] flex items-center justify-center">
+              <span className="text-xs font-bold text-foreground bg-card/90 px-4 py-1.5 rounded-lg shadow">Out of Stock</span>
             </div>
           )}
         </div>
 
         {/* Info */}
-        <div className="p-2.5 flex-1 flex flex-col gap-1">
-          <h3 className={cn("font-semibold text-foreground leading-snug line-clamp-2", compact ? "text-[11px]" : "text-xs")}>
+        <div className="p-3 flex-1 flex flex-col gap-1.5">
+          <h3 className="text-[13px] font-semibold text-foreground leading-snug line-clamp-2">
             {product.name}
           </h3>
 
@@ -121,40 +124,48 @@ const MarketplaceProductCard: React.FC<Props> = ({ product, compact = false }) =
             />
           )}
 
-          <div className="mt-auto pt-1">
-            <p className={cn("font-black text-foreground", compact ? "text-sm" : "text-base")}>
+          {/* Pricing — bold and prominent */}
+          <div className="mt-auto pt-1.5">
+            <p className="text-lg font-black text-foreground leading-none">
               KSh {currentPrice.toLocaleString()}
             </p>
             {product.originalPrice && product.originalPrice > currentPrice && (
-              <p className="text-[10px] text-muted-foreground line-through">
+              <p className="text-[11px] text-muted-foreground line-through mt-0.5">
                 KSh {product.originalPrice.toLocaleString()}
               </p>
             )}
           </div>
 
           {!compact && (
-            <>
-              <div className="flex items-center gap-0.5">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className={cn("w-2.5 h-2.5", i < Math.floor(product.rating) ? "fill-warning text-warning" : "text-muted-foreground/20")} />
-                ))}
-                <span className="text-[9px] text-muted-foreground ml-1">({product.reviews})</span>
-              </div>
-              <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                <Truck className="w-3 h-3 text-accent" />
-                <span>{isInStock ? 'Free 1-3 day delivery' : 'Notify when available'}</span>
-              </div>
-            </>
+            <div className="flex items-center gap-0.5">
+              {[...Array(5)].map((_, i) => (
+                <Star key={i} className={cn("w-3 h-3", i < Math.floor(product.rating) ? "fill-warning text-warning" : "text-muted-foreground/20")} />
+              ))}
+              {product.reviews > 0 && (
+                <span className="text-[10px] text-muted-foreground ml-1">({product.reviews})</span>
+              )}
+            </div>
           )}
 
-          {!compact && isInStock && (
+          {/* Add to Cart — always visible, bigger */}
+          {isInStock && (
             <button
               onClick={handleAdd}
-              className="mt-1.5 w-full bg-accent hover:bg-accent/90 text-accent-foreground text-[11px] font-bold py-2 rounded-lg flex items-center justify-center gap-1 transition-colors shadow-sm hover:shadow-md"
+              className={cn(
+                "mt-2 w-full text-[12px] font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-sm active:scale-95",
+                adding
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-accent hover:bg-accent/90 text-accent-foreground hover:shadow-md"
+              )}
             >
-              <ShoppingCart className="w-3 h-3" />
-              Add to Cart
+              <ShoppingCart className="w-4 h-4" />
+              {adding ? 'Added ✓' : 'Add to Cart'}
             </button>
+          )}
+          {!isInStock && (
+            <div className="mt-2 w-full text-[12px] font-medium py-2.5 rounded-xl text-center bg-muted text-muted-foreground">
+              Out of Stock
+            </div>
           )}
         </div>
       </div>
