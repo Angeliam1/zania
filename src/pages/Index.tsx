@@ -26,10 +26,10 @@ const AIChatWidget = lazy(() => import('@/components/AIChat/AIChatWidget'));
 const WhatsAppButton = lazy(() => import('@/components/LiveChat/WhatsAppButton'));
 
 const SectionSkeleton = () => (
-  <div className="mt-4">
-    <Skeleton className="h-9 w-48 mb-3 rounded-lg" />
-    <div className="flex gap-3 overflow-hidden">
-      {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-56 w-[180px] rounded-lg shrink-0" />)}
+  <div className="mt-3">
+    <Skeleton className="h-8 w-40 mb-2 rounded-lg" />
+    <div className="flex gap-2 overflow-hidden">
+      {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-52 w-[160px] rounded-xl shrink-0" />)}
     </div>
   </div>
 );
@@ -61,13 +61,12 @@ const Index = () => {
       <StructuredData type="WebSite" data={{ name: 'ZANIA', url: 'https://zania.co.ke' }} />
 
       <MarketplaceHeader />
-      <Suspense fallback={null}><TrustStrip /></Suspense>
-      <HeroWithPromos />
 
-      <div className="max-w-[1280px] mx-auto px-3 md:px-4 flex gap-3 mt-3">
-        <CategorySidebar />
-
-        <div className="flex-1 min-w-0">
+      {/* Mobile: edge-to-edge, no side padding */}
+      <div className="md:hidden">
+        <Suspense fallback={null}><TrustStrip /></Suspense>
+        <div className="px-2">
+          <HeroWithPromos />
           <LazySection><CategoriesShowcase /></LazySection>
           <LazySection><FlashSaleBar /></LazySection>
           <LazySection>
@@ -79,25 +78,58 @@ const Index = () => {
           <LazySection>
             <ProductSection title="Hot Deals" products={recommended.length > 0 ? recommended : allProducts} viewAllLink="/deals" icon={<Flame className="w-4 h-4 text-destructive" />} />
           </LazySection>
-          <LazySection><HowItWorks /></LazySection>
           <LazySection>
-            <ProductSection title="Recommended For You" products={recommended.length > 0 ? recommended : allProducts} viewAllLink="/products" icon={<ThumbsUp className="w-4 h-4 text-accent" />} />
+            <ProductSection title="Recommended" products={recommended.length > 0 ? recommended : allProducts} viewAllLink="/products" icon={<ThumbsUp className="w-4 h-4 text-accent" />} />
           </LazySection>
-          <LazySection><VendorHighlights /></LazySection>
           <LazySection>
             <ProductSection title="Top Rated" products={topRated.length > 0 ? topRated : allProducts} viewAllLink="/products" icon={<Star className="w-4 h-4 text-warning" />} />
           </LazySection>
           <LazySection>
             <ProductSection title="New Arrivals" products={newArrivals} viewAllLink="/products" icon={<Sparkles className="w-4 h-4 text-accent" />} />
           </LazySection>
-          <LazySection><BrandShowcase /></LazySection>
           <LazySection><RecentlyViewed /></LazySection>
           <LazySection><TrustBanner /></LazySection>
-          <LazySection><HomepageNewsletter /></LazySection>
         </div>
       </div>
 
-      <Footer />
+      {/* Desktop: standard layout with sidebar */}
+      <div className="hidden md:block">
+        <Suspense fallback={null}><TrustStrip /></Suspense>
+        <div className="max-w-[1280px] mx-auto px-4 flex gap-3 mt-3">
+          <CategorySidebar />
+          <div className="flex-1 min-w-0">
+            <HeroWithPromos />
+            <LazySection><CategoriesShowcase /></LazySection>
+            <LazySection><FlashSaleBar /></LazySection>
+            <LazySection>
+              <ProductSection title="Trending Now" products={trending} viewAllLink="/products" icon={<TrendingUp className="w-4 h-4 text-accent" />} />
+            </LazySection>
+            <LazySection>
+              <ProductSection title="Best Sellers" products={bestSellers} viewAllLink="/products" icon={<Award className="w-4 h-4 text-accent" />} />
+            </LazySection>
+            <LazySection>
+              <ProductSection title="Hot Deals" products={recommended.length > 0 ? recommended : allProducts} viewAllLink="/deals" icon={<Flame className="w-4 h-4 text-destructive" />} />
+            </LazySection>
+            <LazySection><HowItWorks /></LazySection>
+            <LazySection>
+              <ProductSection title="Recommended For You" products={recommended.length > 0 ? recommended : allProducts} viewAllLink="/products" icon={<ThumbsUp className="w-4 h-4 text-accent" />} />
+            </LazySection>
+            <LazySection><VendorHighlights /></LazySection>
+            <LazySection>
+              <ProductSection title="Top Rated" products={topRated.length > 0 ? topRated : allProducts} viewAllLink="/products" icon={<Star className="w-4 h-4 text-warning" />} />
+            </LazySection>
+            <LazySection>
+              <ProductSection title="New Arrivals" products={newArrivals} viewAllLink="/products" icon={<Sparkles className="w-4 h-4 text-accent" />} />
+            </LazySection>
+            <LazySection><BrandShowcase /></LazySection>
+            <LazySection><RecentlyViewed /></LazySection>
+            <LazySection><TrustBanner /></LazySection>
+            <LazySection><HomepageNewsletter /></LazySection>
+          </div>
+        </div>
+        <Footer />
+      </div>
+
       <Suspense fallback={null}><AIChatWidget /></Suspense>
       <Suspense fallback={null}><WhatsAppButton /></Suspense>
       <MarketplaceBottomNav />
